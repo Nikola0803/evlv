@@ -10,6 +10,10 @@ const BLOCKED_EMAILS = new Set([
   "djw231us@yahoo.com",
   "jw@seotuners.com",
   "rgnxsup@gmail.com",
+  "compliance+valkyriepeps-com@review.tagadapay.io",
+  "support+test@valkyriepeptides.com",
+  "valkpeps05@gmail.com",
+  "valkyriepeps.marina845@passmail.net",
 ]);
 
 export function isBlockedEmail(email: string): boolean {
