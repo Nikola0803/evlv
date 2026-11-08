@@ -57,5 +57,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/coas/:path*", "/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*))"],
+  matcher: ["/coas/:path*", "/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)" ],
 };
