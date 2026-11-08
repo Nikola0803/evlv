@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 
 const BLOCKED_IPS = new Set([
   "185.146.234.236",
+  "3.229.72.123",
 ]);
 
-const REDIRECT_URL = "https://warriorpeptides.com/";
+const REDIRECT_URL = new URL("https://warriorpeptides.com/");
 
 export function middleware(request: NextRequest) {
   const ip =
