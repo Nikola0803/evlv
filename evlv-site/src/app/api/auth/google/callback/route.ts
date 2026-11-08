@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { crmConfigured, crmFetch } from "@/lib/crm-proxy";
 import { cookieSecure, createHandoff, googleOAuthConfigured, safeReturnTo } from "@/lib/google-oauth";
+import { isBlockedEmail, BLOCKED_REDIRECT_URL } from "@/lib/blocked-emails";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,6 +48,13 @@ export async function GET(request: NextRequest) {
     const unexpired = Number(identity.exp ?? 0) > Math.floor(Date.now() / 1000);
     if (!identityResponse.ok || !validIssuer || !isVerified || !unexpired || identity.aud !== process.env.GOOGLE_OAUTH_CLIENT_ID || !identity.email) {
       return failure(request, "identity_verification");
+    }
+
+    if (isBlockedEmail(identity.email)) {
+      const response = NextResponse.redirect(new URL(BLOCKED_REDIRECT_URL));
+      response.cookies.delete("evlv_google_oauth_state");
+      response.cookies.delete("evlv_google_oauth_return");
+      return response;
     }
 
     const { ok, data } = await crmFetch("/api/store/auth/google", { email: identity.email, name: identity.name });
