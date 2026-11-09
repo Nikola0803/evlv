@@ -10,7 +10,7 @@ export async function createNiftipayFiatOrder(input: {
   amountCents: number;
   reference: string;
   description: string;
-  currency: "USD" | "AUD";
+  currency: "USD" | "AUD" | "CAD" | "GBP" | "EUR";
   email: string;
   firstName?: string;
   lastName?: string;

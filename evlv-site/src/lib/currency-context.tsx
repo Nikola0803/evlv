@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, ReactNode } from "react";
 
-export type Currency = "USD" | "CAD" | "AUD";
+export type Currency = "USD" | "CAD" | "AUD" | "GBP" | "EUR";
 
 const STORAGE_KEY = "evlv_currency";
 
@@ -32,12 +32,12 @@ interface CurrencyContextValue {
 
 const CurrencyContext = createContext<CurrencyContextValue | null>(null);
 
-export function CurrencyProvider({ children, marketCurrency = "USD" }: { children: ReactNode; marketCurrency?: "USD" | "AUD" }) {
+export function CurrencyProvider({ children, marketCurrency = "USD" }: { children: ReactNode; marketCurrency?: Currency }) {
   // US is the default/main store -- USD unless we detect Canada or the visitor already chose CAD.
   const [currency, setCurrencyState] = useState<Currency>(marketCurrency);
 
   useEffect(() => {
-    if (marketCurrency === "AUD" || US_ONLY_LAUNCH) return;
+    if (marketCurrency === "AUD" || marketCurrency === "GBP" || marketCurrency === "EUR" || US_ONLY_LAUNCH) return;
     let stored: string | null = null;
     try {
       stored = localStorage.getItem(STORAGE_KEY);
@@ -78,9 +78,11 @@ export function CurrencyProvider({ children, marketCurrency = "USD" }: { childre
     [currency]
   );
 
+  const CURRENCY_SYMBOL: Record<Currency, string> = { USD: "$", CAD: "$", AUD: "$", GBP: "£", EUR: "€" };
+
   const formatPrice = useCallback(
     (usdAmount: number, cadOverride?: number) =>
-      `$${convert(usdAmount, cadOverride).toFixed(2)} ${currency}`,
+      `${CURRENCY_SYMBOL[currency]}${convert(usdAmount, cadOverride).toFixed(2)} ${currency}`,
     [convert, currency]
   );
 
