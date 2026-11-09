@@ -1,5 +1,8 @@
 import { Metadata } from "next";
 import { RESEARCH_ARTICLE_CSS } from "@/lib/research-article-css";
+import { getMarket } from "@/lib/market";
+
+const SITE_URL = getMarket().siteUrl;
 
 export const metadata: Metadata = {
   title: "How EVLV Verifies Product Quality — EVLV",
@@ -93,11 +96,13 @@ const articleJsonLd = {
   headline: "How EVLV Verifies Product Quality",
   description:
     "EVLV's quality verification process explained step by step: independent third-party COAs, HPLC purity analysis, identity confirmation, and the limits of what any RUO verification covers.",
-  author: { "@type": "Organization", name: "EVLV" },
-  publisher: { "@type": "Organization", name: "EVLV" },
+  datePublished: "2026-01-15",
+  dateModified: "2026-01-15",
+  author: { "@id": `${SITE_URL}/#organization` },
+  publisher: { "@id": `${SITE_URL}/#organization` },
   mainEntityOfPage: {
     "@type": "WebPage",
-    "@id": "https://www.evlvpeptides.com/research/testing-standards",
+    "@id": `${SITE_URL}/research/testing-standards`,
   },
 };
 
@@ -107,12 +112,10 @@ export default function Page() {
       <style>{RESEARCH_ARTICLE_CSS}</style>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c") }}
       />
       <article
         className="evlv-rc"
-        itemScope
-        itemType="https://schema.org/Article"
         dangerouslySetInnerHTML={{ __html: INNER_HTML }}
       />
     </>

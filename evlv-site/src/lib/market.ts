@@ -1,12 +1,12 @@
-export type MarketId = "US" | "AU";
+export type MarketId = "US" | "AU" | "CA" | "GB" | "EU";
 
 export interface MarketConfig {
   id: MarketId;
   hostname: string;
   siteUrl: string;
-  locale: "en-US" | "en-AU";
-  currency: "USD" | "AUD";
-  country: "US" | "AU";
+  locale: "en-US" | "en-AU" | "en-CA" | "en-GB";
+  currency: "USD" | "AUD" | "CAD" | "GBP" | "EUR";
+  country: "US" | "AU" | "CA" | "GB";
   countryName: string;
   paymentProvider: "manual" | "niftipay";
   fulfillmentLabel: string;
@@ -41,10 +41,52 @@ const MARKETS: Record<MarketId, MarketConfig> = {
     legalEntity: process.env.AU_LEGAL_ENTITY || "EVLV Australia",
     supportEmail: process.env.AU_SUPPORT_EMAIL || "support@evlvpeptides.com.au",
   },
+  CA: {
+    id: "CA",
+    hostname: process.env.CA_HOSTNAME || "www.evlvpeptides.ca",
+    siteUrl: process.env.CA_SITE_URL || "https://www.evlvpeptides.ca",
+    locale: "en-CA",
+    currency: "CAD",
+    country: "CA",
+    countryName: "Canada",
+    paymentProvider: "niftipay",
+    fulfillmentLabel: "Canadian fulfillment",
+    legalEntity: process.env.CA_LEGAL_ENTITY || "EVLV Canada",
+    supportEmail: process.env.CA_SUPPORT_EMAIL || "support@evlvpeptides.ca",
+  },
+  GB: {
+    id: "GB",
+    hostname: process.env.GB_HOSTNAME || "www.evlvpeptides.co.uk",
+    siteUrl: process.env.GB_SITE_URL || "https://www.evlvpeptides.co.uk",
+    locale: "en-GB",
+    currency: "GBP",
+    country: "GB",
+    countryName: "United Kingdom",
+    paymentProvider: "niftipay",
+    fulfillmentLabel: "UK fulfillment",
+    legalEntity: process.env.GB_LEGAL_ENTITY || "EVLV UK",
+    supportEmail: process.env.GB_SUPPORT_EMAIL || "support@evlvpeptides.co.uk",
+  },
+  EU: {
+    id: "EU",
+    hostname: process.env.EU_HOSTNAME || "www.evlvpeptides.eu",
+    siteUrl: process.env.EU_SITE_URL || "https://www.evlvpeptides.eu",
+    locale: "en-GB",
+    currency: "EUR",
+    country: "GB",
+    countryName: "Europe",
+    paymentProvider: "niftipay",
+    fulfillmentLabel: "European fulfillment",
+    legalEntity: process.env.EU_LEGAL_ENTITY || "EVLV Europe",
+    supportEmail: process.env.EU_SUPPORT_EMAIL || "support@evlvpeptides.eu",
+  },
 };
 
+const VALID_MARKET_IDS: ReadonlySet<string> = new Set(["US", "AU", "CA", "GB", "EU"]);
+
 export function getMarketId(): MarketId {
-  return process.env.NEXT_PUBLIC_SITE_MARKET?.toUpperCase() === "AU" ? "AU" : "US";
+  const env = process.env.NEXT_PUBLIC_SITE_MARKET?.toUpperCase();
+  return (env && VALID_MARKET_IDS.has(env) ? env : "US") as MarketId;
 }
 
 export function getMarket(): MarketConfig {

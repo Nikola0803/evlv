@@ -1,5 +1,8 @@
 import { Metadata } from "next";
 import { RESEARCH_ARTICLE_CSS } from "@/lib/research-article-css";
+import { getMarket } from "@/lib/market";
+
+const SITE_URL = getMarket().siteUrl;
 
 export const metadata: Metadata = {
   title: "EVLV vs. Certa Peptides: How They Compare — EVLV",
@@ -117,11 +120,13 @@ const articleJsonLd = {
   headline: "EVLV vs. Certa Peptides: How They Compare",
   description:
     "A side-by-side comparison of EVLV and Certa Peptides: geography, fulfillment, testing infrastructure, affiliate program terms, and what each difference means for U.S.-based researchers.",
-  author: { "@type": "Organization", name: "EVLV" },
-  publisher: { "@type": "Organization", name: "EVLV" },
+  datePublished: "2026-03-01",
+  dateModified: "2026-03-01",
+  author: { "@id": `${SITE_URL}/#organization` },
+  publisher: { "@id": `${SITE_URL}/#organization` },
   mainEntityOfPage: {
     "@type": "WebPage",
-    "@id": "https://www.evlvpeptides.com/compare/evlv-vs-certa-peptides",
+    "@id": `${SITE_URL}/compare/evlv-vs-certa-peptides`,
   },
 };
 
@@ -131,12 +136,10 @@ export default function Page() {
       <style>{RESEARCH_ARTICLE_CSS}</style>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c") }}
       />
       <article
         className="evlv-rc"
-        itemScope
-        itemType="https://schema.org/Article"
         dangerouslySetInnerHTML={{ __html: INNER_HTML }}
       />
     </>

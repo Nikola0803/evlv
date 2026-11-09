@@ -2,6 +2,9 @@ import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { getJournalArticles } from "@/lib/journal-data";
+import { getMarket } from "@/lib/market";
+
+const SITE_URL = getMarket().siteUrl;
 
 export const metadata: Metadata = {
   title: "Research Peptide Journal & Laboratory Guides",
@@ -14,17 +17,17 @@ export default function JournalPage() {
   const collectionJsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    "@id": "https://www.evlvpeptides.com/journal#collection",
-    url: "https://www.evlvpeptides.com/journal",
+    "@id": `${SITE_URL}/journal#collection`,
+    url: `${SITE_URL}/journal`,
     name: "EVLV Research Peptide Journal",
     description: "Evidence-focused guides to research peptide documentation, testing, sourcing, and B2B supply.",
-    isPartOf: { "@id": "https://www.evlvpeptides.com/#website" },
+    isPartOf: { "@id": `${SITE_URL}/#website` },
     mainEntity: {
       "@type": "ItemList",
       itemListElement: articles.map((article, index) => ({
         "@type": "ListItem",
         position: index + 1,
-        url: `https://www.evlvpeptides.com/journal/${article.slug}`,
+        url: `${SITE_URL}/journal/${article.slug}`,
         name: article.title,
       })),
     },
