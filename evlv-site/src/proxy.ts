@@ -7,12 +7,18 @@ const BLOCKED_IPS = new Set([
   "3.229.72.123",
 ]);
 
+const BLOCKED_COUNTRIES = new Set(["RU", "UA"]);
+
 export function proxy(request: NextRequest) {
+  const country = request.headers.get("x-vercel-ip-country") ?? "";
+  if (BLOCKED_COUNTRIES.has(country)) {
+    return new NextResponse("Access restricted.", { status: 403 });
+  }
+
   const ip =
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
     request.headers.get("x-real-ip") ??
     "";
-
   if (ip && BLOCKED_IPS.has(ip)) {
     return NextResponse.redirect(new URL("https://warriorpeptides.com/"));
   }
