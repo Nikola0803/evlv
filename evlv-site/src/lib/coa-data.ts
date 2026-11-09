@@ -20,12 +20,12 @@ export interface CoaEntry {
  * Multiple entries for one slug represent distinct lots.
  */
 export const LOCAL_COAS: CoaEntry[] = [
-  // === RETATRUTIDE ===
-  { slug: "evlv-3-10mg", url: "/coas/warrior-reta-10mg.pdf", label: "1190.OPT.260901", productName: "GLP3-R 10MG", compound: "Retatrutide", purity: "99.8%", tested: "Sep 2026", lab: "OPTIQ" },
-  { slug: "evlv-3-10mg", url: "/coas/evlv-dps-3733528.pdf", label: "DPS-3733528", productName: "GLP3-R 10MG", compound: "Retatrutide", purity: "99.41%", tested: "Sep 15, 2026", lab: "Horizon Analytical" },
-  { slug: "evlv-3-15mg", url: "/coas/evlv-dps-9173749.pdf", label: "DPS-9173749", productName: "GLP3-R 15MG", compound: "Retatrutide", purity: "99.35%", tested: "Sep 15, 2026", lab: "Horizon Analytical" },
-  { slug: "evlv-3-30mg", url: "/coas/warrior-reta-30mg.pdf", label: "1189.OPT.260901", productName: "GLP3-R 30MG", compound: "Retatrutide", purity: "99.3%", tested: "Sep 2026", lab: "OPTIQ" },
-  { slug: "evlv-3-30mg", url: "/coas/evlv-dps-9041738.pdf", label: "DPS-9041738", productName: "GLP3-R 30MG", compound: "Retatrutide", purity: "99.16%", tested: "Sep 15, 2026", lab: "Horizon Analytical" },
+  // === GLP3-R ===
+  { slug: "evlv-3-10mg", url: "/coas/warrior-reta-10mg.pdf", label: "1190.OPT.260901", productName: "GLP3-R 10MG", compound: "GLP3-R", purity: "99.8%", tested: "Sep 2026", lab: "OPTIQ" },
+  { slug: "evlv-3-10mg", url: "/coas/evlv-dps-3733528.pdf", label: "DPS-3733528", productName: "GLP3-R 10MG", compound: "GLP3-R", purity: "99.41%", tested: "Sep 15, 2026", lab: "Horizon Analytical" },
+  { slug: "evlv-3-15mg", url: "/coas/evlv-dps-9173749.pdf", label: "DPS-9173749", productName: "GLP3-R 15MG", compound: "GLP3-R", purity: "99.35%", tested: "Sep 15, 2026", lab: "Horizon Analytical" },
+  { slug: "evlv-3-30mg", url: "/coas/warrior-reta-30mg.pdf", label: "1189.OPT.260901", productName: "GLP3-R 30MG", compound: "GLP3-R", purity: "99.3%", tested: "Sep 2026", lab: "OPTIQ" },
+  { slug: "evlv-3-30mg", url: "/coas/evlv-dps-9041738.pdf", label: "DPS-9041738", productName: "GLP3-R 30MG", compound: "GLP3-R", purity: "99.16%", tested: "Sep 15, 2026", lab: "Horizon Analytical" },
 
   // === TIRZEPATIDE ===
   { slug: "evlv-2-10mg", url: "/coas/warrior-tirz-10mg.pdf", label: "0330.OPT.260729", productName: "GLP2-T 10MG", compound: "Tirzepatide", purity: "99.99%", tested: "Jul 31, 2026", lab: "OPTIQ" },

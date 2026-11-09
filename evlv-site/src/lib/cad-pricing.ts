@@ -7,7 +7,7 @@ import type { Product } from "./types";
  * fall back to the exchange-rate conversion in currency-context.tsx.
  */
 export const CAD_PRICE_OVERRIDES: Record<string, number> = {
-  // GLP compounds (Semaglutide / Tirzepatide / Retatrutide)
+  // GLP compounds (Semaglutide / Tirzepatide / GLP3-R)
   "evlv-1-5mg": 79.99,
   "evlv-1-10mg": 119.99,
   "evlv-1-30mg": 149.99,
