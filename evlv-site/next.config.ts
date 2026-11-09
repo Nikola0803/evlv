@@ -76,6 +76,11 @@ const nextConfig: NextConfig = {
       { source: "/shop/tirzepatide-10mg", destination: "/shop/evlv-2-10mg", permanent: true },
       { source: "/shop/tirzepatide-15mg", destination: "/shop/evlv-2-15mg", permanent: true },
       { source: "/shop/tirzepatide-30mg", destination: "/shop/evlv-2-30mg", permanent: true },
+      // Legacy/renamed top-level routes — moved here from page-level redirect()
+      // calls so they are processed as proper 301s before the page renders.
+      { source: "/fat-loss-peptide-research", destination: "/metabolic-research-peptides", permanent: true },
+      { source: "/bundles", destination: "/shop", permanent: true },
+      { source: "/research-guide", destination: "/ruo", permanent: true },
     ];
   },
 };
