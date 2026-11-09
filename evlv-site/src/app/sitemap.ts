@@ -3,8 +3,10 @@ import { getCatalogProducts } from "@/lib/catalog";
 import { getJournalArticles } from "@/lib/journal-data";
 import { LOCAL_COAS } from "@/lib/coa-data";
 import { getCoaLotPath } from "@/lib/coa-lots";
+import { getMarket } from "@/lib/market";
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_MARKET === "AU" ? "https://www.evlvpeptides.com.au" : "https://www.evlvpeptides.com";
+const market = getMarket();
+const BASE_URL = market.siteUrl;
 const CONTENT_RELEASE = new Date("2026-10-28T00:00:00.000Z");
 
 const STATIC_ROUTES = [
@@ -64,11 +66,11 @@ const STATIC_ROUTES = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const isAu = process.env.NEXT_PUBLIC_SITE_MARKET === "AU";
+  const isUS = market.id === "US";
   const products = await getCatalogProducts();
 
-  const blockedAuRoutes = ["/research-peptides-usa", "/heroes-discount", "/wholesale"];
-  const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.filter((r) => !isAu || !blockedAuRoutes.includes(r.path)).map((r) => ({
+  const blockedNonUsRoutes = ["/research-peptides-usa", "/heroes-discount", "/wholesale"];
+  const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.filter((r) => isUS || !blockedNonUsRoutes.includes(r.path)).map((r) => ({
     url: `${BASE_URL}${r.path}`,
     lastModified: CONTENT_RELEASE,
     changeFrequency: r.changeFrequency,

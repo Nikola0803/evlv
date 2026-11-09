@@ -9,7 +9,7 @@ import { getProductBySlug } from "@/lib/products";
 import { getMarket } from "@/lib/market";
 
 const SITE_URL = getMarket().siteUrl;
-const HIDE_SOURCE_REPORTS = process.env.NEXT_PUBLIC_SITE_MARKET !== "AU";
+const HIDE_SOURCE_REPORTS = (process.env.NEXT_PUBLIC_SITE_MARKET ?? "US") === "US";
 
 function jsonLd(value: object) {
   return JSON.stringify(value).replace(/</g, "\\u003c");

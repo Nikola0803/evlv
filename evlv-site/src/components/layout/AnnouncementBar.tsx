@@ -4,15 +4,24 @@ import { getMarket } from "@/lib/market";
 const SALE_ENDS = new Date("2026-10-27T04:59:59Z");
 
 export function AnnouncementBar() {
-  const isAu = getMarket().id === "AU";
+  const market = getMarket();
+  const isUS = market.id === "US";
   const saleActive = Date.now() < SALE_ENDS.getTime();
+
+  const shippingText = market.id === "AU"
+    ? "Tracked Australian delivery | Customer support"
+    : market.id === "GB"
+    ? "Tracked UK delivery | Customer support"
+    : market.id === "EU"
+    ? "European delivery | Customer support"
+    : "Free priority shipping over $300 | Same-day support";
 
   if (saleActive) {
     return (
       <div className="cp-announcement">
         <span><b>25% off everything</b> · Code <b>EVLV25</b> · Ends Oct 26</span>
-        <span>{isAu ? "Tracked Australian delivery | Customer support" : "Free BW 10mL with every order | Same-day support"}</span>
-        {!isAu && <span><Link href="/heroes-discount" className="cp-announcement-heroes">Military &amp; Veterans — 25% for life →</Link></span>}
+        <span>{shippingText}</span>
+        {isUS && <span><Link href="/heroes-discount" className="cp-announcement-heroes">Military &amp; Veterans — 25% for life →</Link></span>}
       </div>
     );
   }
@@ -20,8 +29,8 @@ export function AnnouncementBar() {
   return (
     <div className="cp-announcement">
       <span><b>RESEARCH USE ONLY</b> · Not for human or veterinary use</span>
-      <span>{isAu ? "Tracked Australian delivery | Customer support" : "Free priority shipping over $300 | Same-day support"}</span>
-      {!isAu && <span><Link href="/heroes-discount" className="cp-announcement-heroes">Military &amp; Veterans — 25% for life →</Link></span>}
+      <span>{shippingText}</span>
+      {isUS && <span><Link href="/heroes-discount" className="cp-announcement-heroes">Military &amp; Veterans — 25% for life →</Link></span>}
     </div>
   );
 }

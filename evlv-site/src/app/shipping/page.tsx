@@ -54,7 +54,13 @@ export default function ShippingPage() {
 
             <PolicySection num="4" title="Shipping Availability">
               <p>
-                {market.id === "AU" ? "Shipping is available to eligible addresses within Australia. Available services and charges are displayed at checkout." : "Shipping is available within the United States and Canada. EVLV does not currently offer shipping outside these regions."}
+                {market.id === "AU"
+                  ? "Shipping is available to eligible addresses within Australia. Available services and charges are displayed at checkout."
+                  : market.id === "GB"
+                  ? "Shipping is available to eligible addresses within the United Kingdom. Available services and charges are displayed at checkout."
+                  : market.id === "EU"
+                  ? "Shipping is available to eligible addresses within the European Union. Available services and charges are displayed at checkout."
+                  : "Shipping is available within the United States and Canada. EVLV does not currently offer shipping outside these regions."}
               </p>
             </PolicySection>
 

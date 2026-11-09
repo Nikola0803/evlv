@@ -5,6 +5,7 @@ export interface MarketConfig {
   hostname: string;
   siteUrl: string;
   locale: "en-US" | "en-AU" | "en-CA" | "en-GB";
+  hreflangLocale: string;
   currency: "USD" | "AUD" | "CAD" | "GBP" | "EUR";
   country: "US" | "AU" | "CA" | "GB";
   countryName: string;
@@ -20,6 +21,7 @@ const MARKETS: Record<MarketId, MarketConfig> = {
     hostname: "www.evlvpeptides.com",
     siteUrl: "https://www.evlvpeptides.com",
     locale: "en-US",
+    hreflangLocale: "en-US",
     currency: "USD",
     country: "US",
     countryName: "United States",
@@ -33,6 +35,7 @@ const MARKETS: Record<MarketId, MarketConfig> = {
     hostname: "www.evlvpeptides.com.au",
     siteUrl: "https://www.evlvpeptides.com.au",
     locale: "en-AU",
+    hreflangLocale: "en-AU",
     currency: "AUD",
     country: "AU",
     countryName: "Australia",
@@ -46,6 +49,7 @@ const MARKETS: Record<MarketId, MarketConfig> = {
     hostname: process.env.CA_HOSTNAME || "www.evlvpeptides.ca",
     siteUrl: process.env.CA_SITE_URL || "https://www.evlvpeptides.ca",
     locale: "en-CA",
+    hreflangLocale: "en-CA",
     currency: "CAD",
     country: "CA",
     countryName: "Canada",
@@ -59,6 +63,7 @@ const MARKETS: Record<MarketId, MarketConfig> = {
     hostname: process.env.GB_HOSTNAME || "www.evlvpeptides.co.uk",
     siteUrl: process.env.GB_SITE_URL || "https://www.evlvpeptides.co.uk",
     locale: "en-GB",
+    hreflangLocale: "en-GB",
     currency: "GBP",
     country: "GB",
     countryName: "United Kingdom",
@@ -72,6 +77,7 @@ const MARKETS: Record<MarketId, MarketConfig> = {
     hostname: process.env.EU_HOSTNAME || "www.evlvpeptides.eu",
     siteUrl: process.env.EU_SITE_URL || "https://www.evlvpeptides.eu",
     locale: "en-GB",
+    hreflangLocale: "en",
     currency: "EUR",
     country: "GB",
     countryName: "Europe",
@@ -91,6 +97,10 @@ export function getMarketId(): MarketId {
 
 export function getMarket(): MarketConfig {
   return MARKETS[getMarketId()];
+}
+
+export function getAllMarkets(): MarketConfig[] {
+  return Object.values(MARKETS);
 }
 
 export function isAustralianMarket() {

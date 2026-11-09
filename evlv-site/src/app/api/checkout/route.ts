@@ -13,16 +13,19 @@ export const maxDuration = 30;
 export async function POST(req: Request) {
   const market = getMarket();
   const requestHost = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "").split(":")[0].toLowerCase();
-  const isAuRequest = market.id === "AU" || requestHost.endsWith("evlvpeptides.com.au");
+  const isNiftipayMarket = market.paymentProvider === "niftipay"
+    || requestHost.endsWith("evlvpeptides.com.au")
+    || requestHost.endsWith("evlvpeptides.co.uk")
+    || requestHost.endsWith("evlvpeptides.eu");
   if (!crmConfigured()) {
     return NextResponse.json({ error: "Checkout isn't connected to the CRM yet." }, { status: 503 });
   }
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const paymentMethod = typeof body.paymentMethod === "string" ? body.paymentMethod : "";
-  if (isAuRequest && paymentMethod !== "niftipay") {
-    return NextResponse.json({ error: "Australian checkout only supports secure card payment through Niftipay." }, { status: 400 });
+  if (isNiftipayMarket && paymentMethod !== "niftipay") {
+    return NextResponse.json({ error: "This market only supports secure card payment through Niftipay." }, { status: 400 });
   }
-  if (!isAuRequest && paymentMethod !== "niftipay" && paymentMethod !== "zelle") {
+  if (!isNiftipayMarket && paymentMethod !== "niftipay" && paymentMethod !== "zelle") {
     return NextResponse.json({ error: "Choose secure card payment or Zelle." }, { status: 400 });
   }
   if (paymentMethod === "niftipay" && !niftipayConfigured()) {
@@ -86,7 +89,7 @@ export async function POST(req: Request) {
       : Number.isFinite(decimalTotal) ? Math.round(decimalTotal * 100) : 0;
   const billing = body.billing && typeof body.billing === "object" ? body.billing as Record<string, unknown> : {};
   if (!reference || totalCents <= 0) {
-    return NextResponse.json({ error: "The AU order was created without a valid reference or authoritative total. Payment was not started." }, { status: 502 });
+    return NextResponse.json({ error: "The order was created without a valid reference or authoritative total. Payment was not started." }, { status: 502 });
   }
   try {
     const payment = await createNiftipayFiatOrder({
@@ -103,7 +106,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ...order, paymentProvider: "niftipay", ...payment });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Niftipay could not start payment.";
-    console.error("[au-checkout] Niftipay payment creation failed", { reference, message });
+    console.error("[checkout] Niftipay payment creation failed", { reference, message });
     return NextResponse.json({ error: message, orderReference: reference }, { status: 502 });
   }
 }

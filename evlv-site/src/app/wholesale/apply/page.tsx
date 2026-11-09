@@ -2,7 +2,8 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { WholesaleForm } from "../WholesaleForm";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_MARKET === "AU" ? "https://www.evlvpeptides.com.au" : "https://www.evlvpeptides.com";
+import { getMarket } from "@/lib/market";
+const SITE_URL = getMarket().siteUrl;
 
 export const metadata: Metadata = {
   title: "Wholesale Partner Application | EVLV",

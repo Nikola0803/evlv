@@ -15,6 +15,7 @@ import { trackEvent } from "@/lib/pixel";
 import { identifyOmnisendContact, trackOmnisendStartedCheckout } from "@/lib/omnisend";
 import { getProductImage } from "@/lib/product-images";
 import { formatAttributionNote, getStoredAttribution } from "@/lib/campaign-attribution";
+import { getMarket } from "@/lib/market";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -27,7 +28,8 @@ const US_STATES = [
 
 const CA_PROVINCES = ["AB","BC","MB","NB","NL","NS","NT","NU","ON","PE","QC","SK","YT"];
 const AU_STATES = ["ACT","NSW","NT","QLD","SA","TAS","VIC","WA"];
-const IS_AU_BUILD = process.env.NEXT_PUBLIC_SITE_MARKET?.toUpperCase() === "AU";
+const CHECKOUT_MARKET = getMarket();
+const IS_NIFTIPAY_MARKET = CHECKOUT_MARKET.paymentProvider === "niftipay";
 type CheckoutGatewayId = PaymentGatewayId | "niftipay";
 
 const MEMO_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -50,16 +52,16 @@ export default function CheckoutPage() {
   const [phone, setPhone] = useState("");
   const [address1, setAddress1] = useState("");
   const [city, setCity] = useState("");
-  const [isAu, setIsAu] = useState(IS_AU_BUILD);
+  const [isAu, setIsAu] = useState(IS_NIFTIPAY_MARKET);
   const singleStepCheckout = isAu;
-  const [country, setCountry] = useState<"US" | "CA" | "AU">(IS_AU_BUILD ? "AU" : "US");
+  const [country, setCountry] = useState<"US" | "CA" | "AU">(CHECKOUT_MARKET.id === "AU" ? "AU" : "US");
   const [stateCode, setStateCode] = useState("");
   const [zip, setZip] = useState("");
   const [smsConsent, setSmsConsent] = useState(false);
   const [ruoAttestation, setRuoAttestation] = useState(false);
   const [couponCode, setCouponCode] = useState(() => getStoredCouponCode());
 
-  const [selectedGateway, setSelectedGateway] = useState<CheckoutGatewayId | null>(IS_AU_BUILD ? "niftipay" : "cashapp");
+  const [selectedGateway, setSelectedGateway] = useState<CheckoutGatewayId | null>(IS_NIFTIPAY_MARKET ? "niftipay" : "cashapp");
   const [memo] = useState(() => generateMemo());
   const [placing, setPlacing] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
@@ -87,10 +89,12 @@ export default function CheckoutPage() {
   );
 
   useEffect(() => {
-    if (!window.location.hostname.toLowerCase().endsWith("evlvpeptides.com.au")) return;
+    const host = window.location.hostname.toLowerCase();
+    const isNiftipayHost = host.endsWith("evlvpeptides.com.au") || host.endsWith("evlvpeptides.co.uk") || host.endsWith("evlvpeptides.eu");
+    if (!isNiftipayHost) return;
     const timer = window.setTimeout(() => {
       setIsAu(true);
-      setCountry("AU");
+      setCountry(host.endsWith("evlvpeptides.com.au") ? "AU" : "US");
       setStateCode("");
       setSelectedGateway("niftipay");
     }, 0);
