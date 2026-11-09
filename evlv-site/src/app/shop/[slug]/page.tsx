@@ -10,6 +10,8 @@ import { getProductImage, getGeneratedProductImage } from "@/lib/product-images"
 import { ProductCard } from "@/components/product/ProductCard";
 import { CompoundProductAuthority } from "@/components/seo/CompoundProductAuthority";
 import { getCompoundHubForProduct } from "@/lib/compound-hubs";
+import { ProductResearchContext } from "@/components/seo/ProductResearchContext";
+import { getProductSeoContent } from "@/lib/product-seo-content";
 
 import { getMarket } from "@/lib/market";
 
@@ -29,12 +31,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const product = await resolveProduct(slug);
   if (!product) return {};
   const productType = product.category === "peptides" ? "Research Peptide" : "Research Product";
+  const seoContent = getProductSeoContent(product.slug);
   const title = product.slug === "klow-80mg"
     ? "KLOW Peptide 80mg Research Blend | Composition & COA"
-    : product.seoTitle ?? `${product.name} ${productType} | COA & Purity`;
+    : seoContent?.title ?? product.seoTitle ?? `${product.name} ${productType} | COA & Purity`;
   const description = product.slug === "klow-80mg"
     ? "KLOW peptide 80mg research blend containing GHK-Cu, KPV, TB-500, and BPC-157. Review composition, exact-product COA documentation, and laboratory specifications. Research use only."
-    : `${product.name}: ${product.shortDescription} ${product.purity ? `Reported purity: ${product.purity}.` : ""} Review current batch documentation. Research use only; not for human or veterinary use.`.trim();
+    : seoContent?.description ?? `${product.name}: ${product.shortDescription} ${product.purity ? `Reported purity: ${product.purity}.` : ""} Review current batch documentation. Research use only; not for human or veterinary use.`.trim();
   return {
     title,
     description,
@@ -63,6 +66,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const coa = coaMap[product.slug];
   const image = getProductImage(product);
   const compoundHub = getCompoundHubForProduct(product);
+  const seoContent = getProductSeoContent(product.slug);
+  const catalogSlugs = new Set(catalog.map((item) => item.slug));
+  const seoRelated = seoContent?.related.filter((item) => catalogSlugs.has(item.slug)) ?? [];
   const absoluteImage = image.startsWith("http://") || image.startsWith("https://") ? image : `${SITE_URL}${image}`;
   const productForm = product.slug === "kpv-oral-500mcg"
     ? "Tablets"
@@ -148,10 +154,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       { "@type": "ListItem", position: 3, name: product.name, item: `${SITE_URL}/shop/${product.slug}` },
     ],
   };
-  const productFaqJsonLd = compoundHub ? {
+  // One FAQPage per page: the mechanism FAQ and the hub FAQ are merged so a
+  // product with both does not emit two competing FAQPage entities.
+  const productFaqItems = [...(seoContent?.faq ?? []), ...(compoundHub?.faq.slice(0, 3) ?? [])];
+  const productFaqJsonLd = productFaqItems.length ? {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: compoundHub.faq.slice(0, 3).map((item) => ({
+    mainEntity: productFaqItems.map((item) => ({
       "@type": "Question",
       name: item.question,
       acceptedAnswer: { "@type": "Answer", text: item.answer },
@@ -198,6 +207,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </dl>
         </div>
       </section>
+      {seoContent && <ProductResearchContext content={seoContent} related={seoRelated} />}
       {compoundHub && <CompoundProductAuthority product={product} hub={compoundHub} />}
       {product.slug === "klow-80mg" && (
         <section className="cp-klow-research" aria-labelledby="klow-research-heading">
