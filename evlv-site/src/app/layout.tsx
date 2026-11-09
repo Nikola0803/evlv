@@ -22,10 +22,11 @@ import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { ChunkErrorReload } from "@/components/layout/ChunkErrorReload";
 import { DeferredWidgets } from "@/components/layout/DeferredWidgets";
 import { HalloweenExperience } from "@/components/promotion/HalloweenExperience";
-import { getMarket } from "@/lib/market";
+import { getMarket, getAllMarkets } from "@/lib/market";
 
 const MARKET = getMarket();
 const SITE_URL = MARKET.siteUrl;
+const ALL_MARKETS = getAllMarkets();
 const CRM_PUBLIC_URL = process.env.NEXT_PUBLIC_CRM_URL || "https://crm.evlvpeptides.com";
 const CRM_TRACKING_KEY = process.env.NEXT_PUBLIC_CRM_TRACKING_KEY || "cmtzmexzs002qbeckbre23u9i";
 const CHECKOUT_ROUTES = ["/checkout", "/order-success", "/payment-return", "/payment-failed"];
@@ -74,7 +75,13 @@ export async function generateMetadata(): Promise<Metadata> {
       "third-party tested peptides",
       "research chemicals",
     ],
-    alternates: { canonical: "/", languages: { [MARKET.locale]: "/" } },
+    alternates: {
+      canonical: "/",
+      languages: {
+        ...Object.fromEntries(ALL_MARKETS.map((m) => [m.hreflangLocale, `${m.siteUrl}/`])),
+        "x-default": "https://www.evlvpeptides.com/",
+      },
+    },
     openGraph: {
       type: "website",
       url: SITE_URL,
