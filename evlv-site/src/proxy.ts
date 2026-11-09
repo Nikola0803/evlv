@@ -2,7 +2,14 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getMarket } from "@/lib/market";
 
+const BLOCKED_COUNTRIES = new Set(["RU", "UA"]);
+
 export function proxy(request: NextRequest) {
+  const country = request.headers.get("x-vercel-ip-country") ?? "";
+  if (BLOCKED_COUNTRIES.has(country)) {
+    return new NextResponse("Access restricted.", { status: 403 });
+  }
+
   const market = getMarket();
   const requestHost = request.nextUrl.hostname.toLowerCase();
   const isAustralianHost = requestHost.endsWith("evlvpeptides.com.au");
