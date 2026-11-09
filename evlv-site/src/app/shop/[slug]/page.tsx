@@ -11,7 +11,10 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { CompoundProductAuthority } from "@/components/seo/CompoundProductAuthority";
 import { getCompoundHubForProduct } from "@/lib/compound-hubs";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_MARKET === "AU" ? "https://www.evlvpeptides.com.au" : "https://www.evlvpeptides.com";
+import { getMarket } from "@/lib/market";
+
+const MARKET = getMarket();
+const SITE_URL = MARKET.siteUrl;
 
 export function generateStaticParams() {
   return getProducts().map((product) => ({ slug: product.slug }));
@@ -85,7 +88,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     offers: {
       "@type": "Offer",
       url: `${SITE_URL}/shop/${product.slug}`,
-      priceCurrency: "USD",
+      priceCurrency: MARKET.currency,
       price: product.price,
       itemCondition: "https://schema.org/NewCondition",
       availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
@@ -94,12 +97,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         "@type": "OfferShippingDetails",
         shippingDestination: {
           "@type": "DefinedRegion",
-          addressCountry: "US",
+          addressCountry: MARKET.country,
         },
         shippingRate: {
           "@type": "MonetaryAmount",
           value: 15,
-          currency: "USD",
+          currency: MARKET.currency,
         },
         deliveryTime: {
           "@type": "ShippingDeliveryTime",
@@ -119,7 +122,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       },
       hasMerchantReturnPolicy: {
         "@type": "MerchantReturnPolicy",
-        applicableCountry: "US",
+        applicableCountry: MARKET.country,
         returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
         merchantReturnLink: `${SITE_URL}/returns`,
       },

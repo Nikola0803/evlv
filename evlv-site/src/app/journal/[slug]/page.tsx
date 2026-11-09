@@ -8,7 +8,9 @@ export function generateStaticParams() {
   return getJournalArticles().map((a) => ({ slug: a.slug }));
 }
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_MARKET === "AU" ? "https://www.evlvpeptides.com.au" : "https://www.evlvpeptides.com";
+import { getMarket } from "@/lib/market";
+
+const SITE_URL = getMarket().siteUrl;
 
 // Keep SERP titles concise while preserving the complete editorial headline
 // on-page, in structured data, and in social cards.
@@ -92,12 +94,8 @@ export default async function JournalArticlePage({ params }: { params: Promise<{
     image: [`${SITE_URL}${article.image}`],
     datePublished: article.publishedDate,
     dateModified: article.publishedDate,
-    author: { "@type": "Organization", name: "EVLV" },
-    publisher: {
-      "@type": "Organization",
-      name: "EVLV",
-      logo: { "@type": "ImageObject", url: `${SITE_URL}/logo/evlv-logo-light.png` },
-    },
+    author: { "@id": `${SITE_URL}/#organization` },
+    publisher: { "@id": `${SITE_URL}/#organization` },
     mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE_URL}/journal/${article.slug}` },
   };
 
@@ -113,8 +111,8 @@ export default async function JournalArticlePage({ params }: { params: Promise<{
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c") }} />
       <div className="mx-auto max-w-[900px] px-4 pt-6 md:px-8">
         <nav className="flex flex-wrap items-center gap-2 text-xs text-charcoal/50">
           <Link href="/" className="transition hover:text-charcoal">

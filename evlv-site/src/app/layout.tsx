@@ -109,7 +109,7 @@ const ORGANIZATION_JSON_LD = {
     areaServed: MARKET.country,
     availableLanguage: "English",
   },
-  sameAs: [],
+  sameAs: ["https://www.instagram.com/evlvtoday/"],
 };
 
 const WEBSITE_JSON_LD = {

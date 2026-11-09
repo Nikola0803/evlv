@@ -6,7 +6,9 @@ import { getCoaEntries } from "@/lib/coa-data";
 import { getCoaLotId, getEndotoxinReport } from "@/lib/coa-lots";
 import { getProductBySlug } from "@/lib/products";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_MARKET === "AU" ? "https://www.evlvpeptides.com.au" : "https://www.evlvpeptides.com";
+import { getMarket } from "@/lib/market";
+
+const SITE_URL = getMarket().siteUrl;
 const HIDE_SOURCE_REPORTS = process.env.NEXT_PUBLIC_SITE_MARKET !== "AU";
 
 function jsonLd(value: object) {
@@ -54,8 +56,9 @@ export default async function CoaLotPage({ params }: { params: Promise<{ lot: st
     name: `${productName} laboratory report ${coa.label ?? ""}`.trim(),
     description: `Published laboratory documentation for ${productName}.`,
     about: { "@type": "Thing", name: coa.compound ?? productName },
-    datePublished: coa.tested,
-    publisher: { "@type": "Organization", name: "EVLV", url: SITE_URL },
+    ...(coa.tested ? { datePublished: coa.tested } : {}),
+    author: { "@id": `${SITE_URL}/#organization` },
+    publisher: { "@id": `${SITE_URL}/#organization` },
     ...(!HIDE_SOURCE_REPORTS ? { isBasedOn: coa.url } : {}),
   };
   const breadcrumb = {
