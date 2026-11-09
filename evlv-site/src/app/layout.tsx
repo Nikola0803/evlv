@@ -53,7 +53,7 @@ export async function generateMetadata(): Promise<Metadata> {
     ? "Research Peptides Australia | Verified COAs | EVLV"
     : "Research Peptides for Sale in the USA | Verified COAs | EVLV";
   const description = `${MARKET.fulfillmentLabel} research peptides for laboratory and in-vitro analytical research, with exact product and batch COAs clearly labeled when available. Research use only.`;
-  const socialImage = "/images/hero-vial.png";
+  const socialImage = "/images/certified/evlv-hero-multi-vials.webp";
   const socialTitle = blackFridayLive ? "EVLV Black Friday BOGO | Buy 1, Get 1 Free" : title;
   const socialDescription = blackFridayLive
     ? "Buy any two eligible research products and the cheaper one is free, with no pair limit. Automatic discount and free priority shipping at $300. Research use only."
