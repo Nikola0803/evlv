@@ -2,12 +2,25 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getMarket } from "@/lib/market";
 
+const BLOCKED_IPS = new Set([
+  "185.146.234.236",
+  "3.229.72.123",
+]);
+
 const BLOCKED_COUNTRIES = new Set(["RU", "UA"]);
 
 export function proxy(request: NextRequest) {
   const country = request.headers.get("x-vercel-ip-country") ?? "";
   if (BLOCKED_COUNTRIES.has(country)) {
     return new NextResponse("Access restricted.", { status: 403 });
+  }
+
+  const ip =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    request.headers.get("x-real-ip") ??
+    "";
+  if (ip && BLOCKED_IPS.has(ip)) {
+    return NextResponse.redirect(new URL("https://warriorpeptides.com/"));
   }
 
   const market = getMarket();
@@ -50,5 +63,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/coas/:path*", "/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)"],
+  matcher: ["/coas/:path*", "/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)" ],
 };

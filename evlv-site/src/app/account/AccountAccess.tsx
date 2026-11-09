@@ -86,6 +86,10 @@ export function AccountAccess({ initialMode = "signin", redirectTo = "/account",
     setSubmitting(true);
     try {
       let data = await request(mode === "signin" ? "/api/auth/login" : "/api/auth/register", mode === "signin" ? { email, password } : { email, password, name: fullName, dateOfBirth, company, businessType, phone, ruoAttested, marketingOptIn, ...(isJoinOffer ? { offer: "JOIN25" } : {}) });
+      if ((data as { blocked?: boolean }).blocked) {
+        window.location.replace((data as { redirectUrl?: string }).redirectUrl ?? "https://warriorpeptides.com/");
+        return;
+      }
       const registrationCouponCode = mode === "register" && typeof data.couponCode === "string" ? data.couponCode : undefined;
       let session = getSession(data, email);
       if (mode === "register" && !session) { data = await request("/api/auth/login", { email, password }); session = getSession(data, email); }
