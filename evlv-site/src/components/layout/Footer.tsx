@@ -23,9 +23,10 @@ const COMPANY = [
 
 export function Footer() {
   const market = getMarket();
-  const isAu = market.id === "AU";
-  const shopLinks = isAu ? SHOP.filter(([label]) => label !== "Research Peptides USA" && label !== "Wholesale") : SHOP;
-  const supportLinks = isAu ? SUPPORT.filter(([label]) => label !== "Service Discount") : SUPPORT;
+  const isUS = market.id === "US";
+  const isNiftipay = market.paymentProvider === "niftipay";
+  const shopLinks = !isUS ? SHOP.filter(([label]) => label !== "Research Peptides USA" && label !== "Wholesale") : SHOP;
+  const supportLinks = !isUS ? SUPPORT.filter(([label]) => label !== "Service Discount") : SUPPORT;
   return (
     <footer className="cp-footer">
       <div className="cp-footer-inner">
@@ -45,10 +46,10 @@ export function Footer() {
         <div className="cp-footer-meta">
           <div className="cp-footer-payments">
             <small>Secure card processing</small>
-            {isAu ? <span><i className="ri-bank-card-line" />Credit &amp; debit cards</span> : <Link href="/contact"><i className="ri-bank-card-line" />Card processing · contact us</Link>}
-            {isAu && <span><i className="ri-shield-check-line" />Hosted by Niftipay</span>}
-            {!isAu && <span><i className="ri-money-dollar-circle-line" />Cash App · save 5%</span>}
-            {!isAu && <span><i className="ri-smartphone-line" />Venmo · save 5%</span>}
+            {isNiftipay ? <span><i className="ri-bank-card-line" />Credit &amp; debit cards</span> : <Link href="/contact"><i className="ri-bank-card-line" />Card processing · contact us</Link>}
+            {isNiftipay && <span><i className="ri-shield-check-line" />Hosted by Niftipay</span>}
+            {!isNiftipay && <span><i className="ri-money-dollar-circle-line" />Cash App · save 5%</span>}
+            {!isNiftipay && <span><i className="ri-smartphone-line" />Venmo · save 5%</span>}
             <span><i className="ri-lock-line" />Secure checkout</span>
           </div>
           <div className="cp-footer-contact-meta">
@@ -61,8 +62,8 @@ export function Footer() {
           <summary>Research-use disclaimer <span>+</span></summary>
           <div>
             <p>All products sold on this website are intended for research and identification purposes only. They are not intended for human dosing, injection, ingestion, or veterinary use.</p>
-            <p>{isAu ? "Products are supplied only for lawful laboratory and analytical research. They are not medicines, therapeutic goods, or intended for human or veterinary use." : "The statements on this website have not been evaluated by the U.S. Food and Drug Administration. Neither the statements nor the products are intended to diagnose, treat, cure, or prevent disease."}</p>
-            {!isAu && <p>EVLV is a chemical supplier, not a compounding pharmacy or outsourcing facility as defined under sections 503A or 503B of the Federal Food, Drug, and Cosmetic Act.</p>}
+            <p>{isUS ? "The statements on this website have not been evaluated by the U.S. Food and Drug Administration. Neither the statements nor the products are intended to diagnose, treat, cure, or prevent disease." : "Products are supplied only for lawful laboratory and analytical research. They are not medicines, therapeutic goods, or intended for human or veterinary use."}</p>
+            {isUS && <p>EVLV is a chemical supplier, not a compounding pharmacy or outsourcing facility as defined under sections 503A or 503B of the Federal Food, Drug, and Cosmetic Act.</p>}
           </div>
           <div className="cp-footer-badges">
             <p className="cp-footer-badges-label">Our success is being tracked by the best</p>

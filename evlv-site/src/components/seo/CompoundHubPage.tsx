@@ -5,7 +5,8 @@ import { getCoaMap } from "@/lib/coa-data";
 import { getShopListProducts } from "@/lib/products";
 import { COMPOUND_HUB_LIST, type CompoundHubDefinition } from "@/lib/compound-hubs";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_MARKET === "AU" ? "https://www.evlvpeptides.com.au" : "https://www.evlvpeptides.com";
+import { getMarket } from "@/lib/market";
+const SITE_URL = getMarket().siteUrl;
 
 function jsonLd(value: object) {
   return JSON.stringify(value).replace(/</g, "\\u003c");

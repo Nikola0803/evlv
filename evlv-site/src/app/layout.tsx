@@ -49,9 +49,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const pathname = requestHeaders.get("x-pathname") ?? "";
   const isAccessRoute = ACCESS_ROUTES.some((route) => pathname.startsWith(route));
   const blackFridayLive = Date.now() < new Date("2026-12-01T07:59:59.000Z").getTime();
-  const title = MARKET.id === "AU"
-    ? "Research Peptides Australia | Verified COAs | EVLV"
-    : "Research Peptides for Sale in the USA | Verified COAs | EVLV";
+  const MARKET_TITLES: Record<string, string> = {
+    AU: "Research Peptides Australia | Verified COAs | EVLV",
+    GB: "Research Peptides UK | Verified COAs | EVLV",
+    EU: "Research Peptides Europe | Verified COAs | EVLV",
+  };
+  const title = MARKET_TITLES[MARKET.id] ?? "Research Peptides for Sale in the USA | Verified COAs | EVLV";
   const description = `${MARKET.fulfillmentLabel} research peptides for laboratory and in-vitro analytical research, with exact product and batch COAs clearly labeled when available. Research use only.`;
   const socialImage = "/images/certified/evlv-hero-multi-vials.webp";
   const socialTitle = blackFridayLive ? "EVLV Black Friday BOGO | Buy 1, Get 1 Free" : title;
@@ -133,7 +136,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const isCheckoutRoute = CHECKOUT_ROUTES.some((r) => pathname.startsWith(r));
   const isAccessRoute = ACCESS_ROUTES.some((r) => pathname.startsWith(r));
   const isGateBypass = ["/login", "/register", "/account", "/join25"].some((route) => pathname === route || pathname.startsWith(`${route}/`));
-  const accessCookie = MARKET.id !== "AU" && (await cookies()).get("evlv_research_access")?.value === "1";
+  const accessCookie = MARKET.id === "US" && (await cookies()).get("evlv_research_access")?.value === "1";
 
   const products = isCheckoutRoute ? [] : await getCatalogProducts();
   const storefront = (
@@ -186,7 +189,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               </>
             ) : isAccessRoute ? (
               <main className="flex-1 bg-[#f7fbf9]">{children}</main>
-            ) : MARKET.id === "AU" ? (
+            ) : MARKET.id !== "US" ? (
               storefront
             ) : (
               <AgeGate initialAccepted={isGateBypass || accessCookie}>
