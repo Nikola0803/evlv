@@ -1,25 +1,13 @@
 import { Metadata } from "next";
 import { PensPageClient } from "./PensPageClient";
 
+// Restricted, manually verified accounts only. Kept out of search indexes and
+// the sitemap; the public layer carries no product or format description.
 export const metadata: Metadata = {
-  title: "EVLV Pens — Pre-Filled Autoinjector Peptide Pens",
+  title: "Member Catalogue | Verified Accounts Only",
   description:
-    "EVLV pre-filled autoinjector pens for peptide research. Precision dosing, no reconstitution. BPC-157, TB-500, Sermorelin, Ipamorelin, PT-141, NAD+, GHK-Cu and more. Research use only.",
-  keywords: [
-    "peptide autoinjector pen",
-    "pre-filled peptide pen",
-    "BPC-157 pen",
-    "TB-500 pen",
-    "Sermorelin pen",
-    "Ipamorelin pen",
-    "PT-141 pen",
-    "NAD pen",
-    "EVLV pens",
-  ],
-  openGraph: {
-    title: "EVLV Pens — Pre-Filled Autoinjector Peptide Pens",
-    description: "Precision peptide delivery. No reconstitution. For laboratory research use only.",
-  },
+    "A restricted catalogue section available to manually verified EVLV accounts. Sign in to check access. For laboratory research use only.",
+  robots: { index: false, follow: false },
 };
 
 export default function PensPage() {

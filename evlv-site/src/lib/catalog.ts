@@ -93,8 +93,12 @@ const restrictVariantsToStorefront = <T extends { variants?: Array<{ slug: strin
   variants: product.variants?.filter((variant) => INVENTORY_SHEET_SLUGS.has(variant.slug)),
 });
 
+// Withdrawn from every market. The CRM feed may still carry these rows, so
+// drop them here rather than relying on each market's own allowlist.
+const WITHDRAWN_SLUGS = new Set(["kpv-oral-500mcg"]);
+
 async function resolveCatalogProducts() {
-  const liveProducts = await getLiveProducts();
+  const liveProducts = (await getLiveProducts()).filter((product) => !WITHDRAWN_SLUGS.has(product.slug));
   if (isAustralianMarket()) {
     // The AU CRM brand is the catalog boundary. crmGet sends the AU project's
     // CRM_STORE_DOMAIN, and the CRM returns only active StoreMappings for that

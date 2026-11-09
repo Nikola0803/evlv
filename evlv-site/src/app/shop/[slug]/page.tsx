@@ -70,15 +70,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const catalogSlugs = new Set(catalog.map((item) => item.slug));
   const seoRelated = seoContent?.related.filter((item) => catalogSlugs.has(item.slug)) ?? [];
   const absoluteImage = image.startsWith("http://") || image.startsWith("https://") ? image : `${SITE_URL}${image}`;
-  const productForm = product.slug === "kpv-oral-500mcg"
-    ? "Tablets"
-    : product.format === "oral"
-      ? "Oral research format"
-      : product.format === "supplies"
-        ? "Laboratory supply"
-        : product.format === "nasal" || product.format === "device"
-          ? "Research device"
-          : "Lyophilized powder";
+  const productForm = product.format === "oral"
+    ? "Oral research format"
+    : product.format === "supplies"
+      ? "Laboratory supply"
+      : product.format === "nasal" || product.format === "device"
+        ? "Research device"
+        : "Lyophilized powder";
   const productJsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
