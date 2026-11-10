@@ -22,7 +22,7 @@ function PortalBenefit({ icon, title, copy }: { icon: string; title: string; cop
   return <article className="rounded-2xl border border-[#dbe7e1] bg-white/80 p-4 shadow-[0_12px_32px_rgba(11,47,44,.05)] backdrop-blur-sm"><span className="mb-3 grid h-9 w-9 place-items-center rounded-xl bg-[#e6f1ec] text-lg text-[#0b4b45]"><i className={icon} /></span><h3 className="text-sm font-bold text-[#103a35]">{title}</h3><p className="mt-1 text-xs leading-5 text-[#61746e]">{copy}</p></article>;
 }
 
-export function AccountAccess({ initialMode = "signin", redirectTo = "/account", partnerMode = false, offer, welcomePercent = 10, compact = false, onSuccess }: { initialMode?: Mode; redirectTo?: string; partnerMode?: boolean; offer?: "join25"; welcomePercent?: number; compact?: boolean; onSuccess?: () => void }) {
+export function AccountAccess({ initialMode = "signin", redirectTo = "/account", partnerMode = false, offer, welcomePercent = 10, compact = false, gateMode = false, onSuccess }: { initialMode?: Mode; redirectTo?: string; partnerMode?: boolean; offer?: "join25"; welcomePercent?: number; compact?: boolean; gateMode?: boolean; onSuccess?: () => void }) {
   const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -105,7 +105,7 @@ export function AccountAccess({ initialMode = "signin", redirectTo = "/account",
     finally { setSubmitting(false); }
   }
 
-  const formCard = <div className={`rounded-[24px] border border-[#d7e5df] bg-white p-5 shadow-[0_22px_70px_rgba(8,57,50,.10)] sm:p-8 ${isRegistration && compact ? "overflow-y-auto overscroll-contain" : ""}`} style={isRegistration && compact ? { maxHeight: "92dvh" } : undefined}>
+  const formCard = <div className={`rounded-[24px] border border-[#d7e5df] bg-white p-5 shadow-[0_22px_70px_rgba(8,57,50,.10)] sm:p-8 ${isRegistration && (compact || gateMode) ? "overflow-y-auto overscroll-contain" : ""}`} style={isRegistration && (compact || gateMode) ? { maxHeight: "92dvh" } : undefined}>
         <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#3d7569]">{portalLabel}</p><h1 className="mt-3 font-display text-[32px] font-semibold leading-[1.04] tracking-[-.035em] text-[#103a35] sm:text-[38px]">{mode === "signin" ? "Welcome back." : "Create your account."}</h1>
         <p className="mt-3 text-sm leading-6 text-[#667972]">{mode === "signin" ? "Sign in to manage orders, saved addresses, documentation access, and approved account benefits." : isJoinOffer ? "Register with your flyer access to unlock your single-use 25% account reward." : `Create one secure account and receive ${welcomePercent}% off your first eligible order.`}</p>
         <div className="mt-7 grid grid-cols-2 rounded-xl bg-[#edf5f1] p-1.5"><button type="button" onClick={() => switchMode("signin")} className={`rounded-lg px-4 py-3 text-xs font-bold transition ${mode === "signin" ? "bg-[#0b3d37] text-white shadow-sm" : "text-[#60746d] hover:text-[#103a35]"}`}>Sign in</button><button type="button" onClick={() => switchMode("register")} className={`rounded-lg px-4 py-3 text-xs font-bold transition ${mode === "register" ? "bg-[#0b3d37] text-white shadow-sm" : "text-[#60746d] hover:text-[#103a35]"}`}>Register</button></div>
