@@ -83,16 +83,6 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
     });
   }, [initialAccepted, pathname]);
 
-  useEffect(() => {
-    if (accepted) return;
-    const body = document.body;
-    const prevOverflow = body.style.overflow;
-    body.style.overflow = "hidden";
-    return () => {
-      body.style.overflow = prevOverflow;
-    };
-  }, [accepted, campaignMode]);
-
   function stripCampaignParam() {
     const url = new URL(window.location.href);
     if (!url.searchParams.has(CAMPAIGN_PARAM)) return;
