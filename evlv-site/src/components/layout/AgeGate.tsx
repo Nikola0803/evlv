@@ -123,6 +123,7 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
         <div className="cp-ruo-gate-auth-overlay" role="dialog" aria-modal="true">
           <AccountAccess
             initialMode="signin"
+            gateMode={true}
             onSuccess={() => completeAccess("email")}
           />
         </div>
