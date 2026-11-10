@@ -92,7 +92,7 @@ export function HalloweenExperience() {
               <p className="hw-popup-copy">Add any 2 eligible products and the cheaper one is <b>$0 at checkout.</b> Every extra pair unlocks another free item. No code needed.</p>
               <div className="hw-popup-timer-label">Sale ends in</div>
               {timer}
-              <Link href="/shop?utm_source=popup&utm_medium=site&utm_campaign=blackfriday_bogo_2026" className="hw-popup-cta" onClick={() => window.sessionStorage.setItem("evlv_halloween_seen", "1")}>
+              <Link href="/shop?utm_source=popup&utm_medium=site&utm_campaign=blackfriday_bogo_2026" className="hw-popup-cta" onClick={() => { setShowPopup(false); window.sessionStorage.setItem("evlv_halloween_seen", "1"); }}>
                 <span>Shop the Black Friday BOGO</span>
                 <span aria-hidden="true">→</span>
               </Link>
