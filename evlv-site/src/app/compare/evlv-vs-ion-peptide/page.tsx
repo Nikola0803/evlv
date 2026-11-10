@@ -112,7 +112,7 @@ const articleJsonLd = {
   description:
     "A side-by-side comparison of EVLV and Ion Peptide: third-party testing documentation, COA transparency, veteran discount programs, affiliate terms, and research content depth.",
   datePublished: "2026-03-01",
-  dateModified: "2026-03-01",
+  dateModified: "2026-11-09",
   author: { "@id": `${SITE_URL}/#organization` },
   publisher: { "@id": `${SITE_URL}/#organization` },
   mainEntityOfPage: {

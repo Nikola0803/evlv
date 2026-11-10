@@ -7,7 +7,7 @@ const SITE_URL = getMarket().siteUrl;
 export const metadata: Metadata = {
   title: "High-Purity Research Peptides | COAs & Purity",
   description:
-    "High purity research peptides and high quality research peptides from EVLV — third-party HPLC and mass spectrometry verified. Lot-specific COAs, identity confirmation, and U.S. dispatch for qualified laboratory use.",
+    "High-purity research peptides from EVLV — third-party HPLC and mass spectrometry verified. Lot-specific COAs, identity confirmation, and U.S. dispatch for laboratory use.",
   alternates: { canonical: "/high-purity-research-peptides" },
   openGraph: {
     type: "website",
