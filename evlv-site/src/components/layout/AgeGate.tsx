@@ -85,24 +85,11 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
 
   useEffect(() => {
     if (accepted) return;
-    // iOS Safari: position:fixed on body prevents background momentum scroll
-    // while keeping overflow-y:scroll on the fixed overlay functional.
-    const scrollY = window.scrollY;
     const body = document.body;
     const prevOverflow = body.style.overflow;
-    const prevPosition = body.style.position;
-    const prevTop = body.style.top;
-    const prevWidth = body.style.width;
     body.style.overflow = "hidden";
-    body.style.position = "fixed";
-    body.style.top = `-${scrollY}px`;
-    body.style.width = "100%";
     return () => {
       body.style.overflow = prevOverflow;
-      body.style.position = prevPosition;
-      body.style.top = prevTop;
-      body.style.width = prevWidth;
-      window.scrollTo(0, scrollY);
     };
   }, [accepted, campaignMode]);
 
@@ -136,7 +123,7 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
             <p className="cp-ruo-auth-sub">EVLV products are supplied exclusively for laboratory and analytical research. No account required.</p>
             <div className="cp-ruo-entry-attestation">
               <strong>By entering, you confirm:</strong>
-              <span>You are 21 or older and a qualified professional. Products are for in-vitro research only—not for human consumption, clinical, or veterinary use—and you accept the <Link href="/terms" target="_blank" rel="noreferrer">Terms &amp; Conditions</Link>.</span>
+              <span>You are 21 or older and a qualified professional. Products are for in-vitro research only&mdash;not for human consumption, clinical, or veterinary use&mdash;and you accept the <Link href="/terms" target="_blank" rel="noreferrer">Terms &amp; Conditions</Link>.</span>
             </div>
             <button className="cp-ruo-entry-primary" type="button" onClick={() => completeAccess("campaign")}>I Confirm &amp; Enter</button>
             <p className="cp-ruo-entry-footnote">Your campaign link provides streamlined access. No email re-entry needed.</p>
