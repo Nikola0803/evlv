@@ -31,6 +31,7 @@ const CRM_PUBLIC_URL = process.env.NEXT_PUBLIC_CRM_URL || "https://crm.evlvpepti
 const CRM_TRACKING_KEY = process.env.NEXT_PUBLIC_CRM_TRACKING_KEY || "cmtzmexzs002qbeckbre23u9i";
 const CHECKOUT_ROUTES = ["/checkout", "/order-success", "/payment-return", "/payment-failed"];
 const ACCESS_ROUTES = ["/account", "/login", "/register"];
+const AUTH_ONLY_ROUTES = ["/login", "/register"];
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -142,6 +143,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const pathname = hdrs.get("x-pathname") ?? "";
   const isCheckoutRoute = CHECKOUT_ROUTES.some((r) => pathname.startsWith(r));
   const isAccessRoute = ACCESS_ROUTES.some((r) => pathname.startsWith(r));
+  const isAuthOnlyRoute = AUTH_ONLY_ROUTES.some((r) => pathname.startsWith(r));
   const isGateBypass = ["/login", "/register", "/account", "/join25"].some((route) => pathname === route || pathname.startsWith(`${route}/`));
   const accessCookie = MARKET.id === "US" && (await cookies()).get("evlv_research_access")?.value === "1";
 
@@ -189,12 +191,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 <main className="flex-1 bg-white">{children}</main>
                 <footer className="border-t border-stone py-5 text-center">
                   <p className="text-[11px] text-charcoal/40">
-                    © EVLV {new Date().getFullYear()} · {MARKET.legalEntity} ·{" "}
+                    &copy; EVLV {new Date().getFullYear()} &middot; {MARKET.legalEntity} &middot;{" "}
                     <Link href="/ruo" className="hover:underline">Research Use Only</Link>
                   </p>
                 </footer>
               </>
-            ) : isAccessRoute ? (
+            ) : isAuthOnlyRoute ? (
               <main className="flex-1 bg-[#f7fbf9]">{children}</main>
             ) : MARKET.id !== "US" ? (
               storefront
