@@ -97,7 +97,7 @@ const articleJsonLd = {
   description:
     "EVLV's quality verification process explained step by step: independent third-party COAs, HPLC purity analysis, identity confirmation, and the limits of what any RUO verification covers.",
   datePublished: "2026-01-15",
-  dateModified: "2026-01-15",
+  dateModified: "2026-11-09",
   author: { "@id": `${SITE_URL}/#organization` },
   publisher: { "@id": `${SITE_URL}/#organization` },
   mainEntityOfPage: {
