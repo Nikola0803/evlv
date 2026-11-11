@@ -121,7 +121,7 @@ const articleJsonLd = {
   description:
     "A side-by-side comparison of EVLV and Certa Peptides: geography, fulfillment, testing infrastructure, affiliate program terms, and what each difference means for U.S.-based researchers.",
   datePublished: "2026-03-01",
-  dateModified: "2026-03-01",
+  dateModified: "2026-11-09",
   author: { "@id": `${SITE_URL}/#organization` },
   publisher: { "@id": `${SITE_URL}/#organization` },
   mainEntityOfPage: {

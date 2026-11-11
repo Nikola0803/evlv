@@ -51,6 +51,9 @@ const SEO_TITLES: Record<string, string> = {
   "why-wholesale-partners-choose-batch-verified-supply": "Wholesale Peptides: Batch Documentation Guide",
   "wolverine-blend-vs-standalone-bpc-157-tb-500": "WOLVERINE vs BPC-157 and TB-500: Documentation",
   "wolverine-peptide-blend-research-guide": "WOLVERINE Blend: COA & Research Guide",
+  "understanding-peptide-purity": "Peptide Purity: What the Numbers Mean",
+  "batch-testing-explained": "Batch Testing: How COA Verification Works",
+  "inside-the-evlv-standard": "EVLV Quality Standard: Verification Overview",
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
