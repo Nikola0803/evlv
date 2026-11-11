@@ -54,14 +54,14 @@ export default function CheckoutPage() {
   const [city, setCity] = useState("");
   const [isAu, setIsAu] = useState(false);
   const singleStepCheckout = isAu;
-  const [country, setCountry] = useState<"US" | "CA" | "AU">(CHECKOUT_MARKET.id === "AU" ? "AU" : "US");
+  const [country, setCountry] = useState<"US" | "CA" | "AU">("US");
   const [stateCode, setStateCode] = useState("");
   const [zip, setZip] = useState("");
   const [smsConsent, setSmsConsent] = useState(false);
   const [ruoAttestation, setRuoAttestation] = useState(false);
   const [couponCode, setCouponCode] = useState(() => getStoredCouponCode());
 
-  const [selectedGateway, setSelectedGateway] = useState<CheckoutGatewayId | null>(CHECKOUT_MARKET.id === "AU" ? "niftipay" : "cashapp");
+  const [selectedGateway, setSelectedGateway] = useState<CheckoutGatewayId | null>("cashapp");
   const [memo] = useState(() => generateMemo());
   const [placing, setPlacing] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");

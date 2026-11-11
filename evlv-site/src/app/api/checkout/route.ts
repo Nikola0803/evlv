@@ -13,8 +13,10 @@ export const maxDuration = 30;
 export async function POST(req: Request) {
   const market = getMarket();
   const requestHost = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "").split(":")[0].toLowerCase();
-  const isNiftipayMarket = market.paymentProvider === "niftipay"
-    || requestHost.endsWith("evlvpeptides.com.au")
+  // Niftipay card checkout is used only on non-US hosted markets (AU/UK/EU).
+  // US uses P2P (Cash App / Venmo / Zelle) — market.paymentProvider is not
+  // reliable here because it reflects infrastructure config, not checkout policy.
+  const isNiftipayMarket = requestHost.endsWith("evlvpeptides.com.au")
     || requestHost.endsWith("evlvpeptides.co.uk")
     || requestHost.endsWith("evlvpeptides.eu");
   if (!crmConfigured()) {
@@ -22,11 +24,12 @@ export async function POST(req: Request) {
   }
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const paymentMethod = typeof body.paymentMethod === "string" ? body.paymentMethod : "";
+  const p2pMethods = ["cashapp", "venmo", "zelle"];
   if (isNiftipayMarket && paymentMethod !== "niftipay") {
     return NextResponse.json({ error: "This market only supports secure card payment through Niftipay." }, { status: 400 });
   }
-  if (!isNiftipayMarket && paymentMethod !== "niftipay" && paymentMethod !== "zelle") {
-    return NextResponse.json({ error: "Choose secure card payment or Zelle." }, { status: 400 });
+  if (!isNiftipayMarket && paymentMethod !== "niftipay" && !p2pMethods.includes(paymentMethod)) {
+    return NextResponse.json({ error: "Choose a payment method to continue." }, { status: 400 });
   }
   if (paymentMethod === "niftipay" && !niftipayConfigured()) {
     return NextResponse.json({ error: "Secure card checkout is not configured yet." }, { status: 503 });
@@ -75,7 +78,7 @@ export async function POST(req: Request) {
   if (!ok) return NextResponse.json(data, { status });
 
   const order = data && typeof data === "object" ? data as Record<string, unknown> : {};
-  if (paymentMethod === "zelle") return NextResponse.json(order);
+  if (p2pMethods.includes(paymentMethod)) return NextResponse.json(order);
   const reference = String(order.number ?? order.id ?? "");
   const grossCents = typeof order.grossCents === "number" ? order.grossCents : 0;
   const shippingCents = typeof order.shippingCents === "number" ? order.shippingCents : 0;
