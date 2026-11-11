@@ -2,6 +2,26 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getMarket } from "@/lib/market";
 
+// In-memory sliding-window rate limiter for the login endpoint.
+// 10 attempts per 15 minutes per IP. Per-instance (Vercel edge),
+// which is sufficient for single-box traffic; swap to @upstash/ratelimit
+// for distributed enforcement at high scale.
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_ATTEMPTS = 10;
+const loginAttempts = new Map<string, { count: number; resetAt: number }>();
+
+function checkLoginRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const entry = loginAttempts.get(ip);
+  if (!entry || now >= entry.resetAt) {
+    loginAttempts.set(ip, { count: 1, resetAt: now + LOGIN_WINDOW_MS });
+    return true;
+  }
+  if (entry.count >= LOGIN_MAX_ATTEMPTS) return false;
+  entry.count++;
+  return true;
+}
+
 const BLOCKED_IPS = new Set([
   "185.146.234.236",
   "3.229.72.123",
@@ -19,6 +39,16 @@ export function proxy(request: NextRequest) {
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
     request.headers.get("x-real-ip") ??
     "";
+
+  // Rate-limit login attempts: 10 POSTs per IP per 15 minutes.
+  if (request.nextUrl.pathname === "/api/auth/login" && request.method === "POST") {
+    if (!checkLoginRateLimit(ip || "unknown")) {
+      return new NextResponse(JSON.stringify({ error: "Too many requests" }), {
+        status: 429,
+        headers: { "Content-Type": "application/json", "Retry-After": "900" },
+      });
+    }
+  }
   if (ip && BLOCKED_IPS.has(ip)) {
     return NextResponse.redirect(new URL("https://warriorpeptides.com/"));
   }
@@ -63,5 +93,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/coas/:path*", "/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)" ],
+  matcher: ["/api/auth/login", "/coas/:path*", "/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)" ],
 };
