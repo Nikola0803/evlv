@@ -80,37 +80,9 @@ const WOLVERINE_VARIANTS: ProductVariant[] = [
   { slug: "wolverine-20mg", label: "20mg", price: 114.00, inStock: true },
 ];
 
-// Owner-approved storefront schedule. Exact product + strength matches are 5%
-// below Valkyrie's listed retail. A strength Valkyrie does not list uses the
-// workbook's Retail Vial value; it must never inherit another strength's price.
-// Where both were blank, exact-strength public market references approved by
-// the owner are used. BW is explicitly fixed at $9.99.
-const STOREFRONT_PRICE_OVERRIDES = new Map<string, number>([
-  ["evlv-3-15mg", 96.67],
-  ["evlv-3-20mg", 110.00],
-  ["evlv-3-30mg", 180.50],
-  ["evlv-1-5mg", 40.00],
-  ["evlv-1-10mg", 66.50],
-  ["evlv-1-30mg", 79.80],
-  ["bpc-157-5mg", 46.67],
-  ["bpc-157-10mg", 57.00],
-  ["tb-500-10mg", 71.25],
-  ["ghk-cu-50mg", 40.00],
-  ["ghk-cu-100mg", 80.75],
-  ["aod-9604-5mg", 61.75],
-  ["aod-9604-10mg", 65.55],
-  ["dsip-10mg", 42.75],
-  ["dsip-15mg", 73.33],
-  ["epitalon-10mg", 63.33],
-  ["hexarelin-2mg", 19.94],
-  ["ghrp-6-5mg", 120.00],
-  ["ll-37-10mg", 93.33],
-  ["oxytocin-1mg", 46.67],
-  ["oxytocin-5mg", 57.00],
-  ["sermorelin-10mg", 71.25],
-  ["sermorelin-5mg", 37.05],
-  ["bacteriostatic-water-10ml", 9.99],
-]);
+// Prices are set directly in product/variant objects above.
+// No storefront overrides needed.
+const STOREFRONT_PRICE_OVERRIDES = new Map<string, number>([]);
 
 function applyStorefrontPrice(product: Product): Product {
   return {
@@ -1024,7 +996,7 @@ export const products: Product[] = [
     category: "peptides",
     categoryLabel: "Peptide Research",
     image: "/images/products/vip-10mg.png",
-    price: 76.00,
+    price: 76.0,
     purity: "99.2%",
     casNumber: "37221-79-7",
     avgMass: "10.1 mg",
@@ -1072,7 +1044,7 @@ export const products: Product[] = [
     categoryLabel: "Research Supplies",
     format: "supplies",
     image: "/images/products/gac-water-10ml.png",
-    price: 9.50,
+    price: 9.5,
     rating: 0,
     reviewCount: 0,
     inStock: true,
@@ -1135,7 +1107,7 @@ export const products: Product[] = [
     category: "peptides",
     categoryLabel: "Peptide Research",
     image: "/images/products/pinealon-2mg.png",
-    price: 76.00,
+    price: 76.0,
     purity: "99.3%",
     avgMass: "2.0 mg",
     rating: 4.5,
@@ -1346,7 +1318,7 @@ export const products: Product[] = [
     categoryLabel: "Peptide Research",
     format: "blend",
     image: "/images/products/wolverine-20mg.png",
-    price: 114.00,
+    price: 114.0,
     purity: "99.31% BPC-157 / 99.59% TB-500",
     casNumber: "137525-51-0, 77591-33-4",
     avgMass: "20.2 mg",
@@ -1371,7 +1343,7 @@ export const products: Product[] = [
     categoryLabel: "Peptide Research",
     format: "blend",
     image: "/images/products/wolverine-10mg.png",
-    price: 57.00,
+    price: 57.0,
     purity: "99.31% BPC-157 / 99.59% TB-500",
     casNumber: "137525-51-0, 77591-33-4",
     avgMass: "10.1 mg",
@@ -1393,7 +1365,7 @@ export const products: Product[] = [
     category: "peptides",
     categoryLabel: "Peptide Research",
     image: "/images/products/vial-placeholder.png",
-    price: 93.26,
+    price: 63.33,
     rating: 0,
     reviewCount: 0,
     inStock: false,
