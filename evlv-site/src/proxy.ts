@@ -56,7 +56,13 @@ export function proxy(request: NextRequest) {
   const market = getMarket();
   const requestHost = request.nextUrl.hostname.toLowerCase();
   const isAustralianHost = requestHost.endsWith("evlvpeptides.com.au");
-  const isUsMarket = market.id === "US" && !isAustralianHost;
+  // Derive market from hostname so the x-market header is always correct,
+  // even when NEXT_PUBLIC_SITE_MARKET is misconfigured on a deployment.
+  const hostMarketId = isAustralianHost ? "AU"
+    : requestHost.endsWith("evlvpeptides.co.uk") ? "GB"
+    : requestHost.endsWith("evlvpeptides.eu") ? "EU"
+    : "US";
+  const isUsMarket = hostMarketId === "US";
   if (isUsMarket && request.nextUrl.pathname.startsWith("/coas/") && request.nextUrl.pathname.toLowerCase().endsWith(".pdf")) {
     return new NextResponse("Not Found", {
       status: 404,
@@ -64,7 +70,7 @@ export function proxy(request: NextRequest) {
     });
   }
   const auBlockedRoutes = ["/research-peptides-usa", "/heroes-discount", "/compare", "/wholesale"];
-  if (market.id === "AU" && auBlockedRoutes.some((path) => request.nextUrl.pathname === path || request.nextUrl.pathname.startsWith(`${path}/`))) {
+  if (hostMarketId === "AU" && auBlockedRoutes.some((path) => request.nextUrl.pathname === path || request.nextUrl.pathname.startsWith(`${path}/`))) {
     return NextResponse.redirect(new URL("/", request.url), 307);
   }
   const bareHostname = market.hostname.replace(/^www\./, "");
@@ -77,7 +83,7 @@ export function proxy(request: NextRequest) {
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-pathname", request.nextUrl.pathname);
-  requestHeaders.set("x-market", market.id);
+  requestHeaders.set("x-market", hostMarketId);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   if (!auBlockedRoutes.some((path) => request.nextUrl.pathname === path || request.nextUrl.pathname.startsWith(`${path}/`))) {
     const pathname = request.nextUrl.pathname;
@@ -86,7 +92,7 @@ export function proxy(request: NextRequest) {
       `<https://www.evlvpeptides.com${pathname}>; rel="alternate"; hreflang="en-US", <https://www.evlvpeptides.com.au${pathname}>; rel="alternate"; hreflang="en-AU", <https://www.evlvpeptides.com${pathname}>; rel="alternate"; hreflang="x-default"`,
     );
   }
-  if (market.id === "AU" && process.env.AU_INDEXING_ENABLED !== "true") {
+  if (hostMarketId === "AU" && process.env.AU_INDEXING_ENABLED !== "true") {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
   }
   return response;
