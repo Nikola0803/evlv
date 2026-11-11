@@ -52,7 +52,7 @@ export default function CheckoutPage() {
   const [phone, setPhone] = useState("");
   const [address1, setAddress1] = useState("");
   const [city, setCity] = useState("");
-  const [isAu, setIsAu] = useState(IS_NIFTIPAY_MARKET);
+  const [isAu, setIsAu] = useState(false);
   const singleStepCheckout = isAu;
   const [country, setCountry] = useState<"US" | "CA" | "AU">(CHECKOUT_MARKET.id === "AU" ? "AU" : "US");
   const [stateCode, setStateCode] = useState("");
@@ -61,7 +61,7 @@ export default function CheckoutPage() {
   const [ruoAttestation, setRuoAttestation] = useState(false);
   const [couponCode, setCouponCode] = useState(() => getStoredCouponCode());
 
-  const [selectedGateway, setSelectedGateway] = useState<CheckoutGatewayId | null>(IS_NIFTIPAY_MARKET ? "niftipay" : "cashapp");
+  const [selectedGateway, setSelectedGateway] = useState<CheckoutGatewayId | null>(CHECKOUT_MARKET.id === "AU" ? "niftipay" : "cashapp");
   const [memo] = useState(() => generateMemo());
   const [placing, setPlacing] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
