@@ -22,7 +22,7 @@ import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { ChunkErrorReload } from "@/components/layout/ChunkErrorReload";
 import { DeferredWidgets } from "@/components/layout/DeferredWidgets";
 import { HalloweenExperience } from "@/components/promotion/HalloweenExperience";
-import { getMarket, getAllMarkets } from "@/lib/market";
+import { getMarket, getAllMarkets, type MarketId } from "@/lib/market";
 
 const MARKET = getMarket();
 const SITE_URL = MARKET.siteUrl;
@@ -141,11 +141,15 @@ const WEBSITE_JSON_LD = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const hdrs = await headers();
   const pathname = hdrs.get("x-pathname") ?? "";
+  // Prefer x-market (set by proxy.ts from the actual request hostname) so currency
+  // is always correct even when NEXT_PUBLIC_SITE_MARKET is misconfigured.
+  const xMarket = hdrs.get("x-market") as MarketId | null;
+  const REQUEST_MARKET = xMarket ? (getAllMarkets().find(m => m.id === xMarket) ?? MARKET) : MARKET;
   const isCheckoutRoute = CHECKOUT_ROUTES.some((r) => pathname.startsWith(r));
   const isAccessRoute = ACCESS_ROUTES.some((r) => pathname.startsWith(r));
   const isAuthOnlyRoute = AUTH_ONLY_ROUTES.some((r) => pathname.startsWith(r));
   const isGateBypass = ["/login", "/register", "/account", "/join25"].some((route) => pathname === route || pathname.startsWith(`${route}/`));
-  const accessCookie = MARKET.id === "US" && (await cookies()).get("evlv_research_access")?.value === "1";
+  const accessCookie = REQUEST_MARKET.id === "US" && (await cookies()).get("evlv_research_access")?.value === "1";
 
   const products = isCheckoutRoute ? [] : await getCatalogProducts();
   const storefront = (
@@ -155,12 +159,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <main className="flex-1 bg-white pt-[90px] md:pt-[100px]"><HalloweenExperience />{children}</main>
       <Footer />
       <CartToast />
-      <DeferredWidgets showQuiz={MARKET.id === "AU"} />
+      <DeferredWidgets showQuiz={REQUEST_MARKET.id === "AU"} />
     </>
   );
 
   return (
-    <html lang={MARKET.locale} className={`${poppins.variable} ${inter.variable} h-full antialiased`}>
+    <html lang={REQUEST_MARKET.locale} className={`${poppins.variable} ${inter.variable} h-full antialiased`}>
       <head>
         {/* Non-render-blocking: fetched in background, applied when ready. Eliminates ~200ms+ CSS block on first load. */}
         <link rel="preload" href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" as="style" />
@@ -177,7 +181,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <ReferralCapture />
         <VerificationSync />
         <MembershipSync />
-        <CurrencyProvider marketCurrency={MARKET.currency}>
+        <CurrencyProvider marketCurrency={REQUEST_MARKET.currency}>
           <CartProvider>
             {isCheckoutRoute ? (
               <>
@@ -191,14 +195,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 <main className="flex-1 bg-white">{children}</main>
                 <footer className="border-t border-stone py-5 text-center">
                   <p className="text-[11px] text-charcoal/40">
-                    &copy; EVLV {new Date().getFullYear()} &middot; {MARKET.legalEntity} &middot;{" "}
+                    &copy; EVLV {new Date().getFullYear()} &middot; {REQUEST_MARKET.legalEntity} &middot;{" "}
                     <Link href="/ruo" className="hover:underline">Research Use Only</Link>
                   </p>
                 </footer>
               </>
             ) : isAuthOnlyRoute ? (
               <main className="flex-1 bg-[#f7fbf9]">{children}</main>
-            ) : MARKET.id !== "US" ? (
+            ) : REQUEST_MARKET.id !== "US" ? (
               storefront
             ) : (
               <AgeGate initialAccepted={isGateBypass || accessCookie}>
