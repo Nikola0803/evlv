@@ -113,7 +113,7 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
             <p className="cp-ruo-auth-sub">EVLV products are supplied exclusively for laboratory and analytical research. No account required.</p>
             <div className="cp-ruo-entry-attestation">
               <strong>By entering, you confirm:</strong>
-              <span>You are 21 or older and a qualified professional. Products are for in-vitro research only&mdash;not for human consumption, clinical, or veterinary use&mdash;and you accept the <Link href="/terms" target="_blank" rel="noreferrer">Terms &amp; Conditions</Link>.</span>
+              <span>You are 21 or older and a qualified professional. Products are for in-vitro research only, not for human consumption, clinical, or veterinary use, and you accept the <Link href="/terms" target="_blank" rel="noreferrer">Terms &amp; Conditions</Link>.</span>
             </div>
             <button className="cp-ruo-entry-primary" type="button" onClick={() => completeAccess("campaign")}>I Confirm &amp; Enter</button>
             <p className="cp-ruo-entry-footnote">Your campaign link provides streamlined access. No email re-entry needed.</p>

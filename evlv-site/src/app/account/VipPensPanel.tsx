@@ -9,14 +9,14 @@ const PENS = [
     name: "BPC-157 Pen",
     dose: "5mg",
     usdPrice: 189,
-    description: "Tissue repair & gut healing peptide. 5mg pre-filled autoinjector, 30 doses.",
+    description: "BPC-157 research peptide. 5mg pre-filled autoinjector, 30 doses.",
   },
   {
     slug: "tb-500-pen",
     name: "TB-500 Pen",
     dose: "10mg",
     usdPrice: 219,
-    description: "Recovery & healing support. 10mg pre-filled autoinjector, 30 doses.",
+    description: "TB-500 fragment research peptide. 10mg pre-filled autoinjector, 30 doses.",
   },
   {
     slug: "sermorelin-pen",
