@@ -36,7 +36,15 @@ export function ProductCard({ product, coaVerified = false }: { product: Product
       <div className="cp-purity">{coaVerified ? <>Reported purity <b>{product.purity || "See COA"}</b></> : <>Documentation <b>See product page</b></>}</div>
       <div className="cp-product-copy">
         <Link href={`/shop/${product.slug}`}><h3>{product.name}</h3></Link>
-        <div className="cp-product-bottom"><strong>{formatPrice(selected.unitPrice, cadOverride)}</strong>{locked ? <Link href="/account?tab=verification" className="cp-card-add">Verify</Link> : <button type="button" className="cp-card-add" disabled={!product.inStock} onClick={() => addToCart(product, selected.qty, selected.unitPrice, selected.label)}>{product.inStock ? <><span className="hidden md:inline">Add to Cart</span><span className="md:hidden">Buy</span></> : "Sold out"}</button>}</div>
+        <div className="cp-product-bottom">
+          <span className="flex items-baseline gap-1.5">
+            <strong>{formatPrice(selected.unitPrice, cadOverride)}</strong>
+            {product.compareAtPrice && selected.qty === 1 && (
+              <span className="text-xs line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>
+            )}
+          </span>
+          {locked ? <Link href="/account?tab=verification" className="cp-card-add">Verify</Link> : <button type="button" className="cp-card-add" disabled={!product.inStock} onClick={() => addToCart(product, selected.qty, selected.unitPrice, selected.label)}>{product.inStock ? <><span className="hidden md:inline">Add to Cart</span><span className="md:hidden">Buy</span></> : "Sold out"}</button>}
+        </div>
       </div>
     </article>
   );
