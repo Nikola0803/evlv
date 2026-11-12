@@ -48,7 +48,7 @@ const EVLV2_VARIANTS: ProductVariant[] = [
   { slug: "evlv-2-10mg", label: "10mg", price: 70.0, inStock: true },
   { slug: "evlv-2-15mg", label: "15mg", price: 99.0, inStock: true },
   { slug: "evlv-2-30mg", label: "30mg", price: 125.0, inStock: true },
-  { slug: "evlv-2-60mg", label: "60mg", price: 249.0, inStock: true },
+  { slug: "evlv-2-60mg", label: "60mg", price: 149.0, inStock: true },
 ];
 
 const GHK_CU_VARIANTS: ProductVariant[] = [
