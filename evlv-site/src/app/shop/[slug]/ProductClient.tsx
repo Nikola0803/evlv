@@ -48,7 +48,7 @@ export function ProductClient({ product, coa, coaPath, hasEndotoxinReport = fals
       <div className="cp-pdp-summary">
         <small className="cp-pdp-kicker">Premium Research Peptide</small>
         <h1>{product.name}</h1>
-        <div className="cp-pdp-price"><div><strong>{formatPrice(selected.unitPrice)}</strong></div><span>● In stock · Ready to dispatch</span></div>
+        <div className="cp-pdp-price"><div><strong>{formatPrice(selected.unitPrice)}</strong>{product.compareAtPrice && selected.qty === 1 && <span className="ml-2 text-sm line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>}</div><span>● In stock · Ready to dispatch</span></div>
         <p className="cp-pdp-description">{product.shortDescription}</p>
         {product.variants && product.variants.length > 1 && <div className="cp-size-row">{product.variants.map(v => <Link key={v.slug} href={`/shop/${v.slug}`} className={v.slug === product.slug ? "active" : ""}>{v.label}</Link>)}</div>}
         <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} />
@@ -61,7 +61,13 @@ export function ProductClient({ product, coa, coaPath, hasEndotoxinReport = fals
           {FULFILLMENT_TRUST.map((item, i) => <div key={item}><i className={i === 0 ? "ri-map-pin-line" : i === 1 ? "ri-time-line" : i === 2 ? "ri-send-plane-line" : "ri-customer-service-2-line"} />{item}</div>)}
         </div>
         <div className="cp-wholesale"><span><b>Need wholesale research pricing?</b><small>Volume options for qualified laboratories and research organizations.</small></span><Link href="/wholesale">View wholesale options ↗</Link></div>
-        <div className="cp-ruo"><b>Research use only.</b> Not for human or veterinary use. Purchasers must be qualified to handle research materials.</div>
+        {SITE_MARKET === "GB" ? (
+          <div className="cp-ruo">
+            <b>For Research Use Only (RUO).</b> This product is supplied exclusively for in vitro laboratory research. It is not licensed for human or veterinary use, is not a medicine or medicinal product, and must not be administered to humans or animals. By purchasing, you confirm that you are a qualified researcher and will handle the material in accordance with applicable UK legislation and your institution&rsquo;s health and safety requirements. EVLV UK accepts no liability for misuse.
+          </div>
+        ) : (
+          <div className="cp-ruo"><b>Research use only.</b> Not for human or veterinary use. Purchasers must be qualified to handle research materials.</div>
+        )}
         <Link className="cp-lab-support" href="/contact">Ask a Lab Specialist →</Link>
       </div>
     </section>

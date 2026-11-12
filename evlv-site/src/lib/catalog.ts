@@ -5,6 +5,7 @@ import { getLiveProducts, mergeProducts } from "./product-feed";
 import { getProducts, withQuantityPricing } from "./products";
 import { getMarketId, isAustralianMarket } from "./market";
 import { applyAuDisplayName, applyAuFallbackPrice, AU_PRICE_SCHEDULE } from "./au-pricing";
+import { applyGbPricing, GB_PRICE_SCHEDULE } from "./gb-pricing";
 
 // Authoritative storefront range from "Inventory Sheet Nikola.xlsx".
 // The CRM is allowed to update matching products, but stale CRM-only rows must
@@ -93,8 +94,28 @@ const restrictVariantsToStorefront = <T extends { variants?: Array<{ slug: strin
   variants: product.variants?.filter((variant) => INVENTORY_SHEET_SLUGS.has(variant.slug)),
 });
 
+function isGbMarket() {
+  return getMarketId() === "GB";
+}
+
 async function resolveCatalogProducts() {
   const liveProducts = await getLiveProducts();
+  if (isGbMarket()) {
+    // GB catalog is defined entirely by GB_PRICE_SCHEDULE — no US slugs bleed through.
+    // Single-vial only for launch; bulk pricing stripped by applyGbPricing().
+    const fallbackProducts = getProducts()
+      .map(applyGbPricing)
+      .filter((product): product is NonNullable<typeof product> => product !== null);
+    if (!crmConfigured() || liveProducts.length === 0) return fallbackProducts;
+    const liveGbSlugs = new Set(liveProducts.map((product) => product.slug));
+    const liveGbProducts = liveProducts
+      .filter((product) => product.slug in GB_PRICE_SCHEDULE)
+      .map((product) => ({
+        ...product,
+        variants: product.variants?.filter((variant) => liveGbSlugs.has(variant.slug)),
+      }));
+    return mergeProducts(fallbackProducts, liveGbProducts).map((p) => applyGbPricing(p) ?? p);
+  }
   if (isAustralianMarket()) {
     // The AU CRM brand is the catalog boundary. crmGet sends the AU project's
     // CRM_STORE_DOMAIN, and the CRM returns only active StoreMappings for that

@@ -28,6 +28,8 @@ export interface Product {
    */
   gallery?: { type: "image" | "video"; src: string }[];
   price: number;
+  /** Strikethrough price shown as "was £X" (sale display). Used by GB market. */
+  compareAtPrice?: number;
   /** Hardcoded CAD retail price. Overrides the USD→CAD conversion rate when
    * the visitor's currency is CAD. Set by applyCadPricing() in the pipeline. */
   cadPrice?: number;

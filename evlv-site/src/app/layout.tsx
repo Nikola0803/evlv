@@ -14,6 +14,7 @@ import { ReferralCapture } from "@/components/layout/ReferralCapture";
 import { VerificationSync } from "@/components/layout/VerificationSync";
 import { MembershipSync } from "@/components/layout/MembershipSync";
 import { AgeGate } from "@/components/layout/AgeGate";
+import { UkResearchBanner } from "@/components/layout/UkResearchBanner";
 import { CartProvider } from "@/lib/cart-context";
 import { CurrencyProvider } from "@/lib/currency-context";
 import { GoogleAnalytics } from "@/components/layout/GoogleAnalytics";
@@ -154,6 +155,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const products = isCheckoutRoute ? [] : await getCatalogProducts();
   const storefront = (
     <>
+      <UkResearchBanner />
       <AnnouncementBar />
       <Header products={products} />
       <main className="flex-1 bg-white pt-[90px] md:pt-[100px]"><HalloweenExperience />{children}</main>
