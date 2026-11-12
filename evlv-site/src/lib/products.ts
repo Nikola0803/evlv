@@ -52,7 +52,6 @@ const EVLV2_VARIANTS: ProductVariant[] = [
   { slug: "evlv-2-30mg", label: "30mg", price: 108.5, inStock: true },
   { slug: "evlv-2-40mg", label: "40mg", price: 129.0, inStock: true },
   { slug: "evlv-2-60mg", label: "60mg", price: 149.0, inStock: true },
-  { slug: "evlv-2-100mg", label: "100mg", price: 199.0, inStock: true },
 ];
 
 const GHK_CU_VARIANTS: ProductVariant[] = [
@@ -437,30 +436,6 @@ export const products: Product[] = [
     batch: { code: "MSV-6006482-P", date: "2026-06-08", status: "PASS" },
     variants: EVLV2_VARIANTS,
   },
-  {
-    id: "93",
-    slug: "evlv-2-100mg",
-    sku: "EVLV2-100",
-    name: "GLP2-T 100MG",
-    category: "peptides",
-    categoryLabel: "Peptide Research",
-    image: "/images/products/tirzepatide-30mg.png",
-    price: 199.0,
-    purity: "99.29%",
-    casNumber: "2023788-19-2",
-    avgMass: "100.0 mg",
-    rating: 4.8,
-    reviewCount: 0,
-    inStock: true,
-    seoTitle: "Tirzepatide 100MG Research Peptide | GLP2-T COA & Purity",
-    shortDescription: "GIP/GLP-1 dual-agonist research peptide, ultra-high concentration.",
-    description: "GLP2-T 100mg vial supplied for laboratory analytical research. 99.29% purity verified by independent third-party testing.",
-    storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
-    badges: ["Case Pricing Available"],
-    batch: { code: "MSV-6006482-P", date: "2026-06-08", status: "PASS" },
-    variants: EVLV2_VARIANTS,
-  },
-
   // ---- BPC-157 ----
   {
     id: "1",

@@ -45,7 +45,6 @@ export const INVENTORY_SNAPSHOT: InventoryRow[] = [
   ["evlv-2-30mg", "TIR30", "GLP2-T — 30mg", 19, 108.5],
   ["evlv-2-40mg", "TIR40", "GLP2-T — 40mg", 10, 129.0],
   ["evlv-2-60mg", "TIR60", "GLP2-T — 60mg", 7, 149],
-  ["evlv-2-100mg", "TIR100", "GLP2-T — 100mg", 10, 199.0],
   ["bacteriostatic-water-10ml", "BAC10", "BW - 10ML", 44, 10],
 ].map(([slug, sku, productName, stockQty, retailPrice]) => ({
   slug: String(slug), sku: String(sku), productName: String(productName), status: "publish", stockStatus: "instock",
@@ -62,7 +61,7 @@ export const SLUG_BY_INVENTORY_SKU: Record<string, string> = {
   RET10: "evlv-3-10mg", RET15: "evlv-3-15mg", RET30: "evlv-3-30mg", RET60: "evlv-3-60mg", SEM5: "evlv-1-5mg", SEM10: "evlv-1-10mg", SEM20: "evlv-1-20mg", SEM30: "evlv-1-30mg",
   SLK10: "selank-10mg", SMX10: "semax-10mg", SS3110: "ss-31-10mg", SS3150: "ss-31-50mg", TA15: "thymosin-alpha-1-5mg",
   TB10: "tb-500-10mg", TB20: "tb-500-20mg", TB5: "tb-500-5mg", TES10: "tesamorelin-10mg", TES20: "tesamorelin-20mg",
-  TIR10: "evlv-2-10mg", TIR15: "evlv-2-15mg", TIR20: "evlv-2-20mg", TIR30: "evlv-2-30mg", TIR40: "evlv-2-40mg", TIR60: "evlv-2-60mg", TIR100: "evlv-2-100mg", BAC10: "bacteriostatic-water-10ml",
+  TIR10: "evlv-2-10mg", TIR15: "evlv-2-15mg", TIR20: "evlv-2-20mg", TIR30: "evlv-2-30mg", TIR40: "evlv-2-40mg", TIR60: "evlv-2-60mg", BAC10: "bacteriostatic-water-10ml",
   "5AM": "5-amino-1mq-5mg", "10AM": "5-amino-1mq-10mg", "50AM": "5-amino-1mq-50mg",
 };
 
