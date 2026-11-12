@@ -27,6 +27,7 @@ const BPC_157_VARIANTS: ProductVariant[] = [
 ];
 
 const EVLV3_VARIANTS: ProductVariant[] = [
+  { slug: "evlv-3-5mg", label: "5mg", price: 39.0, inStock: true },
   { slug: "evlv-3-10mg", label: "10mg", price: 58.5, inStock: true },
   { slug: "evlv-3-15mg", label: "15mg", price: 96.67, inStock: true },
   { slug: "evlv-3-20mg", label: "20mg", price: 89.99, inStock: true },
@@ -101,6 +102,28 @@ function applyStorefrontPrice(product: Product): Product {
 
 export const products: Product[] = [
   // ---- EVLV-3 (Retatrutide) ----
+  {
+    id: "94",
+    slug: "evlv-3-5mg",
+    sku: "EVLV3-5",
+    name: "GLP3-R 5MG",
+    category: "peptides",
+    categoryLabel: "Peptide Research",
+    image: "/images/products/evlv-3-10mg.png",
+    price: 39.0,
+    fixedBulkPricing: true,
+    bulkOption: { qty: 10, price: 312.0, savePercent: 20 },
+    casNumber: "2381089-83-2",
+    avgMass: "4.99 mg",
+    rating: 4.7,
+    reviewCount: 0,
+    inStock: true,
+    shortDescription: "Tri-agonist research peptide, low concentration.",
+    description: "GLP3-R 5mg vial supplied for laboratory analytical research.",
+    storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
+    badges: ["Case Pricing Available"],
+    variants: EVLV3_VARIANTS,
+  },
   {
     id: "7",
     slug: "evlv-3-10mg",
