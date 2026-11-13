@@ -14,9 +14,10 @@ const FILTERS: { value: Filter; label: string }[] = [
 
 const FEATURED_PRIORITY = new Map([["bacteriostatic-water-10ml", 0]]);
 
-export function ShopClient({ products: initialProducts, verifiedCoaSlugs, isAu = false }: { products: Product[]; verifiedCoaSlugs: string[]; isAu?: boolean }) {
+export function ShopClient({ products: initialProducts, verifiedCoaSlugs, isAu = false, pricesHidden = false }: { products: Product[]; verifiedCoaSlugs: string[]; isAu?: boolean; pricesHidden?: boolean }) {
   const params = useSearchParams();
   const [products, setProducts] = useState(initialProducts);
+  const [pricesReady, setPricesReady] = useState(!pricesHidden);
   const [filter,setFilter] = useState<Filter>(() => {
     // The main "Shop Peptides" entry point is the complete research catalog,
     // including peptide-adjacent compounds and supplies. Visitors can still
@@ -45,6 +46,35 @@ export function ShopClient({ products: initialProducts, verifiedCoaSlugs, isAu =
     const timer = window.setInterval(refreshCatalog, 60_000);
     return () => { active = false; window.clearInterval(timer); };
   }, []);
+
+  useEffect(() => {
+    if (!pricesHidden) return;
+    async function loadPrices() {
+      try {
+        const res = await fetch("/api/prices");
+        if (!res.ok) return;
+        const data = (await res.json()) as { prices?: Record<string, number>; bulkOptions?: Record<string, { qty: number; price: number; savePercent: number }> };
+        if (!data.prices) return;
+        setProducts((prev) =>
+          prev.map((p) => {
+            const price = data.prices![p.slug];
+            if (price === undefined) return p;
+            const bulkOption = data.bulkOptions?.[p.slug] ?? p.bulkOption;
+            return { ...p, price, bulkOption };
+          })
+        );
+        setPricesReady(true);
+      } catch {
+        // Prices stay hidden if the fetch fails.
+      }
+    }
+    // Check if gate was already accepted (cookie readable client-side since it's not HttpOnly).
+    const alreadyAccepted = document.cookie.split(";").some((c) => c.trim() === "evlv_research_access=1");
+    if (alreadyAccepted) { void loadPrices(); return; }
+    const handler = () => { void loadPrices(); };
+    window.addEventListener("evlv:gate-accepted", handler);
+    return () => window.removeEventListener("evlv:gate-accepted", handler);
+  }, [pricesHidden]);
 
   const list=useMemo(() => {
     let next=products.filter(p => p.inStock);
@@ -86,7 +116,7 @@ export function ShopClient({ products: initialProducts, verifiedCoaSlugs, isAu =
         </div>
         <div className="cp-shop-search"><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search products" /><select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured</option><option value="az">Name</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div>
       </div>
-      <div className="cp-shop-status"><span>{list.length} products</span><span>Exact COA badges appear only when a matching report is available</span></div><div className="cp-shop-grid">{list.map(product=><ProductCard key={product.id} product={product} coaVerified={verifiedCoas.has(product.slug)}/>)}</div>{list.length===0&&<p className="cp-shop-empty">No products match your search.</p>}
+      <div className="cp-shop-status"><span>{list.length} products</span><span>Exact COA badges appear only when a matching report is available</span></div><div className="cp-shop-grid">{list.map(product=><ProductCard key={product.id} product={product} coaVerified={verifiedCoas.has(product.slug)} priceHidden={!pricesReady}/>)}</div>{list.length===0&&<p className="cp-shop-empty">No products match your search.</p>}
     </div>
   </section>;
 }

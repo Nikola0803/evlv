@@ -107,6 +107,7 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
   function completeAccess(source: "email" | "campaign") {
     rememberAccess(source);
     document.cookie = `evlv_research_access=1; Max-Age=${ACCESS_TTL_DAYS * 86_400}; Path=/; SameSite=Lax; Secure`;
+    window.dispatchEvent(new CustomEvent("evlv:gate-accepted"));
     const attribution = getStoredAttribution();
     trackEvent("research_gate_accept", { gate_type: source, campaign: attribution?.campaign, source: attribution?.source });
     stripCampaignParam();

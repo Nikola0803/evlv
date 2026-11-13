@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { getProductBySlug, getProducts, getShopListProducts } from "@/lib/products";
 import { getCatalogProducts } from "@/lib/catalog";
 import { getCoaMap } from "@/lib/coa-data";
@@ -50,6 +51,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const catalog = await getCatalogProducts();
   const product = catalog.find((item) => item.slug === slug) ?? getProductBySlug(slug);
   if (!product) notFound();
+  const isUS = (process.env.NEXT_PUBLIC_SITE_MARKET ?? "US") === "US";
+  const cookieStore = await cookies();
+  const verified = !isUS || cookieStore.get("evlv_research_access")?.value === "1";
+  const displayProduct = verified ? product : { ...product, price: 0, bulkOption: undefined };
 
   const siblingSlugs = new Set(product.variants?.map((variant) => variant.slug) ?? [product.slug]);
   const relatedProducts = getShopListProducts(catalog)
@@ -85,8 +90,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     offers: {
       "@type": "Offer",
       url: `${SITE_URL}/shop/${product.slug}`,
-      priceCurrency: "USD",
-      price: product.price,
+      ...(verified ? { priceCurrency: "USD", price: product.price } : {}),
       itemCondition: "https://schema.org/NewCondition",
       availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       seller: { "@id": `${SITE_URL}/#organization` },
@@ -171,7 +175,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </nav>
       </div>
       <div className="mx-auto max-w-[1400px] px-4 pb-5 md:px-8">
-        <ProductClient product={product} coa={coa} coaPath={coa ? getCoaLotPath(coa) : undefined} hasEndotoxinReport={Boolean(coa && getEndotoxinReport(coa.label))} />
+        <ProductClient product={displayProduct} coa={coa} coaPath={coa ? getCoaLotPath(coa) : undefined} hasEndotoxinReport={Boolean(coa && getEndotoxinReport(coa.label))} priceHidden={!verified} />
       </div>
       <section className="cp-pdp-details" aria-labelledby="product-description-heading">
         <div>
@@ -222,7 +226,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <div><small>Continue researching</small><h2 id="related-products-heading">Related products</h2></div>
             <Link href={`/shop?category=${product.category}`}>View all products →</Link>
           </header>
-          <div className="cp-product-grid">{relatedProducts.map((item) => <ProductCard key={item.id} product={item} coaVerified={Boolean(coaMap[item.slug])} />)}</div>
+          <div className="cp-product-grid">{relatedProducts.map((item) => <ProductCard key={item.id} product={verified ? item : { ...item, price: 0, bulkOption: undefined }} coaVerified={Boolean(coaMap[item.slug])} priceHidden={!verified} />)}</div>
         </section>
       )}
     </div>

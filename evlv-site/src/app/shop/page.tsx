@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Metadata } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { getShopListProducts } from "@/lib/products";
 import { getCatalogProducts } from "@/lib/catalog";
 import { getCoaMap } from "@/lib/coa-data";
@@ -23,13 +24,19 @@ const SHOP_TRUST_ITEMS = [
 export default async function ShopPage() {
   const market = getMarket();
   const isAu = market.id === "AU";
-  const products = getShopListProducts(await getCatalogProducts());
+  const isUS = market.id === "US";
+  const cookieStore = await cookies();
+  const verified = !isUS || cookieStore.get("evlv_research_access")?.value === "1";
+  const rawProducts = getShopListProducts(await getCatalogProducts());
+  const products = verified
+    ? rawProducts
+    : rawProducts.map((p) => ({ ...p, price: 0, bulkOption: undefined }));
   const verifiedCoaSlugs = Object.keys(await getCoaMap());
 
   return (
     <>
       <Suspense fallback={null}>
-        <ShopClient products={products} verifiedCoaSlugs={verifiedCoaSlugs} isAu={isAu} />
+        <ShopClient products={products} verifiedCoaSlugs={verifiedCoaSlugs} isAu={isAu} pricesHidden={!verified} />
       </Suspense>
       <section className="border-t border-stone bg-ivory-soft py-14 md:py-20" aria-labelledby="shop-research-heading">
         <div className="mx-auto grid max-w-[1180px] gap-8 px-4 md:grid-cols-[1.1fr_0.9fr] md:px-8">
