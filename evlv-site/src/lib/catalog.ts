@@ -77,15 +77,19 @@ const MISSING_VERIFIED_PRICE = new Set([
   "pinealon-2mg",
 ]);
 
-const applyStorefrontRules = <T extends { slug: string; price: number }>(
+const applyStorefrontRules = <T extends { slug: string; price: number; image?: string }>(
   product: T,
   approvedPriceBySlug: Map<string, number>,
+  approvedImageBySlug: Map<string, string>,
 ): T => ({
   ...product,
   // The maintained storefront prices are 5% below the matching comparison
   // catalog supplied by the owner. CRM remains stock/SKU authority, but must
   // not overwrite this pricing schedule.
   price: approvedPriceBySlug.get(product.slug) ?? product.price,
+  // The static products.ts image is the approved storefront photo. The CRM must
+  // not overwrite it — CRM image URLs may point to old or off-brand renders.
+  image: approvedImageBySlug.get(product.slug) ?? product.image,
 });
 
 const preventUnpricedOrders = <T extends { slug: string; inStock: boolean }>(product: T): T => ({
@@ -144,18 +148,21 @@ async function resolveCatalogProducts() {
   }
   const sheetProducts = getProducts().filter((product) => INVENTORY_SHEET_SLUGS.has(product.slug));
   const approvedPriceBySlug = new Map(sheetProducts.map((product) => [product.slug, product.price]));
+  const approvedImageBySlug = new Map(
+    sheetProducts.filter((p) => p.image).map((product) => [product.slug, product.image as string]),
+  );
 
   if (crmConfigured()) {
     const approvedLiveProducts = liveProducts.filter((product) => INVENTORY_SHEET_SLUGS.has(product.slug));
     return mergeProducts(sheetProducts, approvedLiveProducts, true)
-      .map((product) => applyStorefrontRules(product, approvedPriceBySlug))
+      .map((product) => applyStorefrontRules(product, approvedPriceBySlug, approvedImageBySlug))
       .map(preventUnpricedOrders)
       .map(restrictVariantsToStorefront)
       .map(withQuantityPricing);
   }
 
   return sheetProducts
-    .map((product) => applyStorefrontRules(product, approvedPriceBySlug))
+    .map((product) => applyStorefrontRules(product, approvedPriceBySlug, approvedImageBySlug))
     .map(preventUnpricedOrders)
     .map(restrictVariantsToStorefront)
     .map(withQuantityPricing);
