@@ -6,7 +6,7 @@ import { getCatalogProducts } from "@/lib/catalog";
 import { getCoaMap } from "@/lib/coa-data";
 import { getCoaLotPath, getEndotoxinReport } from "@/lib/coa-lots";
 import { ProductClient } from "./ProductClient";
-import { getProductImage, getGeneratedProductImage } from "@/lib/product-images";
+import { getProductImage } from "@/lib/product-images";
 import { ProductCard } from "@/components/product/ProductCard";
 import { CompoundProductAuthority } from "@/components/seo/CompoundProductAuthority";
 import { getCompoundHubForProduct } from "@/lib/compound-hubs";
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       type: "website",
       title,
       description,
-      images: [{ url: getGeneratedProductImage(product) ?? "/images/certified/evlv-hero-multi-vials.webp", width: 800, height: 800, alt: product.name }],
+      images: [{ url: getProductImage(product), width: 800, height: 800, alt: product.name }],
     },
   };
 }
