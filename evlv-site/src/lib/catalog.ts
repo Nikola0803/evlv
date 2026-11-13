@@ -47,8 +47,11 @@ const INVENTORY_SHEET_SLUGS = new Set([
   "pt-141-10mg",
   "evlv-2-10mg",
   "evlv-2-15mg",
+  "evlv-2-20mg",
   "evlv-2-30mg",
+  "evlv-2-40mg",
   "evlv-2-60mg",
+  "evlv-3-5mg",
   "evlv-3-10mg",
   "evlv-3-15mg",
   "evlv-3-20mg",
@@ -56,6 +59,7 @@ const INVENTORY_SHEET_SLUGS = new Set([
   "selank-10mg",
   "evlv-1-5mg",
   "evlv-1-10mg",
+  "evlv-1-20mg",
   "evlv-1-30mg",
   "semax-10mg",
   "sermorelin-5mg",
@@ -159,7 +163,7 @@ async function resolveCatalogProducts() {
 
 // The catalog is used by the global header, cart drawer, shop routes, and
 // homepage. Keep one shared, short-lived server result so an intermittent CRM
-// request cannot make every visitor wait for the same inventory response.
+// request cannot make every visitors wait for the same inventory response.
 // Live inventory still refreshes frequently enough for the storefront, while
 // the static catalog remains the safe fallback if the CRM is slow or down.
 const getCachedCatalogProducts = unstable_cache(
