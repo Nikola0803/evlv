@@ -116,7 +116,7 @@ const pageJsonLd = {
     { "@type": "Thing", name: "Mass spectrometry peptide identity" },
     { "@type": "Thing", name: "Certificates of Analysis" },
   ],
-  audience: { "@type": "BusinessAudience", audienceType: "Qualified laboratory researchers" },
+  audience: { "@type": "Audience", audienceType: "Qualified laboratory researchers" },
 };
 
 const faqJsonLd = {
