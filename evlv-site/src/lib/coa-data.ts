@@ -101,17 +101,31 @@ export const LOCAL_COAS: CoaEntry[] = [
 ];
 
 
+// Parse a CoaEntry.tested label ("Nov 6, 2026", "Sep 15, 2026", "Sep 2026", ...)
+// into a comparable timestamp. Unparseable/absent dates sort oldest.
+function coaDateValue(coa: CoaEntry): number {
+  const parsed = coa.tested ? Date.parse(coa.tested) : NaN;
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
 const PRIMARY_LOCAL_COA_MAP: Record<string, CoaEntry> = {};
 for (const coa of LOCAL_COAS) {
   const current = PRIMARY_LOCAL_COA_MAP[coa.slug];
-  // Current DPS reports have paired endotoxin documentation in this release.
-  // Prefer them over an older Warrior/OPTIQ record while retaining the latter
-  // in the public lot-history library.
-  const incomingIsDps = coa.label?.startsWith("DPS-");
-  const currentIsDps = current?.label?.startsWith("DPS-");
-  if (!current || (incomingIsDps && !currentIsDps)) PRIMARY_LOCAL_COA_MAP[coa.slug] = coa;
+  if (!current) {
+    PRIMARY_LOCAL_COA_MAP[coa.slug] = coa;
+    continue;
+  }
+  // Surface the most recent lot per product. On an equal test date, prefer a
+  // DPS record (these carry paired endotoxin documentation). Older lots stay
+  // in the public lot-history library via getCoaEntries.
+  const incomingDate = coaDateValue(coa);
+  const currentDate = coaDateValue(current);
+  const incomingIsDps = coa.label?.startsWith("DPS-") ?? false;
+  const currentIsDps = current.label?.startsWith("DPS-") ?? false;
+  if (incomingDate > currentDate || (incomingDate === currentDate && incomingIsDps && !currentIsDps)) {
+    PRIMARY_LOCAL_COA_MAP[coa.slug] = coa;
+  }
 }
-PRIMARY_LOCAL_COA_MAP["bpc-tb-500-blend-20mg"] = LOCAL_COAS.find((coa) => coa.slug === "bpc-tb-500-blend-20mg")!;
 
 export async function getCoaMap(): Promise<Record<string, CoaEntry>> {
   if (!crmConfigured()) return PRIMARY_LOCAL_COA_MAP;
