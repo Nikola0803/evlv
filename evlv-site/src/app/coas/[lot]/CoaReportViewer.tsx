@@ -57,7 +57,7 @@ export function CoaReportViewer({
 
   return (
     <>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div className="mt-4 grid gap-3">
         <button
           type="button"
           onClick={() => setActive(purity)}
