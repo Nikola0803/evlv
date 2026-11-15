@@ -51,11 +51,17 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://snap.licdn.com https://static.klaviyo.com https://*.evlvpeptides.com",
-              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
-              "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net",
+              // Omnisend: launcher-v2.js is served from omnisnippet1.com; the
+              // launcher then loads config and sends tracking/forms data to the
+              // *.omnisend.com family (cdn./api./track.omnisend.com). Without
+              // these, the CSP blocks the Omnisend script and its network calls
+              // and the store never verifies / tracks.
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://snap.licdn.com https://static.klaviyo.com https://*.evlvpeptides.com https://omnisnippet1.com https://*.omnisend.com",
+              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://omnisnippet1.com https://*.omnisend.com",
+              "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net https://omnisnippet1.com https://*.omnisend.com",
               "img-src 'self' data: blob: https:",
-              "connect-src 'self' https://www.google-analytics.com https://analytics.google.com",
+              "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://omnisnippet1.com https://*.omnisend.com",
+              "frame-src 'self' https://omnisnippet1.com https://*.omnisend.com",
               "frame-ancestors 'self'",
             ].join("; "),
           },
