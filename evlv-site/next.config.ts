@@ -56,12 +56,21 @@ const nextConfig: NextConfig = {
               // *.omnisend.com family (cdn./api./track.omnisend.com). Without
               // these, the CSP blocks the Omnisend script and its network calls
               // and the store never verifies / tracks.
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://snap.licdn.com https://static.klaviyo.com https://*.evlvpeptides.com https://omnisnippet1.com https://*.omnisend.com",
-              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://omnisnippet1.com https://*.omnisend.com",
-              "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net https://omnisnippet1.com https://*.omnisend.com",
+              // Omnisend loads launcher-v2.js from omnisnippet1.com, then calls
+              // its settings/tracking API on omnisendlink.com (e.g.
+              // wt.omnisendlink.com/REST/inShop/...) and the *.omnisend.com
+              // family. All three roots must be allowed or the launcher loads
+              // but can't initialize, and the store never verifies.
+              // static.cloudflareinsights.com is Cloudflare Web Analytics.
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://snap.licdn.com https://static.klaviyo.com https://*.evlvpeptides.com https://omnisnippet1.com https://*.omnisend.com https://*.omnisendlink.com https://static.cloudflareinsights.com",
+              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://omnisnippet1.com https://*.omnisend.com https://*.omnisendlink.com",
+              "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net https://omnisnippet1.com https://*.omnisend.com https://*.omnisendlink.com",
               "img-src 'self' data: blob: https:",
-              "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://omnisnippet1.com https://*.omnisend.com",
-              "frame-src 'self' https://omnisnippet1.com https://*.omnisend.com",
+              // *.evlvpeptides.com covers the CRM pixel's POST to
+              // crm.evlvpeptides.com/api/t; omnisendlink.com covers the
+              // Omnisend launcher's getSettings/tracking fetches.
+              "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://*.evlvpeptides.com https://omnisnippet1.com https://*.omnisend.com https://*.omnisendlink.com https://cloudflareinsights.com",
+              "frame-src 'self' https://omnisnippet1.com https://*.omnisend.com https://*.omnisendlink.com",
               "frame-ancestors 'self'",
             ].join("; "),
           },
