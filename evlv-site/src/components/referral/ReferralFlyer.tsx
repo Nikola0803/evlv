@@ -26,7 +26,7 @@ const W = 1080;
 const H = 1350;
 const NIGHT = "#07090F";
 const LIME = "#C6FF3D";
-const GREEN = "#0B2F2C";
+const MUTED = "#7E879B";
 
 function loadImage(src: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
@@ -47,60 +47,80 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath();
 }
 
-async function drawFlyer(canvas: HTMLCanvasElement, link: string, code: string, offer?: string) {
+/**
+ * Laid out like the Apple/Google Wallet pass (src/lib/wallet), so the flyer
+ * and the pass read as one card: logo top left, the code as the big primary
+ * field, the perk as the secondary field, then the QR on a white panel with
+ * the code under it.
+ */
+async function drawFlyer(canvas: HTMLCanvasElement, link: string, code: string, kind: "referral" | "partner", offer?: string) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   canvas.width = W;
   canvas.height = H;
   const font = "'Helvetica Neue', Helvetica, Arial, sans-serif";
+  const X = 90;
 
   ctx.fillStyle = NIGHT;
   ctx.fillRect(0, 0, W, H);
-  // lime band at the top
-  ctx.fillStyle = LIME;
-  ctx.fillRect(0, 0, W, 18);
 
+  // Header: logo left, pass name right (the pass's header row)
   try {
     const logo = await loadImage("/logo/evlv-logo-light.webp");
-    const lw = 300;
-    const lh = (logo.height / logo.width) * lw;
-    ctx.drawImage(logo, (W - lw) / 2, 90, lw, lh);
+    const lh = 64;
+    const lw = (logo.width / logo.height) * lh;
+    ctx.drawImage(logo, X, 80, lw, lh);
   } catch {
     ctx.fillStyle = "#FFFFFF";
-    ctx.font = `900 72px ${font}`;
-    ctx.textAlign = "center";
-    ctx.fillText("EVLV", W / 2, 160);
+    ctx.font = `900 60px ${font}`;
+    ctx.textAlign = "left";
+    ctx.fillText("EVLV", X, 136);
   }
+  ctx.textAlign = "right";
+  ctx.fillStyle = MUTED;
+  ctx.font = `600 26px ${font}`;
+  ctx.fillText(kind === "partner" ? "PARTNER PASS" : "REFERRAL PASS", W - X, 122);
 
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#FFFFFF";
-  ctx.font = `900 92px ${font}`;
-  ctx.fillText("Scan. Shop EVLV.", W / 2, 330);
-  if (offer) {
-    ctx.fillStyle = LIME;
-    ctx.font = `bold 50px ${font}`;
-    ctx.fillText(offer, W / 2, 410);
-  }
-
-  // QR on a white card
-  const card = 620;
-  const cx = (W - card) / 2;
-  const cy = 470;
-  ctx.fillStyle = "#FFFFFF";
-  roundRect(ctx, cx, cy, card, card, 40);
-  ctx.fill();
-  const qr = await QRCode.toDataURL(link, { errorCorrectionLevel: "M", margin: 1, width: 560, color: { dark: GREEN, light: "#FFFFFF" } });
-  const qrImg = await loadImage(qr);
-  ctx.drawImage(qrImg, cx + 30, cy + 30, card - 60, card - 60);
-
-  ctx.fillStyle = "#AAB3C7";
-  ctx.font = `bold 28px ${font}`;
-  ctx.fillText("CODE", W / 2, 1160);
+  // Primary field: the code
+  ctx.textAlign = "left";
   ctx.fillStyle = LIME;
-  ctx.font = `900 56px ${font}`;
-  ctx.fillText(code, W / 2, 1225);
+  ctx.font = `600 28px ${font}`;
+  ctx.fillText(kind === "partner" ? "PARTNER CODE" : "REFERRAL CODE", X, 250);
+  ctx.fillStyle = "#FFFFFF";
+  let size = 112;
+  ctx.font = `900 ${size}px ${font}`;
+  while (ctx.measureText(code).width > W - 2 * X && size > 56) {
+    size -= 4;
+    ctx.font = `900 ${size}px ${font}`;
+  }
+  ctx.fillText(code, X, 360);
 
-  ctx.fillStyle = "#7E879B";
+  // Secondary field: the perk
+  ctx.fillStyle = LIME;
+  ctx.font = `600 28px ${font}`;
+  ctx.fillText("SCAN TO SHOP", X, 450);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = `500 44px ${font}`;
+  ctx.fillText(offer || "evlvpeptides.com", X, 508);
+
+  // Barcode area: QR on a white panel with the code under it
+  const qrSize = 520;
+  const panelW = qrSize + 80;
+  const panelH = qrSize + 140;
+  const px = (W - panelW) / 2;
+  const py = 580;
+  ctx.fillStyle = "#FFFFFF";
+  roundRect(ctx, px, py, panelW, panelH, 28);
+  ctx.fill();
+  const qr = await QRCode.toDataURL(link, { errorCorrectionLevel: "M", margin: 0, width: qrSize, color: { dark: NIGHT, light: "#FFFFFF" } });
+  const qrImg = await loadImage(qr);
+  ctx.drawImage(qrImg, px + 40, py + 40, qrSize, qrSize);
+  ctx.textAlign = "center";
+  ctx.fillStyle = NIGHT;
+  ctx.font = `700 34px ${font}`;
+  ctx.fillText(code, W / 2, py + qrSize + 100);
+
+  ctx.fillStyle = MUTED;
   ctx.font = `22px ${font}`;
   ctx.fillText("evlvpeptides.com  ·  For laboratory research use only. 21+.", W / 2, 1300);
 }
@@ -124,10 +144,10 @@ export function ReferralFlyer({ link, code, offer, label = "referral" }: Props) 
   useEffect(() => {
     if (!canvasRef.current || !link) return;
     setReady(false);
-    drawFlyer(canvasRef.current, link, code, offer)
+    drawFlyer(canvasRef.current, link, code, label === "partner" ? "partner" : "referral", offer)
       .then(() => setReady(true))
       .catch(() => setError("Your flyer could not be generated. Copy your link instead."));
-  }, [link, code, offer]);
+  }, [link, code, offer, label]);
 
   // Email CTAs link to ...#flyer; the account page renders client-side, so
   // scroll once the flyer exists.
