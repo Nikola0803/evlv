@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { drawFlyer } from "@/components/referral/ReferralFlyer";
 import { currentOffer } from "@/lib/promo-offer";
+import { AddCardSteps } from "@/components/referral/AddCardSteps";
 
 const noop = () => () => {};
 const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches;
@@ -73,25 +74,8 @@ export function CodeCard({ code, link }: { code: string; link: string }) {
       {!installed && (
         <section className="w-full max-w-[420px] rounded-xl border border-white/15 p-5 text-left" aria-labelledby="keep-card">
           <h2 id="keep-card" className="text-sm font-semibold text-white">Keep this card on your device</h2>
-          <p className="mt-1 text-xs leading-5 text-white/60">Add it once and it opens in one tap, full screen, with your code and QR ready to scan. Free, no app store.</p>
-          <ol className="mt-4 flex flex-col gap-4 text-xs leading-5 text-white/80">
-            <li>
-              <p className="font-semibold text-white">iPhone or iPad (Safari)</p>
-              <p>Tap the <b>Share</b> icon (square with an arrow), scroll down, tap <b>Add to Home Screen</b>, then <b>Add</b>.</p>
-            </li>
-            <li>
-              <p className="font-semibold text-white">Android (Chrome)</p>
-              <p>Tap the <b>⋮</b> menu, then <b>Install app</b> (or <b>Add to Home screen</b>), then <b>Install</b>.</p>
-            </li>
-            <li>
-              <p className="font-semibold text-white">Windows or Mac (Chrome or Edge)</p>
-              <p>Click <b>Add to desktop</b> above, or the install icon at the right end of the address bar, then <b>Install</b>.</p>
-            </li>
-            <li>
-              <p className="font-semibold text-white">Mac (Safari)</p>
-              <p>Choose <b>File</b>, then <b>Add to Dock</b>.</p>
-            </li>
-          </ol>
+          <p className="mb-4 mt-1 text-xs leading-5 text-white/60">Add it once and it opens in one tap, full screen, with your code and QR ready to scan. Free, no app store.</p>
+          <AddCardSteps tone="dark" onCard />
         </section>
       )}
     </div>

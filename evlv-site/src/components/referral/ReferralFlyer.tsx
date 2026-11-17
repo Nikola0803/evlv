@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { currentOffer } from "@/lib/promo-offer";
+import { AddCardSteps, useDevice } from "./AddCardSteps";
 
 /**
  * Personal "digital flyer": a phone-sized PNG (1080x1350) with the EVLV
@@ -123,6 +124,8 @@ export function ReferralFlyer({ link, code, label = "referral" }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
+  const device = useDevice();
+  const onPhone = device === "ios" || device === "android";
   const [wallet, setWallet] = useState<{ apple: boolean; google: boolean }>({ apple: false, google: false });
 
   // Wallet buttons only show once the Apple/Google keys are configured.
@@ -190,11 +193,15 @@ export function ReferralFlyer({ link, code, label = "referral" }: Props) {
           <div className="flex flex-col gap-2">
             <button type="button" onClick={share} disabled={!ready} className="rounded-md bg-charcoal px-5 py-3 text-xs font-semibold uppercase tracking-wide text-ivory-soft transition hover:bg-sage-deep disabled:opacity-40">Share flyer</button>
             <button type="button" onClick={download} disabled={!ready} className="rounded-md border border-charcoal px-5 py-3 text-xs font-semibold uppercase tracking-wide text-charcoal transition hover:bg-sage-deep hover:text-ivory-soft disabled:opacity-40">Download PNG</button>
-            <a href={`/card/${encodeURIComponent(code)}`} target="_blank" rel="noopener" className="rounded-md border border-charcoal px-5 py-3 text-center text-xs font-semibold uppercase tracking-wide text-charcoal transition hover:bg-sage-deep hover:text-ivory-soft"><i className="ri-computer-line mr-1" aria-hidden />Add to desktop</a>
-            <p className="text-[11px] leading-4 text-charcoal/50">Opens your card on its own page. Add it to your phone or desktop and it is one tap away, ready to scan.</p>
+            <a href={`/card/${encodeURIComponent(code)}`} target="_blank" rel="noopener" className="rounded-md border border-charcoal px-5 py-3 text-center text-xs font-semibold uppercase tracking-wide text-charcoal transition hover:bg-sage-deep hover:text-ivory-soft"><i className={`${onPhone ? "ri-smartphone-line" : "ri-computer-line"} mr-1`} aria-hidden />Open my card</a>
             {wallet.apple && <a href={`/api/wallet/apple?${walletQuery}`} className="rounded-md bg-charcoal px-5 py-3 text-center text-xs font-semibold uppercase tracking-wide text-ivory-soft transition hover:bg-sage-deep"><i className="ri-apple-fill mr-1" aria-hidden />Add to Apple Wallet</a>}
             {wallet.google && <a href={`/api/wallet/google?${walletQuery}`} target="_blank" rel="noopener" className="rounded-md border border-charcoal px-5 py-3 text-center text-xs font-semibold uppercase tracking-wide text-charcoal transition hover:bg-sage-deep hover:text-ivory-soft"><i className="ri-google-fill mr-1" aria-hidden />Save to Google Wallet</a>}
           </div>
+        </div>
+      )}
+      {!error && (
+        <div className="mt-5 rounded-md border border-stone bg-ivory p-4">
+          <AddCardSteps open="Open my card" />
         </div>
       )}
     </div>
