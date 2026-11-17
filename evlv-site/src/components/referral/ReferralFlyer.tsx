@@ -51,7 +51,7 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
  * logo, the code as the big primary field, the perk, then the QR on a white
  * panel with the code under it.
  */
-async function drawFlyer(canvas: HTMLCanvasElement, link: string, code: string, offer: string) {
+export async function drawFlyer(canvas: HTMLCanvasElement, link: string, code: string, offer: string) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   canvas.width = W;
@@ -190,6 +190,7 @@ export function ReferralFlyer({ link, code, label = "referral" }: Props) {
           <div className="flex flex-col gap-2">
             <button type="button" onClick={share} disabled={!ready} className="rounded-md bg-charcoal px-5 py-3 text-xs font-semibold uppercase tracking-wide text-ivory-soft transition hover:bg-sage-deep disabled:opacity-40">Share flyer</button>
             <button type="button" onClick={download} disabled={!ready} className="rounded-md border border-charcoal px-5 py-3 text-xs font-semibold uppercase tracking-wide text-charcoal transition hover:bg-sage-deep hover:text-ivory-soft disabled:opacity-40">Download PNG</button>
+            <a href={`/card/${encodeURIComponent(code)}`} target="_blank" rel="noopener" className="rounded-md border border-charcoal px-5 py-3 text-center text-xs font-semibold uppercase tracking-wide text-charcoal transition hover:bg-sage-deep hover:text-ivory-soft"><i className="ri-computer-line mr-1" aria-hidden />Add to desktop</a>
             {wallet.apple && <a href={`/api/wallet/apple?${walletQuery}`} className="rounded-md bg-charcoal px-5 py-3 text-center text-xs font-semibold uppercase tracking-wide text-ivory-soft transition hover:bg-sage-deep"><i className="ri-apple-fill mr-1" aria-hidden />Add to Apple Wallet</a>}
             {wallet.google && <a href={`/api/wallet/google?${walletQuery}`} target="_blank" rel="noopener" className="rounded-md border border-charcoal px-5 py-3 text-center text-xs font-semibold uppercase tracking-wide text-charcoal transition hover:bg-sage-deep hover:text-ivory-soft"><i className="ri-google-fill mr-1" aria-hidden />Save to Google Wallet</a>}
           </div>
