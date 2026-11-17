@@ -1,4 +1,5 @@
 import { getMarket } from "@/lib/market";
+import { currentOffer } from "@/lib/promo-offer";
 
 /**
  * Shared content for the Apple Wallet and Google Wallet referral passes.
@@ -26,9 +27,9 @@ export function passContent(code: string, kind: PassKind) {
     siteUrl,
     link,
     serial: `${kind}-${code}`,
-    codeLabel: kind === "partner" ? "PARTNER CODE" : "REFERRAL CODE",
+    codeLabel: "YOUR CODE",
     perkLabel: "SCAN TO SHOP",
-    perkValue: kind === "partner" ? "evlvpeptides.com" : "$15 off a first order",
+    perkValue: currentOffer(),
     description: kind === "partner" ? "EVLV partner pass" : "EVLV referral pass",
     terms:
       kind === "partner"

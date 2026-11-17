@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
+import { currentOffer } from "@/lib/promo-offer";
 
 /**
  * Personal "digital flyer": a phone-sized PNG (1080x1350) with the EVLV
@@ -16,8 +17,6 @@ import QRCode from "qrcode";
 type Props = {
   link: string;
   code: string;
-  /** Short line under the headline, e.g. "$15 off your first order". */
-  offer?: string;
   /** Used in the downloaded filename. */
   label?: string;
 };
@@ -52,7 +51,7 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
  * logo, the code as the big primary field, the perk, then the QR on a white
  * panel with the code under it.
  */
-async function drawFlyer(canvas: HTMLCanvasElement, link: string, code: string, kind: "referral" | "partner", offer?: string) {
+async function drawFlyer(canvas: HTMLCanvasElement, link: string, code: string, offer: string) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   canvas.width = W;
@@ -79,7 +78,7 @@ async function drawFlyer(canvas: HTMLCanvasElement, link: string, code: string, 
   // Primary field: the code
   ctx.fillStyle = LIME;
   ctx.font = `600 28px ${font}`;
-  ctx.fillText(kind === "partner" ? "PARTNER CODE" : "REFERRAL CODE", W / 2, 260);
+  ctx.fillText("YOUR CODE", W / 2, 260);
   ctx.fillStyle = "#FFFFFF";
   let size = 112;
   ctx.font = `900 ${size}px ${font}`;
@@ -95,7 +94,7 @@ async function drawFlyer(canvas: HTMLCanvasElement, link: string, code: string, 
   ctx.fillText("SCAN TO SHOP", W / 2, 450);
   ctx.fillStyle = "#FFFFFF";
   ctx.font = `500 44px ${font}`;
-  ctx.fillText(offer || "evlvpeptides.com", W / 2, 508);
+  ctx.fillText(offer, W / 2, 508);
 
   // Barcode area: QR on a white panel with the code under it
   const qrSize = 520;
@@ -119,7 +118,7 @@ async function drawFlyer(canvas: HTMLCanvasElement, link: string, code: string, 
   ctx.fillText("evlvpeptides.com  ·  For laboratory research use only. 21+.", W / 2, 1300);
 }
 
-export function ReferralFlyer({ link, code, offer, label = "referral" }: Props) {
+export function ReferralFlyer({ link, code, label = "referral" }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
@@ -138,10 +137,10 @@ export function ReferralFlyer({ link, code, offer, label = "referral" }: Props) 
   useEffect(() => {
     if (!canvasRef.current || !link) return;
     setReady(false);
-    drawFlyer(canvasRef.current, link, code, label === "partner" ? "partner" : "referral", offer)
+    drawFlyer(canvasRef.current, link, code, currentOffer())
       .then(() => setReady(true))
       .catch(() => setError("Your flyer could not be generated. Copy your link instead."));
-  }, [link, code, offer, label]);
+  }, [link, code]);
 
   // Email CTAs link to ...#flyer; the account page renders client-side, so
   // scroll once the flyer exists.
