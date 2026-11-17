@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getStoredToken } from "@/lib/auth";
+import { ReferralFlyer } from "@/components/referral/ReferralFlyer";
 
 type ReferralData = {
   referralCode: string;
@@ -72,6 +73,8 @@ export function ReferralPanel() {
           </div>
         </div>
       </section>
+
+      <ReferralFlyer link={data.referralLink} code={data.referralCode} offer={`${dollars(data.friendRewardCents)} off your first order`} label="referral" />
 
       <div className="grid gap-4 sm:grid-cols-3">
         {[{ label: "Available store credit", value: dollars(data.availableStoreCreditCents) }, { label: "Friends joined", value: data.referrals.length }, { label: "Pending rewards", value: pending }].map((stat) => (
