@@ -48,10 +48,9 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 }
 
 /**
- * Laid out like the Apple/Google Wallet pass (src/lib/wallet), so the flyer
- * and the pass read as one card: logo top left, the code as the big primary
- * field, the perk as the secondary field, then the QR on a white panel with
- * the code under it.
+ * Same look as the Apple/Google Wallet pass (src/lib/wallet), centered:
+ * logo, the code as the big primary field, the perk, then the QR on a white
+ * panel with the code under it.
  */
 async function drawFlyer(canvas: HTMLCanvasElement, link: string, code: string, kind: "referral" | "partner", offer?: string) {
   const ctx = canvas.getContext("2d");
@@ -64,28 +63,23 @@ async function drawFlyer(canvas: HTMLCanvasElement, link: string, code: string, 
   ctx.fillStyle = NIGHT;
   ctx.fillRect(0, 0, W, H);
 
-  // Header: logo left, pass name right (the pass's header row)
+  // Header: logo, centered
+  ctx.textAlign = "center";
   try {
     const logo = await loadImage("/logo/evlv-logo-light.webp");
-    const lh = 64;
+    const lh = 70;
     const lw = (logo.width / logo.height) * lh;
-    ctx.drawImage(logo, X, 80, lw, lh);
+    ctx.drawImage(logo, (W - lw) / 2, 90, lw, lh);
   } catch {
     ctx.fillStyle = "#FFFFFF";
-    ctx.font = `900 60px ${font}`;
-    ctx.textAlign = "left";
-    ctx.fillText("EVLV", X, 136);
+    ctx.font = `900 64px ${font}`;
+    ctx.fillText("EVLV", W / 2, 150);
   }
-  ctx.textAlign = "right";
-  ctx.fillStyle = MUTED;
-  ctx.font = `600 26px ${font}`;
-  ctx.fillText(kind === "partner" ? "PARTNER PASS" : "REFERRAL PASS", W - X, 122);
 
   // Primary field: the code
-  ctx.textAlign = "left";
   ctx.fillStyle = LIME;
   ctx.font = `600 28px ${font}`;
-  ctx.fillText(kind === "partner" ? "PARTNER CODE" : "REFERRAL CODE", X, 250);
+  ctx.fillText(kind === "partner" ? "PARTNER CODE" : "REFERRAL CODE", W / 2, 260);
   ctx.fillStyle = "#FFFFFF";
   let size = 112;
   ctx.font = `900 ${size}px ${font}`;
@@ -93,15 +87,15 @@ async function drawFlyer(canvas: HTMLCanvasElement, link: string, code: string, 
     size -= 4;
     ctx.font = `900 ${size}px ${font}`;
   }
-  ctx.fillText(code, X, 360);
+  ctx.fillText(code, W / 2, 370);
 
   // Secondary field: the perk
   ctx.fillStyle = LIME;
   ctx.font = `600 28px ${font}`;
-  ctx.fillText("SCAN TO SHOP", X, 450);
+  ctx.fillText("SCAN TO SHOP", W / 2, 450);
   ctx.fillStyle = "#FFFFFF";
   ctx.font = `500 44px ${font}`;
-  ctx.fillText(offer || "evlvpeptides.com", X, 508);
+  ctx.fillText(offer || "evlvpeptides.com", W / 2, 508);
 
   // Barcode area: QR on a white panel with the code under it
   const qrSize = 520;
