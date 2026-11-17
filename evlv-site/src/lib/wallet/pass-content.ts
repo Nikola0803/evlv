@@ -34,7 +34,7 @@ export function passContent(code: string, kind: PassKind) {
     terms:
       kind === "partner"
         ? "Orders placed through this link within 30 days of a scan are attributed to your partner account. Commission per your approved partner terms. No commission on your own orders."
-        : "Friends who shop through this link get the current EVLV deal automatically. You earn 15% of what they pay after the discount, orders within 30 days of a scan, cash out at $50. No commission on your own orders.",
+        : "Friends who shop through this link get the current EVLV deal automatically. You earn 15% of what they pay after the discount, orders within 30 days of a scan, cash out at $50 or spend it in store. No commission on your own orders.",
     ruo: "For laboratory research use only. Not for human consumption. Must be 21+ to purchase.",
   };
 }

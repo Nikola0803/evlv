@@ -52,7 +52,7 @@ export function ReferralPanel() {
         <div className="p-7 md:p-9">
           <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#D3AD78]">Refer a fellow researcher</p>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.03em] md:text-4xl">Share the deal. Earn 15%.</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-white/70">Send friends your link and they get whatever deal is live, automatically. You earn 15% of what they pay after the discount, and you can cash out once you reach $50.</p>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-white/70">Send friends your link and they get whatever deal is live, automatically. You earn 15% of what they pay after the discount, and it is real money: cash out once you reach $50, or spend your balance on products in the store.</p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl bg-white/10 p-5 ring-1 ring-white/15">
               <p className="text-3xl font-extrabold text-[#D3AD78]">{currentOffer()}</p>
@@ -62,7 +62,7 @@ export function ReferralPanel() {
             <div className="rounded-xl bg-white/10 p-5 ring-1 ring-white/15">
               <p className="text-3xl font-extrabold text-[#D3AD78]">15% &rarr; $50</p>
               <p className="mt-1 text-sm font-bold text-white">Your reward</p>
-              <p className="mt-1 text-xs leading-5 text-white/60">15% of the discounted total on every order. Cash out at $50.</p>
+              <p className="mt-1 text-xs leading-5 text-white/60">15% of the discounted total on every order. Cash out at $50 or spend it in store.</p>
             </div>
           </div>
           <div className="mt-7 rounded-xl bg-white/10 p-4 ring-1 ring-white/15">
@@ -78,7 +78,7 @@ export function ReferralPanel() {
       <ReferralFlyer link={data.referralLink} code={data.referralCode} label="referral" />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        {[{ label: "Available store credit", value: dollars(data.availableStoreCreditCents) }, { label: "Friends joined", value: data.referrals.length }, { label: "Pending rewards", value: pending }].map((stat) => (
+        {[{ label: "Available balance", value: dollars(data.availableStoreCreditCents) }, { label: "Friends joined", value: data.referrals.length }, { label: "Pending rewards", value: pending }].map((stat) => (
           <div key={stat.label} className="rounded-xl border border-stone bg-white p-5"><p className="text-2xl font-bold text-charcoal">{stat.value}</p><p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-charcoal/45">{stat.label}</p></div>
         ))}
       </div>
