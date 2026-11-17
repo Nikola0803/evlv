@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AccountAccess } from "@/app/account/AccountAccess";
 import { PayoutSettings, type PayoutInfo } from "@/app/account/PayoutSettings";
+import { ReferralFlyer } from "@/components/referral/ReferralFlyer";
 import { clearAuth, getStoredToken, getStoredUser } from "@/lib/auth";
 
 type View = "overview" | "performance" | "conversions" | "offer" | "payouts" | "links";
@@ -268,6 +269,7 @@ export function PartnerCommandCenter() {
                   <p className="text-sm leading-6 text-[#60706b]">Every visitor entering through this link is attributed to your partner profile.</p>
                   <code className="mt-5 block break-all rounded-lg bg-[#eef3f0] p-4 text-xs text-[#315d53]">{mainLink}</code>
                   <button onClick={() => copy(mainLink, "main")} className="portal-button mt-4 w-full">{copied === "main" ? "Copied" : "Copy referral link"}</button>
+                  {referralCode && <div className="mt-5"><ReferralFlyer link={mainLink} code={referralCode} label="partner" /></div>}
                 </Panel>
               </div>
 

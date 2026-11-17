@@ -32,7 +32,7 @@ const CRM_PUBLIC_URL = process.env.NEXT_PUBLIC_CRM_URL || "https://crm.evlvpepti
 const CRM_TRACKING_KEY = process.env.NEXT_PUBLIC_CRM_TRACKING_KEY || "cmtzmexzs002qbeckbre23u9i";
 const CHECKOUT_ROUTES = ["/checkout", "/order-success", "/payment-return", "/payment-failed"];
 const ACCESS_ROUTES = ["/account", "/login", "/register"];
-const AUTH_ONLY_ROUTES = ["/login", "/register"];
+const AUTH_ONLY_ROUTES = ["/login", "/register", "/card"];
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -149,7 +149,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const isCheckoutRoute = CHECKOUT_ROUTES.some((r) => pathname.startsWith(r));
   const isAccessRoute = ACCESS_ROUTES.some((r) => pathname.startsWith(r));
   const isAuthOnlyRoute = AUTH_ONLY_ROUTES.some((r) => pathname.startsWith(r));
-  const isGateBypass = ["/login", "/register", "/account", "/join25"].some((route) => pathname === route || pathname.startsWith(`${route}/`));
+  const isGateBypass = ["/login", "/register", "/account", "/join25", "/card"].some((route) => pathname === route || pathname.startsWith(`${route}/`));
   const accessCookie = REQUEST_MARKET.id === "US" && (await cookies()).get("evlv_research_access")?.value === "1";
 
   const products = isCheckoutRoute ? [] : await getCatalogProducts();

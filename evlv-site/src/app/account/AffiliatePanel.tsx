@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { getStoredToken } from "@/lib/auth";
 import { AffiliateForm } from "@/app/ambassadors/AffiliateForm";
 import { PayoutSettings, type PayoutInfo } from "./PayoutSettings";
+import { ReferralFlyer } from "@/components/referral/ReferralFlyer";
 
 type AffiliateStatus = "NONE" | "PENDING" | "APPROVED" | "REJECTED";
 
@@ -179,6 +180,8 @@ export function AffiliatePanel() {
           </button>
         </div>
       </div>
+
+      <div className="mb-8"><ReferralFlyer link={referralLink} code={data.referralCode} label="partner" /></div>
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
         <StatCard label="Clicks (30d)" value={String(data.clicks30d ?? 0)} />
