@@ -1,5 +1,6 @@
 "use client";
 
+import { currentOffer } from "@/lib/promo-offer";
 import { useEffect, useState } from "react";
 import { getStoredToken } from "@/lib/auth";
 import { ReferralFlyer } from "@/components/referral/ReferralFlyer";
@@ -50,18 +51,18 @@ export function ReferralPanel() {
       <section className="overflow-hidden rounded-2xl bg-[#123B35] text-white shadow-[0_20px_60px_rgba(18,59,53,0.16)]">
         <div className="p-7 md:p-9">
           <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#D3AD78]">Refer a fellow researcher</p>
-          <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.03em] md:text-4xl">Give {dollars(data.friendRewardCents)}. Get {dollars(data.referrerRewardCents)}.</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-white/70">They receive $15 toward their first qualifying purchase. After that order&rsquo;s payment is confirmed, your one-use $15 reward appears here.</p>
+          <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.03em] md:text-4xl">Share the deal. Earn 15%.</h2>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-white/70">Send friends your link and they get whatever deal is live, automatically. You earn 15% of what they pay after the discount, and you can cash out once you reach $50.</p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl bg-white/10 p-5 ring-1 ring-white/15">
-              <p className="text-3xl font-extrabold text-[#D3AD78]">{dollars(data.friendRewardCents)}</p>
-              <p className="mt-1 text-sm font-bold text-white">Friend&rsquo;s first-order credit</p>
-              <p className="mt-1 text-xs leading-5 text-white/60">Applied to their first qualifying purchase from your link.</p>
+              <p className="text-3xl font-extrabold text-[#D3AD78]">{currentOffer()}</p>
+              <p className="mt-1 text-sm font-bold text-white">What your friends get</p>
+              <p className="mt-1 text-xs leading-5 text-white/60">The current active deal, applied automatically. Nothing for you to give.</p>
             </div>
             <div className="rounded-xl bg-white/10 p-5 ring-1 ring-white/15">
-              <p className="text-3xl font-extrabold text-[#D3AD78]">{dollars(data.referrerRewardCents)}</p>
-              <p className="mt-1 text-sm font-bold text-white">Your earned store credit</p>
-              <p className="mt-1 text-xs leading-5 text-white/60">Added after your friend&rsquo;s payment is confirmed.</p>
+              <p className="text-3xl font-extrabold text-[#D3AD78]">15% &rarr; $50</p>
+              <p className="mt-1 text-sm font-bold text-white">Your reward</p>
+              <p className="mt-1 text-xs leading-5 text-white/60">15% of the discounted total on every order. Cash out at $50.</p>
             </div>
           </div>
           <div className="mt-7 rounded-xl bg-white/10 p-4 ring-1 ring-white/15">
