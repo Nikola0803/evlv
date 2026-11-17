@@ -110,6 +110,16 @@ export function ReferralFlyer({ link, code, offer, label = "referral" }: Props) 
   const wrapRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
+  const [wallet, setWallet] = useState<{ apple: boolean; google: boolean }>({ apple: false, google: false });
+
+  // Wallet buttons only show once the Apple/Google keys are configured.
+  useEffect(() => {
+    fetch("/api/wallet/status")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body) => body && setWallet({ apple: Boolean(body.apple), google: Boolean(body.google) }))
+      .catch(() => {});
+  }, []);
+  const walletQuery = `code=${encodeURIComponent(code)}&kind=${label === "partner" ? "partner" : "referral"}`;
 
   useEffect(() => {
     if (!canvasRef.current || !link) return;
@@ -167,6 +177,8 @@ export function ReferralFlyer({ link, code, offer, label = "referral" }: Props) 
           <div className="flex flex-col gap-2">
             <button type="button" onClick={share} disabled={!ready} className="rounded-md bg-charcoal px-5 py-3 text-xs font-semibold uppercase tracking-wide text-ivory-soft transition hover:bg-sage-deep disabled:opacity-40">Share flyer</button>
             <button type="button" onClick={download} disabled={!ready} className="rounded-md border border-charcoal px-5 py-3 text-xs font-semibold uppercase tracking-wide text-charcoal transition hover:bg-sage-deep hover:text-ivory-soft disabled:opacity-40">Download PNG</button>
+            {wallet.apple && <a href={`/api/wallet/apple?${walletQuery}`} className="rounded-md bg-charcoal px-5 py-3 text-center text-xs font-semibold uppercase tracking-wide text-ivory-soft transition hover:bg-sage-deep"><i className="ri-apple-fill mr-1" aria-hidden />Add to Apple Wallet</a>}
+            {wallet.google && <a href={`/api/wallet/google?${walletQuery}`} target="_blank" rel="noopener" className="rounded-md border border-charcoal px-5 py-3 text-center text-xs font-semibold uppercase tracking-wide text-charcoal transition hover:bg-sage-deep hover:text-ivory-soft"><i className="ri-google-fill mr-1" aria-hidden />Save to Google Wallet</a>}
           </div>
         </div>
       )}
