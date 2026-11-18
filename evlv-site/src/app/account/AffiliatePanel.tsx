@@ -108,10 +108,10 @@ export function AffiliatePanel() {
     return (
       <div>
         <div className="mb-6 rounded-lg border border-stone bg-ivory-soft p-6">
-          <p className="font-display text-lg font-semibold text-charcoal">Become an EVLV Affiliate</p>
+          <p className="font-display text-lg font-semibold text-charcoal">Claim your 15% partner link</p>
           <p className="mt-2 text-sm text-charcoal/60">
-            Earn commission referring researchers and labs to EVLV. Applications are reviewed by hand, typically
-            within a couple of business days.
+            Earn 15% on every order placed through your link or code. Apply in one tap below; our team is notified
+            right away and most partners are approved the same day.
           </p>
         </div>
         <AffiliateForm onApplied={load} />
@@ -123,11 +123,12 @@ export function AffiliatePanel() {
     return (
       <div className="rounded-lg border border-stone bg-white p-8 text-center">
         <i className="ri-time-line text-2xl text-copper" />
-        <p className="mt-3 font-display text-lg font-semibold text-charcoal">Application under review</p>
+        <p className="mt-3 font-display text-lg font-semibold text-charcoal">You&apos;re in the approval queue</p>
         <p className="mx-auto mt-2 max-w-md text-sm text-charcoal/60">
-          We review every affiliate application by hand. You&apos;ll get an email once a decision is made - usually
-          within a couple of business days.
+          Our team was notified the moment you applied, and most partners are approved the same day. We&apos;ll email
+          you as soon as your link is live.
         </p>
+        <a href="/partner" className="mt-5 inline-block rounded-md bg-charcoal px-6 py-3 text-xs font-semibold uppercase tracking-wide text-ivory">Open Partner Command</a>
       </div>
     );
   }
