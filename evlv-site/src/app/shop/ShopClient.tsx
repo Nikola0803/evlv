@@ -47,7 +47,7 @@ export function ShopClient({ products: initialProducts, verifiedCoaSlugs, isAu =
   }, []);
 
   const list=useMemo(() => {
-    let next=products.filter(p => p.inStock);
+    let next=[...products];
     const focus=params.get("focus");
     if(focus){const group=groups.find(g=>g.slug===focus);if(group){const slugs=new Set(group.products.map(p=>p.slug));next=next.filter(p=>slugs.has(p.slug));}}
     if(filter!=="all") next=next.filter(p=>p.category===filter || p.format===filter);
@@ -56,6 +56,8 @@ export function ShopClient({ products: initialProducts, verifiedCoaSlugs, isAu =
     if(sort==="az") next.sort((a,b)=>a.name.localeCompare(b.name));
     if(sort==="low") next.sort((a,b)=>a.price-b.price);
     if(sort==="high") next.sort((a,b)=>b.price-a.price);
+    // Sold-out products go last (stable sort keeps the order chosen above).
+    next.sort((a,b)=>Number(b.inStock)-Number(a.inStock));
     return next;
   },[products,filter,query,sort,params,groups]);
 

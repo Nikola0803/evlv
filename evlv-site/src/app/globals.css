@@ -776,3 +776,11 @@ body:has(.cp-access-shell) .hw-popup-backdrop,
 body:has(.cp-access-shell) .cp-cart-toast,
 body:has(.cp-access-shell) .cp-cart-drawer,
 body:has(.cp-access-shell) [aria-label="Open live chat"]{display:none!important}
+
+/* "Notify me" on sold-out products (NotifyMeForm.tsx) */
+.cp-notify-me{display:flex;flex-direction:column;gap:8px;margin-top:15px;padding:14px 15px;border:1px solid #dce5df;border-radius:8px;background:#fbfcfb;font-size:13px}
+.cp-notify-me-row{display:flex;gap:8px}
+.cp-notify-me-row input{flex:1;min-width:0;min-height:50px;padding:0 14px;border:1px solid #c9d4ce;border-radius:8px;background:#fff;font-size:14px}
+.cp-notify-me-row .cp-pdp-add{width:auto;min-height:50px;margin-top:0;padding:0 20px;white-space:nowrap}
+.cp-mobile-notify{display:flex;align-items:center;height:48px;padding:0 22px;border-radius:7px;background:#0b2f2c;color:#fff;font-size:12px;font-weight:700}
+@media(max-width:620px){.cp-notify-me{order:3}}
