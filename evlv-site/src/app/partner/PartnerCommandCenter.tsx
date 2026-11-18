@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AccountAccess } from "@/app/account/AccountAccess";
 import { PayoutSettings, type PayoutInfo } from "@/app/account/PayoutSettings";
 import { ReferralFlyer } from "@/components/referral/ReferralFlyer";
-import { QuickPartnerApply } from "@/components/partner/QuickPartnerApply";
-import { clearAuth, getStoredToken, getStoredUser } from "@/lib/auth";
+import { QuickPartnerApply, hasPartnerEligibleSession } from "@/components/partner/QuickPartnerApply";
+import { clearAuth, getStoredToken } from "@/lib/auth";
 
 type View = "overview" | "performance" | "conversions" | "offer" | "payouts" | "links";
 type Status = "NONE" | "PENDING" | "APPROVED" | "REJECTED";
@@ -107,7 +106,14 @@ export function PartnerCommandCenter() {
   const [mounted, setMounted] = useState(false);
   const [data, setData] = useState<PartnerData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  // Set when the CRM couldn't be reached (or answered with something other
+  // than a status). We still show the Apply card instead of a raw error:
+  // applying is safe to repeat and reports the real status back.
+  const [statusUnavailable, setStatusUnavailable] = useState(false);
+  // Set when the stored sign-in was rejected (expired / issued before a
+  // secret rotation / another store). The stale token is cleared and the
+  // sign-in form is shown with this note, then /partner loads again.
+  const [signInNote, setSignInNote] = useState("");
   const [view, setView] = useState<View>("overview");
   const [copied, setCopied] = useState("");
   const [destination, setDestination] = useState(DESTINATIONS[0].path);
@@ -120,7 +126,6 @@ export function PartnerCommandCenter() {
 
   async function load(options: { quiet?: boolean } = {}) {
     if (!options.quiet) setLoading(true);
-    setError("");
     try {
       const response = await fetch("/api/affiliate/dashboard", {
         method: "POST",
@@ -128,12 +133,23 @@ export function PartnerCommandCenter() {
         body: JSON.stringify({ token: getStoredToken() }),
       });
       const body = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(body?.error || "Partner Command is temporarily unavailable.");
+      if (response.status === 401) {
+        clearAuth();
+        setData(null);
+        setSignInNote("Please sign in again to continue. Your partner link is one tap away after that.");
+        return;
+      }
+      if (!response.ok || typeof body?.status !== "string") throw new Error("status unavailable");
+      setStatusUnavailable(false);
       setData(body);
       setOfferCode(body.couponCode || body.referralCode || "");
       setCustomerDiscount(body.customerDiscountPercent || 0);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Partner Command is temporarily unavailable.");
+    } catch {
+      // A background re-check that fails keeps whatever is on screen.
+      if (!options.quiet) {
+        setData(null);
+        setStatusUnavailable(true);
+      }
     } finally {
       setLoading(false);
     }
@@ -141,7 +157,7 @@ export function PartnerCommandCenter() {
 
   useEffect(() => {
     setMounted(true);
-    if (getStoredUser() && getStoredToken()) load();
+    if (hasPartnerEligibleSession()) load();
     else setLoading(false);
   }, []);
 
@@ -214,12 +230,20 @@ export function PartnerCommandCenter() {
   }
 
   if (!mounted) return null;
-  if (!getStoredUser() || !getStoredToken()) {
-    return <AccountAccess initialMode="signin" redirectTo="/partner" partnerMode />;
+  if (!hasPartnerEligibleSession()) {
+    return (
+      <>
+        {signInNote && (
+          <div className="bg-[#eef2ef] px-4 pt-8">
+            <p className="mx-auto max-w-xl rounded-lg border border-[#d5dfda] bg-white px-4 py-3 text-center text-sm text-[#355f55]">{signInNote}</p>
+          </div>
+        )}
+        <AccountAccess initialMode="signin" redirectTo="/partner" partnerMode />
+      </>
+    );
   }
   if (loading) return <PortalState icon="ri-loader-4-line animate-spin" title="Loading Partner Command" body="Syncing attribution and commission data…" />;
-  if (error) return <PortalState icon="ri-error-warning-line" title="Unable to load the portal" body={error} action={<button onClick={() => load()} className="portal-button">Try again</button>} />;
-  if (!data || data.status === "NONE") {
+  if (statusUnavailable || !data || data.status === "NONE") {
     return (
       <main className="flex min-h-[70vh] items-center justify-center bg-[#eef2ef] px-4 py-16">
         <div className="w-full max-w-xl">
@@ -228,7 +252,19 @@ export function PartnerCommandCenter() {
             <h1 className="mt-4 font-display text-3xl font-semibold text-[#102d28]">Unlock your Partner Command</h1>
             <p className="mt-3 text-sm leading-7 text-[#60706b]">One tap to apply. We get notified instantly, and once approved this page becomes your private dashboard with your 15% link, code, live sales and payouts.</p>
           </div>
-          <QuickPartnerApply onApplied={() => load()} />
+          <QuickPartnerApply
+            onApplied={(status) => {
+              // Show the result right away, then fetch the full record.
+              setStatusUnavailable(false);
+              setData({ status: (status as Status) || "PENDING" } as PartnerData);
+              load({ quiet: true });
+            }}
+          />
+          {statusUnavailable && (
+            <p className="mt-4 text-center text-xs leading-5 text-[#60706b]">
+              Already applied? <button type="button" onClick={() => load()} className="font-semibold text-[#16483f] underline underline-offset-2">Check my status</button>
+            </p>
+          )}
         </div>
       </main>
     );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getStoredToken } from "@/lib/auth";
+import { clearAuth, getStoredToken } from "@/lib/auth";
 import { AffiliateForm } from "@/app/ambassadors/AffiliateForm";
 import { PayoutSettings, type PayoutInfo } from "./PayoutSettings";
 import { ReferralFlyer } from "@/components/referral/ReferralFlyer";
@@ -33,7 +33,9 @@ const PAYOUT_LABELS: Record<NonNullable<PayoutInfo["payoutMethod"]>, string> = {
 
 export function AffiliatePanel() {
   const [data, setData] = useState<DashboardData | null>(null);
-  const [error, setError] = useState("");
+  // "signin": the stored token was rejected. "unavailable": the CRM didn't
+  // answer with a status. Neither shows a raw error; see the render below.
+  const [problem, setProblem] = useState<"" | "signin" | "unavailable">("");
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [requesting, setRequesting] = useState(false);
@@ -41,7 +43,7 @@ export function AffiliatePanel() {
 
   function load() {
     setLoading(true);
-    setError("");
+    setProblem("");
     fetch("/api/affiliate/dashboard", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -49,10 +51,17 @@ export function AffiliatePanel() {
     })
       .then(async (res) => {
         const body = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(body?.error || "Couldn't load your affiliate status.");
+        if (res.status === 401) {
+          setProblem("signin");
+          return;
+        }
+        if (!res.ok || typeof body?.status !== "string") throw new Error("status unavailable");
         setData(body);
       })
-      .catch((err) => setError(err instanceof Error ? err.message : "Couldn't load your affiliate status."))
+      .catch(() => {
+        setData(null);
+        setProblem("unavailable");
+      })
       .finally(() => setLoading(false));
   }
 
@@ -94,17 +103,26 @@ export function AffiliatePanel() {
 
   if (loading) return <p className="text-sm text-charcoal/50">Loading your affiliate status…</p>;
 
-  if (error) {
+  if (problem === "signin") {
     return (
       <div className="rounded-lg border border-stone bg-white p-8 text-center">
-        <i className="ri-information-line text-2xl text-charcoal/30" />
-        <p className="mt-3 font-display text-lg font-semibold text-charcoal">Affiliate status not available yet</p>
-        <p className="mx-auto mt-2 max-w-md text-sm text-charcoal/60">{error}</p>
+        <i className="ri-lock-line text-2xl text-charcoal/40" />
+        <p className="mt-3 font-display text-lg font-semibold text-charcoal">Please sign in again</p>
+        <p className="mx-auto mt-2 max-w-md text-sm text-charcoal/60">
+          Your sign-in has expired. Sign in once more and you can claim your 15% partner link in one tap.
+        </p>
+        <button
+          type="button"
+          onClick={() => { clearAuth(); window.location.href = "/partner"; }}
+          className="mt-5 inline-block rounded-md bg-charcoal px-6 py-3 text-xs font-semibold uppercase tracking-wide text-ivory"
+        >
+          Sign in
+        </button>
       </div>
     );
   }
 
-  if (!data || data.status === "NONE") {
+  if (problem === "unavailable" || !data || data.status === "NONE") {
     return (
       <div>
         <div className="mb-6 rounded-lg border border-stone bg-ivory-soft p-6">
@@ -115,6 +133,12 @@ export function AffiliatePanel() {
           </p>
         </div>
         <AffiliateForm onApplied={load} />
+        {problem === "unavailable" && (
+          <p className="mt-4 text-center text-xs text-charcoal/50">
+            Already applied?{" "}
+            <button type="button" onClick={load} className="font-semibold text-charcoal underline underline-offset-2">Check my status</button>
+          </p>
+        )}
       </div>
     );
   }
