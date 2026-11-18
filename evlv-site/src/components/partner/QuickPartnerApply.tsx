@@ -42,16 +42,29 @@ export function QuickPartnerApply({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           token: getStoredToken(),
+          // Sent alongside the token so the CRM can still file the
+          // application by email if the token is no longer accepted.
+          email: user?.email || undefined,
+          name: user?.username || undefined,
           socialLink: channel.trim() || undefined,
           country: "US",
         }),
       });
       const data = await res.json().catch(() => ({}));
+      // 409 is what a CRM without the one-tap update answers for someone
+      // who already applied: that is a success, not an error.
+      if (res.status === 409) {
+        setDone(true);
+        onApplied?.("PENDING");
+        return;
+      }
       if (!res.ok) {
         throw new Error(
-          res.status === 503
-            ? "Partner signup isn't connected yet. Please try again shortly."
-            : data?.error || "Something went wrong. Please try again."
+          res.status === 503 || res.status >= 500
+            ? "We couldn't reach partner signup just now. Please try again in a minute."
+            : res.status === 400 || res.status === 401
+              ? "Please sign out and back in, then tap Apply now again."
+              : "Something went wrong. Please try again."
         );
       }
       if (!data?.alreadyApplied) trackEvent("evlv_lead", { lead_type: "affiliate" });
