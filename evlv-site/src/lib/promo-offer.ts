@@ -8,3 +8,7 @@ export const BOGO_ENDS_AT = new Date("2026-12-01T07:59:59.000Z").getTime();
 export function currentOffer(now = Date.now()): string {
   return now < BOGO_ENDS_AT ? "Buy 1, Get 1 Free" : "evlvpeptides.com";
 }
+
+export function isBogoLive(now = Date.now()): boolean {
+  return now < BOGO_ENDS_AT;
+}
