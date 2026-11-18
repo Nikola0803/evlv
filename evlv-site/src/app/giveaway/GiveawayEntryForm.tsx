@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useState } from "react";
 
 /**
@@ -7,18 +8,16 @@ import { FormEvent, useState } from "react";
  * most US states treat "pay to enter, chance, prize" as an unlicensed
  * lottery unless a genuine free alternate entry method exists alongside
  * the purchase-triggered one (see the legal note on GIVEAWAY_STATUS in
- * deal-and-giveaway.ts). It's tucked behind a small link rather than a
- * big form up front so the page still *feels* like "just order and
- * you're in" -- the auto-entry path is what's actually being marketed --
- * while the required free option stays one click away, not deleted.
+ * deal-and-giveaway.ts). It is shown open on the page: the emails link
+ * here with "Free entry every day. Enter today", so the form has to be the
+ * first thing a visitor can act on, not hidden behind a small link.
  *
  * Proxied through /api/giveaway/enter server-side so the CRM's store API
  * key never reaches the browser -- same pattern as checkout and the
  * affiliate form. One entry per email per day (enforced server-side by
- * the CRM).
+ * the CRM, which counts days in UTC).
  */
-export function GiveawayEntryForm() {
-  const [open, setOpen] = useState(false);
+export function GiveawayEntryForm({ bogoLive = false }: { bogoLive?: boolean }) {
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<"idle" | "entered" | "already" | "error">("idle");
@@ -49,50 +48,49 @@ export function GiveawayEntryForm() {
 
   if (result === "entered" || result === "already") {
     return (
-      <div className="mt-4 rounded-lg border border-stone bg-white p-6 text-center">
-        <i className="ri-checkbox-circle-fill text-2xl text-sage-deep" />
+      <div className="mt-5 rounded-lg border border-stone bg-white p-6 text-center" role="status">
+        <i className="ri-checkbox-circle-fill text-2xl text-sage-deep" aria-hidden="true" />
         <p className="mt-3 font-display text-base font-semibold text-charcoal">
           {result === "already" ? "You're already entered for today" : "You're entered!"}
         </p>
-        <p className="mt-2 text-xs text-charcoal/60">
-          Winners are drawn once entries close for the day. Come back tomorrow for another free entry.
+        <p className="mt-2 text-xs leading-relaxed text-charcoal/60">
+          The winner is drawn once today&rsquo;s entries close. Come back tomorrow for
+          another free entry.
         </p>
+        <Link
+          href="/shop"
+          className="mt-5 inline-block rounded-md bg-copper px-6 py-3 text-[12px] font-semibold uppercase tracking-[0.15em] text-charcoal transition hover:bg-copper-light"
+        >
+          {bogoLive ? "Shop Buy 1, Get 1 Free" : "Shop Now"}
+        </Link>
       </div>
-    );
-  }
-
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="mt-4 block w-full text-center text-[11px] uppercase tracking-[0.12em] text-charcoal/40 underline decoration-charcoal/20 underline-offset-2 transition hover:text-charcoal/70"
-      >
-        Prefer not to order? Enter free instead -- no purchase necessary
-      </button>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-4 space-y-4 rounded-lg border border-stone bg-white p-6">
+    <form onSubmit={handleSubmit} className="mt-5 space-y-4 rounded-lg border border-stone bg-white p-6">
       <div>
-        <label className="mb-1.5 block text-sm font-semibold text-charcoal">
+        <label htmlFor="giveaway-email" className="mb-1.5 block text-sm font-semibold text-charcoal">
           Email <span className="text-copper">*</span>
         </label>
         <input
+          id="giveaway-email"
           type="email"
+          inputMode="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
           required
-          autoFocus
           placeholder="you@example.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded-md border border-stone bg-ivory px-4 py-2.5 text-sm outline-none focus:border-copper"
+          className="w-full rounded-md border border-stone bg-ivory px-4 py-3 text-base outline-none focus:border-copper"
         />
       </div>
 
       {error && (
-        <p className="flex items-center gap-1.5 text-xs font-medium text-red-600">
-          <i className="ri-error-warning-line text-sm shrink-0" />
+        <p className="flex items-center gap-1.5 text-xs font-medium text-red-600" role="alert">
+          <i className="ri-error-warning-line shrink-0 text-sm" aria-hidden="true" />
           {error}
         </p>
       )}
@@ -102,12 +100,8 @@ export function GiveawayEntryForm() {
         disabled={submitting}
         className="w-full rounded-md bg-copper py-3.5 text-[12px] font-semibold uppercase tracking-[0.15em] text-charcoal transition hover:bg-copper-light disabled:cursor-wait disabled:opacity-60"
       >
-        {submitting ? "Entering..." : "Enter for Free"}
+        {submitting ? "Entering..." : "Enter Today's Drawing"}
       </button>
-
-      <p className="text-center text-[11px] leading-relaxed text-charcoal/50">
-        No purchase necessary. One free entry per person per day.
-      </p>
     </form>
   );
 }
