@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { Metadata } from "next";
 import Link from "next/link";
-import { getShopListProducts } from "@/lib/products";
 import { getCatalogProducts } from "@/lib/catalog";
 import { getCoaMap } from "@/lib/coa-data";
 import { ShopClient } from "./ShopClient";
@@ -30,7 +29,8 @@ export default async function ShopPage() {
   const market = getMarket();
   const isUS = market.id === "US";
   const isAu = market.id === "AU";
-  const products = getShopListProducts(await getCatalogProducts());
+  // Sold-out products stay in the grid (shown last, with "Notify me").
+  const products = await getCatalogProducts();
   const verifiedCoaSlugs = Object.keys(await getCoaMap());
 
   return (

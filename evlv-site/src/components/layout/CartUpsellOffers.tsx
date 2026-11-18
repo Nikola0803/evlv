@@ -8,6 +8,7 @@
  * never fabricated "was $X" numbers.
  */
 
+import { isSellable, useInStockSlugs } from "@/lib/use-live-stock";
 import Image from "next/image";
 import { useCart } from "@/lib/cart-context";
 import { useCurrency } from "@/lib/currency-context";
@@ -58,8 +59,9 @@ export function ShippingProgressBar({ qualifyingSubtotal }: { qualifyingSubtotal
 export function FeaturedOfferCard() {
   const { lines, addToCart, removeLine } = useCart();
   const { formatPrice } = useCurrency();
+  const inStockSlugs = useInStockSlugs();
   const product = getProductBySlug(FEATURED_SLUG);
-  if (!product) return null;
+  if (!product || !isSellable(inStockSlugs, product.slug)) return null;
 
   const checked = lines.some((l) => l.product.id === product.id && l.packLabel === FEATURED_PACK_LABEL);
   const alreadyInCartElsewhere = lines.some((l) => l.product.id === product.id && l.packLabel !== FEATURED_PACK_LABEL);
@@ -100,9 +102,11 @@ export function ResearchersAlsoAdd() {
   const { lines, addToCart } = useCart();
   const { formatPrice } = useCurrency();
 
+  const inStockSlugs = useInStockSlugs();
+
   const inCartIds = new Set(lines.map((l) => l.product.id));
   const items = getProducts()
-    .filter((p) => !inCartIds.has(p.id) && p.slug !== FEATURED_SLUG && p.inStock)
+    .filter((p) => !inCartIds.has(p.id) && p.slug !== FEATURED_SLUG && p.inStock && isSellable(inStockSlugs, p.slug))
     .slice(0, 3);
 
   if (items.length === 0) return null;

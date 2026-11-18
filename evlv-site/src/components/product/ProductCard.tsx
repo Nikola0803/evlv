@@ -43,7 +43,7 @@ export function ProductCard({ product, coaVerified = false }: { product: Product
               <span className="text-xs line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>
             )}
           </span>
-          {locked ? <Link href="/account?tab=verification" className="cp-card-add">Verify</Link> : <button type="button" className="cp-card-add" disabled={!product.inStock} onClick={() => addToCart(product, selected.qty, selected.unitPrice, selected.label)}>{product.inStock ? <><span className="hidden md:inline">Add to Cart</span><span className="md:hidden">Buy</span></> : "Sold out"}</button>}
+          {locked ? <Link href="/account?tab=verification" className="cp-card-add">Verify</Link> : product.inStock ? <button type="button" className="cp-card-add" onClick={() => addToCart(product, selected.qty, selected.unitPrice, selected.label)}><span className="hidden md:inline">Add to Cart</span><span className="md:hidden">Buy</span></button> : <Link href={`/shop/${product.slug}#notify`} className="cp-card-add" aria-label={`${product.name} is sold out. Get notified`}><span className="hidden md:inline">Notify me</span><span className="md:hidden">Notify</span></Link>}
         </div>
       </div>
     </article>

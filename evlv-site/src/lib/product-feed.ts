@@ -105,12 +105,17 @@ export function mergeProducts(staticProducts: Product[], liveProducts: Product[]
         price: live.price,
         bulkOption: live.bulkOption ?? existing.bulkOption,
         fixedBulkPricing: live.fixedBulkPricing ?? existing.fixedBulkPricing,
-        inStock: preserveStaticStock ? existing.inStock : live.inStock,
+        // Stock always comes from the CRM. For EVLV the CRM reports every
+        // product as in stock unless its stock gate is on (STOCK_GATE_BRANDS
+        // in peptide-saas), so this only changes anything once that is set.
+        // A static-only "false" (e.g. a product with no verified price) is
+        // still respected by preventUnpricedOrders in catalog.ts.
+        inStock: live.inStock,
         sku: live.sku,
         variants: preserveStaticStock
           ? (live.variants ?? existing.variants)?.map((variant) => ({
               ...variant,
-              inStock: existing.variants?.find((item) => item.slug === variant.slug)?.inStock ?? variant.inStock,
+              inStock: variant.inStock,
             }))
           : live.variants,
         // Every product admitted to the storefront inventory has a curated,

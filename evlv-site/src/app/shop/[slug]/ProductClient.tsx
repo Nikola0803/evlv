@@ -12,6 +12,7 @@ import { getStoredUser } from "@/lib/auth";
 import { trackEvent } from "@/lib/pixel";
 import { trackOmnisendViewedProduct } from "@/lib/omnisend";
 import { getProductImage } from "@/lib/product-images";
+import { NotifyMeForm } from "@/components/product/NotifyMeForm";
 
 const SITE_MARKET = process.env.NEXT_PUBLIC_SITE_MARKET ?? "US";
 const FULFILLMENT_TRUST = SITE_MARKET === "AU"
@@ -48,11 +49,11 @@ export function ProductClient({ product, coa, coaPath, hasEndotoxinReport = fals
       <div className="cp-pdp-summary">
         <small className="cp-pdp-kicker">Premium Research Peptide</small>
         <h1>{product.name}</h1>
-        <div className="cp-pdp-price"><div><strong>{formatPrice(selected.unitPrice)}</strong>{product.compareAtPrice && selected.qty === 1 && <span className="ml-2 text-sm line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>}</div><span>● In stock · Ready to dispatch</span></div>
+        <div className="cp-pdp-price"><div><strong>{formatPrice(selected.unitPrice)}</strong>{product.compareAtPrice && selected.qty === 1 && <span className="ml-2 text-sm line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>}</div><span>{product.inStock ? "● In stock · Ready to dispatch" : "○ Sold out"}</span></div>
         <p className="cp-pdp-description">{product.shortDescription}</p>
         {product.variants && product.variants.length > 1 && <div className="cp-size-row">{product.variants.map(v => <Link key={v.slug} href={`/shop/${v.slug}`} className={v.slug === product.slug ? "active" : ""}>{v.label}</Link>)}</div>}
         <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} />
-        {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
+        {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : product.inStock ? <button className="cp-pdp-add" type="button" onClick={add}>{`Add to cart · ${formatPrice(total)}`}</button> : <NotifyMeForm productSlug={product.slug} productName={product.name} />}
         <div className="cp-urgency"><i className="ri-time-line" /><span>{SITE_MARKET === "AU" ? <><b>Orders dispatch after payment confirmation.</b> Tracked Australian delivery on eligible catalogue items.</> : SITE_MARKET === "GB" ? <><b>Orders dispatch after payment confirmation.</b> Tracked UK delivery on eligible catalogue items.</> : SITE_MARKET === "EU" ? <><b>Orders dispatch after payment confirmation.</b> Tracked European delivery on eligible catalogue items.</> : <><b>Order before 2 PM ET for same-day processing.</b> Tracked U.S. delivery and free priority shipping over $300.</>}</span></div>
         {coa ? <><Link className="cp-coa-cta" href={coaPath ?? "/coas"}>✓ View exact product COA</Link><Link href="/verify-your-vial" className="mt-3 inline-flex text-xs font-semibold text-sage-deep underline decoration-sage-deep/30 underline-offset-4">How to verify the vial and lot <i className="ri-arrow-right-line ml-1" /></Link></> : <Link className="cp-coa-cta" href="/coas">Search the COA library</Link>}
         <p className="cp-pdp-mobile-description">{product.shortDescription}</p>
@@ -70,6 +71,6 @@ export function ProductClient({ product, coa, coaPath, hasEndotoxinReport = fals
         <Link className="cp-lab-support" href="/contact">Ask a Lab Specialist →</Link>
       </div>
     </section>
-    {!locked && <div className="cp-mobile-buy"><span><small>{product.name}</small><b>{formatPrice(total)}</b></span><button type="button" onClick={add}>Add to cart</button></div>}
+    {!locked && <div className="cp-mobile-buy"><span><small>{product.name}</small><b>{formatPrice(total)}</b></span>{product.inStock ? <button type="button" onClick={add}>Add to cart</button> : <a href="#notify" className="cp-mobile-notify">Notify me</a>}</div>}
   </>;
 }

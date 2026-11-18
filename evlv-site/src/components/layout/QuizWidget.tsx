@@ -1,5 +1,6 @@
 "use client";
 
+import { isSellable, useInStockSlugs } from "@/lib/use-live-stock";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
@@ -291,13 +292,7 @@ export function QuizWidget() {
                                   <span className="shrink-0 whitespace-nowrap rounded-full bg-copper/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-copper">
                                     {i === 0 ? QUIZ_LABELS.startHere : QUIZ_LABELS.alsoWorthLook}
                                   </span>
-                                  <button
-                                    type="button"
-                                    onClick={() => addToCart(product, 1, product.price, "1 PCS")}
-                                    className="shrink-0 rounded-md border border-charcoal px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-charcoal transition hover:bg-charcoal hover:text-ivory"
-                                  >
-                                    Add
-                                  </button>
+                                  <QuizAddButton slug={product.slug} onAdd={() => addToCart(product, 1, product.price, "1 PCS")} />
                                 </div>
                                 <p className="mt-2.5 text-xs leading-relaxed text-charcoal/60">{pick.text}</p>
                               </div>
@@ -338,3 +333,13 @@ export function QuizWidget() {
   );
 }
 
+// Mounted only on the results step, so the live stock lookup runs only when
+// someone actually reaches their picks.
+function QuizAddButton({ slug, onAdd }: { slug: string; onAdd: () => void }) {
+  const inStockSlugs = useInStockSlugs();
+  const className = "shrink-0 rounded-md border border-charcoal px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-charcoal transition hover:bg-charcoal hover:text-ivory";
+  if (!isSellable(inStockSlugs, slug)) {
+    return <Link href={`/shop/${slug}#notify`} className={className}>Notify me</Link>;
+  }
+  return <button type="button" onClick={onAdd} className={className}>Add</button>;
+}
