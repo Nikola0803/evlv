@@ -145,6 +145,11 @@ export function CartDrawer() {
               <div className="mb-4 rounded-md border border-[#39ff14]/40 bg-black p-3 text-[#39ff14]">
                 <p className="flex items-center gap-1.5 text-xs font-semibold"><i className="ri-checkbox-circle-fill" /> Black Friday BOGO automatically applied</p>
                 <p className="mt-1 text-[10px] leading-relaxed text-[#39ff14]/80">You saved {formatPrice(discount)}. Add more pairs to unlock more free items. No stacking.</p>
+                {coupon.heroesDiscountPaused && (
+                  <p className="mt-1.5 border-t border-[#39ff14]/20 pt-1.5 text-[10px] leading-relaxed text-[#39ff14]/80">
+                    Your 25% service discount is paused on this order because BOGO saves you more. Discounts do not combine. It comes back automatically after the sale.
+                  </p>
+                )}
               </div>
             ) : automaticJoin25 ? (
               <div className="mb-4 rounded-md border border-sage-deep/30 bg-sage-deep/[0.07] p-3 text-sage-deep">
