@@ -28,10 +28,29 @@ function isEmailCampaignVisit(url: URL) {
   return url.searchParams.get(CAMPAIGN_PARAM) === "1" || knownEmailSource || knownEmailMedium || hasOmnisendAttribution;
 }
 
+// Clicks from our own emails (Omnisend link tracking or utm_medium=email) skip the
+// gate entirely (no sign-in, no confirm screen). Footer of every email carries the RUO/21+ notice.
+// Ad links with only ?age_verified=1 keep the one-click confirm screen.
+function isEmailClick(url: URL) {
+  const mediums = url.searchParams.getAll("utm_medium").map((v) => v.toLowerCase());
+  const sources = url.searchParams.getAll("utm_source").map((v) => v.toLowerCase());
+  return mediums.includes("email")
+    || sources.some((s) => s.includes("omnisend"))
+    || url.searchParams.has("omnisendContactID");
+}
+
 function rememberAccess(source: "email" | "campaign") {
   localStorage.setItem(ACCESS_KEY, JSON.stringify({ ts: Date.now(), source }));
   sessionStorage.setItem(SESSION_KEY, "1");
   if (source === "campaign") sessionStorage.setItem(CAMPAIGN_SESSION_KEY, "1");
+}
+
+function stripCampaignParam() {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has(CAMPAIGN_PARAM)) return;
+  url.searchParams.delete(CAMPAIGN_PARAM);
+  const query = url.searchParams.toString();
+  window.history.replaceState({}, "", `${url.pathname}${query ? `?${query}` : ""}${url.hash}`);
 }
 
 function hasStoredAccess() {
@@ -63,7 +82,16 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
     const isLoggedIn = !!getStoredUser();
     if (isLoggedIn && !hasStoredAccess()) rememberAccess("email");
 
+    const emailClick = !forcePreview && isEmailClick(url);
+    if (emailClick && !hasStoredAccess()) {
+      rememberAccess("campaign");
+      document.cookie = `evlv_research_access=1; Max-Age=${ACCESS_TTL_DAYS * 86_400}; Path=/; SameSite=Lax; Secure`;
+      trackEvent("research_gate_accept", { gate_type: "email_click", campaign: attribution?.campaign, source: attribution?.source });
+    }
+    if (emailClick) stripCampaignParam();
+
     const allowed = forcePreview ? false
+      : emailClick ? true
       : isAuthPage ? true
       : isLoggedIn ? true
       : initialAccepted ? true
@@ -82,14 +110,6 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
       setAccepted(allowed);
     });
   }, [initialAccepted, pathname]);
-
-  function stripCampaignParam() {
-    const url = new URL(window.location.href);
-    if (!url.searchParams.has(CAMPAIGN_PARAM)) return;
-    url.searchParams.delete(CAMPAIGN_PARAM);
-    const query = url.searchParams.toString();
-    window.history.replaceState({}, "", `${url.pathname}${query ? `?${query}` : ""}${url.hash}`);
-  }
 
   function completeAccess(source: "email" | "campaign") {
     rememberAccess(source);
