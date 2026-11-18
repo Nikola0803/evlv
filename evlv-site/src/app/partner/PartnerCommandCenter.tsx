@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AccountAccess } from "@/app/account/AccountAccess";
 import { PayoutSettings, type PayoutInfo } from "@/app/account/PayoutSettings";
 import { ReferralFlyer } from "@/components/referral/ReferralFlyer";
+import { QuickPartnerApply } from "@/components/partner/QuickPartnerApply";
 import { clearAuth, getStoredToken, getStoredUser } from "@/lib/auth";
 
 type View = "overview" | "performance" | "conversions" | "offer" | "payouts" | "links";
@@ -117,8 +118,8 @@ export function PartnerCommandCenter() {
   const [savingOffer, setSavingOffer] = useState(false);
   const [offerMessage, setOfferMessage] = useState("");
 
-  async function load() {
-    setLoading(true);
+  async function load(options: { quiet?: boolean } = {}) {
+    if (!options.quiet) setLoading(true);
     setError("");
     try {
       const response = await fetch("/api/affiliate/dashboard", {
@@ -143,6 +144,15 @@ export function PartnerCommandCenter() {
     if (getStoredUser() && getStoredToken()) load();
     else setLoading(false);
   }, []);
+
+  // While an application is pending, re-check every 30s so the command
+  // center opens by itself the moment the team taps Approve.
+  const pending = data?.status === "PENDING";
+  useEffect(() => {
+    if (!pending) return;
+    const timer = window.setInterval(() => load({ quiet: true }), 30_000);
+    return () => window.clearInterval(timer);
+  }, [pending]);
 
   const baseUrl = typeof window === "undefined" ? "https://www.evlvpeptides.com" : window.location.origin;
   const referralCode = data?.referralCode ?? "";
@@ -208,13 +218,24 @@ export function PartnerCommandCenter() {
     return <AccountAccess initialMode="signin" redirectTo="/partner" partnerMode />;
   }
   if (loading) return <PortalState icon="ri-loader-4-line animate-spin" title="Loading Partner Command" body="Syncing attribution and commission data…" />;
-  if (error) return <PortalState icon="ri-error-warning-line" title="Unable to load the portal" body={error} action={<button onClick={load} className="portal-button">Try again</button>} />;
+  if (error) return <PortalState icon="ri-error-warning-line" title="Unable to load the portal" body={error} action={<button onClick={() => load()} className="portal-button">Try again</button>} />;
   if (!data || data.status === "NONE") {
-    return <PortalState icon="ri-user-add-line" title="Partner access has not been requested" body="Submit an application first. Once approved, this becomes your private performance command center." action={<Link href="/ambassadors#apply" className="portal-button">Apply for consideration</Link>} />;
+    return (
+      <main className="flex min-h-[70vh] items-center justify-center bg-[#eef2ef] px-4 py-16">
+        <div className="w-full max-w-xl">
+          <div className="mb-6 text-center">
+            <i className="ri-user-add-line text-4xl text-[#356f60]" />
+            <h1 className="mt-4 font-display text-3xl font-semibold text-[#102d28]">Unlock your Partner Command</h1>
+            <p className="mt-3 text-sm leading-7 text-[#60706b]">One tap to apply. We get notified instantly, and once approved this page becomes your private dashboard with your 15% link, code, live sales and payouts.</p>
+          </div>
+          <QuickPartnerApply onApplied={() => load()} />
+        </div>
+      </main>
+    );
   }
-  if (data.status === "PENDING") return <PortalState icon="ri-time-line" title="Application under review" body="Your application is in the review queue. We will email you as soon as a decision is made." />;
+  if (data.status === "PENDING") return <PortalState icon="ri-time-line" title="You're in the approval queue" body="Our team was notified the moment you applied and most partners are approved the same day. Keep this page open: it unlocks by itself as soon as you're approved, and we'll email you too." action={<button onClick={() => load()} className="portal-button">Check now</button>} />;
   if (data.status === "REJECTED") return <PortalState icon="ri-information-line" title="Partner access is not active" body="Contact the EVLV partnerships team if your audience or circumstances have changed." />;
-  if (!hasCompleteApprovedData(data)) return <PortalState icon="ri-refresh-line" title="Partner data could not be verified" body="The portal received an incomplete response and will not substitute placeholder figures. Refresh to retrieve your live account data." action={<button onClick={load} className="portal-button">Refresh live data</button>} />;
+  if (!hasCompleteApprovedData(data)) return <PortalState icon="ri-refresh-line" title="Partner data could not be verified" body="The portal received an incomplete response and will not substitute placeholder figures. Refresh to retrieve your live account data." action={<button onClick={() => load()} className="portal-button">Refresh live data</button>} />;
 
   const available = data.commissionAvailableCents ?? 0;
   const minPayout = data.minPayoutCents ?? 0;

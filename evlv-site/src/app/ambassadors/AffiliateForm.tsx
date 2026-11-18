@@ -1,9 +1,10 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { getStoredToken } from "@/lib/auth";
 import { trackEvent } from "@/lib/pixel";
+import { QuickPartnerApply, hasPartnerEligibleSession } from "@/components/partner/QuickPartnerApply";
 
 // The public application stays intentionally short. Shipping details for
 // merchandise are collected privately after a partner is approved.
@@ -40,6 +41,15 @@ export function AffiliateForm({ onApplied }: { onApplied?: () => void }) {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
+  const [signedIn, setSignedIn] = useState(false);
+
+  // Signed-in shoppers skip the form: their account already has name and
+  // email, so they get the one-click apply instead.
+  // (Read after mount so the server-rendered HTML matches the first paint.)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSignedIn(hasPartnerEligibleSession()), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   function set<K extends keyof FormState>(key: K, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -85,6 +95,10 @@ export function AffiliateForm({ onApplied }: { onApplied?: () => void }) {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (signedIn) {
+    return <QuickPartnerApply onApplied={onApplied ? () => onApplied() : undefined} tone="dark" />;
   }
 
   if (submitted) {

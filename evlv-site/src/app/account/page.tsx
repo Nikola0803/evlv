@@ -104,7 +104,10 @@ function AccountPageInner() {
 
   if (!user) {
     const requestedReturnTo = searchParams.get("returnTo");
-    const redirectTo = requestedReturnTo?.startsWith("/") && !requestedReturnTo.startsWith("//") ? requestedReturnTo : "/account";
+    // Keep ?tab= through sign-in so email links like /account?tab=affiliate
+    // land back on the right panel instead of the default tab.
+    const tabReturn = tabParam && /^[a-z-]+$/.test(tabParam) ? `/account?tab=${tabParam}` : "/account";
+    const redirectTo = requestedReturnTo?.startsWith("/") && !requestedReturnTo.startsWith("//") ? requestedReturnTo : tabReturn;
     return <AccountAccess initialMode={searchParams.get("mode") === "register" ? "register" : "signin"} redirectTo={redirectTo} />;
   }
 
