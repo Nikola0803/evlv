@@ -59,7 +59,7 @@ export function GiveawayEntryForm({ bogoLive = false }: { bogoLive?: boolean }) 
         </p>
         <Link
           href="/shop"
-          className="mt-5 inline-block rounded-md bg-copper px-6 py-3 text-[12px] font-semibold uppercase tracking-[0.15em] text-charcoal transition hover:bg-copper-light"
+          className="mt-5 inline-block rounded-md bg-copper px-6 py-3 text-[12px] font-semibold uppercase tracking-[0.15em] text-white transition hover:bg-sage-deep"
         >
           {bogoLive ? "Shop Buy 1, Get 1 Free" : "Shop Now"}
         </Link>
@@ -98,7 +98,7 @@ export function GiveawayEntryForm({ bogoLive = false }: { bogoLive?: boolean }) 
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-md bg-copper py-3.5 text-[12px] font-semibold uppercase tracking-[0.15em] text-charcoal transition hover:bg-copper-light disabled:cursor-wait disabled:opacity-60"
+        className="w-full rounded-md bg-copper py-3.5 text-[12px] font-semibold uppercase tracking-[0.15em] text-white transition hover:bg-sage-deep disabled:cursor-wait disabled:opacity-60"
       >
         {submitting ? "Entering..." : "Enter Today's Drawing"}
       </button>
