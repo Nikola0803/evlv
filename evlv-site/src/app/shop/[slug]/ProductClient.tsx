@@ -60,7 +60,6 @@ export function ProductClient({ product, coa, coaPath, hasEndotoxinReport = fals
           {coa && <><div><i className="ri-checkbox-circle-line" />Third-Party Report</div><div><i className="ri-file-shield-2-line" />Exact Product COA</div>{hasEndotoxinReport && <div><i className="ri-test-tube-line" />Endotoxin Report</div>}</>}
           {FULFILLMENT_TRUST.map((item, i) => <div key={item}><i className={i === 0 ? "ri-map-pin-line" : i === 1 ? "ri-time-line" : i === 2 ? "ri-send-plane-line" : "ri-customer-service-2-line"} />{item}</div>)}
         </div>
-        <div className="cp-wholesale"><span><b>Need wholesale research pricing?</b><small>Volume options for qualified laboratories and research organizations.</small></span><Link href="/wholesale">View wholesale options ↗</Link></div>
         {SITE_MARKET === "GB" ? (
           <div className="cp-ruo">
             <b>For Research Use Only (RUO).</b> This product is supplied exclusively for in vitro laboratory research. It is not licensed for human or veterinary use, is not a medicine or medicinal product, and must not be administered to humans or animals. By purchasing, you confirm that you are a qualified researcher and will handle the material in accordance with applicable UK legislation and your institution&rsquo;s health and safety requirements. EVLV UK accepts no liability for misuse.

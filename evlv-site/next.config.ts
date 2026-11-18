@@ -92,8 +92,11 @@ const nextConfig: NextConfig = {
       { source: "/military-discount", destination: "/heroes-discount", permanent: true },
       // Affiliate program rebranded/consolidated into a single Ambassador
       // Program page. Every affiliate/ambassador variant should land here.
-      // Dropshipping program removed — redirect to wholesale for any existing links/indexed URLs
-      { source: "/dropshipping", destination: "/wholesale", permanent: true },
+      // Dropshipping and wholesale programs are switched off (CRM blocks them
+      // too). Send old links to the shop. Temporary so it can be undone.
+      { source: "/dropshipping", destination: "/shop", permanent: false },
+      { source: "/wholesale", destination: "/shop", permanent: false },
+      { source: "/wholesale/:path*", destination: "/shop", permanent: false },
       { source: "/affiliates", destination: "/ambassadors", permanent: true },
       { source: "/affiliate", destination: "/ambassadors", permanent: true },
       { source: "/affiliate-program", destination: "/ambassadors", permanent: true },
