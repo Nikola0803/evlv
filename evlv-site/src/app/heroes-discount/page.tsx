@@ -62,6 +62,10 @@ const FAQ = [
     a: "No. The 25% lifetime discount applies to every order you place — no usage limit, no expiration, and no minimum spend.",
   },
   {
+    q: "Can I combine it with sales like Buy One Get One?",
+    a: "No. Your 25% does not stack with sitewide events such as Buy One Get One. When an event applies to your cart, checkout uses the event price instead, and your 25% returns automatically on your next order after the event ends.",
+  },
+  {
     q: "What if I have trouble submitting verification?",
     a: "Contact our support team at office@evlvpeptides.com — we're available 7 days a week and can assist with manual verification.",
   },

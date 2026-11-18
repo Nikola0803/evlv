@@ -13,6 +13,9 @@ export interface CouponValidation {
   subtotalUsd?: number;
   automaticPromotion?: string;
   promotionLabel?: string;
+  // True when the CRM set aside this customer's verified 25% service
+  // (heroes) discount because a sitewide BOGO applies to the cart.
+  heroesDiscountPaused?: boolean;
   errors: { code: string; reason: string }[];
   flooredByMargin: boolean;
 }
@@ -76,6 +79,7 @@ export function useCouponValidation(
           subtotalUsd: typeof data.subtotalCents === "number" ? data.subtotalCents / 100 : undefined,
           automaticPromotion: typeof data.automaticPromotion === "string" ? data.automaticPromotion : undefined,
           promotionLabel: typeof data.promotionLabel === "string" ? data.promotionLabel : undefined,
+          heroesDiscountPaused: data.heroesDiscountPaused === true,
           errors: Array.isArray(data.errors) ? data.errors : [],
           flooredByMargin: Boolean(data.flooredByMargin),
         });

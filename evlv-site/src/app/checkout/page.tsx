@@ -555,6 +555,11 @@ export default function CheckoutPage() {
                   <div className="rounded-md border border-[#39ff14]/40 bg-black p-3 text-[#39ff14]">
                     <p className="flex items-center gap-2 text-xs font-semibold"><i className="ri-checkbox-circle-fill" /> Black Friday BOGO applied</p>
                     <p className="mt-0.5 text-xs leading-relaxed text-[#39ff14]/80">The cheaper item in every pair is free. You saved {formatPrice(coupon.discountUsd)}. No code and no stacking.</p>
+                    {coupon.heroesDiscountPaused && (
+                      <p className="mt-2 border-t border-[#39ff14]/20 pt-2 text-xs leading-relaxed text-[#39ff14]/80">
+                        Your 25% service discount is paused on this order because BOGO already gives you the bigger saving. Discounts do not combine. Your 25% is still on your account and comes back automatically when the sale ends.
+                      </p>
+                    )}
                   </div>
                 ) : automaticJoin25 ? (
                   <div className="rounded-md border border-sage-deep/30 bg-sage-deep/[0.07] p-3 text-sage-deep">
