@@ -781,3 +781,6 @@ body:has(.cp-access-shell) [aria-label="Open live chat"]{display:none!important}
 .cp-bogo-badge{position:absolute;top:13px;left:13px;z-index:2;display:inline-flex;align-items:baseline;gap:5px;padding:7px 11px;border-radius:20px;background:#0b2f2c;color:#fff;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 6px 16px rgba(11,47,44,.18)}
 .cp-bogo-badge b{color:#c6ff3d;font-size:13px;letter-spacing:-.01em}
 @media(max-width:620px){.cp-bogo-badge{top:8px;left:8px;padding:5px 8px;font-size:7px;gap:4px}.cp-bogo-badge b{font-size:10px}}
+.cp-was-price{font-size:11px;line-height:14px;font-weight:500;color:#8a9691;text-decoration:line-through}
+@media(max-width:620px){.cp-was-price{font-size:9px}}
+@media(max-width:620px){.cp-product-card:has(.cp-bogo-badge) .cp-coa-badge{top:38px;left:8px;right:auto}}
