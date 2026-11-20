@@ -29,6 +29,15 @@ export async function POST(req: Request) {
       automaticData.automaticPromotion === "JOIN25_FIRST_ORDER" ||
       automaticData.automaticPromotion === "HALLOWEEN_BOGO_2026"
     ) {
+      // Black Friday "extra 50%" code is the one code allowed on top of BOGO;
+      // the CRM decides whether it applies (bf-extra-half.ts there).
+      const typed = typeof body.code === "string" ? body.code.trim() : "";
+      if (automaticData.automaticPromotion === "HALLOWEEN_BOGO_2026" && automaticData.extraHalfMode === "code" && typed) {
+        const withCode = await crmFetch("/api/store/coupons/validate", { items, code: typed, customerEmail, wholesaleCheckout });
+        if (withCode.ok && (withCode.data as Record<string, unknown>).extraHalfApplied === true) {
+          return NextResponse.json({ ...(withCode.data as Record<string, unknown>), stackingDisabled: true });
+        }
+      }
       return NextResponse.json({ ...automaticData, stackingDisabled: true });
     }
   }

@@ -78,6 +78,8 @@ export default function CheckoutPage() {
   const automaticResearchSet = coupon.valid && coupon.automaticPromotion === "RESEARCH_SET_OCT_2026";
   const exclusiveAutomaticPromotion = automaticJoin25 || automaticHalloween || automaticGlpPromotion || automaticResearchSet;
   const discount = coupon.valid ? coupon.discountUsd : 0;
+  // Black Friday extra 50% code (only code that works on top of BOGO).
+  const bfExtraHalfCode = automaticHalloween && coupon.extraHalfApplied && coupon.extraHalfMode === "code" ? couponCode.trim() || undefined : undefined;
   const displaySubtotal = coupon.automaticPromotion && coupon.subtotalUsd != null ? coupon.subtotalUsd : subtotal;
   const discountedSubtotal = Math.max(0, displaySubtotal - discount);
   const shipping = discountedSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING_COST;
@@ -168,9 +170,9 @@ export default function CheckoutPage() {
           paymentMethod: selectedGateway,
           paymentMemo: memo,
           shippingCents: Math.round(shipping * 100),
-          couponCode: exclusiveAutomaticPromotion ? undefined : couponCode.trim() || undefined,
+          couponCode: bfExtraHalfCode ?? (exclusiveAutomaticPromotion ? undefined : couponCode.trim() || undefined),
           affiliateRef: exclusiveAutomaticPromotion ? undefined : couponCode.trim() || undefined,
-          discountCode: exclusiveAutomaticPromotion ? undefined : couponCode.trim() || undefined,
+          discountCode: bfExtraHalfCode ?? (exclusiveAutomaticPromotion ? undefined : couponCode.trim() || undefined),
           customerNote: [
             `RUO attestation: purchaser confirmed laboratory/research use only at ${new Date().toISOString()}.`,
             selectedGateway === "niftipay" ? `${isAu ? "AU" : "US"} card payment initiated through Niftipay.` : `P2P payment discount (5%): customer pays ${payTotal.toFixed(2)} via ${selectedGateway} (original total: ${total.toFixed(2)}).`,
@@ -554,7 +556,30 @@ export default function CheckoutPage() {
                 {automaticHalloween ? (
                   <div className="rounded-md border border-[#39ff14]/40 bg-black p-3 text-[#39ff14]">
                     <p className="flex items-center gap-2 text-xs font-semibold"><i className="ri-checkbox-circle-fill" /> Black Friday BOGO applied</p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-[#39ff14]/80">The cheaper item in every pair is free. You saved {formatPrice(coupon.discountUsd)}. No code and no stacking.</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#39ff14]/80">
+                      {coupon.extraHalfApplied
+                        ? <>The cheaper item in every pair is free, plus an extra 50% off on eligible pairs. You saved {formatPrice(coupon.discountUsd)}.</>
+                        : <>The cheaper item in every pair is free. You saved {formatPrice(coupon.discountUsd)}.{coupon.extraHalfMode === "code" ? "" : " No code and no stacking."}</>}
+                    </p>
+                    {coupon.extraHalfMode === "code" && (
+                      <div className="mt-2 border-t border-[#39ff14]/20 pt-2">
+                        <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#39ff14]/80">Black Friday code (extra 50% off)</label>
+                        <input
+                          type="text"
+                          value={couponCode}
+                          onChange={(e) => {
+                            const next = e.target.value.toUpperCase();
+                            setCouponCode(next);
+                            setStoredCouponCode(next);
+                          }}
+                          placeholder="Enter code"
+                          className="h-9 w-full rounded-md border border-[#39ff14]/40 bg-black px-3 text-sm uppercase tracking-wide text-[#39ff14] outline-none placeholder:normal-case placeholder:text-[#39ff14]/40"
+                        />
+                        {!coupon.checking && couponCode.trim() && !coupon.extraHalfApplied && (
+                          <p className="mt-1 text-[11px] text-[#39ff14]/70">This code takes 50% more off eligible BOGO pairs. Add an eligible pair to use it.</p>
+                        )}
+                      </div>
+                    )}
                     {coupon.heroesDiscountPaused && (
                       <p className="mt-2 border-t border-[#39ff14]/20 pt-2 text-xs leading-relaxed text-[#39ff14]/80">
                         Your 25% service discount is paused on this order because BOGO already gives you the bigger saving. Discounts do not combine. Your 25% is still on your account and comes back automatically when the sale ends.
@@ -606,7 +631,7 @@ export default function CheckoutPage() {
                 {discount > 0 && (
                   <div className="flex items-center justify-between">
                     <span className="text-sage-deep">
-                      {automaticHalloween ? "Black Friday BOGO" : automaticJoin25 ? "25% first-order reward" : automaticGlpPromotion ? "GLP Pair Event" : automaticResearchSet ? "Research Set" : `Discount${couponCode.trim() ? ` (${couponCode.trim()})` : " (member)"}`}
+                      {automaticHalloween ? (coupon.extraHalfApplied ? "Black Friday BOGO + extra 50%" : "Black Friday BOGO") : automaticJoin25 ? "25% first-order reward" : automaticGlpPromotion ? "GLP Pair Event" : automaticResearchSet ? "Research Set" : `Discount${couponCode.trim() ? ` (${couponCode.trim()})` : " (member)"}`}
                     </span>
                     <span className="font-medium text-sage-deep">-{formatPrice(discount)}</span>
                   </div>

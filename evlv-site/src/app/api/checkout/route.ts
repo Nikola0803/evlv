@@ -47,20 +47,30 @@ export async function POST(req: Request) {
   const automaticData = automaticPreview.ok ? automaticPreview.data as Record<string, unknown> : {};
   const automaticPromoId = typeof automaticData.automaticPromotion === "string" ? automaticData.automaticPromotion : null;
   const automaticPromotion = automaticPromoId === "GLP_PAIR_OCT_2026" || automaticPromoId === "RESEARCH_SET_OCT_2026" || automaticPromoId === "HALLOWEEN_BOGO_2026";
+  // Black Friday extra 50%: the only code kept on top of BOGO, and only when
+  // the CRM confirms it applies to this cart (auto mode needs no code).
+  let extraHalfPreview: Awaited<ReturnType<typeof crmFetch>> | null = null;
+  if (automaticPromoId === "HALLOWEEN_BOGO_2026" && automaticData.extraHalfMode === "code" && discountCode?.trim()) {
+    const withCode = await crmFetch("/api/store/coupons/validate", { items, code: discountCode.trim(), customerEmail, wholesaleCheckout });
+    if (withCode.ok && (withCode.data as Record<string, unknown>).extraHalfApplied === true) extraHalfPreview = withCode;
+  }
+  const extraHalfCode = extraHalfPreview ? discountCode?.trim() : undefined;
   const checkoutBody = automaticPromotion
-    ? { ...body, couponCode: undefined, discountCode: undefined, affiliateRef: undefined }
+    ? { ...body, couponCode: extraHalfCode, discountCode: extraHalfCode, discountCodes: extraHalfCode ? [extraHalfCode] : undefined, affiliateRef: undefined }
     : body;
 
   // Fail closed above the tier ceiling. GLP is hard-limited to 35%; Research
   // Set and wholesale coupons respect the CRM's own maximumDiscountPercent.
-  const preview = automaticPromotion
+  const preview = extraHalfPreview
+    ? extraHalfPreview
+    : automaticPromotion
     ? automaticPreview
     : await crmFetch("/api/store/coupons/validate", { items, code: discountCode, customerEmail });
   if (preview.ok) {
     const result = preview.data as Record<string, unknown>;
     const subtotalCents = typeof result.subtotalCents === "number" ? result.subtotalCents : 0;
     const discountCents = typeof result.discountCents === "number" ? result.discountCents : 0;
-    const maxPct = result.automaticPromotion === "HALLOWEEN_BOGO_2026" ? 50
+    const maxPct = result.automaticPromotion === "HALLOWEEN_BOGO_2026" ? (result.extraHalfApplied === true ? 75 : 50)
       : result.automaticPromotion === "GLP_PAIR_OCT_2026" ? 35
       : result.automaticPromotion === "RESEARCH_SET_OCT_2026" ? 30
       : result.maximumDiscountPercent === 40 ? 40 : 30;

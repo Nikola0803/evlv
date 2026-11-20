@@ -16,6 +16,11 @@ export interface CouponValidation {
   // True when the CRM set aside this customer's verified 25% service
   // (heroes) discount because a sitewide BOGO applies to the cart.
   heroesDiscountPaused?: boolean;
+  // Black Friday "extra 50% on top of BOGO" (CRM bf-extra-half.ts).
+  extraHalfMode?: "off" | "code" | "auto";
+  extraHalfApplied?: boolean;
+  bogoDiscountUsd?: number;
+  extraHalfDiscountUsd?: number;
   errors: { code: string; reason: string }[];
   flooredByMargin: boolean;
 }
@@ -80,6 +85,10 @@ export function useCouponValidation(
           automaticPromotion: typeof data.automaticPromotion === "string" ? data.automaticPromotion : undefined,
           promotionLabel: typeof data.promotionLabel === "string" ? data.promotionLabel : undefined,
           heroesDiscountPaused: data.heroesDiscountPaused === true,
+          extraHalfMode: data.extraHalfMode === "code" || data.extraHalfMode === "auto" ? data.extraHalfMode : "off",
+          extraHalfApplied: data.extraHalfApplied === true,
+          bogoDiscountUsd: typeof data.bogoDiscountCents === "number" ? data.bogoDiscountCents / 100 : undefined,
+          extraHalfDiscountUsd: typeof data.extraHalfDiscountCents === "number" ? data.extraHalfDiscountCents / 100 : undefined,
           errors: Array.isArray(data.errors) ? data.errors : [],
           flooredByMargin: Boolean(data.flooredByMargin),
         });
