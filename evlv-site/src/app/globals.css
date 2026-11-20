@@ -776,3 +776,8 @@ body:has(.cp-access-shell) .hw-popup-backdrop,
 body:has(.cp-access-shell) .cp-cart-toast,
 body:has(.cp-access-shell) .cp-cart-drawer,
 body:has(.cp-access-shell) [aria-label="Open live chat"]{display:none!important}
+
+/* Black Friday BOGO badge on product cards (top-left; COA badge is top-right). */
+.cp-bogo-badge{position:absolute;top:13px;left:13px;z-index:2;display:inline-flex;align-items:baseline;gap:5px;padding:7px 11px;border-radius:20px;background:#0b2f2c;color:#fff;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 6px 16px rgba(11,47,44,.18)}
+.cp-bogo-badge b{color:#c6ff3d;font-size:13px;letter-spacing:-.01em}
+@media(max-width:620px){.cp-bogo-badge{top:8px;left:8px;padding:5px 8px;font-size:7px;gap:4px}.cp-bogo-badge b{font-size:10px}}

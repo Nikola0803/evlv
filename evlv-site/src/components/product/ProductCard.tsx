@@ -9,6 +9,7 @@ import { useCart } from "@/lib/cart-context";
 import { useCurrency } from "@/lib/currency-context";
 import { getStoredUser } from "@/lib/auth";
 import { getProductImage } from "@/lib/product-images";
+import { isBogoLive } from "@/lib/promo-offer";
 
 export function ProductCard({ product, coaVerified = false }: { product: Product; coaVerified?: boolean }) {
   const { selected } = usePackSelection(product);
@@ -30,6 +31,14 @@ export function ProductCard({ product, coaVerified = false }: { product: Product
   return (
     <article className="cp-product-card">
       {coaVerified && <span className="cp-coa-badge">✓ COA Up-to-date</span>}
+      {/* Black Friday BOGO: the price itself is unchanged; the second item in
+          every pair is free at checkout, so the badge says BOGO, not a bare
+          "-50%" off a list price. Hides itself after the sale cutoff. */}
+      {isBogoLive() && product.inStock && !locked && (
+        <span className="cp-bogo-badge" title="Buy 1, get 1 free. Auto-applied at checkout when you add 2 or more.">
+          <b>&minus;50%</b> BOGO
+        </span>
+      )}
       <Link href={`/shop/${product.slug}`} className="cp-product-shot">
         <Image src={getProductImage(product)} alt={`${product.name} EVLV research product`} width={640} height={640} sizes="(min-width: 1200px) 277px, (min-width: 621px) 42vw, 44vw" />
       </Link>
