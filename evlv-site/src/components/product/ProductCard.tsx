@@ -9,11 +9,13 @@ import { useCart } from "@/lib/cart-context";
 import { useCurrency } from "@/lib/currency-context";
 import { getStoredUser } from "@/lib/auth";
 import { getProductImage } from "@/lib/product-images";
+import { isBogoLive } from "@/lib/promo-offer";
+import { bfWasPrice } from "@/lib/bf-was-prices";
 
 export function ProductCard({ product, coaVerified = false }: { product: Product; coaVerified?: boolean }) {
   const { selected } = usePackSelection(product);
   const { addToCart } = useCart();
-  const { formatPrice } = useCurrency();
+  const { formatPrice, currency } = useCurrency();
   const [authorized, setAuthorized] = useState(false);
 
   useEffect(() => {
@@ -27,9 +29,20 @@ export function ProductCard({ product, coaVerified = false }: { product: Product
   // For single-vial display use the hardcoded CAD price when available; multi-pack
   // falls back to the exchange-rate conversion (packs apply % discounts off USD).
   const cadOverride = selected.qty === 1 ? product.cadPrice : undefined;
+  // Black Friday "was" price: only the documented prior USD price (see
+  // bf-was-prices.ts), single vial, USD shoppers, while the sale runs.
+  const wasPrice = !product.compareAtPrice && selected.qty === 1 && currency === "USD" ? bfWasPrice(product.slug, selected.unitPrice) : undefined;
   return (
     <article className="cp-product-card">
       {coaVerified && <span className="cp-coa-badge">✓ COA Up-to-date</span>}
+      {/* Black Friday BOGO: the price itself is unchanged; the second item in
+          every pair is free at checkout, so the badge says BOGO, not a bare
+          "-50%" off a list price. Hides itself after the sale cutoff. */}
+      {isBogoLive() && product.inStock && !locked && (
+        <span className="cp-bogo-badge" title="Buy 1, get 1 free: add 2 and the cheaper one is free (50% off a pair of the same product). Auto-applied at checkout.">
+          <b>&minus;50%</b><i>BOGO &middot; Buy 2</i>
+        </span>
+      )}
       <Link href={`/shop/${product.slug}`} className="cp-product-shot">
         <Image src={getProductImage(product)} alt={`${product.name} EVLV research product`} width={640} height={640} sizes="(min-width: 1200px) 277px, (min-width: 621px) 42vw, 44vw" />
       </Link>
@@ -37,11 +50,14 @@ export function ProductCard({ product, coaVerified = false }: { product: Product
       <div className="cp-product-copy">
         <Link href={`/shop/${product.slug}`}><h3>{product.name}</h3></Link>
         <div className="cp-product-bottom">
-          <span className="flex items-baseline gap-1.5">
-            <strong>{formatPrice(selected.unitPrice, cadOverride)}</strong>
-            {product.compareAtPrice && selected.qty === 1 && (
-              <span className="text-xs line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>
-            )}
+          <span className="flex flex-col">
+            {wasPrice && <s className="cp-was-price">{formatPrice(wasPrice)}</s>}
+            <span className="flex items-baseline gap-1.5">
+              <strong>{formatPrice(selected.unitPrice, cadOverride)}</strong>
+              {product.compareAtPrice && selected.qty === 1 && (
+                <span className="text-xs line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>
+              )}
+            </span>
           </span>
           {locked ? <Link href="/account?tab=verification" className="cp-card-add">Verify</Link> : <button type="button" className="cp-card-add" disabled={!product.inStock} onClick={() => addToCart(product, selected.qty, selected.unitPrice, selected.label)}>{product.inStock ? <><span className="hidden md:inline">Add to Cart</span><span className="md:hidden">Buy</span></> : "Sold out"}</button>}
         </div>
