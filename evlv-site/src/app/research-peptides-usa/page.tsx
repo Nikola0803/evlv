@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-const SITE_URL = "https://www.evlvpeptides.com";
+import { getMarket } from "@/lib/market";
+const SITE_URL = getMarket().siteUrl;
 
 export const metadata: Metadata = {
   title: "Research Peptides USA | RUO Laboratory Supply & COAs",

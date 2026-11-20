@@ -6,15 +6,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
 import { useCurrency } from "@/lib/currency-context";
-import { ShippingProgressBar, BwHBrandOffer, SaleFreeBwGiftNotice, FREE_SHIPPING_THRESHOLD, FLAT_SHIPPING_COST } from "./CartUpsellOffers";
+import { ShippingProgressBar, FREE_SHIPPING_THRESHOLD, FLAT_SHIPPING_COST } from "./CartUpsellOffers";
 import { getStoredCouponCode, setStoredCouponCode } from "@/lib/referral";
 import { useCouponValidation } from "@/lib/use-coupon-validation";
 import { getStoredUser } from "@/lib/auth";
 import { getProductImage } from "@/lib/product-images";
-import type { Product } from "@/lib/types";
 import { trackEvent } from "@/lib/pixel";
 
-export function CartDrawer({ products = [] }: { products?: Product[] }) {
+export function CartDrawer() {
   const { lines, subtotal, isOpen, closeCart, removeLine, setLineQty } = useCart();
   const { formatPrice } = useCurrency();
   const [promoOpen, setPromoOpen] = useState(false);
@@ -105,7 +104,7 @@ export function CartDrawer({ products = [] }: { products?: Product[] }) {
                 {lines.map((line) => (
                   <div key={`${line.product.id}-${line.packLabel}`} className="flex gap-3">
                     <div className="h-20 w-16 shrink-0 overflow-hidden rounded-md bg-ivory-soft">
-                      <Image src={getProductImage(line.product)} alt={line.product.name} width={120} height={150} className="h-full w-full object-cover" />
+                      <Image src={getProductImage(line.product)} alt={line.product.name} width={120} height={150} sizes="120px" className="h-full w-full object-cover" />
                     </div>
                     <div className="flex flex-1 flex-col">
                       <div className="flex items-start justify-between gap-2">
@@ -136,9 +135,6 @@ export function CartDrawer({ products = [] }: { products?: Product[] }) {
                   </div>
                 ))}
               </div>
-
-              <SaleFreeBwGiftNotice />
-              <BwHBrandOffer products={products} />
             </>
           )}
         </div>
@@ -146,9 +142,14 @@ export function CartDrawer({ products = [] }: { products?: Product[] }) {
         {lines.length > 0 && (
           <div className="border-t border-stone px-5 py-5">
             {automaticHalloween ? (
-              <div className="mb-4 rounded-md border border-orange-500/40 bg-[#1a0b20] p-3 text-orange-200">
-                <p className="flex items-center gap-1.5 text-xs font-semibold"><i className="ri-checkbox-circle-fill" /> Halloween BOGO automatically applied</p>
-                <p className="mt-1 text-[10px] leading-relaxed">You saved {formatPrice(discount)}. Add more pairs to unlock more free items. No stacking.</p>
+              <div className="mb-4 rounded-md border border-[#39ff14]/40 bg-black p-3 text-[#39ff14]">
+                <p className="flex items-center gap-1.5 text-xs font-semibold"><i className="ri-checkbox-circle-fill" /> Black Friday BOGO automatically applied</p>
+                <p className="mt-1 text-[10px] leading-relaxed text-[#39ff14]/80">You saved {formatPrice(discount)}. Add more pairs to unlock more free items. No stacking.</p>
+                {coupon.heroesDiscountPaused && (
+                  <p className="mt-1.5 border-t border-[#39ff14]/20 pt-1.5 text-[10px] leading-relaxed text-[#39ff14]/80">
+                    Your 25% service discount is paused on this order because BOGO saves you more. Discounts do not combine. It comes back automatically after the sale.
+                  </p>
+                )}
               </div>
             ) : automaticJoin25 ? (
               <div className="mb-4 rounded-md border border-sage-deep/30 bg-sage-deep/[0.07] p-3 text-sage-deep">
@@ -217,7 +218,7 @@ export function CartDrawer({ products = [] }: { products?: Product[] }) {
               {discount > 0 && (
                 <div className="flex items-center justify-between">
                   <span className="text-sage-deep">
-                    {automaticHalloween ? "Halloween BOGO" : automaticGlpPromotion ? "GLP Pair Event" : automaticResearchSet ? "Research Set (30% off)" : "Discount"}
+                    {automaticHalloween ? "Black Friday BOGO" : automaticGlpPromotion ? "GLP Pair Event" : automaticResearchSet ? "Research Set (30% off)" : "Discount"}
                   </span>
                   <span className="font-medium text-sage-deep">-{formatPrice(discount)}</span>
                 </div>

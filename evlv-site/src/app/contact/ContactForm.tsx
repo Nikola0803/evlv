@@ -7,6 +7,7 @@ const TOPICS = ["Order Question", "Product Question", "Shipping & Tracking", "CO
 export function ContactForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -24,8 +25,10 @@ export function ContactForm() {
         body: JSON.stringify({
           name: name.trim(),
           email: email.trim(),
+          phone: phone.trim() || undefined,
           subject,
           message: message.trim(),
+          source: "au-redesign-contact",
         }),
       });
       if (!res.ok) {
@@ -55,6 +58,16 @@ export function ContactForm() {
         <Field label="Name" name="name" placeholder="Your name" required value={name} onChange={setName} />
         <Field label="Email" name="email" type="email" placeholder="you@example.com" required value={email} onChange={setEmail} />
       </div>
+
+      <Field
+        label="Phone (optional)"
+        name="phone"
+        type="tel"
+        placeholder="+1 (555) 000-0000"
+        value={phone}
+        onChange={setPhone}
+        hint="In case our reply ends up in your spam folder"
+      />
 
       <div>
         <label className="mb-1.5 block text-sm font-semibold text-charcoal">Subject</label>
@@ -117,6 +130,7 @@ function Field({
   required,
   value,
   onChange,
+  hint,
 }: {
   label: string;
   name: string;
@@ -125,6 +139,7 @@ function Field({
   required?: boolean;
   value: string;
   onChange: (v: string) => void;
+  hint?: string;
 }) {
   return (
     <div>
@@ -141,6 +156,7 @@ function Field({
         onChange={(e) => onChange(e.target.value)}
         className="w-full rounded-md border border-stone bg-white px-4 py-2.5 text-sm outline-none transition focus:border-sage-deep"
       />
+      {hint && <p className="mt-1 text-xs text-charcoal/50">{hint}</p>}
     </div>
   );
 }

@@ -24,22 +24,27 @@ export function ProductCard({ product, coaVerified = false }: { product: Product
   }, []);
 
   const locked = (!!product.memberOnly || !!product.restricted) && !authorized;
+  // For single-vial display use the hardcoded CAD price when available; multi-pack
+  // falls back to the exchange-rate conversion (packs apply % discounts off USD).
+  const cadOverride = selected.qty === 1 ? product.cadPrice : undefined;
   return (
     <article className="cp-product-card">
-      {coaVerified && <span className="cp-coa-badge">✓ Exact COA Available</span>}
+      {coaVerified && <span className="cp-coa-badge">✓ COA Up-to-date</span>}
       <Link href={`/shop/${product.slug}`} className="cp-product-shot">
-        <Image
-          src={getProductImage(product)}
-          alt={`${product.name} EVLV research product`}
-          width={1200}
-          height={1200}
-          sizes="(max-width: 620px) 50vw, (max-width: 980px) 33vw, 25vw"
-        />
+        <Image src={getProductImage(product)} alt={`${product.name} EVLV research product`} width={640} height={640} sizes="(min-width: 1200px) 277px, (min-width: 621px) 42vw, 44vw" />
       </Link>
       <div className="cp-purity">{coaVerified ? <>Reported purity <b>{product.purity || "See COA"}</b></> : <>Documentation <b>See product page</b></>}</div>
       <div className="cp-product-copy">
         <Link href={`/shop/${product.slug}`}><h3>{product.name}</h3></Link>
-        <div className="cp-product-bottom"><strong>{formatPrice(product.price)}</strong>{locked ? <Link href="/account?tab=verification" className="cp-card-add">Verify</Link> : <button type="button" className="cp-card-add" disabled={!product.inStock} onClick={() => addToCart(product, 1, selected.unitPrice, selected.label)}>{product.inStock ? <><span className="hidden md:inline">Add to Cart</span><span className="md:hidden">Buy</span></> : "Sold out"}</button>}</div>
+        <div className="cp-product-bottom">
+          <span className="flex items-baseline gap-1.5">
+            <strong>{formatPrice(selected.unitPrice, cadOverride)}</strong>
+            {product.compareAtPrice && selected.qty === 1 && (
+              <span className="text-xs line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>
+            )}
+          </span>
+          {locked ? <Link href="/account?tab=verification" className="cp-card-add">Verify</Link> : <button type="button" className="cp-card-add" disabled={!product.inStock} onClick={() => addToCart(product, selected.qty, selected.unitPrice, selected.label)}>{product.inStock ? <><span className="hidden md:inline">Add to Cart</span><span className="md:hidden">Buy</span></> : "Sold out"}</button>}
+        </div>
       </div>
     </article>
   );

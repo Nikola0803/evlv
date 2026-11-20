@@ -9,12 +9,12 @@ import { getAddressesForUser, addAddress, removeAddress, setDefaultAddress, type
 import { useCurrency } from "@/lib/currency-context";
 import { AffiliatePanel } from "./AffiliatePanel";
 import { VerificationPanel } from "./VerificationPanel";
-import { WholesalePanel } from "./WholesalePanel";
 import { AccountDeletionPanel } from "./AccountDeletionPanel";
 import { AccountAccess } from "./AccountAccess";
 import { ReferralPanel } from "./ReferralPanel";
+import { VipPensPanel } from "./VipPensPanel";
 
-type Tab = "referrals" | "orders" | "addresses" | "profile" | "affiliate" | "verification" | "wholesale";
+type Tab = "referrals" | "orders" | "addresses" | "profile" | "affiliate" | "verification" | "wholesale" | "vip-pens";
 
 const STATUS_STYLE: Record<Order["status"], string> = {
   Processing: "bg-copper/15 text-copper",
@@ -27,13 +27,13 @@ const STATUS_STYLE: Record<Order["status"], string> = {
   Cancelled: "bg-red-100 text-red-700",
 };
 
-const TABS: { key: Tab; label: string; icon: string }[] = [
+const TABS: { key: Tab; label: string; icon: string; vipOnly?: boolean }[] = [
   { key: "referrals", label: "Refer & Earn", icon: "ri-share-forward-line" },
   { key: "orders", label: "Orders", icon: "ri-file-list-3-line" },
   { key: "addresses", label: "Addresses", icon: "ri-map-pin-line" },
   { key: "affiliate", label: "Ambassador", icon: "ri-handshake-line" },
   { key: "verification", label: "Verification", icon: "ri-shield-check-line" },
-  { key: "wholesale", label: "Wholesale", icon: "ri-store-2-line" },
+  { key: "vip-pens", label: "VIP Pens", icon: "ri-vip-crown-line", vipOnly: true },
   { key: "profile", label: "Profile", icon: "ri-user-settings-line" },
 ];
 
@@ -91,7 +91,6 @@ function AccountPageInner() {
     else if (tabParam === "referrals" || campaignParam === "six_month_referral" || campaignContent === "referral_cta") setTab("referrals");
     else if (tabParam === "affiliate") setTab("affiliate");
     else if (tabParam === "verification") setTab("verification");
-    else if (tabParam === "wholesale") setTab("wholesale");
     setMounted(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -104,7 +103,12 @@ function AccountPageInner() {
   if (!mounted) return null;
 
   if (!user) {
-    return <AccountAccess initialMode={searchParams.get("mode") === "register" ? "register" : "signin"} />;
+    const requestedReturnTo = searchParams.get("returnTo");
+    // Keep ?tab= through sign-in so email links like /account?tab=affiliate
+    // land back on the right panel instead of the default tab.
+    const tabReturn = tabParam && /^[a-z-]+$/.test(tabParam) ? `/account?tab=${tabParam}` : "/account";
+    const redirectTo = requestedReturnTo?.startsWith("/") && !requestedReturnTo.startsWith("//") ? requestedReturnTo : tabReturn;
+    return <AccountAccess initialMode={searchParams.get("mode") === "register" ? "register" : "signin"} redirectTo={redirectTo} />;
   }
 
   return (
@@ -133,7 +137,7 @@ function AccountPageInner() {
 
       <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[240px_1fr]">
         <aside className="flex flex-row gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
-          {TABS.map((t) => (
+          {TABS.filter((t) => !t.vipOnly || user.membershipStatus === "APPROVED").map((t) => (
             <button
               key={t.key}
               type="button"
@@ -145,6 +149,9 @@ function AccountPageInner() {
               <i className={t.icon} /> {t.label}
               {t.key === "orders" && orders.length > 0 && (
                 <span className={`ml-auto rounded-full px-1.5 text-[10px] ${tab === t.key ? "bg-ivory/20" : "bg-charcoal/10"}`}>{orders.length}</span>
+              )}
+              {t.key === "vip-pens" && (
+                <span className={`ml-auto rounded-full px-1.5 text-[10px] font-bold ${tab === t.key ? "bg-copper/30 text-copper-light" : "bg-copper/15 text-copper"}`}>VIP</span>
               )}
             </button>
           ))}
@@ -162,7 +169,7 @@ function AccountPageInner() {
           {tab === "referrals" && <ReferralPanel />}
           {tab === "affiliate" && <AffiliatePanel />}
           {tab === "verification" && <VerificationPanel />}
-          {tab === "wholesale" && <WholesalePanel />}
+          {tab === "vip-pens" && user.membershipStatus === "APPROVED" && <VipPensPanel />}
           {tab === "profile" && (
             <>
               <ProfilePanel user={user} onUpdate={setUser} />

@@ -6,15 +6,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
 import { useCurrency } from "@/lib/currency-context";
-import { CheckoutBwHBrandOffer, SaleFreeBwGiftNotice, isSaleActive, FREE_SHIPPING_THRESHOLD, FLAT_SHIPPING_COST, ShippingProgressBar } from "@/components/layout/CartUpsellOffers";
+import { FREE_SHIPPING_THRESHOLD, FLAT_SHIPPING_COST, ShippingProgressBar } from "@/components/layout/CartUpsellOffers";
 import { getStoredToken, getStoredUser } from "@/lib/auth";
-import { PAYMENT_GATEWAYS, PAYMENT_PROCESSOR_NOTE, type PaymentGatewayId } from "@/lib/payment-config";
+import { PAYMENT_GATEWAYS, type PaymentGatewayId } from "@/lib/payment-config";
 import { getStoredCouponCode, setStoredCouponCode } from "@/lib/referral";
 import { useCouponValidation } from "@/lib/use-coupon-validation";
 import { trackEvent } from "@/lib/pixel";
 import { identifyOmnisendContact, trackOmnisendStartedCheckout } from "@/lib/omnisend";
 import { getProductImage } from "@/lib/product-images";
 import { formatAttributionNote, getStoredAttribution } from "@/lib/campaign-attribution";
+import { getMarket } from "@/lib/market";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -26,6 +27,10 @@ const US_STATES = [
 ];
 
 const CA_PROVINCES = ["AB","BC","MB","NB","NL","NS","NT","NU","ON","PE","QC","SK","YT"];
+const AU_STATES = ["ACT","NSW","NT","QLD","SA","TAS","VIC","WA"];
+const CHECKOUT_MARKET = getMarket();
+const IS_NIFTIPAY_MARKET = CHECKOUT_MARKET.paymentProvider === "niftipay";
+type CheckoutGatewayId = PaymentGatewayId | "niftipay";
 
 const MEMO_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 function generateMemo() {
@@ -47,16 +52,17 @@ export default function CheckoutPage() {
   const [phone, setPhone] = useState("");
   const [address1, setAddress1] = useState("");
   const [city, setCity] = useState("");
-  const [country, setCountry] = useState<"US" | "CA">("US");
+  const [isAu, setIsAu] = useState(false);
+  const singleStepCheckout = isAu;
+  const [country, setCountry] = useState<"US" | "CA" | "AU">("US");
   const [stateCode, setStateCode] = useState("");
   const [zip, setZip] = useState("");
   const [smsConsent, setSmsConsent] = useState(false);
   const [ruoAttestation, setRuoAttestation] = useState(false);
   const [couponCode, setCouponCode] = useState(() => getStoredCouponCode());
 
-  const [selectedGateway, setSelectedGateway] = useState<PaymentGatewayId | null>(null);
+  const [selectedGateway, setSelectedGateway] = useState<CheckoutGatewayId | null>("cashapp");
   const [memo] = useState(() => generateMemo());
-  const [handleCopied, setHandleCopied] = useState(false);
   const [placing, setPlacing] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
   const checkoutTracked = useRef(false);
@@ -76,11 +82,24 @@ export default function CheckoutPage() {
   const discountedSubtotal = Math.max(0, displaySubtotal - discount);
   const shipping = discountedSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING_COST;
   const total = discountedSubtotal + shipping;
-  const p2pDiscount = selectedGateway ? Math.round(total * 0.05 * 100) / 100 : 0;
+  const p2pDiscount = selectedGateway && selectedGateway !== "niftipay" ? Math.round(total * 0.05 * 100) / 100 : 0;
   const payTotal = total - p2pDiscount;
   const shippingComplete = Boolean(
     firstName.trim() && lastName.trim() && email.trim() && address1.trim() && city.trim() && stateCode && zip.trim()
   );
+
+  useEffect(() => {
+    const host = window.location.hostname.toLowerCase();
+    const isNiftipayHost = host.endsWith("evlvpeptides.com.au") || host.endsWith("evlvpeptides.co.uk") || host.endsWith("evlvpeptides.eu");
+    if (!isNiftipayHost) return;
+    const timer = window.setTimeout(() => {
+      setIsAu(true);
+      setCountry(host.endsWith("evlvpeptides.com.au") ? "AU" : "US");
+      setStateCode("");
+      setSelectedGateway("niftipay");
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const syncAppliedCoupon = (event: Event) => {
@@ -118,19 +137,6 @@ export default function CheckoutPage() {
     return () => window.clearTimeout(timer);
   }, [email]);
 
-  const selectedGatewayInfo = PAYMENT_GATEWAYS.find((g) => g.id === selectedGateway) ?? null;
-
-  async function handleCopyGatewayHandle() {
-    if (!selectedGatewayInfo?.handle) return;
-    try {
-      await navigator.clipboard.writeText(selectedGatewayInfo.handle);
-      setHandleCopied(true);
-      window.setTimeout(() => setHandleCopied(false), 1800);
-    } catch {
-      /* clipboard unavailable */
-    }
-  }
-
   function handleContinueToPayment() {
     if (!shippingComplete) return;
     setStep(2);
@@ -149,7 +155,7 @@ export default function CheckoutPage() {
     });
 
     const user = getStoredUser();
-    const gatewayInfo = PAYMENT_GATEWAYS.find((g) => g.id === selectedGateway)!;
+    const gatewayInfo = PAYMENT_GATEWAYS.find((g) => g.id === selectedGateway);
     const attribution = getStoredAttribution();
     let orderId = "";
     try {
@@ -167,7 +173,7 @@ export default function CheckoutPage() {
           discountCode: exclusiveAutomaticPromotion ? undefined : couponCode.trim() || undefined,
           customerNote: [
             `RUO attestation: purchaser confirmed laboratory/research use only at ${new Date().toISOString()}.`,
-            `P2P payment discount (5%): customer pays ${payTotal.toFixed(2)} via ${selectedGateway} (original total: ${total.toFixed(2)}).`,
+            selectedGateway === "niftipay" ? `${isAu ? "AU" : "US"} card payment initiated through Niftipay.` : `P2P payment discount (5%): customer pays ${payTotal.toFixed(2)} via ${selectedGateway} (original total: ${total.toFixed(2)}).`,
             formatAttributionNote(attribution),
           ]
             .filter(Boolean)
@@ -190,10 +196,15 @@ export default function CheckoutPage() {
           },
         }),
       });
-      const data = (await res.json().catch(() => ({}))) as { number?: string; id?: string; error?: string; message?: string };
+      const data = (await res.json().catch(() => ({}))) as { number?: string; id?: string; payUrl?: string; error?: string; message?: string };
       if (!res.ok) throw new Error(data.error || data.message || "We could not submit your order. Please try again.");
       orderId = data.number || data.id || "";
       if (!orderId) throw new Error("The order system did not return a confirmation number. Your cart has not been cleared.");
+      if (selectedGateway === "niftipay") {
+        if (!data.payUrl) throw new Error("Niftipay did not return a secure payment URL. Your cart has not been cleared.");
+        window.location.assign(data.payUrl);
+        return;
+      }
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "We could not submit your order. Please try again.";
       setCheckoutError(message);
@@ -218,8 +229,8 @@ export default function CheckoutPage() {
     const params = new URLSearchParams({
       order: orderId,
       gateway: selectedGateway,
-      label: gatewayInfo.label,
-      handle: gatewayInfo.handle || "",
+      label: gatewayInfo?.label || "Niftipay",
+      handle: gatewayInfo?.handle || "",
       memo,
       total: payTotal.toFixed(2),
       currency,
@@ -241,15 +252,22 @@ export default function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 md:py-14">
-      {/* Step indicator */}
-      <div className="mb-8 flex items-center justify-center gap-3 text-xs font-semibold uppercase tracking-widest">
-        <span className={step === 1 ? "text-charcoal" : "text-charcoal/35"}>
-          {step === 2 && <i className="ri-check-line mr-1 text-sage-deep" />}
-          Delivery
-        </span>
-        <span className="text-charcoal/20">—</span>
-        <span className={step === 2 ? "text-charcoal" : "text-charcoal/35"}>Payment</span>
-      </div>
+      {/* AU is one EVLV form followed directly by Niftipay's hosted card page. */}
+      {singleStepCheckout ? (
+        <div className="mb-8 text-center">
+          <p className="text-xs font-semibold uppercase tracking-widest text-charcoal">Delivery &amp; secure payment</p>
+          <p className="mt-2 text-sm text-charcoal/55">Enter your delivery details, then continue directly to secure card processing.</p>
+        </div>
+      ) : (
+        <div className="mb-8 flex items-center justify-center gap-3 text-xs font-semibold uppercase tracking-widest">
+          <span className={step === 1 ? "text-charcoal" : "text-charcoal/35"}>
+            {step === 2 && <i className="ri-check-line mr-1 text-sage-deep" />}
+            Delivery
+          </span>
+          <span className="text-charcoal/20">—</span>
+          <span className={step === 2 ? "text-charcoal" : "text-charcoal/35"}>Payment</span>
+        </div>
+      )}
 
       <form onSubmit={handlePlaceOrder}>
         {/* ── Step 1: Delivery ── */}
@@ -261,27 +279,30 @@ export default function CheckoutPage() {
                 <Field label="First Name" required value={firstName} onChange={setFirstName} placeholder="John" />
                 <Field label="Last Name" required value={lastName} onChange={setLastName} placeholder="Doe" />
                 <Field label="Email" required type="email" value={email} onChange={setEmail} placeholder="you@lab.edu" className="sm:col-span-2" />
-                <Field label="Phone (optional)" type="tel" value={phone} onChange={setPhone} placeholder="+1 (555) 000-0000" className="sm:col-span-2" />
+                <Field label="Phone (optional)" type="tel" value={phone} onChange={setPhone} placeholder={isAu ? "+61 400 000 000" : "+1 (555) 000-0000"} className="sm:col-span-2" />
                 <Field label="Street Address" required value={address1} onChange={setAddress1} placeholder="123 Research Blvd" className="sm:col-span-2" />
 
                 <div>
                   <label className="mb-2 block text-sm font-medium text-charcoal/70">
                     Country <span className="text-copper">*</span>
                   </label>
-                  <select
-                    value={country}
-                    onChange={(e) => { setCountry(e.target.value as "US" | "CA"); setStateCode(""); }}
-                    className="h-12 w-full rounded-md border border-stone bg-white px-4 text-base text-charcoal outline-none focus:border-copper"
-                  >
-                    <option value="US">United States</option>
-                    <option value="CA">Canada</option>
-                  </select>
+                  {isAu ? (
+                    <div className="flex h-12 items-center rounded-md border border-stone bg-ivory-soft px-4 text-base text-charcoal">Australia</div>
+                  ) : (
+                    <select
+                      value={country}
+                      onChange={(e) => { setCountry(e.target.value as "US" | "CA"); setStateCode(""); }}
+                      className="h-12 w-full rounded-md border border-stone bg-white px-4 text-base text-charcoal outline-none focus:border-copper"
+                    >
+                      <option value="US">United States</option><option value="CA">Canada</option>
+                    </select>
+                  )}
                 </div>
                 <Field label="City" required value={city} onChange={setCity} placeholder="Boston" />
 
                 <div>
                   <label className="mb-2 block text-sm font-medium text-charcoal/70">
-                    {country === "US" ? "State" : "Province"} <span className="text-copper">*</span>
+                    {country === "CA" ? "Province" : "State / Territory"} <span className="text-copper">*</span>
                   </label>
                   <select
                     value={stateCode}
@@ -289,12 +310,12 @@ export default function CheckoutPage() {
                     className="h-12 w-full rounded-md border border-stone bg-white px-4 text-base text-charcoal outline-none focus:border-copper"
                   >
                     <option value="" disabled>Select...</option>
-                    {(country === "US" ? US_STATES : CA_PROVINCES).map((s) => (
+                    {(country === "AU" ? AU_STATES : country === "US" ? US_STATES : CA_PROVINCES).map((s) => (
                       <option key={s} value={s}>{s}</option>
                     ))}
                   </select>
                 </div>
-                <Field label="ZIP / Postal Code" required value={zip} onChange={setZip} placeholder="02110" maxLength={10} />
+                <Field label={isAu ? "Postcode" : "ZIP / Postal Code"} required value={zip} onChange={setZip} placeholder={isAu ? "2000" : "02110"} maxLength={10} />
               </div>
 
               <label className="mt-5 flex items-start gap-3 rounded-lg border border-stone bg-ivory-soft p-3.5">
@@ -306,19 +327,91 @@ export default function CheckoutPage() {
               </label>
             </div>
 
-            <button
-              type="button"
-              onClick={handleContinueToPayment}
-              disabled={!shippingComplete}
-              className="w-full rounded-md bg-charcoal px-5 py-4 text-sm font-semibold uppercase tracking-[0.12em] text-ivory transition hover:bg-sage-deep disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Continue to Payment
-            </button>
+            {singleStepCheckout ? (
+              <>
+                {!isAu && (
+                  <div className="cp-checkout-panel">
+                    <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-charcoal/50">Payment method</h2>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <button
+                        type="button"
+                        aria-pressed={selectedGateway === "niftipay"}
+                        onClick={() => setSelectedGateway("niftipay")}
+                        className={`flex items-center gap-3 rounded-lg border p-4 text-left transition ${selectedGateway === "niftipay" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                      >
+                        <i className="ri-bank-card-line text-2xl text-copper" />
+                        <span><b className="block text-sm text-charcoal">Credit or debit card</b><small className="mt-1 block text-xs text-charcoal/55">Securely processed by Niftipay</small></span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={selectedGateway === "zelle"}
+                        onClick={() => setSelectedGateway("zelle")}
+                        className={`flex items-center gap-3 rounded-lg border p-4 text-left transition ${selectedGateway === "zelle" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                      >
+                        <i className="ri-bank-line text-2xl text-copper" />
+                        <span><b className="block text-sm text-charcoal">Zelle</b><small className="mt-1 block text-xs font-medium text-sage-deep">Save 5% · manual transfer</small></span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <div className="rounded-lg border border-copper/50 bg-copper/10 p-4">
+                  <div className="flex items-center gap-3">
+                    <i className={`${selectedGateway === "zelle" ? "ri-bank-line" : "ri-bank-card-line"} text-2xl text-copper`} />
+                    <div>
+                      <p className="text-sm font-semibold text-charcoal">{selectedGateway === "zelle" ? "Zelle payment — 5% savings applied" : "Secure credit or debit card processing"}</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-charcoal/60">{selectedGateway === "zelle" ? "Place the order to receive the Zelle recipient and your order reference. Payment is confirmed manually." : "After submitting, you’ll continue directly to Niftipay’s secure hosted payment page. Your cart remains saved until the handoff succeeds."}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <label className="flex items-start gap-3 rounded-lg border border-stone bg-ivory-soft p-4">
+                  <input
+                    type="checkbox"
+                    checked={ruoAttestation}
+                    onChange={(e) => setRuoAttestation(e.target.checked)}
+                    required
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-copper"
+                  />
+                  <span className="text-xs leading-relaxed text-charcoal/60">
+                    I confirm these products are for laboratory / analytical research use only — not for human or animal consumption or therapeutic use.{" "}
+                    <Link href="/ruo" className="text-copper hover:underline">Research Use Only Policy</Link>
+                  </span>
+                </label>
+
+                {checkoutError && (
+                  <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-4 text-sm leading-relaxed text-red-800">
+                    <p className="font-semibold"><i className="ri-error-warning-line mr-1.5" />Order not submitted</p>
+                    <p className="mt-1">{checkoutError} Your cart is still saved.</p>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={!shippingComplete || !ruoAttestation || placing}
+                  className="w-full rounded-md bg-copper px-5 py-5 text-sm font-semibold uppercase tracking-[0.12em] text-charcoal transition hover:bg-copper-light disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  {placing
+                    ? selectedGateway === "zelle" ? "Placing order..." : "Opening secure card payment..."
+                    : `${selectedGateway === "zelle" ? "Place order with Zelle" : "Continue to secure card payment"} · ${formatPrice(payTotal)}`}
+                </button>
+                {selectedGateway === "niftipay" && <p className="text-center text-[11px] leading-relaxed text-charcoal/45"><i className="ri-lock-line mr-1" />Card details are entered securely on Niftipay and are not collected by EVLV.</p>}
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={handleContinueToPayment}
+                disabled={!shippingComplete}
+                className="w-full rounded-md bg-charcoal px-5 py-4 text-sm font-semibold uppercase tracking-[0.12em] text-ivory transition hover:bg-sage-deep disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Continue to Payment
+              </button>
+            )}
           </div>
         )}
 
         {/* ── Step 2: Payment ── */}
-        {step === 2 && (
+        {step === 2 && !singleStepCheckout && (
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_400px]">
             {/* Left column */}
             <div className="space-y-5">
@@ -338,73 +431,66 @@ export default function CheckoutPage() {
               {/* Payment method */}
               <div className="cp-checkout-panel">
                 <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-charcoal/50">Payment Method</h2>
-                <div className="grid grid-cols-3 gap-3">
-                  {PAYMENT_GATEWAYS.map((gw) => {
-                    const active = selectedGateway === gw.id;
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <button
+                    type="button"
+                    aria-pressed={selectedGateway === "cashapp"}
+                    onClick={() => setSelectedGateway("cashapp")}
+                    className={`flex items-center gap-3 rounded-lg border p-4 text-left transition ${selectedGateway === "cashapp" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                  >
+                    <i className="ri-money-dollar-circle-line shrink-0 text-2xl text-copper" />
+                    <span>
+                      <b className="block text-sm text-charcoal">Cash App</b>
+                      <small className="mt-0.5 block text-xs font-medium text-sage-deep">Save 5%</small>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={selectedGateway === "venmo"}
+                    onClick={() => setSelectedGateway("venmo")}
+                    className={`flex items-center gap-3 rounded-lg border p-4 text-left transition ${selectedGateway === "venmo" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                  >
+                    <i className="ri-smartphone-line shrink-0 text-2xl text-copper" />
+                    <span>
+                      <b className="block text-sm text-charcoal">Venmo</b>
+                      <small className="mt-0.5 block text-xs font-medium text-sage-deep">Save 5%</small>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={selectedGateway === "zelle"}
+                    onClick={() => setSelectedGateway("zelle")}
+                    className={`flex items-center gap-3 rounded-lg border p-4 text-left transition ${selectedGateway === "zelle" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                  >
+                    <i className="ri-bank-line shrink-0 text-2xl text-copper" />
+                    <span>
+                      <b className="block text-sm text-charcoal">Zelle</b>
+                      <small className="mt-0.5 block text-xs font-medium text-sage-deep">Save 5%</small>
+                    </span>
+                  </button>
+                  {selectedGateway && selectedGateway !== "niftipay" && (() => {
+                    const gw = PAYMENT_GATEWAYS.find((g) => g.id === selectedGateway);
+                    if (!gw) return null;
                     return (
-                      <button
-                        key={gw.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedGateway(gw.id);
-                          setHandleCopied(false);
-                          trackEvent("select_payment_method", {
-                            currency,
-                            valueCents: Math.round(total * 100),
-                            payment_method: gw.id,
-                          });
-                        }}
-                        aria-pressed={active}
-                        className={`relative flex flex-col items-center gap-2.5 rounded-lg border p-5 pt-7 transition ${
-                          active ? "border-copper bg-copper/10" : "border-stone bg-ivory-soft hover:border-charcoal/30"
-                        }`}
-                      >
-                        {active && <i className="ri-checkbox-circle-fill absolute right-2.5 top-2.5 text-base text-copper" />}
-                        <span className="absolute left-0 right-0 top-0 rounded-t-lg bg-sage-deep py-0.5 text-center text-[9px] font-semibold uppercase tracking-wide text-ivory">Save 5%</span>
-                        <i className={`${gw.icon} text-3xl ${active ? "text-copper" : "text-charcoal/40"}`} />
-                        <span className={`text-sm font-medium ${active ? "text-copper" : "text-charcoal/60"}`}>{gw.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {selectedGatewayInfo && (
-                  <div className="mt-4 rounded-lg border border-stone bg-ivory-soft p-4">
-                    <p className="mb-3 flex items-center gap-2 text-sm font-medium text-charcoal/70">
-                      <i className={`${selectedGatewayInfo.icon} text-copper`} /> Send to
-                    </p>
-                    {selectedGatewayInfo.handle ? (
-                      <>
-                        <div className="flex items-center gap-2">
-                          <span className="flex h-11 flex-1 items-center truncate rounded-md border border-copper/40 bg-white px-4 font-mono text-sm text-copper">
-                            {selectedGatewayInfo.handle}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={handleCopyGatewayHandle}
-                            className="h-11 shrink-0 whitespace-nowrap rounded-md border border-stone px-4 text-sm font-medium text-charcoal/70 transition hover:border-copper hover:text-copper"
-                          >
-                            {handleCopied ? "Copied" : "Copy"}
-                          </button>
-                        </div>
-                        <p className="mt-2 text-xs leading-relaxed text-charcoal/50">{selectedGatewayInfo.handleNote}</p>
-                      </>
-                    ) : (
-                      <p className="flex items-start gap-2 text-sm leading-relaxed text-charcoal/60">
-                        <i className="ri-mail-send-line mt-0.5 shrink-0 text-copper" />
-                        We&rsquo;ll email your {selectedGatewayInfo.label} details right after you place the order.
-                      </p>
-                    )}
-                    <div className="mt-3 flex items-center justify-between rounded-md border border-copper/30 bg-white px-4 py-2.5">
-                      <span className="text-xs text-charcoal/55">Amount to send</span>
-                      <div className="flex items-baseline gap-2">
-                        {p2pDiscount > 0 && <span className="text-xs text-charcoal/35 line-through">{formatPrice(total)}</span>}
-                        <span className="font-display text-base font-semibold text-copper">{formatPrice(payTotal)}</span>
+                      <div className="col-span-3 rounded-lg border-2 border-copper bg-copper/5 p-5">
+                        <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-charcoal/50">Pay with {gw.label}</p>
+                        <p className="mb-4 font-mono text-2xl font-bold text-charcoal">{gw.handle}</p>
+                        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-charcoal/50">How to pay</p>
+                        <ol className="space-y-1.5">
+                          {gw.steps.map((step, i) => (
+                            <li key={i} className="flex gap-2.5 text-sm leading-relaxed text-charcoal/70">
+                              <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-copper/20 text-[9px] font-bold text-copper">{i + 1}</span>
+                              {step}
+                            </li>
+                          ))}
+                        </ol>
                       </div>
-                    </div>
-                    <p className="mt-2 text-[11px] leading-relaxed text-charcoal/40">{PAYMENT_PROCESSOR_NOTE}</p>
-                  </div>
-                )}
+                    );
+                  })()}
+                </div>
+                <p className="mt-3 text-xs leading-relaxed text-charcoal/55">
+                  After placing the order, we’ll confirm the exact reference to include with your payment.
+                </p>
               </div>
 
               {/* RUO attestation */}
@@ -434,7 +520,11 @@ export default function CheckoutPage() {
                 disabled={!selectedGateway || !shippingComplete || !ruoAttestation || placing}
                 className="w-full rounded-md bg-copper px-5 py-5 text-sm font-semibold uppercase tracking-[0.12em] text-charcoal transition hover:bg-copper-light disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {placing ? "Submitting..." : `Submit Order · ${formatPrice(payTotal)}`}
+                {placing
+                  ? (selectedGateway !== "niftipay" ? "Placing order..." : "Opening secure card payment...")
+                  : (selectedGateway && selectedGateway !== "niftipay"
+                    ? `Place order with ${PAYMENT_GATEWAYS.find((g) => g.id === selectedGateway)?.label ?? selectedGateway} · ${formatPrice(payTotal)}`
+                    : `Continue to secure card payment · ${formatPrice(payTotal)}`)}
               </button>
             </div>
 
@@ -446,7 +536,7 @@ export default function CheckoutPage() {
                 {lines.map((line) => (
                   <div key={`${line.product.id}-${line.packLabel}`} className="flex gap-3">
                     <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-md bg-white">
-                      <Image src={getProductImage(line.product)} alt={line.product.name} width={112} height={140} className="h-full w-full object-cover" />
+                      <Image src={getProductImage(line.product)} alt={line.product.name} width={112} height={140} sizes="112px" className="h-full w-full object-cover" />
                       <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-charcoal text-[10px] font-semibold text-ivory">{line.qty}</span>
                     </div>
                     <div className="flex-1">
@@ -458,15 +548,18 @@ export default function CheckoutPage() {
                 ))}
               </div>
 
-              <CheckoutBwHBrandOffer />
-              <SaleFreeBwGiftNotice />
 
               {/* Promo code */}
               <div className="mt-4 border-t border-stone pt-4">
                 {automaticHalloween ? (
-                  <div className="rounded-md border border-orange-500/40 bg-[#1a0b20] p-3 text-orange-200">
-                    <p className="flex items-center gap-2 text-xs font-semibold"><i className="ri-checkbox-circle-fill" /> Halloween BOGO applied</p>
-                    <p className="mt-0.5 text-xs leading-relaxed">The cheaper item in every pair is free. You saved {formatPrice(coupon.discountUsd)}. No code and no stacking.</p>
+                  <div className="rounded-md border border-[#39ff14]/40 bg-black p-3 text-[#39ff14]">
+                    <p className="flex items-center gap-2 text-xs font-semibold"><i className="ri-checkbox-circle-fill" /> Black Friday BOGO applied</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#39ff14]/80">The cheaper item in every pair is free. You saved {formatPrice(coupon.discountUsd)}. No code and no stacking.</p>
+                    {coupon.heroesDiscountPaused && (
+                      <p className="mt-2 border-t border-[#39ff14]/20 pt-2 text-xs leading-relaxed text-[#39ff14]/80">
+                        Your 25% service discount is paused on this order because BOGO already gives you the bigger saving. Discounts do not combine. Your 25% is still on your account and comes back automatically when the sale ends.
+                      </p>
+                    )}
                   </div>
                 ) : automaticJoin25 ? (
                   <div className="rounded-md border border-sage-deep/30 bg-sage-deep/[0.07] p-3 text-sage-deep">
@@ -513,7 +606,7 @@ export default function CheckoutPage() {
                 {discount > 0 && (
                   <div className="flex items-center justify-between">
                     <span className="text-sage-deep">
-                      {automaticHalloween ? "Halloween BOGO" : automaticJoin25 ? "25% first-order reward" : automaticGlpPromotion ? "GLP Pair Event" : automaticResearchSet ? "Research Set" : `Discount${couponCode.trim() ? ` (${couponCode.trim()})` : " (member)"}`}
+                      {automaticHalloween ? "Black Friday BOGO" : automaticJoin25 ? "25% first-order reward" : automaticGlpPromotion ? "GLP Pair Event" : automaticResearchSet ? "Research Set" : `Discount${couponCode.trim() ? ` (${couponCode.trim()})` : " (member)"}`}
                     </span>
                     <span className="font-medium text-sage-deep">-{formatPrice(discount)}</span>
                   </div>
@@ -522,12 +615,6 @@ export default function CheckoutPage() {
                   <span className="text-charcoal/60">Shipping</span>
                   <span className="font-medium text-charcoal">{shipping === 0 ? "Free" : formatPrice(shipping)}</span>
                 </div>
-                {isSaleActive() && (
-                  <div className="flex items-center justify-between">
-                    <span className="text-sage-deep">Free gift (BW 10mL)</span>
-                    <span className="font-medium text-sage-deep">Included</span>
-                  </div>
-                )}
                 {p2pDiscount > 0 && (
                   <div className="flex items-center justify-between rounded-md bg-sage-deep/[0.07] px-2 py-1.5">
                     <span className="text-sage-deep">P2P discount (5%)</span>

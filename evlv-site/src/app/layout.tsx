@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { Poppins, Inter, Newsreader } from "next/font/google";
-import { headers } from "next/headers";
+import { Poppins, Inter } from "next/font/google";
+import { cookies, headers } from "next/headers";
+import Script from "next/script";
 import Link from "next/link";
 import Image from "next/image";
 import "./globals.css";
@@ -9,25 +10,29 @@ import { Header } from "@/components/layout/Header";
 import { getCatalogProducts } from "@/lib/catalog";
 import { Footer } from "@/components/layout/Footer";
 import { CartToast } from "@/components/layout/CartToast";
-import { CartDrawer } from "@/components/layout/CartDrawer";
 import { ReferralCapture } from "@/components/layout/ReferralCapture";
 import { VerificationSync } from "@/components/layout/VerificationSync";
 import { MembershipSync } from "@/components/layout/MembershipSync";
 import { AgeGate } from "@/components/layout/AgeGate";
+import { UkResearchBanner } from "@/components/layout/UkResearchBanner";
 import { CartProvider } from "@/lib/cart-context";
 import { CurrencyProvider } from "@/lib/currency-context";
 import { GoogleAnalytics } from "@/components/layout/GoogleAnalytics";
-import { GoogleTagManagerHead, GoogleTagManagerBody } from "@/components/layout/GoogleTagManager";
 import { OmnisendSnippet } from "@/components/layout/OmnisendSnippet";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { ChunkErrorReload } from "@/components/layout/ChunkErrorReload";
-import { DeferredLiveChat } from "@/components/layout/DeferredLiveChat";
+import { DeferredWidgets } from "@/components/layout/DeferredWidgets";
 import { HalloweenExperience } from "@/components/promotion/HalloweenExperience";
-import Script from "next/script";
+import { getMarket, getAllMarkets, type MarketId } from "@/lib/market";
 
-const SITE_URL = "https://www.evlvpeptides.com";
+const MARKET = getMarket();
+const SITE_URL = MARKET.siteUrl;
+const ALL_MARKETS = getAllMarkets();
 const CRM_PUBLIC_URL = process.env.NEXT_PUBLIC_CRM_URL || "https://crm.evlvpeptides.com";
 const CRM_TRACKING_KEY = process.env.NEXT_PUBLIC_CRM_TRACKING_KEY || "cmtzmexzs002qbeckbre23u9i";
+const CHECKOUT_ROUTES = ["/checkout", "/order-success", "/payment-return", "/payment-failed"];
+const ACCESS_ROUTES = ["/account", "/login", "/register"];
+const AUTH_ONLY_ROUTES = ["/login", "/register", "/card"];
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -41,22 +46,22 @@ const inter = Inter({
   weight: ["300", "400", "500", "600"],
 });
 
-// Editorial serif used only for the single-product page's headline, to
-// mirror the reference PDP's premium serif title treatment.
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  style: ["normal", "italic"],
-});
 
-export function generateMetadata(): Metadata {
-  const halloweenLive = Date.now() < new Date("2026-11-02T07:59:59.000Z").getTime();
-  const title = "Research Peptides for Sale in the USA | Verified COAs | EVLV";
-  const description = "U.S.-dispatched research peptides for laboratory and in-vitro analytical research, with exact product and batch COAs clearly labeled when available. Research use only.";
-  const socialImage = halloweenLive ? "/images/social/evlv-halloween-bogo-og-v1.jpg" : "/images/hero-vial.png";
-  const socialTitle = halloweenLive ? "EVLV Halloween BOGO | Buy 1, Get 1 Free" : title;
-  const socialDescription = halloweenLive
+export async function generateMetadata(): Promise<Metadata> {
+  const requestHeaders = await headers();
+  const pathname = requestHeaders.get("x-pathname") ?? "";
+  const isAccessRoute = ACCESS_ROUTES.some((route) => pathname.startsWith(route));
+  const blackFridayLive = Date.now() < new Date("2026-12-01T07:59:59.000Z").getTime();
+  const MARKET_TITLES: Record<string, string> = {
+    AU: "Research Peptides Australia | Verified COAs | EVLV",
+    GB: "Research Peptides UK | Verified COAs | EVLV",
+    EU: "Research Peptides Europe | Verified COAs | EVLV",
+  };
+  const title = MARKET_TITLES[MARKET.id] ?? "Research Peptides for Sale in the USA | Verified COAs | EVLV";
+  const description = `${MARKET.fulfillmentLabel} research peptides for laboratory and in-vitro analytical research, with exact product and batch COAs clearly labeled when available. Research use only.`;
+  const socialImage = "/images/certified/evlv-hero-multi-vials.webp";
+  const socialTitle = blackFridayLive ? "EVLV Black Friday BOGO | Buy 1, Get 1 Free" : title;
+  const socialDescription = blackFridayLive
     ? "Buy any two eligible research products and the cheaper one is free, with no pair limit. Automatic discount and free priority shipping at $300. Research use only."
     : description;
 
@@ -72,14 +77,20 @@ export function generateMetadata(): Metadata {
       "third-party tested peptides",
       "research chemicals",
     ],
-    alternates: { canonical: "/", languages: { "en-US": "/" } },
+    alternates: {
+      canonical: "/",
+      languages: {
+        ...Object.fromEntries(ALL_MARKETS.map((m) => [m.hreflangLocale, `${m.siteUrl}/`])),
+        "x-default": "https://www.evlvpeptides.com/",
+      },
+    },
     openGraph: {
       type: "website",
       url: SITE_URL,
       siteName: "EVLV",
       title: socialTitle,
       description: socialDescription,
-      images: [{ url: socialImage, width: 1200, height: 630, alt: halloweenLive ? "EVLV Halloween BOGO buy one get one free event" : "EVLV research peptides" }],
+      images: [{ url: socialImage, width: 1200, height: 630, alt: blackFridayLive ? "EVLV Black Friday BOGO buy one get one free event" : "EVLV research peptides" }],
     },
     twitter: {
       card: "summary_large_image",
@@ -87,7 +98,9 @@ export function generateMetadata(): Metadata {
       description: socialDescription,
       images: [socialImage],
     },
-    robots: { index: true, follow: true },
+    // Account screens are conversion infrastructure, not authority pages.
+    // Keep crawl budget focused on public research, product, and COA routes.
+    robots: isAccessRoute ? { index: false, follow: false } : { index: true, follow: true },
   };
 }
 
@@ -99,16 +112,16 @@ const ORGANIZATION_JSON_LD = {
   url: SITE_URL,
   logo: `${SITE_URL}/logo/evlv-logo-light.png`,
   description: "High-purity research peptides supplied for laboratory and in-vitro analytical research. Batch-level Certificates of Analysis published. Not for human or animal use.",
-  legalName: "Warrior Distributions LLC",
-  areaServed: ["US", "CA"],
+  legalName: MARKET.legalEntity,
+  areaServed: MARKET.country,
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer service",
-    email: "office@evlvpeptides.com",
-    areaServed: ["US", "CA"],
+    email: MARKET.supportEmail,
+    areaServed: MARKET.country,
     availableLanguage: "English",
   },
-  sameAs: [],
+  sameAs: ["https://www.instagram.com/evlvtoday/"],
 };
 
 const WEBSITE_JSON_LD = {
@@ -117,7 +130,7 @@ const WEBSITE_JSON_LD = {
   "@id": `${SITE_URL}/#website`,
   name: "EVLV",
   url: SITE_URL,
-  inLanguage: "en-US",
+  inLanguage: MARKET.locale,
   publisher: { "@id": `${SITE_URL}/#organization` },
   potentialAction: {
     "@type": "SearchAction",
@@ -126,29 +139,35 @@ const WEBSITE_JSON_LD = {
   },
 };
 
-const CHECKOUT_ROUTES = ["/checkout", "/order-success"];
-
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const hdrs = await headers();
   const pathname = hdrs.get("x-pathname") ?? "";
+  // Prefer x-market (set by proxy.ts from the actual request hostname) so currency
+  // is always correct even when NEXT_PUBLIC_SITE_MARKET is misconfigured.
+  const xMarket = hdrs.get("x-market") as MarketId | null;
+  const REQUEST_MARKET = xMarket ? (getAllMarkets().find(m => m.id === xMarket) ?? MARKET) : MARKET;
   const isCheckoutRoute = CHECKOUT_ROUTES.some((r) => pathname.startsWith(r));
+  const isAccessRoute = ACCESS_ROUTES.some((r) => pathname.startsWith(r));
+  const isAuthOnlyRoute = AUTH_ONLY_ROUTES.some((r) => pathname.startsWith(r));
+  const isGateBypass = ["/login", "/register", "/account", "/join25", "/card"].some((route) => pathname === route || pathname.startsWith(`${route}/`));
+  const accessCookie = REQUEST_MARKET.id === "US" && (await cookies()).get("evlv_research_access")?.value === "1";
 
   const products = isCheckoutRoute ? [] : await getCatalogProducts();
+  const storefront = (
+    <>
+      <UkResearchBanner />
+      <AnnouncementBar />
+      <Header products={products} />
+      <main className="flex-1 bg-white pt-[90px] md:pt-[100px]"><HalloweenExperience />{children}</main>
+      <Footer />
+      <CartToast />
+      <DeferredWidgets showQuiz={REQUEST_MARKET.id === "AU"} />
+    </>
+  );
 
   return (
-    <html lang="en" className={`${poppins.variable} ${inter.variable} ${newsreader.variable} h-full antialiased`}>
+    <html lang={REQUEST_MARKET.locale} className={`${poppins.variable} ${inter.variable} h-full antialiased`}>
       <head>
-        <GoogleTagManagerHead />
-        {/* The homepage LCP visual is a CSS background, so preload its compact
-            source here. CSS backgrounds are otherwise discovered only after
-            the stylesheet is parsed and cannot receive fetchPriority. */}
-        <link
-          rel="preload"
-          as="image"
-          href="/images/certified/evlv-hero-multi-vials-optimized.webp"
-          type="image/webp"
-          fetchPriority="high"
-        />
         {/* Non-render-blocking: fetched in background, applied when ready. Eliminates ~200ms+ CSS block on first load. */}
         <link rel="preload" href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" as="style" />
         <script dangerouslySetInnerHTML={{ __html: `(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css';document.head.appendChild(l)})()` }} />
@@ -158,41 +177,38 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col bg-ivory text-charcoal">
         <ScrollToTop />
         <ChunkErrorReload />
-        <GoogleTagManagerBody />
         <GoogleAnalytics />
         <OmnisendSnippet />
         <Script src={`${CRM_PUBLIC_URL}/pixel.js`} data-key={CRM_TRACKING_KEY} strategy="lazyOnload" />
         <ReferralCapture />
         <VerificationSync />
         <MembershipSync />
-        <CurrencyProvider>
+        <CurrencyProvider marketCurrency={REQUEST_MARKET.currency}>
           <CartProvider>
             {isCheckoutRoute ? (
               <>
                 <header className="border-b border-stone bg-ivory">
                   <div className="flex h-16 items-center justify-center px-4">
                     <Link href="/" className="inline-flex shrink-0 items-center">
-                      <Image src="/logo/evlv-logo-dark.png" alt="EVLV" width={2172} height={724} className="h-6 w-auto" priority />
+                      <Image src="/logo/evlv-logo-dark.webp" alt="EVLV" width={252} height={84} sizes="126px" className="h-6 w-auto" priority />
                     </Link>
                   </div>
                 </header>
                 <main className="flex-1 bg-white">{children}</main>
                 <footer className="border-t border-stone py-5 text-center">
                   <p className="text-[11px] text-charcoal/40">
-                    © EVLV {new Date().getFullYear()} · Warrior Distributions LLC ·{" "}
+                    &copy; EVLV {new Date().getFullYear()} &middot; {REQUEST_MARKET.legalEntity} &middot;{" "}
                     <Link href="/ruo" className="hover:underline">Research Use Only</Link>
                   </p>
                 </footer>
               </>
+            ) : isAuthOnlyRoute ? (
+              <main className="flex-1 bg-[#f7fbf9]">{children}</main>
+            ) : REQUEST_MARKET.id !== "US" ? (
+              storefront
             ) : (
-              <AgeGate>
-                <AnnouncementBar />
-                <Header products={products} />
-                <main className="flex-1 bg-white pt-[90px] md:pt-[100px]"><HalloweenExperience />{children}</main>
-                <Footer />
-                <CartToast />
-                <CartDrawer products={products} />
-                <DeferredLiveChat />
+              <AgeGate initialAccepted={isGateBypass || accessCookie}>
+                {storefront}
               </AgeGate>
             )}
           </CartProvider>

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-const SITE_URL = "https://www.evlvpeptides.com";
+import { getMarket } from "@/lib/market";
+const SITE_URL = getMarket().siteUrl;
 
 export const metadata: Metadata = {
   title: "High-Purity Research Peptides: Quality & COAs | EVLV",
@@ -47,7 +48,7 @@ const PROOF_STEPS = [
 
 const FAQ = [
   {
-    question: "What does an Exact COA Available label mean?",
+    question: "What does the COA Up-to-date badge mean?",
     answer: "It means the product page connects to a published EVLV COA record for the identified product or lot. The source document remains the record to review for its method, result, date, and sample scope.",
   },
   {

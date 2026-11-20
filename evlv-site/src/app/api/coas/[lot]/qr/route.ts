@@ -2,7 +2,8 @@ import QRCode from "qrcode";
 import { getCoaEntries } from "@/lib/coa-data";
 import { getCoaLotId } from "@/lib/coa-lots";
 
-const SITE_URL = "https://www.evlvpeptides.com";
+import { getMarket } from "@/lib/market";
+const SITE_URL = getMarket().siteUrl;
 
 export async function GET(_request: Request, { params }: { params: Promise<{ lot: string }> }) {
   const { lot } = await params;

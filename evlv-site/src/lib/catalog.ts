@@ -1,9 +1,11 @@
 import "server-only";
-
 import { unstable_cache } from "next/cache";
 import { crmConfigured } from "./crm-proxy";
 import { getLiveProducts, mergeProducts } from "./product-feed";
 import { getProducts, withQuantityPricing } from "./products";
+import { getMarketId, isAustralianMarket } from "./market";
+import { applyAuDisplayName, applyAuFallbackPrice, AU_PRICE_SCHEDULE } from "./au-pricing";
+import { applyGbPricing, GB_PRICE_SCHEDULE } from "./gb-pricing";
 
 // Authoritative storefront range from "Inventory Sheet Nikola.xlsx".
 // The CRM is allowed to update matching products, but stale CRM-only rows must
@@ -12,7 +14,6 @@ const INVENTORY_SHEET_SLUGS = new Set([
   "5-amino-1mq-30mg",
   "aod-9604-5mg",
   "aod-9604-10mg",
-  "bacteriostatic-water-10ml",
   "bpc-157-5mg",
   "bpc-157-10mg",
   "cagrilintide-10mg",
@@ -22,7 +23,6 @@ const INVENTORY_SHEET_SLUGS = new Set([
   "dsip-15mg",
   "epitalon-10mg",
   "epitalon-50mg",
-  "gac-water-10ml",
   "ghk-cu-50mg",
   "ghk-cu-100mg",
   "ghrp-6-5mg",
@@ -45,12 +45,21 @@ const INVENTORY_SHEET_SLUGS = new Set([
   "oxytocin-5mg",
   "pinealon-2mg",
   "pt-141-10mg",
+  "evlv-2-10mg",
+  "evlv-2-15mg",
+  "evlv-2-20mg",
+  "evlv-2-30mg",
+  "evlv-2-40mg",
+  "evlv-2-60mg",
+  "evlv-3-5mg",
+  "evlv-3-10mg",
   "evlv-3-15mg",
   "evlv-3-20mg",
   "evlv-3-30mg",
   "selank-10mg",
   "evlv-1-5mg",
   "evlv-1-10mg",
+  "evlv-1-20mg",
   "evlv-1-30mg",
   "semax-10mg",
   "sermorelin-5mg",
@@ -68,18 +77,19 @@ const MISSING_VERIFIED_PRICE = new Set([
   "pinealon-2mg",
 ]);
 
-const applyStorefrontRules = <T extends { slug: string; price: number }>(
+const applyStorefrontRules = <T extends { slug: string; price: number; image?: string }>(
   product: T,
   approvedPriceBySlug: Map<string, number>,
+  approvedImageBySlug: Map<string, string>,
 ): T => ({
   ...product,
   // The maintained storefront prices are 5% below the matching comparison
   // catalog supplied by the owner. CRM remains stock/SKU authority, but must
-  // not overwrite this pricing schedule. BW is an explicit exception and
-  // stays at its owner-set $9.99 price.
-  price: product.slug === "bacteriostatic-water-10ml"
-    ? 9.99
-    : approvedPriceBySlug.get(product.slug) ?? product.price,
+  // not overwrite this pricing schedule.
+  price: approvedPriceBySlug.get(product.slug) ?? product.price,
+  // The static products.ts image is the approved storefront photo. The CRM must
+  // not overwrite it — CRM image URLs may point to old or off-brand renders.
+  image: approvedImageBySlug.get(product.slug) ?? product.image,
 });
 
 const preventUnpricedOrders = <T extends { slug: string; inStock: boolean }>(product: T): T => ({
@@ -97,22 +107,62 @@ const restrictVariantsToStorefront = <T extends { variants?: Array<{ slug: strin
   variants: product.variants?.filter((variant) => INVENTORY_SHEET_SLUGS.has(variant.slug)),
 });
 
+function isGbMarket() {
+  return getMarketId() === "GB";
+}
+
 async function resolveCatalogProducts() {
   const liveProducts = await getLiveProducts();
+  if (isGbMarket()) {
+    // GB catalog is defined entirely by GB_PRICE_SCHEDULE — no US slugs bleed through.
+    // Single-vial only for launch; bulk pricing stripped by applyGbPricing().
+    const fallbackProducts = getProducts()
+      .map(applyGbPricing)
+      .filter((product): product is NonNullable<typeof product> => product !== null);
+    if (!crmConfigured() || liveProducts.length === 0) return fallbackProducts;
+    const liveGbSlugs = new Set(liveProducts.map((product) => product.slug));
+    const liveGbProducts = liveProducts
+      .filter((product) => product.slug in GB_PRICE_SCHEDULE)
+      .map((product) => ({
+        ...product,
+        variants: product.variants?.filter((variant) => liveGbSlugs.has(variant.slug)),
+      }));
+    return mergeProducts(fallbackProducts, liveGbProducts).map((p) => applyGbPricing(p) ?? p);
+  }
+  if (isAustralianMarket()) {
+    // The AU CRM brand is the catalog boundary. crmGet sends the AU project's
+    // CRM_STORE_DOMAIN, and the CRM returns only active StoreMappings for that
+    // brand. No second env-maintained slug list is needed or allowed to drift.
+    const fallbackProducts = getProducts()
+      .filter((product) => product.slug in AU_PRICE_SCHEDULE)
+      .map(applyAuFallbackPrice)
+      .filter((product): product is NonNullable<typeof product> => product !== null);
+    if (!crmConfigured() || liveProducts.length === 0) return fallbackProducts;
+    const liveAuSlugs = new Set(liveProducts.map((product) => product.slug));
+    const liveAuProducts = liveProducts
+      .map((product) => ({
+        ...product,
+        variants: product.variants?.filter((variant) => liveAuSlugs.has(variant.slug)),
+      }));
+    return mergeProducts(fallbackProducts, liveAuProducts).map(applyAuDisplayName).map(withQuantityPricing);
+  }
   const sheetProducts = getProducts().filter((product) => INVENTORY_SHEET_SLUGS.has(product.slug));
   const approvedPriceBySlug = new Map(sheetProducts.map((product) => [product.slug, product.price]));
+  const approvedImageBySlug = new Map(
+    sheetProducts.filter((p) => p.image).map((product) => [product.slug, product.image as string]),
+  );
 
   if (crmConfigured()) {
     const approvedLiveProducts = liveProducts.filter((product) => INVENTORY_SHEET_SLUGS.has(product.slug));
     return mergeProducts(sheetProducts, approvedLiveProducts, true)
-      .map((product) => applyStorefrontRules(product, approvedPriceBySlug))
+      .map((product) => applyStorefrontRules(product, approvedPriceBySlug, approvedImageBySlug))
       .map(preventUnpricedOrders)
       .map(restrictVariantsToStorefront)
       .map(withQuantityPricing);
   }
 
   return sheetProducts
-    .map((product) => applyStorefrontRules(product, approvedPriceBySlug))
+    .map((product) => applyStorefrontRules(product, approvedPriceBySlug, approvedImageBySlug))
     .map(preventUnpricedOrders)
     .map(restrictVariantsToStorefront)
     .map(withQuantityPricing);
@@ -120,13 +170,13 @@ async function resolveCatalogProducts() {
 
 // The catalog is used by the global header, cart drawer, shop routes, and
 // homepage. Keep one shared, short-lived server result so an intermittent CRM
-// request cannot make every visitor wait for the same inventory response.
+// request cannot make every visitors wait for the same inventory response.
 // Live inventory still refreshes frequently enough for the storefront, while
 // the static catalog remains the safe fallback if the CRM is slow or down.
 const getCachedCatalogProducts = unstable_cache(
   resolveCatalogProducts,
-  ["evlv-storefront-catalog-v1"],
-  { revalidate: 120, tags: ["storefront-catalog"] },
+  [`evlv-storefront-catalog-v3-${getMarketId().toLowerCase()}`],
+  { revalidate: 120, tags: [`storefront-catalog-${getMarketId().toLowerCase()}`] },
 );
 
 export async function getCatalogProducts() {

@@ -1,17 +1,39 @@
 import { NextResponse } from "next/server";
 import { crmConfigured, crmFetch } from "@/lib/crm-proxy";
+import { getMarket } from "@/lib/market";
+import { createNiftipayFiatOrder, niftipayConfigured } from "@/lib/niftipay";
 
 export const runtime = "nodejs";
+export const maxDuration = 30;
 
 // POST /api/checkout - proxies to the CRM's /api/store/checkout, which
 // places a real order in the same database the CRM dashboard reads from.
 // Body must match peptides-crm-app's CheckoutInput shape (lib/order-engine.ts):
 // { items: [{slug, quantity}], paymentMethod, paymentMemo, billing: {...}, customerNote? }
 export async function POST(req: Request) {
+  const market = getMarket();
+  const requestHost = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "").split(":")[0].toLowerCase();
+  // Niftipay card checkout is used only on non-US hosted markets (AU/UK/EU).
+  // US uses P2P (Cash App / Venmo / Zelle) — market.paymentProvider is not
+  // reliable here because it reflects infrastructure config, not checkout policy.
+  const isNiftipayMarket = requestHost.endsWith("evlvpeptides.com.au")
+    || requestHost.endsWith("evlvpeptides.co.uk")
+    || requestHost.endsWith("evlvpeptides.eu");
   if (!crmConfigured()) {
     return NextResponse.json({ error: "Checkout isn't connected to the CRM yet." }, { status: 503 });
   }
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const paymentMethod = typeof body.paymentMethod === "string" ? body.paymentMethod : "";
+  const p2pMethods = ["cashapp", "venmo", "zelle"];
+  if (isNiftipayMarket && paymentMethod !== "niftipay") {
+    return NextResponse.json({ error: "This market only supports secure card payment through Niftipay." }, { status: 400 });
+  }
+  if (!isNiftipayMarket && paymentMethod !== "niftipay" && !p2pMethods.includes(paymentMethod)) {
+    return NextResponse.json({ error: "Choose a payment method to continue." }, { status: 400 });
+  }
+  if (paymentMethod === "niftipay" && !niftipayConfigured()) {
+    return NextResponse.json({ error: "Secure card checkout is not configured yet." }, { status: 503 });
+  }
   const items = Array.isArray(body.items) ? body.items : [];
   const discountCode = typeof body.discountCode === "string" ? body.discountCode : undefined;
   const customerEmail = typeof body.customerEmail === "string" ? body.customerEmail : undefined;
@@ -53,5 +75,41 @@ export async function POST(req: Request) {
   const ipAddress = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || undefined;
   const userAgent = req.headers.get("user-agent") || undefined;
   const { ok, status, data } = await crmFetch("/api/store/checkout", { ...checkoutBody, ipAddress, userAgent });
-  return NextResponse.json(data, { status: ok ? 200 : status });
+  if (!ok) return NextResponse.json(data, { status });
+
+  const order = data && typeof data === "object" ? data as Record<string, unknown> : {};
+  if (p2pMethods.includes(paymentMethod)) return NextResponse.json(order);
+  const reference = String(order.number ?? order.id ?? "");
+  const grossCents = typeof order.grossCents === "number" ? order.grossCents : 0;
+  const shippingCents = typeof order.shippingCents === "number" ? order.shippingCents : 0;
+  const decimalTotal = typeof order.total === "string" || typeof order.total === "number"
+    ? Number(order.total)
+    : Number.NaN;
+  const totalCents = typeof order.totalCents === "number"
+    ? order.totalCents
+    : grossCents > 0
+      ? grossCents + shippingCents
+      : Number.isFinite(decimalTotal) ? Math.round(decimalTotal * 100) : 0;
+  const billing = body.billing && typeof body.billing === "object" ? body.billing as Record<string, unknown> : {};
+  if (!reference || totalCents <= 0) {
+    return NextResponse.json({ error: "The order was created without a valid reference or authoritative total. Payment was not started." }, { status: 502 });
+  }
+  try {
+    const payment = await createNiftipayFiatOrder({
+      amountCents: totalCents,
+      reference: `EVLV-${market.id}-${reference}`.slice(0, 80),
+      description: `EVLV ${market.countryName} order ${reference}`,
+      currency: market.currency,
+      email: String(billing.email ?? body.customerEmail ?? ""),
+      firstName: String(billing.firstName ?? ""),
+      lastName: String(billing.lastName ?? ""),
+      phone: String(billing.phone ?? ""),
+      country: String(billing.country ?? market.country),
+    });
+    return NextResponse.json({ ...order, paymentProvider: "niftipay", ...payment });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Niftipay could not start payment.";
+    console.error("[checkout] Niftipay payment creation failed", { reference, message });
+    return NextResponse.json({ error: message, orderReference: reference }, { status: 502 });
+  }
 }

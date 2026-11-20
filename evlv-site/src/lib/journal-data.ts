@@ -627,12 +627,12 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     label: "Compounds",
     title: "BPC-157 in the US: Complete Research Guide 2026",
     excerpt:
-      "Background, characterization, and US sourcing considerations for BPC-157, a synthetic pentadecapeptide studied in preclinical research for angiogenic and growth factor signaling pathways.",
+      "Identity, characterization, documentation, and US sourcing considerations for BPC-157, a synthetic pentadecapeptide supplied as a laboratory research material.",
     image: "/images/science/purity.jpg",
     publishedDate: "2026-08-29",
     readTime: "7 min read",
     body: [
-      "BPC-157 is a synthetic pentadecapeptide, a 15-amino-acid sequence, derived from research into a protective protein identified in gastric juice. It's one of the more extensively studied compounds in its research category, with a body of preclinical literature examining its role in angiogenesis and growth-factor signaling pathways relevant to tissue repair research.",
+      "BPC-157 is a synthetic pentadecapeptide with a 15-amino-acid sequence. For catalogue review, the relevant fields are the named material, labeled amount, lot or sample identifier, analytical method, reported result, and issuing laboratory.",
       "That research history is also why BPC-157 is a useful case study in what 'well studied' does and doesn't mean for sourcing. A large literature base tells you the compound itself is a legitimate subject of ongoing research. It tells you nothing about whether a specific vial from a specific supplier actually contains what the label says, at the purity the label claims.",
       "For US-based researchers, sourcing BPC-157 responsibly means the same fundamentals that apply to any research peptide: independent HPLC testing for purity, mass spectrometry for identity confirmation, and a certificate of analysis tied to the actual lot, not a generic product page. A compound's research pedigree doesn't substitute for batch-level verification.",
       "It's worth being precise about scope here: this is a research compound, supplied for laboratory and identification purposes only, not for human or veterinary use and not evaluated by the FDA for any condition. The published research on BPC-157 is preclinical, it describes what's been observed in laboratory research settings, not a validated human application.",
@@ -651,7 +651,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     body: [
       "EVLV-1 is studied as a single-receptor GLP-1 agonist, its structure is built to engage one receptor target. EVLV-2 is a dual-receptor compound, engaging both the GLP-1 and GIP receptors within one molecule. That single structural difference is the starting point for nearly every other distinction researchers draw between the two compounds in the literature.",
       "Structurally, both are modified peptide backbones designed for extended receptor engagement relative to native incretin signaling, but they diverge in the specific modifications used to achieve that stability and in the additional GIP-binding domain present in EVLV-2's sequence. Characterizing either compound by HPLC and mass spectrometry confirms the same two things regardless of which one you're testing: how much of the sample is the target peptide, and whether its measured mass matches the expected sequence.",
-      "In preclinical research, this receptor-selectivity difference is the variable most protocols are actually designed around. A single-receptor versus dual-receptor comparison is a common framing precisely because it isolates one structural variable at a time. Neither compound's research profile is inherently 'better'; they're different tools answering different questions about receptor engagement.",
+      "In preclinical research, receptor selectivity is one variable a study design may compare. A single-receptor versus dual-receptor comparison can isolate that structural variable. Neither material is presented as inherently better; they are distinct laboratory materials requiring separate identity and documentation review.",
       "Both compounds are supplied for laboratory research only, not for human or veterinary use, and neither is evaluated by the FDA for any indication in that context. Whatever the study design, the sourcing standard doesn't change with the compound: independent purity and identity testing, on the specific lot, published where it can actually be checked.",
       "For a researcher deciding between the two for a given protocol, the meaningful comparison is scientific, which receptor pathway the study is actually investigating, not which compound is more novel. Both have a real, growing research literature behind them.",
     ],
@@ -659,18 +659,18 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
   {
     slug: "are-research-peptides-legal-in-the-us-2026",
     label: "Regulatory",
-    title: "Are Research Peptides Legal in the US? The 2026 Answer",
+    title: "Research Peptide Regulation in the US: A 2026 Overview",
     excerpt:
       "A plain-language summary of the US regulatory framework around research-use-only peptides, including FDA's stance on in vitro research and the 503A/503B distinction.",
     image: "/images/science/standard.jpg",
     publishedDate: "2026-09-03",
     readTime: "6 min read",
     body: [
-      "Research peptides sold for laboratory and research use are legal to purchase and possess in the US when supplied and used strictly as research use only (RUO) chemicals, not intended for human or veterinary consumption, injection, or ingestion, and not evaluated by the FDA for any medical indication. That framing is the entire basis on which a research-chemical supplier can legally operate.",
-      "The key regulatory distinction is between a research chemical supplier and a compounding pharmacy. Facilities compounding drugs for human administration operate under 503A or 503B of the Federal Food, Drug, and Cosmetic Act, with a distinct set of licensing, sterility, and dispensing requirements tied to human use. A supplier of RUO research compounds is explicitly not operating under that framework, EVLV is a chemical supplier, not a compounding pharmacy or outsourcing facility as defined under 503A or 503B.",
-      "That distinction is what makes the RUO label load-bearing rather than a formality. It's the legal basis for the entire product category: compounds sold for laboratory research, identification, and in vitro study, with no claim of safety or efficacy for any human or animal application, and no dosing information provided for that purpose.",
-      "State-level rules can add additional wrinkles on top of the federal framework, and they vary, some states have moved on specific compounds independently of federal action. This is a summary of the general federal framework, not legal advice, and a researcher or institution with a specific compliance question should consult counsel familiar with their state's rules.",
-      "The practical upshot for 2026: yes, research peptides are legal to source in the US as RUO laboratory chemicals, provided both the supplier and the buyer treat that designation as real, proper documentation, no human-use marketing, and no dosing claims, rather than as a label of convenience.",
+      "The regulatory status of a peptide product depends on the substance, its intended use, the claims surrounding it, how it is supplied, and applicable federal and state law. A research-use-only label is not a blanket determination that every product or transaction is lawful.",
+      "Sections 503A and 503B of the Federal Food, Drug, and Cosmetic Act establish conditions for certain human-drug compounding activities. EVLV is not a compounding pharmacy or outsourcing facility, and its laboratory research materials are not offered as compounded drugs.",
+      "FDA warning letters show that regulators evaluate the full context of sale. Product copy, educational material, support responses, accessories, and other surrounding evidence can establish an intended human use despite an RUO disclaimer.",
+      "Rules can vary by substance, transaction and jurisdiction, and they change over time. This page is general information rather than a legal opinion. A purchaser or institution should obtain advice from qualified counsel about its own circumstances.",
+      "EVLV limits its public product information to laboratory identity, composition, analytical documentation, unopened-material storage, ordering and fulfillment. It does not provide human or veterinary dosing, administration, preparation or therapeutic guidance.",
     ],
   },
   {
@@ -719,7 +719,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     body: [
       "A lyophilized vial's visible cake is not a pure block of target compound. It is a mixture, and the target peptide is only one component of it, alongside material that was always going to be part of a real-world synthesis and formulation process. Understanding what else is in there is what makes a certificate of analysis meaningful instead of decorative.",
       "Most research peptides exist as a salt, commonly an acetate or TFA salt, because the free peptide base is rarely what comes out of a synthesis and purification run. That counterion has real mass and travels with the peptide through freeze-drying, which means a portion of the cake's weight is the salt, not the peptide sequence itself. A vial's net peptide content, the actual mass of target compound, is a distinct figure from the vial's total powder mass, and the two are not the same measurement.",
-      "Many formulations also include bulking agents, excipients such as mannitol, glycine, sucrose, or trehalose, added specifically to give the freeze-dried cake structure and to protect the peptide during the drying process itself. These are standard, well-characterized additions in lyophilization generally, not a sign of dilution, but they do mean a larger-looking cake is not automatically a larger peptide dose.",
+      "Many formulations also include bulking agents, excipients such as mannitol, glycine, sucrose, or trehalose, added specifically to give the freeze-dried cake structure and to protect the peptide during the drying process itself. These are standard, well-characterized additions in lyophilization generally, not a sign of dilution, but they do mean a larger-looking cake does not establish a larger labeled peptide quantity.",
       "Residual moisture is another variable that appearance cannot reveal. Secondary drying during lyophilization leaves a small, controlled amount of water behind, and that figure is only measurable through lab methods like Karl Fischer titration, not by looking at the vial. Synthesis byproducts, truncated or deletion sequences that share most of the target's structure, and any carryover solvents from manufacturing round out the rest of what a real vial can contain, and each requires its own analytical method to detect.",
       "The practical implication is that visual inspection of a cake, its size, color, or density, tells you almost nothing about quantity, purity, or identity. Those three questions are answered separately: net content and purity by HPLC, identity by mass spectrometry, and residual solvents or moisture by their own dedicated tests. A lot-specific certificate of analysis that reports all of it is the only way to actually know what is in a given vial.",
     ],
@@ -810,7 +810,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
       "None of this is about price positioning. It's about what a partnership needs to be durable. A supplier relationship built on verified batches, real documentation, and consistent testing is one a growing brand can build years of trust on top of. One built on unverified supply is a liability waiting for the first customer who asks a question the seller can't answer.",
       "If you're evaluating what a wholesale or white-label peptide supply relationship should look like, testing standards, batch traceability, and how fulfillment actually works day to day, that's exactly the conversation our wholesale program exists to have.",
     ],
-    cta: { label: "Explore the Wholesale Program", href: "/wholesale" },
+    cta: { label: "Shop the Catalog", href: "/shop" },
   },
   {
     slug: "white-label-peptide-dropshipping-done-right",
@@ -823,14 +823,14 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     readTime: "6 min read",
     body: [
       "Wholesale peptide suppliers do not all provide the same operating model. Some are simple product sources, while others connect catalog controls, batch documentation, U.S. fulfillment, and complete order records. A qualified business should compare those systems before comparing unit prices.",
-      "Start with RUO compliance labeling. Every product in a wholesale catalog should be labeled 'For Research Use Only – Not for Human or Animal Use' in accordance with 21 CFR 809.10(c). A supplier that does not label consistently is creating compliance exposure for every reseller downstream.",
+      "Start with consistent RUO labeling. Every product in a wholesale catalogue should clearly state 'For Research Use Only – Not for Human or Animal Use.' Resellers should obtain qualified legal and regulatory advice for the rules that apply to their products, claims, customers, and jurisdiction.",
       "Next, review product identity and lot traceability. A listing, the inventory selected for an order, the item shipped, and the analytical report presented to the customer should all refer to the same product and applicable batch. A supplier should not treat one report as universal documentation for unrelated inventory.",
       "Document the fulfillment workflow. Determine where inventory is held, how pick and pack are recorded, when tracking is returned, and who handles address corrections, returns, or inventory changes. U.S.-domestic fulfillment can shorten the chain, but written terms still govern responsibilities.",
       "Brand control is another point of comparison. Bulk wholesale uses the supplier's existing catalog, while white-label arrangements involve separate packaging, minimums, product selection, storefront content, and customer-support responsibilities. Those terms must be scoped and agreed before a business begins marketing the catalog.",
       "A credible wholesale peptide supplier should also enforce the research-use-only boundary in all partner materials. Product labels, listings, emails, and support processes should not imply personal use, dosing, treatment, or veterinary application. The partner remains solely responsible for operating lawfully and communicating accurately within their jurisdiction.",
       "EVLV reviews every wholesale and white-label applicant before pricing or catalog access is activated. The program is a documented business-to-business supply relationship. Qualified U.S. businesses can use the partner inquiry to describe their audience, expected volume, catalog needs, and preferred operating model.",
     ],
-    cta: { label: "Explore the Wholesale Program", href: "/wholesale" },
+    cta: { label: "Shop the Catalog", href: "/shop" },
   },
 ];
 

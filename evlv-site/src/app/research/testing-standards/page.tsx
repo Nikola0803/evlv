@@ -1,5 +1,8 @@
 import { Metadata } from "next";
 import { RESEARCH_ARTICLE_CSS } from "@/lib/research-article-css";
+import { getMarket } from "@/lib/market";
+
+const SITE_URL = getMarket().siteUrl;
 
 export const metadata: Metadata = {
   title: "How EVLV Verifies Product Quality — EVLV",
@@ -77,7 +80,7 @@ const INNER_HTML = `
   <p>It is also why we are transparent about the limits of our verification. A vendor who claims complete certainty about their products in this market is not being more rigorous — they are being less honest about the constraints every RUO supplier operates within.</p>
 
   <div class="disclaimer">
-    <p><strong>Important:</strong> EVLV products are sold strictly for laboratory and analytical research use. They are not intended for human self-administration. Quality documentation published by EVLV describes the analytical characteristics of research compounds, not clinical safety or efficacy. Any use of these compounds in a human research context requires physician oversight.</p>
+    <p><strong>Important:</strong> EVLV products are sold strictly for laboratory and analytical research use. They are not intended for human or veterinary administration. Quality documentation published by EVLV describes analytical characteristics only; it does not establish clinical safety, efficacy, sterility, or suitability for any personal use.</p>
   </div>
 
   <div class="cta-block">
@@ -93,11 +96,13 @@ const articleJsonLd = {
   headline: "How EVLV Verifies Product Quality",
   description:
     "EVLV's quality verification process explained step by step: independent third-party COAs, HPLC purity analysis, identity confirmation, and the limits of what any RUO verification covers.",
-  author: { "@type": "Organization", name: "EVLV" },
-  publisher: { "@type": "Organization", name: "EVLV" },
+  datePublished: "2026-01-15",
+  dateModified: "2026-11-09",
+  author: { "@id": `${SITE_URL}/#organization` },
+  publisher: { "@id": `${SITE_URL}/#organization` },
   mainEntityOfPage: {
     "@type": "WebPage",
-    "@id": "https://www.evlvpeptides.com/research/testing-standards",
+    "@id": `${SITE_URL}/research/testing-standards`,
   },
 };
 
@@ -107,12 +112,10 @@ export default function Page() {
       <style>{RESEARCH_ARTICLE_CSS}</style>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c") }}
       />
       <article
         className="evlv-rc"
-        itemScope
-        itemType="https://schema.org/Article"
         dangerouslySetInnerHTML={{ __html: INNER_HTML }}
       />
     </>

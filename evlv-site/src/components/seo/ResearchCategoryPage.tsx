@@ -6,7 +6,8 @@ import { getShopListProducts } from "@/lib/products";
 import { RESEARCH_CATEGORY_LINKS, type ResearchCategoryDefinition } from "@/lib/research-category-pages";
 import { COMPOUND_HUB_LIST } from "@/lib/compound-hubs";
 
-const SITE_URL = "https://www.evlvpeptides.com";
+import { getMarket } from "@/lib/market";
+const SITE_URL = getMarket().siteUrl;
 
 function jsonLd(value: object) {
   return JSON.stringify(value).replace(/</g, "\\u003c");
@@ -83,7 +84,7 @@ export async function ResearchCategoryPage({ definition }: { definition: Researc
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-copper">Current catalogue</p>
             <h2 className="mt-2 font-display text-3xl font-semibold md:text-4xl">Available research products</h2>
           </div>
-          <p className="max-w-xl text-sm leading-6 text-soft-gray">{products.length} current listings. Exact COA badges appear only when a matching product report is available.</p>
+          <p className="max-w-xl text-sm leading-6 text-soft-gray">{products.length} current listings. COA badges appear only when a matching product report is available.</p>
         </header>
         {products.length > 0 ? (
           <div className="cp-product-grid">

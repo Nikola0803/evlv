@@ -37,6 +37,10 @@ const ENDOTOXIN_REPORTS: Record<string, string> = {
   "DPS-9041738": "/coas/evlv-dps-9041738-endotoxin.pdf", "DPS-9050324": "/coas/evlv-dps-9050324-endotoxin.pdf",
   "DPS-9173749": "/coas/evlv-dps-9173749-endotoxin.pdf", "DPS-9375813": "/coas/evlv-dps-9375813-endotoxin.pdf",
   "DPS-9628420": "/coas/evlv-dps-9628420-endotoxin.pdf", "DPS-9789916": "/coas/evlv-dps-9789916-endotoxin.pdf",
+  "DPS-2604579": "/coas/evlv-dps-2604579-endotoxin.pdf", "DPS-4689027": "/coas/evlv-dps-4689027-endotoxin.pdf",
+  "DPS-6052954": "/coas/evlv-dps-6052954-endotoxin.pdf", "DPS-6390399": "/coas/evlv-dps-6390399-endotoxin.pdf",
+  "DPS-7594640": "/coas/evlv-dps-7594640-endotoxin.pdf", "DPS-7924528": "/coas/evlv-dps-7924528-endotoxin.pdf",
+  "DPS-9072628": "/coas/evlv-dps-9072628-endotoxin.pdf", "DPS-9131171": "/coas/evlv-dps-9131171-endotoxin.pdf",
 };
 
 export function getEndotoxinReport(label?: string) {

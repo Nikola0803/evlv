@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "evlvpeptides.com" },
       { protocol: "https", hostname: "www.evlvpeptides.com" },
+      { protocol: "https", hostname: "evlvpeptides.com.au" },
+      { protocol: "https", hostname: "www.evlvpeptides.com.au" },
       // The CRM (peptide-saas) itself, wherever it's hosted -- admin-
       // uploaded product photos and COA PDFs are now served as absolute
       // URLs back to the CRM's own domain (see absoluteMediaUrl in
@@ -36,6 +38,44 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), payment=()",
+          },
+          {
+            key: "Content-Security-Policy",
+            value: [
+              "default-src 'self'",
+              // Omnisend: launcher-v2.js is served from omnisnippet1.com; the
+              // launcher then loads config and sends tracking/forms data to the
+              // *.omnisend.com family (cdn./api./track.omnisend.com). Without
+              // these, the CSP blocks the Omnisend script and its network calls
+              // and the store never verifies / tracks.
+              // Omnisend loads launcher-v2.js from omnisnippet1.com, then calls
+              // its settings/tracking API on omnisendlink.com (e.g.
+              // wt.omnisendlink.com/REST/inShop/...) and the *.omnisend.com
+              // family. All three roots must be allowed or the launcher loads
+              // but can't initialize, and the store never verifies.
+              // static.cloudflareinsights.com is Cloudflare Web Analytics.
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://snap.licdn.com https://static.klaviyo.com https://*.evlvpeptides.com https://omnisnippet1.com https://*.omnisend.com https://*.omnisendlink.com https://static.cloudflareinsights.com",
+              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://omnisnippet1.com https://*.omnisend.com https://*.omnisendlink.com",
+              "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net https://omnisnippet1.com https://*.omnisend.com https://*.omnisendlink.com",
+              "img-src 'self' data: blob: https:",
+              // *.evlvpeptides.com covers the CRM pixel's POST to
+              // crm.evlvpeptides.com/api/t; omnisendlink.com covers the
+              // Omnisend launcher's getSettings/tracking fetches.
+              "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://*.evlvpeptides.com https://omnisnippet1.com https://*.omnisend.com https://*.omnisendlink.com https://cloudflareinsights.com",
+              "frame-src 'self' https://omnisnippet1.com https://*.omnisend.com https://*.omnisendlink.com",
+              "frame-ancestors 'self'",
+            ].join("; "),
+          },
+        ],
+      },
       {
         // API output is operational data or an asset, never a search landing
         // page. This lets crawlers read a referenced QR SVG without indexing
@@ -52,8 +92,11 @@ const nextConfig: NextConfig = {
       { source: "/military-discount", destination: "/heroes-discount", permanent: true },
       // Affiliate program rebranded/consolidated into a single Ambassador
       // Program page. Every affiliate/ambassador variant should land here.
-      // Dropshipping program removed — redirect to wholesale for any existing links/indexed URLs
-      { source: "/dropshipping", destination: "/wholesale", permanent: true },
+      // Dropshipping and wholesale programs are switched off (CRM blocks them
+      // too). Send old links to the shop. Temporary so it can be undone.
+      { source: "/dropshipping", destination: "/shop", permanent: false },
+      { source: "/wholesale", destination: "/shop", permanent: false },
+      { source: "/wholesale/:path*", destination: "/shop", permanent: false },
       { source: "/affiliates", destination: "/ambassadors", permanent: true },
       { source: "/affiliate", destination: "/ambassadors", permanent: true },
       { source: "/affiliate-program", destination: "/ambassadors", permanent: true },
@@ -74,6 +117,11 @@ const nextConfig: NextConfig = {
       { source: "/shop/tirzepatide-10mg", destination: "/shop/evlv-2-10mg", permanent: true },
       { source: "/shop/tirzepatide-15mg", destination: "/shop/evlv-2-15mg", permanent: true },
       { source: "/shop/tirzepatide-30mg", destination: "/shop/evlv-2-30mg", permanent: true },
+      // Legacy/renamed top-level routes — moved here from page-level redirect()
+      // calls so they are processed as proper 301s before the page renders.
+      { source: "/fat-loss-peptide-research", destination: "/metabolic-research-peptides", permanent: true },
+      { source: "/bundles", destination: "/shop", permanent: true },
+      { source: "/research-guide", destination: "/ruo", permanent: true },
     ];
   },
 };

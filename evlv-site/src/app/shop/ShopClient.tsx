@@ -14,7 +14,7 @@ const FILTERS: { value: Filter; label: string }[] = [
 
 const FEATURED_PRIORITY = new Map([["bacteriostatic-water-10ml", 0]]);
 
-export function ShopClient({ products: initialProducts, verifiedCoaSlugs }: { products: Product[]; verifiedCoaSlugs: string[] }) {
+export function ShopClient({ products: initialProducts, verifiedCoaSlugs, isAu = false }: { products: Product[]; verifiedCoaSlugs: string[]; isAu?: boolean }) {
   const params = useSearchParams();
   const [products, setProducts] = useState(initialProducts);
   const [filter,setFilter] = useState<Filter>(() => {
@@ -70,7 +70,7 @@ export function ShopClient({ products: initialProducts, verifiedCoaSlugs }: { pr
           <h1>{title}</h1>
           <p>Research compounds with clearly labeled, product-specific batch documentation where available.</p>
           <div className="cp-shop-hero-proof" aria-label="Product quality standards">
-            <span>✓ Exact reports labeled</span><span>✓ Transparent purity data</span><span>✓ U.S. dispatch</span>
+            <span>✓ Exact reports labeled</span><span>✓ Transparent purity data</span><span>✓ {isAu ? "Australian dispatch" : "U.S. dispatch"}</span>
           </div>
           <a href="#catalogue">Explore products <span aria-hidden="true">→</span></a>
         </div>
@@ -86,7 +86,7 @@ export function ShopClient({ products: initialProducts, verifiedCoaSlugs }: { pr
         </div>
         <div className="cp-shop-search"><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search products" /><select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured</option><option value="az">Name</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div>
       </div>
-      <div className="cp-shop-status"><span>{list.length} products</span><span>Exact COA badges appear only when a matching report is available</span></div><div className="cp-shop-grid">{list.map(product=><ProductCard key={product.id} product={product} coaVerified={verifiedCoas.has(product.slug)}/>)}</div>{list.length===0&&<p className="cp-shop-empty">No products match your search.</p>}
+      <div className="cp-shop-status"><span>{list.length} products</span><span>COA badges appear only when a matching report is available</span></div><div className="cp-shop-grid">{list.map(product=><ProductCard key={product.id} product={product} coaVerified={verifiedCoas.has(product.slug)}/>)}</div>{list.length===0&&<p className="cp-shop-empty">No products match your search.</p>}
     </div>
   </section>;
 }

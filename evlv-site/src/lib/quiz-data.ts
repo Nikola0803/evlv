@@ -155,7 +155,7 @@ export const QUIZ_PRODUCTS: Record<string, QuizProduct> = {
   "tesamorelin-10mg": {
     tier: "mid",
     variants: {
-      "growth:gh": "Studied for its role in body composition and pituitary-axis research.",
+      "growth:gh": "Studied for its role in GHRH-analog and pituitary-axis research.",
     },
   },
   "selank-10mg": {
@@ -180,3 +180,4 @@ export const QUIZ_LABELS = {
   footer: "These are starting points for your own research, chosen from what you selected. Nothing here is medical or dosing advice.",
   noMatch: "We don't carry a direct match for this focus yet. Explore the full catalogue.",
 };
+

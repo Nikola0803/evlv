@@ -28,7 +28,16 @@ export interface Product {
    */
   gallery?: { type: "image" | "video"; src: string }[];
   price: number;
+  /** Strikethrough price shown as "was £X" (sale display). Used by GB market. */
+  compareAtPrice?: number;
+  /** Hardcoded CAD retail price. Overrides the USD→CAD conversion rate when
+   * the visitor's currency is CAD. Set by applyCadPricing() in the pipeline. */
+  cadPrice?: number;
   bulkOption?: BulkOption;
+  /** True when bulkOption is an explicit market case total rather than the
+   * standard calculated quantity ladder. */
+  fixedBulkPricing?: boolean;
+  availablePackQuantities?: Array<1 | 3 | 5 | 10>;
   purity?: string;
   /** CAS registry number(s) for this compound -- multiple, comma-separated,
    * for a pre-combined blend (e.g. BPC-157/TB-500). Shown on the product
@@ -77,6 +86,8 @@ export interface ProductVariant {
   slug: string;
   label: string;
   price: number;
+  /** Hardcoded CAD retail price for this variant size. */
+  cadPrice?: number;
   inStock: boolean;
 }
 

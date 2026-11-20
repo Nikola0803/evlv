@@ -1,19 +1,24 @@
-import Script from "next/script";
-
 /**
  * Omnisend tracking + on-site popup/launcher snippet. Fires a $pageViewed
  * track call and loads Omnisend's launcher-v2.js (in-shop popups/forms),
- * same as GoogleAnalytics/GoogleTagManager below -- front-end only, this
- * has nothing to do with the CRM's own transactional/newsletter email
- * (see peptide-saas's src/lib/email.ts), it's Omnisend's own client-side
- * tracking + on-site widgets.
+ * front-end only -- this has nothing to do with the CRM's own
+ * transactional/newsletter email, it's Omnisend's own client-side tracking +
+ * on-site widgets.
+ *
+ * Rendered as a plain inline <script> (not next/script) so the snippet is
+ * present in the server-rendered HTML. Omnisend's "Connected store" check
+ * scans the page source for this snippet; a next/script lazyOnload tag is
+ * injected client-side after load and is therefore invisible to that check,
+ * which reports the JS snippet as "Not found". The external launcher-v2.js is
+ * still loaded asynchronously (async = true), so this stays non-blocking.
  */
 const OMNISEND_BRAND_ID = process.env.NEXT_PUBLIC_OMNISEND_BRAND_ID || "6aa903409b0f973742e3f8cb";
 
 export function OmnisendSnippet() {
   return (
-    <Script id="omnisend-snippet" strategy="lazyOnload">
-      {`
+    <script
+      dangerouslySetInnerHTML={{
+        __html: `
         window.omnisend = window.omnisend || [];
         omnisend.push(["brandID", "${OMNISEND_BRAND_ID}"]);
         omnisend.push(["track", "$pageViewed"]);
@@ -22,7 +27,8 @@ export function OmnisendSnippet() {
         e.src="https://omnisnippet1.com/inshop/launcher-v2.js";
         var t=document.getElementsByTagName("script")[0];
         t.parentNode.insertBefore(e,t)}();
-      `}
-    </Script>
+      `,
+      }}
+    />
   );
 }

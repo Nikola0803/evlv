@@ -46,7 +46,7 @@ const GIVEAWAY_STATUS: GiveawayStatus | null = {
   // don't remove that path without checking sweepstakes law for every
   // state you ship to first.
   rulesText:
-    "No purchase necessary to enter or win. One free entry per person per day via the entry form on this page. Placing a qualifying order of $50 or more today also earns one automatic entry -- purchasing does not increase your odds of winning beyond that one entry, and is not required to enter or win. Winner is selected at random from that day's entries. Void where prohibited.",
+    "No purchase necessary to enter or win. One free entry per person per day via the entry form on this page. Placing a qualifying order of $50 or more (after discounts) today also earns one automatic entry. Purchasing does not increase your odds of winning beyond that one entry, and is not required to enter or win. Winner is selected at random from that day's entries. Void where prohibited.",
 };
 
 // Pulled live from the CRM's /api/store/deal-of-the-day -- staff sets the
@@ -86,8 +86,24 @@ export async function getDealOfTheDay(): Promise<DealOfTheDay | null> {
   };
 }
 
+// Live from the CRM's /api/store/giveaway (staff sets prize, minimum and
+// rules on the CRM's Promotions page). The free-entry form posts to the
+// CRM, which rejects entries when its giveaway is off, so the page must
+// follow the CRM's on/off switch or it would advertise a giveaway whose
+// form errors out. GIVEAWAY_STATUS above is only the fallback for when the
+// CRM isn't configured or doesn't answer.
 export async function getGiveawayStatus(): Promise<GiveawayStatus | null> {
-  return GIVEAWAY_STATUS;
+  if (!crmConfigured()) return GIVEAWAY_STATUS;
+  const { ok, data } = await crmGet("/api/store/giveaway", { revalidate: 60 });
+  if (!ok || !data || typeof data.enabled !== "boolean") return GIVEAWAY_STATUS;
+  if (!data.enabled) return { enabled: false };
+  return {
+    enabled: true,
+    prizeLabel: typeof data.prizeLabel === "string" && data.prizeLabel.trim() ? data.prizeLabel.trim() : GIVEAWAY_STATUS?.prizeLabel,
+    minOrderCents: typeof data.minOrderCents === "number" ? data.minOrderCents : GIVEAWAY_STATUS?.minOrderCents,
+    rulesText: typeof data.rulesText === "string" && data.rulesText.trim() ? data.rulesText : GIVEAWAY_STATUS?.rulesText,
+    entryCount: typeof data.entryCount === "number" ? data.entryCount : undefined,
+  };
 }
 
 function escapeHtml(s: string): string {
@@ -158,17 +174,13 @@ export async function getGiveawayRowHtml(opts?: { solo?: boolean }): Promise<str
   if (!giveaway || !giveaway.enabled) return "";
   const soloStyle = opts?.solo ? ' style="grid-column: 1 / -1; max-width: 560px; margin: 0 auto"' : "";
 
-  const minOrder = typeof giveaway.minOrderCents === "number" ? formatDollars(giveaway.minOrderCents) : null;
-  const title = minOrder
-    ? `Orders Over $${minOrder} Are Automatically Entered`
-    : giveaway.prizeLabel
-      ? `Win ${escapeHtml(giveaway.prizeLabel)}`
-      : "Enter to Win";
-  const sub = minOrder && giveaway.prizeLabel
-    ? `Place a qualifying order today and you&rsquo;re automatically entered for ${escapeHtml(giveaway.prizeLabel)}.`
-    : "Free entry, no purchase necessary.";
+  const minOrder = typeof giveaway.minOrderCents === "number" ? (giveaway.minOrderCents / 100).toFixed(0) : null;
+  const title = giveaway.prizeLabel ? `Win ${escapeHtml(giveaway.prizeLabel)}` : "Enter to Win";
+  const sub = minOrder
+    ? `Enter free every day, or order $${minOrder}+ and you&rsquo;re entered automatically.`
+    : "Free entry every day, no purchase necessary.";
   const count =
-    typeof giveaway.entryCount === "number"
+    typeof giveaway.entryCount === "number" && giveaway.entryCount > 0
       ? `<p class="deal-countdown-row"><i class="ri-group-line" aria-hidden="true"></i> ${giveaway.entryCount} entered today</p>`
       : "";
 
@@ -179,7 +191,7 @@ export async function getGiveawayRowHtml(opts?: { solo?: boolean }): Promise<str
           <h3>${title}</h3>
           <p class="deal-desc">${sub}</p>
           ${count}
-          <span class="deal-cta">View Drawing Page <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span>
+          <span class="deal-cta">Enter Today&rsquo;s Drawing <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span>
         </div>
       </a>`;
 }

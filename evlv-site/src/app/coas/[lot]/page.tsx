@@ -5,11 +5,19 @@ import { notFound } from "next/navigation";
 import { getCoaEntries } from "@/lib/coa-data";
 import { getCoaLotId, getEndotoxinReport } from "@/lib/coa-lots";
 import { getProductBySlug } from "@/lib/products";
+import { CoaReportViewer } from "./CoaReportViewer";
 
-const SITE_URL = "https://www.evlvpeptides.com";
+import { getMarket } from "@/lib/market";
+
+const SITE_URL = getMarket().siteUrl;
 
 function jsonLd(value: object) {
   return JSON.stringify(value).replace(/</g, "\\u003c");
+}
+
+function lotDateValue(tested?: string): number {
+  const parsed = tested ? Date.parse(tested) : NaN;
+  return Number.isNaN(parsed) ? 0 : parsed;
 }
 
 async function getLot(lot: string) {
@@ -38,12 +46,27 @@ export async function generateMetadata({ params }: { params: Promise<{ lot: stri
 
 export default async function CoaLotPage({ params }: { params: Promise<{ lot: string }> }) {
   const { lot } = await params;
-  const coa = await getLot(lot);
+  const entries = await getCoaEntries();
+  const coa = entries.find((entry) => getCoaLotId(entry) === lot);
   if (!coa) notFound();
 
   const product = getProductBySlug(coa.slug);
-  const endotoxinUrl = getEndotoxinReport(coa.label);
   const productName = coa.productName ?? product?.name ?? coa.compound ?? "Research product";
+
+  // All published lots for this product, newest first, each with its paired
+  // endotoxin report. Older lots stack below the newest on the page.
+  const lots = entries
+    .filter((entry) => entry.slug === coa.slug)
+    .sort((a, b) => lotDateValue(b.tested) - lotDateValue(a.tested))
+    .map((entry, index) => ({
+      label: entry.label,
+      tested: entry.tested,
+      purity: entry.purity,
+      lab: entry.lab,
+      coaUrl: entry.url,
+      endotoxinUrl: getEndotoxinReport(entry.label),
+      latest: index === 0,
+    }));
   const pageUrl = `${SITE_URL}/coas/${lot}`;
   const schema = {
     "@context": "https://schema.org",
@@ -53,8 +76,9 @@ export default async function CoaLotPage({ params }: { params: Promise<{ lot: st
     name: `${productName} laboratory report ${coa.label ?? ""}`.trim(),
     description: `Published laboratory documentation for ${productName}.`,
     about: { "@type": "Thing", name: coa.compound ?? productName },
-    datePublished: coa.tested,
-    publisher: { "@type": "Organization", name: "EVLV", url: SITE_URL },
+    ...(coa.tested ? { datePublished: coa.tested } : {}),
+    author: { "@id": `${SITE_URL}/#organization` },
+    publisher: { "@id": `${SITE_URL}/#organization` },
     isBasedOn: coa.url,
   };
   const breadcrumb = {
@@ -97,11 +121,8 @@ export default async function CoaLotPage({ params }: { params: Promise<{ lot: st
               <div><dt className="text-xs text-soft-gray">Analyzed</dt><dd className="mt-1 text-lg font-semibold">{coa.tested ?? "See source report"}</dd></div>
             </dl>
             <div className="mt-8 border-t border-stone pt-7">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-sage-deep">Published report bundle</p>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <a href={coa.url} target="_blank" rel="noreferrer" className="rounded-xl border border-sage-deep/20 bg-white p-4 transition hover:border-sage-deep hover:shadow-sm"><span className="flex items-center justify-between gap-3"><b className="text-sm">COA / purity record</b><i className="ri-external-link-line text-sage-deep" /></span><small className="mt-2 block leading-5 text-soft-gray">Open the original record for its stated method, result, sample identification, and scope.</small></a>
-                {endotoxinUrl ? <a href={endotoxinUrl} target="_blank" rel="noreferrer" className="rounded-xl border border-sage-deep/20 bg-[#f4f8f5] p-4 transition hover:border-sage-deep hover:shadow-sm"><span className="flex items-center justify-between gap-3"><b className="text-sm">Endotoxin report</b><i className="ri-test-tube-line text-lg text-sage-deep" /></span><small className="mt-2 block leading-5 text-soft-gray">Published for this same DPS lot. Read it as a separate analytical record.</small></a> : <div className="rounded-xl border border-stone bg-ivory-soft p-4"><span className="flex items-center justify-between gap-3"><b className="text-sm text-charcoal/65">Endotoxin report</b><i className="ri-file-forbid-line text-charcoal/35" /></span><small className="mt-2 block leading-5 text-soft-gray">No matching endotoxin report is currently published for this identified lot.</small></div>}
-              </div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-sage-deep">Published report bundle{lots.length > 1 ? ` · ${lots.length} lots` : ""}</p>
+              <CoaReportViewer lots={lots} />
               <p className="mt-4 text-xs leading-6 text-soft-gray">An endotoxin record is not a sterility or clinical-use claim. Results remain limited to the identified sample and report scope.</p>
             </div>
           </article>
