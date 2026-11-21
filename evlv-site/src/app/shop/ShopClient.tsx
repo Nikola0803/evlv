@@ -47,7 +47,10 @@ export function ShopClient({ products: initialProducts, verifiedCoaSlugs, isAu =
   }, []);
 
   const list=useMemo(() => {
-    let next=products.filter(p => p.inStock);
+    // Keep unavailable catalogue records visible. This lets researchers see
+    // what is temporarily sold out instead of making products appear to have
+    // vanished, while ProductCard prevents the item being added to the cart.
+    let next=[...products];
     const focus=params.get("focus");
     if(focus){const group=groups.find(g=>g.slug===focus);if(group){const slugs=new Set(group.products.map(p=>p.slug));next=next.filter(p=>slugs.has(p.slug));}}
     if(filter!=="all") next=next.filter(p=>p.category===filter || p.format===filter);

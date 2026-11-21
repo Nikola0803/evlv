@@ -14,6 +14,7 @@ const INVENTORY_SHEET_SLUGS = new Set([
   "5-amino-1mq-30mg",
   "aod-9604-5mg",
   "aod-9604-10mg",
+  "bacteriostatic-water-10ml",
   "bpc-157-5mg",
   "bpc-157-10mg",
   "cagrilintide-10mg",
@@ -68,6 +69,9 @@ const INVENTORY_SHEET_SLUGS = new Set([
   "ss-31-50mg",
   "tb-500-10mg",
   "tesamorelin-10mg",
+  "thymosin-alpha-1-10mg",
+  "vip-10mg",
+  "wolverine-20mg",
 ]);
 
 // These spreadsheet rows have inventory but neither an exact Valkyrie price
