@@ -69,7 +69,11 @@ const nextConfig: NextConfig = {
               // *.evlvpeptides.com covers the CRM pixel's POST to
               // crm.evlvpeptides.com/api/t; omnisendlink.com covers the
               // Omnisend launcher's getSettings/tracking fetches.
-              "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://*.evlvpeptides.com https://omnisnippet1.com https://*.omnisend.com https://*.omnisendlink.com https://cloudflareinsights.com",
+              // Soundest is the delivery host Omnisend currently uses for
+              // rendered forms. Keep it explicit instead of broadening the
+              // policy so embedded campaign forms can load without weakening
+              // the storefront's CSP.
+              "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://*.evlvpeptides.com https://omnisnippet1.com https://*.omnisend.com https://*.omnisendlink.com https://forms.soundestlink.com https://cloudflareinsights.com",
               "frame-src 'self' https://omnisnippet1.com https://*.omnisend.com https://*.omnisendlink.com",
               "frame-ancestors 'self'",
             ].join("; "),
