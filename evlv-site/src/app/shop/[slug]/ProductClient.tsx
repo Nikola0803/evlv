@@ -12,6 +12,8 @@ import { getStoredUser } from "@/lib/auth";
 import { trackEvent } from "@/lib/pixel";
 import { trackOmnisendViewedProduct } from "@/lib/omnisend";
 import { getProductImage } from "@/lib/product-images";
+import { KitSalePanel } from "@/components/product/KitSalePanel";
+import { isKitSaleLive } from "@/lib/kit-sale";
 
 const SITE_MARKET = process.env.NEXT_PUBLIC_SITE_MARKET ?? "US";
 const FULFILLMENT_TRUST = SITE_MARKET === "AU"
@@ -38,9 +40,23 @@ export function ProductClient({ product, coa, coaPath, hasEndotoxinReport = fals
     });
     trackOmnisendViewedProduct(product);
   }, [product]);
+  // Black Friday kit view: /kits links here with ?kit=1, which preselects the
+  // 10 Pack; while the sale is live (US store) a 10 Pack shows kit tiers and a kit stepper.
+  const kitIndex = packs.findIndex((pack) => pack.label === "10 Pack" && pack.qty === 10);
+  const [kits, setKits] = useState(1);
+  useEffect(() => {
+    if (kitIndex >= 0 && new URLSearchParams(window.location.search).get("kit") === "1") {
+      // The query string is only readable after hydration on this statically rendered page.
+      setPackIndex(kitIndex);
+    }
+  }, [kitIndex, setPackIndex]);
+  const kitMode = SITE_MARKET === "US" && isKitSaleLive() && kitIndex >= 0 && packIndex === kitIndex;
+  const kitPrice = kitMode ? (packs[kitIndex].totalPrice ?? packs[kitIndex].unitPrice * 10) : 0;
   const locked = (!!product.memberOnly || !!product.restricted) && !authorized;
-  const total = selected.unitPrice * selected.qty;
-  const add = () => addToCart(product, selected.qty, selected.unitPrice, selected.label);
+  const total = kitMode ? kitPrice * kits : selected.unitPrice * selected.qty;
+  const add = () => kitMode
+    ? addToCart(product, kits * 10, kitPrice / 10, "10 Pack")
+    : addToCart(product, selected.qty, selected.unitPrice, selected.label);
 
   return <>
     <section className="cp-pdp">
@@ -52,7 +68,7 @@ export function ProductClient({ product, coa, coaPath, hasEndotoxinReport = fals
         <p className="cp-pdp-description">{product.shortDescription}</p>
         {product.variants && product.variants.length > 1 && <div className="cp-size-row">{product.variants.map(v => <Link key={v.slug} href={`/shop/${v.slug}`} className={v.slug === product.slug ? "active" : ""}>{v.label}</Link>)}</div>}
         <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} />
-        {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
+        {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : kitMode ? <KitSalePanel product={product} kitPrice={kitPrice} kits={kits} setKits={setKits} formatPrice={formatPrice} /> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
         <div className="cp-urgency"><i className="ri-time-line" /><span>{SITE_MARKET === "AU" ? <><b>Orders dispatch after payment confirmation.</b> Tracked Australian delivery on eligible catalogue items.</> : SITE_MARKET === "GB" ? <><b>Orders dispatch after payment confirmation.</b> Tracked UK delivery on eligible catalogue items.</> : SITE_MARKET === "EU" ? <><b>Orders dispatch after payment confirmation.</b> Tracked European delivery on eligible catalogue items.</> : <><b>Order before 2 PM ET for same-day processing.</b> Tracked U.S. delivery and free priority shipping over $300.</>}</span></div>
         {coa ? <><Link className="cp-coa-cta" href={coaPath ?? "/coas"}>✓ View exact product COA</Link><Link href="/verify-your-vial" className="mt-3 inline-flex text-xs font-semibold text-sage-deep underline decoration-sage-deep/30 underline-offset-4">How to verify the vial and lot <i className="ri-arrow-right-line ml-1" /></Link></> : <Link className="cp-coa-cta" href="/coas">Search the COA library</Link>}
         <p className="cp-pdp-mobile-description">{product.shortDescription}</p>
@@ -70,6 +86,6 @@ export function ProductClient({ product, coa, coaPath, hasEndotoxinReport = fals
         <Link className="cp-lab-support" href="/contact">Ask a Lab Specialist →</Link>
       </div>
     </section>
-    {!locked && <div className="cp-mobile-buy"><span><small>{product.name}</small><b>{formatPrice(total)}</b></span><button type="button" onClick={add}>Add to cart</button></div>}
+    {!locked && !kitMode && <div className="cp-mobile-buy"><span><small>{product.name}</small><b>{formatPrice(total)}</b></span><button type="button" onClick={add}>Add to cart</button></div>}
   </>;
 }

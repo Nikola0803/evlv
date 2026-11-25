@@ -110,10 +110,10 @@ export function KitsClient({ kits, products, isUS }: { kits: KitProduct[]; produ
               const salePrice = kit.kitPrice * (1 - percent / 100);
               return (
                 <article key={kit.id} className="flex flex-col rounded-md border border-stone bg-white p-3 md:p-4">
-                  <Link href={`/shop/${kit.slug}`} className="relative block aspect-square overflow-hidden rounded bg-ivory-soft">
+                  <Link href={`/shop/${kit.slug}?kit=1`} className="relative block aspect-square overflow-hidden rounded bg-ivory-soft">
                     <Image src={getProductImage(kit)} alt={kit.name} fill sizes="(max-width: 768px) 45vw, 260px" className="object-contain p-3" />
                   </Link>
-                  <h3 className="mt-3 text-sm font-semibold leading-snug md:text-base">{kit.name}</h3>
+                  <h3 className="mt-3 text-sm font-semibold leading-snug md:text-base"><Link href={`/shop/${kit.slug}?kit=1`}>{kit.name}</Link></h3>
                   <p className="text-[11px] uppercase tracking-[0.1em] text-soft-gray">Kit · 10 vials</p>
                   <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
                     <span className="font-display text-lg font-semibold md:text-xl">{formatPrice(salePrice)}</span>
