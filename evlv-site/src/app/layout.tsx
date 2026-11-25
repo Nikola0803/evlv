@@ -51,6 +51,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();
   const pathname = requestHeaders.get("x-pathname") ?? "";
   const isAccessRoute = ACCESS_ROUTES.some((route) => pathname.startsWith(route));
+  // Unknown path (proxy did not run): emit no canonical rather than a wrong one.
+  const canonicalPath = pathname.startsWith("/") ? pathname.replace(/(.)\/+$/, "$1") : null;
   const blackFridayLive = Date.now() < new Date("2026-12-01T07:59:59.000Z").getTime();
   const MARKET_TITLES: Record<string, string> = {
     AU: "Research Peptides Australia | Verified COAs | EVLV",
@@ -77,13 +79,26 @@ export async function generateMetadata(): Promise<Metadata> {
       "third-party tested peptides",
       "research chemicals",
     ],
-    alternates: {
-      canonical: "/",
-      languages: {
-        ...Object.fromEntries(ALL_MARKETS.map((m) => [m.hreflangLocale, `${m.siteUrl}/`])),
-        "x-default": "https://www.evlvpeptides.com/",
-      },
-    },
+    // Self-referencing default. Pages that set their own alternates override
+    // this. Before, every page without its own canonical (e.g. /pens, /plans,
+    // /shipping, /terms) inherited canonical "/" and told Google it was a
+    // duplicate of the homepage. Query strings (?age_verified=1, ?ref=...)
+    // are dropped because the path comes from x-pathname, not the full URL.
+    alternates: canonicalPath
+      ? {
+          canonical: canonicalPath,
+          // Market hreflang stays on the homepage only; per-path US/AU
+          // hreflang is already sent as a Link header by proxy.ts.
+          ...(canonicalPath === "/"
+            ? {
+                languages: {
+                  ...Object.fromEntries(ALL_MARKETS.map((m) => [m.hreflangLocale, `${m.siteUrl}/`])),
+                  "x-default": "https://www.evlvpeptides.com/",
+                },
+              }
+            : {}),
+        }
+      : undefined,
     openGraph: {
       type: "website",
       url: SITE_URL,
