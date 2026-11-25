@@ -11,7 +11,6 @@ import { applyGbPricing, GB_PRICE_SCHEDULE } from "./gb-pricing";
 // The CRM is allowed to update matching products, but stale CRM-only rows must
 // never create cards for products that are not present in this sheet.
 const INVENTORY_SHEET_SLUGS = new Set([
-  "5-amino-1mq-30mg",
   "aod-9604-5mg",
   "aod-9604-10mg",
   "bacteriostatic-water-10ml",
@@ -19,7 +18,6 @@ const INVENTORY_SHEET_SLUGS = new Set([
   "bpc-157-10mg",
   "cagrilintide-10mg",
   "cjc-ipa-blend-10mg",
-  "cjc-ipa-blend-20mg",
   "dsip-10mg",
   "dsip-15mg",
   "epitalon-10mg",
@@ -29,7 +27,6 @@ const INVENTORY_SHEET_SLUGS = new Set([
   "ghrp-6-5mg",
   "glow-70mg",
   "glutathione-1500mg",
-  "hexarelin-2mg",
   "hexarelin-10mg",
   "igf-1-lr3-1mg",
   "ipamorelin-10mg",
@@ -42,25 +39,23 @@ const INVENTORY_SHEET_SLUGS = new Set([
   "mots-c-10mg",
   "nad-500mg",
   "nad-1000mg",
-  "oxytocin-1mg",
   "oxytocin-5mg",
-  "pinealon-2mg",
   "pt-141-10mg",
   "evlv-2-10mg",
   "evlv-2-15mg",
   "evlv-2-20mg",
   "evlv-2-30mg",
   "evlv-2-40mg",
-  "evlv-2-60mg",
-  "evlv-3-5mg",
   "evlv-3-10mg",
   "evlv-3-15mg",
   "evlv-3-20mg",
   "evlv-3-30mg",
+  "evlv-3-60mg",
+  "tesamorelin-20mg",
+  "tesamorelin-ipamorelin-15mg",
   "selank-10mg",
   "evlv-1-5mg",
   "evlv-1-10mg",
-  "evlv-1-20mg",
   "evlv-1-30mg",
   "semax-10mg",
   "sermorelin-5mg",
@@ -77,9 +72,7 @@ const INVENTORY_SHEET_SLUGS = new Set([
 // These spreadsheet rows have inventory but neither an exact Valkyrie price
 // nor a Retail Vial value. Keep their pages/catalog records, but do not accept
 // orders until the owner supplies a verified price.
-const MISSING_VERIFIED_PRICE = new Set([
-  "pinealon-2mg",
-]);
+const MISSING_VERIFIED_PRICE = new Set<string>([]);
 
 const applyStorefrontRules = <T extends { slug: string; price: number; image?: string }>(
   product: T,
