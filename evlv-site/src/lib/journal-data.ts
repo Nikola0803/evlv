@@ -810,7 +810,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
       "None of this is about price positioning. It's about what a partnership needs to be durable. A supplier relationship built on verified batches, real documentation, and consistent testing is one a growing brand can build years of trust on top of. One built on unverified supply is a liability waiting for the first customer who asks a question the seller can't answer.",
       "If you're evaluating what a wholesale or white-label peptide supply relationship should look like, testing standards, batch traceability, and how fulfillment actually works day to day, that's exactly the conversation our wholesale program exists to have.",
     ],
-    cta: { label: "Shop the Catalog", href: "/shop" },
+    cta: { label: "Explore the Wholesale Program", href: "/wholesale" },
   },
   {
     slug: "white-label-peptide-dropshipping-done-right",
@@ -830,7 +830,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
       "A credible wholesale peptide supplier should also enforce the research-use-only boundary in all partner materials. Product labels, listings, emails, and support processes should not imply personal use, dosing, treatment, or veterinary application. The partner remains solely responsible for operating lawfully and communicating accurately within their jurisdiction.",
       "EVLV reviews every wholesale and white-label applicant before pricing or catalog access is activated. The program is a documented business-to-business supply relationship. Qualified U.S. businesses can use the partner inquiry to describe their audience, expected volume, catalog needs, and preferred operating model.",
     ],
-    cta: { label: "Shop the Catalog", href: "/shop" },
+    cta: { label: "Explore the Wholesale Program", href: "/wholesale" },
   },
 ];
 
