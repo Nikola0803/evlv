@@ -435,7 +435,7 @@ export default function WholesalePage() {
 
               <div className="relative mt-7 flex flex-col gap-3 sm:flex-row">
                 <a href={WHOLESALE_APPLY_URL} className="inline-flex items-center justify-center gap-2 rounded-md bg-[#e5c494] px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.15em] text-[#07383a] transition hover:bg-[#efd5ad]">Apply for the full build <i className="ri-arrow-right-line" /></a>
-                <a href="mailto:office@evlvpeptides.com?subject=Full%20Business%20Build" style={{ borderColor: "rgba(255,255,255,.25)" }} className="inline-flex items-center justify-center gap-2 rounded-md border px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.15em] text-white transition hover:bg-white/10">Talk to the team</a>
+                <a href="/contact?topic=full-build#contact-form" style={{ borderColor: "rgba(255,255,255,.25)" }} className="inline-flex items-center justify-center gap-2 rounded-md border px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.15em] text-white transition hover:bg-white/10">Talk to the team</a>
               </div>
             </article>
           </Reveal>

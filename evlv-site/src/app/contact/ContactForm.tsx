@@ -1,8 +1,10 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
-const TOPICS = ["Order Question", "Product Question", "Shipping & Tracking", "COAs", "Other"];
+const TOPICS = ["Order Question", "Product Question", "Shipping & Tracking", "COAs", "Wholesale", "Full Business Build", "Other"];
+// ?topic=<slug> preselects a topic (e.g. /contact?topic=full-build from the wholesale page).
+const TOPIC_SLUGS: Record<string, string> = { wholesale: "Wholesale", "full-build": "Full Business Build" };
 
 export function ContactForm() {
   const [name, setName] = useState("");
@@ -13,6 +15,13 @@ export function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get("topic");
+    const preset = slug ? TOPIC_SLUGS[slug] : undefined;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (preset) setSubject(preset);
+  }, []);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
