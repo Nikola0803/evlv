@@ -121,6 +121,41 @@ const nextConfig: NextConfig = {
       { source: "/shop/tirzepatide-10mg", destination: "/shop/evlv-2-10mg", permanent: true },
       { source: "/shop/tirzepatide-15mg", destination: "/shop/evlv-2-15mg", permanent: true },
       { source: "/shop/tirzepatide-30mg", destination: "/shop/evlv-2-30mg", permanent: true },
+      // Search Console "Not found (404)" cleanup (Nov 2026): old catalogue
+      // sizes and products Google still crawls. Each goes to the closest
+      // live product or research hub. Items with no equivalent (HCG,
+      // Cerebrolysin, ARA-290) are left as 404 on purpose.
+      { source: "/shop/5-amino-1mq-5mg", destination: "/shop/5-amino-1mq-30mg", permanent: true },
+      { source: "/shop/5-amino-1mq-50mg", destination: "/shop/5-amino-1mq-30mg", permanent: true },
+      { source: "/shop/bacteriostatic-water-30ml", destination: "/shop/bacteriostatic-water-10ml", permanent: true },
+      { source: "/shop/bpc-tb-500-blend-10mg", destination: "/shop/wolverine-10mg", permanent: true },
+      { source: "/shop/bpc-tb-500-blend-20mg", destination: "/shop/wolverine-20mg", permanent: true },
+      { source: "/shop/bpc-tb-500-blend-30mg", destination: "/shop/wolverine-20mg", permanent: true },
+      { source: "/shop/cagrilintide-5mg", destination: "/shop/cagrilintide-10mg", permanent: true },
+      { source: "/shop/cagrilintide-20mg", destination: "/shop/cagrilintide-10mg", permanent: true },
+      { source: "/shop/cartalax-20mg", destination: "/bioregulators", permanent: true },
+      { source: "/shop/dsip-5mg", destination: "/shop/dsip-10mg", permanent: true },
+      { source: "/shop/evlv-3-60mg", destination: "/shop/evlv-3-30mg", permanent: true },
+      { source: "/shop/gp-3-15mg", destination: "/shop/evlv-3-15mg", permanent: true },
+      { source: "/shop/gp-3-30mg", destination: "/shop/evlv-3-30mg", permanent: true },
+      { source: "/shop/gp-3-60mg", destination: "/shop/evlv-3-30mg", permanent: true },
+      { source: "/shop/humanin-10mg", destination: "/mitochondrial-research-peptides", permanent: true },
+      { source: "/shop/korean-pink-glutathione-1200mg", destination: "/shop/glutathione-1500mg", permanent: true },
+      { source: "/shop/kpv-oral-500mcg", destination: "/shop/kpv-10mg", permanent: true },
+      { source: "/shop/mots-c-20mg", destination: "/shop/mots-c-10mg", permanent: true },
+      { source: "/shop/selank-5mg", destination: "/shop/selank-10mg", permanent: true },
+      { source: "/shop/semax-5mg", destination: "/shop/semax-10mg", permanent: true },
+      { source: "/shop/semaglutide-5mg", destination: "/shop/evlv-1-5mg", permanent: true },
+      { source: "/shop/semaglutide-10mg", destination: "/shop/evlv-1-10mg", permanent: true },
+      { source: "/shop/thymosin-alpha-1-5mg", destination: "/shop/thymosin-alpha-1-10mg", permanent: true },
+      { source: "/shop/tirzepatide-60mg", destination: "/shop/evlv-2-60mg", permanent: true },
+      // Retired bundle product pages (bundles page itself already -> /shop).
+      { source: "/shop/:bundle(starter-bundle|energy-mitochondrial|flagship-90-day-full-optimization|founder-ceo-focus|fat-loss-summer-shred|gut-repair|injury-repair|longevity-long-term-thinker|muscle-building-recomp|sleep-optimization)", destination: "/shop", permanent: true },
+      // Pages from the previous site build.
+      { source: "/science", destination: "/quality", permanent: true },
+      { source: "/journal/gp-3-us-research-guide-2026", destination: "/journal/evlv-3-us-research-guide-2026", permanent: true },
+      { source: "/journal/tirzepatide-vs-semaglutide-research-differences", destination: "/journal/evlv-1-vs-evlv-2-receptor-selectivity-research", permanent: true },
+      { source: "/journal/how-to-reconstitute-peptides-step-by-step", destination: "/journal", permanent: true },
       // Legacy/renamed top-level routes — moved here from page-level redirect()
       // calls so they are processed as proper 301s before the page renders.
       { source: "/fat-loss-peptide-research", destination: "/metabolic-research-peptides", permanent: true },
