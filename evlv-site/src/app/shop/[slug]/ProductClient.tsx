@@ -67,6 +67,15 @@ export function ProductClient({ product, coa, coaPath, hasEndotoxinReport = fals
         <div className="cp-pdp-price"><div><strong>{formatPrice(selected.unitPrice)}</strong>{product.compareAtPrice && selected.qty === 1 && <span className="ml-2 text-sm line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>}</div><span>● In stock · Ready to dispatch</span></div>
         <p className="cp-pdp-description">{product.shortDescription}</p>
         {product.variants && product.variants.length > 1 && <div className="cp-size-row">{product.variants.map(v => <Link key={v.slug} href={`/shop/${v.slug}`} className={v.slug === product.slug ? "active" : ""}>{v.label}</Link>)}</div>}
+        {SITE_MARKET === "US" && isKitSaleLive() && kitIndex >= 0 && !kitMode && !locked && (
+          <button type="button" className="cp-kit-promo mt-4 flex w-full items-center justify-between gap-3 rounded-lg px-4 py-3 text-left" style={{ background: "#07090F", color: "#fff" }} onClick={() => setPackIndex(kitIndex)}>
+            <span>
+              <span className="block text-[10px] font-bold uppercase tracking-[0.16em]" style={{ color: "#C6FF3D" }}>Black Friday kit sale</span>
+              <span className="block text-sm font-semibold">Buy as a kit: up to 40% off, 5 kits = wholesale price</span>
+            </span>
+            <span className="shrink-0 rounded-md px-3 py-2 text-xs font-bold" style={{ background: "#C6FF3D", color: "#07090F" }}>Shop kits</span>
+          </button>
+        )}
         <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} />
         {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : kitMode ? <KitSalePanel product={product} kitPrice={kitPrice} kits={kits} setKits={setKits} formatPrice={formatPrice} /> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
         <div className="cp-urgency"><i className="ri-time-line" /><span>{SITE_MARKET === "AU" ? <><b>Orders dispatch after payment confirmation.</b> Tracked Australian delivery on eligible catalogue items.</> : SITE_MARKET === "GB" ? <><b>Orders dispatch after payment confirmation.</b> Tracked UK delivery on eligible catalogue items.</> : SITE_MARKET === "EU" ? <><b>Orders dispatch after payment confirmation.</b> Tracked European delivery on eligible catalogue items.</> : <><b>Order before 2 PM ET for same-day processing.</b> Tracked U.S. delivery and free priority shipping over $300.</>}</span></div>
