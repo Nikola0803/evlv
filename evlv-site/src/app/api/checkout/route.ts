@@ -46,7 +46,7 @@ export async function POST(req: Request) {
   const automaticPreview = await crmFetch("/api/store/coupons/validate", { items, customerEmail, wholesaleCheckout });
   const automaticData = automaticPreview.ok ? automaticPreview.data as Record<string, unknown> : {};
   const automaticPromoId = typeof automaticData.automaticPromotion === "string" ? automaticData.automaticPromotion : null;
-  const automaticPromotion = automaticPromoId === "GLP_PAIR_OCT_2026" || automaticPromoId === "RESEARCH_SET_OCT_2026" || automaticPromoId === "HALLOWEEN_BOGO_2026";
+  const automaticPromotion = automaticPromoId === "GLP_PAIR_OCT_2026" || automaticPromoId === "RESEARCH_SET_OCT_2026" || automaticPromoId === "HALLOWEEN_BOGO_2026" || automaticPromoId === "BF_KIT_TIERS_2026";
   const checkoutBody = automaticPromotion
     ? { ...body, couponCode: undefined, discountCode: undefined, affiliateRef: undefined }
     : body;
@@ -61,6 +61,7 @@ export async function POST(req: Request) {
     const subtotalCents = typeof result.subtotalCents === "number" ? result.subtotalCents : 0;
     const discountCents = typeof result.discountCents === "number" ? result.discountCents : 0;
     const maxPct = result.automaticPromotion === "HALLOWEEN_BOGO_2026" ? 50
+      : result.automaticPromotion === "BF_KIT_TIERS_2026" ? 40
       : result.automaticPromotion === "GLP_PAIR_OCT_2026" ? 35
       : result.automaticPromotion === "RESEARCH_SET_OCT_2026" ? 30
       : result.maximumDiscountPercent === 40 ? 40 : 30;

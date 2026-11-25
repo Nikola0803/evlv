@@ -38,6 +38,7 @@ export function CartDrawer() {
   const coupon = useCouponValidation(promoCode, cartItemsForCoupon, couponCustomerEmail);
   const automaticJoin25 = coupon.valid && coupon.automaticPromotion === "JOIN25_FIRST_ORDER";
   const automaticHalloween = coupon.valid && coupon.automaticPromotion === "HALLOWEEN_BOGO_2026";
+  const kitTier = coupon.kitTier && coupon.kitTier.kits > 0 ? coupon.kitTier : null;
   const automaticGlpPromotion = coupon.valid && coupon.automaticPromotion === "GLP_PAIR_OCT_2026";
   const automaticResearchSet = coupon.valid && coupon.automaticPromotion === "RESEARCH_SET_OCT_2026";
   const discount = coupon.valid ? coupon.discountUsd : 0;
@@ -118,14 +119,14 @@ export function CartDrawer() {
                           <i className="ri-close-line text-sm" />
                         </button>
                       </div>
-                      <p className="text-xs text-charcoal/50">{line.qty === 1 ? "1 Vial" : `${line.qty} Pack`}</p>
+                      <p className="text-xs text-charcoal/50">{line.packLabel === "10 Pack" && line.qty % 10 === 0 ? `${line.qty / 10} kit${line.qty === 10 ? "" : "s"} · ${line.qty} vials` : line.qty === 1 ? "1 Vial" : `${line.qty} Pack`}</p>
                       <div className="mt-2 flex items-center justify-between">
                         <div className="flex items-center gap-2 rounded-md border border-stone px-2 py-1">
-                          <button type="button" onClick={() => setLineQty(line.product.id, line.packLabel, line.qty - (line.packLabel === "Wholesale · 10-vial case" ? 10 : 1))} className="text-charcoal/60 hover:text-charcoal">
+                          <button type="button" onClick={() => setLineQty(line.product.id, line.packLabel, line.qty - (line.packLabel === "Wholesale · 10-vial case" || line.packLabel === "10 Pack" ? 10 : 1))} className="text-charcoal/60 hover:text-charcoal">
                             <i className="ri-subtract-line text-xs" />
                           </button>
                           <span className="w-4 text-center text-xs font-medium">{line.qty}</span>
-                          <button type="button" onClick={() => setLineQty(line.product.id, line.packLabel, line.qty + (line.packLabel === "Wholesale · 10-vial case" ? 10 : 1))} className="text-charcoal/60 hover:text-charcoal">
+                          <button type="button" onClick={() => setLineQty(line.product.id, line.packLabel, line.qty + (line.packLabel === "Wholesale · 10-vial case" || line.packLabel === "10 Pack" ? 10 : 1))} className="text-charcoal/60 hover:text-charcoal">
                             <i className="ri-add-line text-xs" />
                           </button>
                         </div>
@@ -141,10 +142,19 @@ export function CartDrawer() {
 
         {lines.length > 0 && (
           <div className="border-t border-stone px-5 py-5">
+            {kitTier && (
+              <div className="mb-3 rounded-md border border-[#39ff14]/40 bg-black p-3 text-[#39ff14]">
+                <p className="flex items-center gap-1.5 text-xs font-semibold"><i className="ri-stack-line" /> Black Friday kit pricing: {kitTier.kits} kit{kitTier.kits === 1 ? "" : "s"}, {kitTier.percent}% off each kit</p>
+                <p className="mt-1 text-[10px] leading-relaxed text-[#39ff14]/80">
+                  {kitTier.percent >= 40 ? "You are at the lowest kit price." : `Add 1 more kit to drop every kit to ${[0, 10, 20, 30, 40][Math.min(4, kitTier.kits)]}% off.`} Kits do not take BOGO or codes.{" "}
+                  <Link href="/kits" onClick={closeCart} className="underline">See kit tiers</Link>
+                </p>
+              </div>
+            )}
             {automaticHalloween ? (
               <div className="mb-4 rounded-md border border-[#39ff14]/40 bg-black p-3 text-[#39ff14]">
                 <p className="flex items-center gap-1.5 text-xs font-semibold"><i className="ri-checkbox-circle-fill" /> Black Friday BOGO automatically applied</p>
-                <p className="mt-1 text-[10px] leading-relaxed text-[#39ff14]/80">You saved {formatPrice(discount)}. Add more pairs to unlock more free items. No stacking.</p>
+                <p className="mt-1 text-[10px] leading-relaxed text-[#39ff14]/80">You saved {formatPrice(discount - (kitTier?.discountUsd ?? 0))}. Add more pairs to unlock more free items. No stacking.</p>
                 {coupon.heroesDiscountPaused && (
                   <p className="mt-1.5 border-t border-[#39ff14]/20 pt-1.5 text-[10px] leading-relaxed text-[#39ff14]/80">
                     Your 25% service discount is paused on this order because BOGO saves you more. Discounts do not combine. It comes back automatically after the sale.
@@ -218,7 +228,7 @@ export function CartDrawer() {
               {discount > 0 && (
                 <div className="flex items-center justify-between">
                   <span className="text-sage-deep">
-                    {automaticHalloween ? "Black Friday BOGO" : automaticGlpPromotion ? "GLP Pair Event" : automaticResearchSet ? "Research Set (30% off)" : "Discount"}
+                    {kitTier && kitTier.discountUsd > 0 ? (automaticHalloween && discount > kitTier.discountUsd ? "BOGO + kit pricing" : "Kit pricing") : automaticHalloween ? "Black Friday BOGO" : automaticGlpPromotion ? "GLP Pair Event" : automaticResearchSet ? "Research Set (30% off)" : "Discount"}
                   </span>
                   <span className="font-medium text-sage-deep">-{formatPrice(discount)}</span>
                 </div>

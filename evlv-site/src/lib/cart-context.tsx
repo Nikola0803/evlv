@@ -135,11 +135,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
         .map((l) => {
           if (l.product.id !== productId || l.packLabel !== packLabel) return l;
           const wholesaleCase = l.packLabel === "Wholesale · 10-vial case";
-          const nextQty = wholesaleCase ? Math.max(10, Math.round(qty / 10) * 10) : Math.max(1, qty);
+          // Retail kits (10 Pack) stay whole kits so the CRM prices them as
+          // kits (never BOGO) and the Black Friday kit tiers apply.
+          const retailKit = l.packLabel === "10 Pack";
+          const nextQty = wholesaleCase || retailKit ? Math.max(10, Math.round(qty / 10) * 10) : Math.max(1, qty);
           return {
             ...l,
             qty: nextQty,
-            unitPrice: wholesaleCase ? l.unitPrice : getQuantityUnitPrice(l.product.price, nextQty),
+            unitPrice: wholesaleCase || retailKit ? l.unitPrice : getQuantityUnitPrice(l.product.price, nextQty),
           };
         })
         .filter((l) => l.qty > 0)
