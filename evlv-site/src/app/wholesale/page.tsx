@@ -157,6 +157,83 @@ const PROGRAMS = [
   },
 ];
 
+const FULL_BUILD = {
+  number: "03",
+  icon: "ri-rocket-2-line",
+  eyebrow: "Everything, done for you.",
+  title: "Full Business Build",
+  price: "$10,000",
+  priceNote: "all in, one-time",
+  body: "A complete, ready-to-run research supply business: your own branded website, the CRM that runs it, stock and shipping automations, and a mobile app for order alerts and tracking. Launch with $5,000 of EVLV inventory already included.",
+  highlights: [
+    { icon: "ri-store-2-line", label: "Branded website" },
+    { icon: "ri-dashboard-3-line", label: "CRM + admin" },
+    { icon: "ri-loop-right-line", label: "Stock + shipping automations" },
+    { icon: "ri-smartphone-line", label: "Mobile app" },
+    { icon: "ri-archive-stack-line", label: "$5,000 stock included" },
+  ],
+  groups: [
+    {
+      title: "Website and storefront",
+      icon: "ri-store-2-line",
+      items: [
+        "Custom-branded storefront on your own domain",
+        "Product pages, COA library and research-use-only compliance pages",
+        "Checkout, customer accounts and order history",
+        "SEO-ready structure, sitemap and analytics setup",
+      ],
+    },
+    {
+      title: "CRM and operations",
+      icon: "ri-dashboard-3-line",
+      items: [
+        "Orders, customers, invoices and payments in one dashboard",
+        "Coupons, affiliate and referral tracking",
+        "Profit reporting per order and per product",
+        "Staff logins with roles and two-factor sign-in",
+      ],
+    },
+    {
+      title: "Automations",
+      icon: "ri-loop-right-line",
+      items: [
+        "Live stock sync, so sold-out items stop selling automatically",
+        "Shipping labels and tracking numbers created from each order",
+        "Order, shipping and delivery emails to your customers",
+        "Low-stock alerts and reorder reminders",
+      ],
+    },
+    {
+      title: "Mobile app",
+      icon: "ri-smartphone-line",
+      items: [
+        "Push notifications for every new order and payment",
+        "Shipment tracking at a glance",
+        "Quick order lookup and status updates on the go",
+      ],
+    },
+    {
+      title: "Inventory and catalog",
+      icon: "ri-archive-stack-line",
+      items: [
+        "$5,000 of EVLV research inventory at wholesale pricing, included",
+        "Access to the extended catalog beyond the public shop",
+        "Custom RUO-compliant labels and packaging",
+        "Lot-specific COAs for every batch you stock",
+      ],
+    },
+    {
+      title: "Launch support",
+      icon: "ri-customer-service-2-line",
+      items: [
+        "Setup, configuration and data import handled by our team",
+        "Walkthrough and training for you and your staff",
+        "A dedicated partner contact after launch",
+      ],
+    },
+  ],
+};
+
 const CAPABILITIES = [
   { icon: "ri-shield-check-line", title: "Clear RUO labeling", body: "Products are labeled for research use only and not for human or animal use. Available lot-specific analytical records are published for review." },
   { icon: "ri-microscope-line", title: ">98% purity, GMP-aligned supply", body: "Each lot verified at >98% purity by HPLC and identity-confirmed by mass spectrometry. Sourced from GMP-aligned manufacturing with consistent synthesis standards." },
@@ -287,10 +364,10 @@ export default function WholesalePage() {
       <section id="programs" className="pb-20 pt-10 md:pb-28 md:pt-14">
         <div className="mx-auto max-w-[1320px] px-5 md:px-8">
           <Reveal className="mx-auto mb-11 max-w-3xl text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-sage-deep">Two ways to partner</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-sage-deep">Three ways to partner</p>
             <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-charcoal md:text-5xl">Choose the operating model that fits.</h2>
             <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-charcoal/60 md:text-base">
-              Bulk wholesale or white label — or combine both. Every proposal is scoped around your catalog, volume, and fulfillment needs.
+              Bulk wholesale, white label, or the full build with everything set up for you. Every proposal is scoped around your catalog, volume, and fulfillment needs.
             </p>
           </Reveal>
 
@@ -308,6 +385,59 @@ export default function WholesalePage() {
                 <a href={WHOLESALE_APPLY_URL} className="mt-7 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.15em] text-sage-deep">Apply for this model <i className="ri-arrow-right-line" /></a>
               </article>
             ))}
+          </Reveal>
+
+          {/* Full business build: turnkey package */}
+          <Reveal className="mx-auto mt-5 max-w-[900px]">
+            <article id="full-build" className="relative overflow-hidden rounded-2xl bg-[#07383a] p-7 text-white shadow-[0_22px_60px_rgba(7,56,58,.28)] md:p-10">
+              <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#9fc9bc]/10 blur-2xl" />
+              <span className="absolute right-5 top-5 rounded-full bg-[#e5c494] px-3 py-1 text-[9px] font-bold uppercase tracking-[0.15em] text-[#07383a]">Turnkey · Most complete</span>
+              <div className="relative grid gap-8 md:grid-cols-[1.25fr_.75fr] md:items-end">
+                <div>
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-xl text-[#e5c494]"><i className={FULL_BUILD.icon} /></div>
+                  <p className="mt-7 text-[10px] font-bold uppercase tracking-[0.18em] text-[#9fc9bc]">{FULL_BUILD.number} · {FULL_BUILD.eyebrow}</p>
+                  <h3 className="mt-2 font-display text-3xl font-semibold md:text-4xl">{FULL_BUILD.title}</h3>
+                  <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/70">{FULL_BUILD.body}</p>
+                </div>
+                <div style={{ borderColor: "rgba(255,255,255,.15)" }} className="rounded-xl border bg-white/[.06] p-5 md:text-right">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">Package price</p>
+                  <p className="mt-1 font-display text-4xl font-semibold text-[#e5c494] md:text-5xl">{FULL_BUILD.price}</p>
+                  <p className="mt-1 text-xs text-white/60">{FULL_BUILD.priceNote}</p>
+                  <p className="mt-3 text-xs font-semibold text-white/85">Includes $5,000 in stock</p>
+                </div>
+              </div>
+
+              <ul style={{ borderColor: "rgba(255,255,255,.10)" }} className="relative mt-8 flex flex-wrap gap-2.5 border-t pt-6">
+                {FULL_BUILD.highlights.map((h) => (
+                  <li key={h.label} style={{ borderColor: "rgba(255,255,255,.15)" }} className="inline-flex items-center gap-2 rounded-full border bg-white/[.05] px-3.5 py-2 text-xs text-white/85"><i className={`${h.icon} text-[#9fc9bc]`} />{h.label}</li>
+                ))}
+              </ul>
+
+              <details style={{ borderColor: "rgba(255,255,255,.10)" }} className="group relative mt-6 rounded-xl border bg-white/[.03] [&_summary::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-[11px] font-bold uppercase tracking-[0.15em] text-white">
+                  See everything included
+                  <i className="ri-arrow-down-s-line text-lg transition-transform group-open:rotate-180" />
+                </summary>
+                <div style={{ borderColor: "rgba(255,255,255,.10)" }} className="grid gap-x-8 gap-y-7 border-t px-5 py-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {FULL_BUILD.groups.map((g) => (
+                    <div key={g.title}>
+                      <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#9fc9bc]"><i className={`${g.icon} text-sm`} />{g.title}</p>
+                      <ul className="mt-3 space-y-2.5">
+                        {g.items.map((item) => <li key={item} className="flex items-start gap-2 text-[13px] leading-snug text-white/75"><i className="ri-check-line mt-0.5 text-[#e5c494]" />{item}</li>)}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <p style={{ borderColor: "rgba(255,255,255,.10)" }} className="border-t px-5 py-4 text-[11px] leading-relaxed text-white/45">
+                  All products remain for laboratory research use only. The package covers software, setup and inventory; it is not a franchise and carries no earnings guarantee. Final scope is confirmed in writing after review.
+                </p>
+              </details>
+
+              <div className="relative mt-7 flex flex-col gap-3 sm:flex-row">
+                <a href={WHOLESALE_APPLY_URL} className="inline-flex items-center justify-center gap-2 rounded-md bg-[#e5c494] px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.15em] text-[#07383a] transition hover:bg-[#efd5ad]">Apply for the full build <i className="ri-arrow-right-line" /></a>
+                <a href="mailto:office@evlvpeptides.com?subject=Full%20Business%20Build" style={{ borderColor: "rgba(255,255,255,.25)" }} className="inline-flex items-center justify-center gap-2 rounded-md border px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.15em] text-white transition hover:bg-white/10">Talk to the team</a>
+              </div>
+            </article>
           </Reveal>
         </div>
       </section>
