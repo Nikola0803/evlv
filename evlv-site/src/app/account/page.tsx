@@ -9,6 +9,7 @@ import { getAddressesForUser, addAddress, removeAddress, setDefaultAddress, type
 import { useCurrency } from "@/lib/currency-context";
 import { AffiliatePanel } from "./AffiliatePanel";
 import { VerificationPanel } from "./VerificationPanel";
+import { WholesalePanel } from "./WholesalePanel";
 import { AccountDeletionPanel } from "./AccountDeletionPanel";
 import { AccountAccess } from "./AccountAccess";
 import { ReferralPanel } from "./ReferralPanel";
@@ -33,6 +34,7 @@ const TABS: { key: Tab; label: string; icon: string; vipOnly?: boolean }[] = [
   { key: "addresses", label: "Addresses", icon: "ri-map-pin-line" },
   { key: "affiliate", label: "Ambassador", icon: "ri-handshake-line" },
   { key: "verification", label: "Verification", icon: "ri-shield-check-line" },
+  ...((process.env.NEXT_PUBLIC_SITE_MARKET ?? "US") === "US" ? [{ key: "wholesale" as Tab, label: "Wholesale", icon: "ri-store-2-line" }] : []),
   { key: "vip-pens", label: "VIP Pens", icon: "ri-vip-crown-line", vipOnly: true },
   { key: "profile", label: "Profile", icon: "ri-user-settings-line" },
 ];
@@ -91,6 +93,7 @@ function AccountPageInner() {
     else if (tabParam === "referrals" || campaignParam === "six_month_referral" || campaignContent === "referral_cta") setTab("referrals");
     else if (tabParam === "affiliate") setTab("affiliate");
     else if (tabParam === "verification") setTab("verification");
+    else if (tabParam === "wholesale") setTab("wholesale");
     setMounted(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -169,6 +172,7 @@ function AccountPageInner() {
           {tab === "referrals" && <ReferralPanel />}
           {tab === "affiliate" && <AffiliatePanel />}
           {tab === "verification" && <VerificationPanel />}
+          {tab === "wholesale" && <WholesalePanel />}
           {tab === "vip-pens" && user.membershipStatus === "APPROVED" && <VipPensPanel />}
           {tab === "profile" && (
             <>
