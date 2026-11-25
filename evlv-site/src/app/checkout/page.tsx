@@ -74,9 +74,10 @@ export default function CheckoutPage() {
   const coupon = useCouponValidation(couponCode, cartItemsForCoupon, couponCustomerEmail, wholesaleCheckout);
   const automaticJoin25 = coupon.valid && coupon.automaticPromotion === "JOIN25_FIRST_ORDER";
   const automaticHalloween = coupon.valid && coupon.automaticPromotion === "HALLOWEEN_BOGO_2026";
+  const kitTier = coupon.kitTier && coupon.kitTier.kits > 0 ? coupon.kitTier : null;
   const automaticGlpPromotion = coupon.valid && coupon.automaticPromotion === "GLP_PAIR_OCT_2026";
   const automaticResearchSet = coupon.valid && coupon.automaticPromotion === "RESEARCH_SET_OCT_2026";
-  const exclusiveAutomaticPromotion = automaticJoin25 || automaticHalloween || automaticGlpPromotion || automaticResearchSet;
+  const exclusiveAutomaticPromotion = automaticJoin25 || automaticHalloween || automaticGlpPromotion || automaticResearchSet || Boolean(kitTier);
   const discount = coupon.valid ? coupon.discountUsd : 0;
   const displaySubtotal = coupon.automaticPromotion && coupon.subtotalUsd != null ? coupon.subtotalUsd : subtotal;
   const discountedSubtotal = Math.max(0, displaySubtotal - discount);
@@ -551,10 +552,16 @@ export default function CheckoutPage() {
 
               {/* Promo code */}
               <div className="mt-4 border-t border-stone pt-4">
+                {kitTier && (
+                  <div className="mb-3 rounded-md border border-[#39ff14]/40 bg-black p-3 text-[#39ff14]">
+                    <p className="flex items-center gap-2 text-xs font-semibold"><i className="ri-stack-line" /> Black Friday kit pricing: {kitTier.kits} kit{kitTier.kits === 1 ? "" : "s"}, {kitTier.percent}% off each kit</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#39ff14]/80">{kitTier.discountUsd > 0 ? `You saved ${formatPrice(kitTier.discountUsd)} on kits. ` : "Add a second kit to start saving. "}Kits do not take BOGO, codes or member discounts.</p>
+                  </div>
+                )}
                 {automaticHalloween ? (
                   <div className="rounded-md border border-[#39ff14]/40 bg-black p-3 text-[#39ff14]">
                     <p className="flex items-center gap-2 text-xs font-semibold"><i className="ri-checkbox-circle-fill" /> Black Friday BOGO applied</p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-[#39ff14]/80">The cheaper item in every pair is free. You saved {formatPrice(coupon.discountUsd)}. No code and no stacking.</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#39ff14]/80">The cheaper item in every pair is free. You saved {formatPrice(coupon.discountUsd - (kitTier?.discountUsd ?? 0))}. No code and no stacking.</p>
                     {coupon.heroesDiscountPaused && (
                       <p className="mt-2 border-t border-[#39ff14]/20 pt-2 text-xs leading-relaxed text-[#39ff14]/80">
                         Your 25% service discount is paused on this order because BOGO already gives you the bigger saving. Discounts do not combine. Your 25% is still on your account and comes back automatically when the sale ends.
@@ -606,7 +613,7 @@ export default function CheckoutPage() {
                 {discount > 0 && (
                   <div className="flex items-center justify-between">
                     <span className="text-sage-deep">
-                      {automaticHalloween ? "Black Friday BOGO" : automaticJoin25 ? "25% first-order reward" : automaticGlpPromotion ? "GLP Pair Event" : automaticResearchSet ? "Research Set" : `Discount${couponCode.trim() ? ` (${couponCode.trim()})` : " (member)"}`}
+                      {kitTier && kitTier.discountUsd > 0 ? (automaticHalloween && discount > kitTier.discountUsd ? "BOGO + kit pricing" : "Kit pricing") : automaticHalloween ? "Black Friday BOGO" : automaticJoin25 ? "25% first-order reward" : automaticGlpPromotion ? "GLP Pair Event" : automaticResearchSet ? "Research Set" : `Discount${couponCode.trim() ? ` (${couponCode.trim()})` : " (member)"}`}
                     </span>
                     <span className="font-medium text-sage-deep">-{formatPrice(discount)}</span>
                   </div>

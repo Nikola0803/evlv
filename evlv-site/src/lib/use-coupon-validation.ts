@@ -16,6 +16,9 @@ export interface CouponValidation {
   // True when the CRM set aside this customer's verified 25% service
   // (heroes) discount because a sitewide BOGO applies to the cart.
   heroesDiscountPaused?: boolean;
+  // Black Friday kit sale: total kits in the cart, % off each kit, and the
+  // kit part of discountUsd (the rest is BOGO on single vials).
+  kitTier?: { kits: number; percent: number; discountUsd: number } | null;
   errors: { code: string; reason: string }[];
   flooredByMargin: boolean;
 }
@@ -80,6 +83,9 @@ export function useCouponValidation(
           automaticPromotion: typeof data.automaticPromotion === "string" ? data.automaticPromotion : undefined,
           promotionLabel: typeof data.promotionLabel === "string" ? data.promotionLabel : undefined,
           heroesDiscountPaused: data.heroesDiscountPaused === true,
+          kitTier: data.kitTier && typeof data.kitTier.kits === "number"
+            ? { kits: data.kitTier.kits, percent: Number(data.kitTier.percent) || 0, discountUsd: (Number(data.kitTier.discountCents) || 0) / 100 }
+            : null,
           errors: Array.isArray(data.errors) ? data.errors : [],
           flooredByMargin: Boolean(data.flooredByMargin),
         });
