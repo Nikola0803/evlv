@@ -6,7 +6,6 @@
  * Slugs not listed keep the price set on their product object.
  */
 export const WARRIOR_RETAIL_PRICES: Record<string, { price: number; kit: number }> = {
-  "5-amino-1mq-30mg": { price: 27.00, kit: 270.00 },
   "5-amino-1mq-50mg": { price: 37.95, kit: 379.50 },
   "5-amino-1mq-5mg": { price: 22.50, kit: 225.00 },
   "aod-9604-10mg": { price: 67.50, kit: 675.00 },
@@ -46,7 +45,6 @@ export const WARRIOR_RETAIL_PRICES: Record<string, { price: number; kit: number 
   "glutathione-500mg": { price: 45.00, kit: 450.00 },
   "glutathione-600mg": { price: 16.25, kit: 162.50 },
   "hexarelin-10mg": { price: 82.50, kit: 825.00 },
-  "hexarelin-2mg": { price: 19.94, kit: 199.40 },
   "hexarelin-5mg": { price: 37.50, kit: 375.00 },
   "igf-1-lr3-1mg": { price: 92.50, kit: 925.00 },
   "ipamorelin-10mg": { price: 27.50, kit: 275.00 },
@@ -64,7 +62,6 @@ export const WARRIOR_RETAIL_PRICES: Record<string, { price: number; kit: number 
   "nad-100mg": { price: 17.50, kit: 175.00 },
   "nad-500mg": { price: 50.00, kit: 500.00 },
   "oxytocin-10mg": { price: 20.00, kit: 200.00 },
-  "oxytocin-1mg": { price: 46.67, kit: 466.70 },
   "oxytocin-5mg": { price: 15.00, kit: 150.00 },
   "pinealon-10mg": { price: 57.50, kit: 575.00 },
   "pinealon-20mg": { price: 60.00, kit: 600.00 },
