@@ -67,13 +67,25 @@ export function ProductClient({ product, coa, coaPath, hasEndotoxinReport = fals
         <div className="cp-pdp-price"><div><strong>{formatPrice(selected.unitPrice)}</strong>{product.compareAtPrice && selected.qty === 1 && <span className="ml-2 text-sm line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>}</div><span>● In stock · Ready to dispatch</span></div>
         <p className="cp-pdp-description">{product.shortDescription}</p>
         {product.variants && product.variants.length > 1 && <div className="cp-size-row">{product.variants.map(v => <Link key={v.slug} href={`/shop/${v.slug}`} className={v.slug === product.slug ? "active" : ""}>{v.label}</Link>)}</div>}
-        {SITE_MARKET === "US" && isKitSaleLive() && kitIndex >= 0 && !kitMode && !locked && (
-          <button type="button" className="cp-kit-promo mt-4 flex w-full items-center justify-between gap-3 rounded-lg px-4 py-3 text-left" style={{ background: "#07090F", color: "#fff" }} onClick={() => setPackIndex(kitIndex)}>
+        {SITE_MARKET === "US" && isKitSaleLive() && kitIndex >= 0 && !locked && (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={kitMode}
+            className="cp-kit-promo mt-4 flex w-full items-center justify-between gap-3 rounded-lg px-4 py-3 text-left"
+            style={{ background: "#07090F", color: "#fff" }}
+            onClick={() => setPackIndex(kitMode ? 0 : kitIndex)}
+          >
             <span>
               <span className="block text-[10px] font-bold uppercase tracking-[0.16em]" style={{ color: "#C6FF3D" }}>Black Friday kit sale</span>
-              <span className="block text-sm font-semibold">Buy as a kit: up to 40% off, 5 kits = wholesale price</span>
+              <span className="block text-sm font-semibold">{kitMode ? "Buying as kits: up to 40% off, 5 kits = wholesale price" : "Buy as a kit: up to 40% off, 5 kits = wholesale price"}</span>
             </span>
-            <span className="shrink-0 rounded-md px-3 py-2 text-xs font-bold" style={{ background: "#C6FF3D", color: "#07090F" }}>Shop kits</span>
+            <span className="flex shrink-0 items-center gap-2 text-xs font-bold">
+              <span style={{ color: kitMode ? "#C6FF3D" : "rgba(255,255,255,0.7)" }}>Kits</span>
+              <span aria-hidden="true" className="relative inline-block h-6 w-11 rounded-full transition" style={{ background: kitMode ? "#C6FF3D" : "rgba(255,255,255,0.25)" }}>
+                <span className="absolute top-0.5 h-5 w-5 rounded-full transition-all" style={{ left: kitMode ? 22 : 2, background: kitMode ? "#07090F" : "#fff" }} />
+              </span>
+            </span>
           </button>
         )}
         <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} />
