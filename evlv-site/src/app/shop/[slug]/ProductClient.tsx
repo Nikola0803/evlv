@@ -12,8 +12,10 @@ import { getStoredUser } from "@/lib/auth";
 import { trackEvent } from "@/lib/pixel";
 import { trackOmnisendViewedProduct } from "@/lib/omnisend";
 import { getProductImage } from "@/lib/product-images";
-import { KitSalePanel } from "@/components/product/KitSalePanel";
-import { isKitSaleLive } from "@/lib/kit-sale";
+import { KitSalePanel, useKitsInCart } from "@/components/product/KitSalePanel";
+import { BogoPanel, bogoTotal } from "@/components/product/BogoPanel";
+import { isKitSaleLive, kitSalePercent } from "@/lib/kit-sale";
+import { isBogoLive } from "@/lib/promo-offer";
 
 const SITE_MARKET = process.env.NEXT_PUBLIC_SITE_MARKET ?? "US";
 const FULFILLMENT_TRUST = SITE_MARKET === "AU"
@@ -50,13 +52,26 @@ export function ProductClient({ product, coa, coaPath, hasEndotoxinReport = fals
       setPackIndex(kitIndex);
     }
   }, [kitIndex, setPackIndex]);
-  const kitMode = SITE_MARKET === "US" && isKitSaleLive() && kitIndex >= 0 && packIndex === kitIndex;
+  const saleSwitch = SITE_MARKET === "US" && isKitSaleLive() && kitIndex >= 0;
+  const kitMode = saleSwitch && packIndex === kitIndex;
+  const vialIndex = packs.findIndex((pack) => pack.qty === 1);
+  const bogoMode = saleSwitch && isBogoLive() && vialIndex >= 0 && packIndex === vialIndex;
+  const [vials, setVials] = useState(2);
   const kitPrice = kitMode ? (packs[kitIndex].totalPrice ?? packs[kitIndex].unitPrice * 10) : 0;
+  const kitsInCart = useKitsInCart();
+  const kitPercent = kitMode ? kitSalePercent(kitsInCart + kits) : 0;
   const locked = (!!product.memberOnly || !!product.restricted) && !authorized;
   const total = kitMode ? kitPrice * kits : selected.unitPrice * selected.qty;
   const add = () => kitMode
     ? addToCart(product, kits * 10, kitPrice / 10, "10 Pack")
     : addToCart(product, selected.qty, selected.unitPrice, selected.label);
+  // Headline price follows the sale view: per-kit price at the current tier,
+  // or the BOGO price per vial for the selected number of vials.
+  const headline = kitMode
+    ? { price: kitPrice * (1 - kitPercent / 100), was: kitPercent > 0 ? kitPrice : undefined, note: "per kit" }
+    : bogoMode && vials >= 2
+      ? { price: bogoTotal(selected.unitPrice, vials) / vials, was: selected.unitPrice, note: "per vial with BOGO" }
+      : null;
 
   return <>
     <section className="cp-pdp">
@@ -64,32 +79,34 @@ export function ProductClient({ product, coa, coaPath, hasEndotoxinReport = fals
       <div className="cp-pdp-summary">
         <small className="cp-pdp-kicker">Premium Research Peptide</small>
         <h1>{product.name}</h1>
-        <div className="cp-pdp-price"><div><strong>{formatPrice(selected.unitPrice)}</strong>{product.compareAtPrice && selected.qty === 1 && <span className="ml-2 text-sm line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>}</div><span>● In stock · Ready to dispatch</span></div>
+        <div className="cp-pdp-price"><div>{headline ? <><strong className="whitespace-nowrap">{formatPrice(headline.price)}</strong><span className="whitespace-nowrap text-sm text-sage">{headline.was !== undefined && <span className="mr-2 line-through text-sage/60">{formatPrice(headline.was)}</span>}{headline.note}</span></> : <><strong>{formatPrice(selected.unitPrice)}</strong>{product.compareAtPrice && selected.qty === 1 && <span className="ml-2 text-sm line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>}</>}</div><span>● In stock · Ready to dispatch</span></div>
         <p className="cp-pdp-description">{product.shortDescription}</p>
         {product.variants && product.variants.length > 1 && <div className="cp-size-row">{product.variants.map(v => <Link key={v.slug} href={`/shop/${v.slug}`} className={v.slug === product.slug ? "active" : ""}>{v.label}</Link>)}</div>}
-        {SITE_MARKET === "US" && isKitSaleLive() && kitIndex >= 0 && !locked && (
+        {saleSwitch && !locked && (
           <button
             type="button"
             role="switch"
             aria-checked={kitMode}
+            aria-label="Buy as kits instead of BOGO vials"
             className="cp-kit-promo mt-4 flex w-full items-center justify-between gap-3 rounded-lg px-4 py-3 text-left"
             style={{ background: "#07090F", color: "#fff" }}
-            onClick={() => setPackIndex(kitMode ? 0 : kitIndex)}
+            onClick={() => setPackIndex(kitMode ? (vialIndex >= 0 ? vialIndex : 0) : kitIndex)}
           >
             <span>
-              <span className="block text-[10px] font-bold uppercase tracking-[0.16em]" style={{ color: "#C6FF3D" }}>Black Friday kit sale</span>
-              <span className="block text-sm font-semibold">{kitMode ? "Buying as kits: up to 40% off, 5 kits = wholesale price" : "Buy as a kit: up to 40% off, 5 kits = wholesale price"}</span>
+              <span className="block text-[10px] font-bold uppercase tracking-[0.16em]" style={{ color: "#C6FF3D" }}>Black Friday sale</span>
+              <span className="block text-sm font-semibold">{kitMode ? "Buying as kits: up to 40% off, 5 kits = wholesale price" : "Buying BOGO: buy 2 vials, cheaper one free"}</span>
             </span>
             <span className="flex shrink-0 items-center gap-2 text-xs font-bold">
-              <span style={{ color: kitMode ? "#C6FF3D" : "rgba(255,255,255,0.7)" }}>Kits</span>
+              <span style={{ color: kitMode ? "rgba(255,255,255,0.7)" : "#C6FF3D" }}>BOGO</span>
               <span aria-hidden="true" className="relative inline-block h-6 w-11 rounded-full transition" style={{ background: kitMode ? "#C6FF3D" : "rgba(255,255,255,0.25)" }}>
                 <span className="absolute top-0.5 h-5 w-5 rounded-full transition-all" style={{ left: kitMode ? 22 : 2, background: kitMode ? "#07090F" : "#fff" }} />
               </span>
+              <span style={{ color: kitMode ? "#C6FF3D" : "rgba(255,255,255,0.7)" }}>Kits</span>
             </span>
           </button>
         )}
         <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} />
-        {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : kitMode ? <KitSalePanel product={product} kitPrice={kitPrice} kits={kits} setKits={setKits} formatPrice={formatPrice} /> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
+        {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : kitMode ? <KitSalePanel product={product} kitPrice={kitPrice} kits={kits} setKits={setKits} formatPrice={formatPrice} /> : bogoMode ? <BogoPanel product={product} unitPrice={selected.unitPrice} vials={vials} setVials={setVials} formatPrice={formatPrice} /> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
         <div className="cp-urgency"><i className="ri-time-line" /><span>{SITE_MARKET === "AU" ? <><b>Orders dispatch after payment confirmation.</b> Tracked Australian delivery on eligible catalogue items.</> : SITE_MARKET === "GB" ? <><b>Orders dispatch after payment confirmation.</b> Tracked UK delivery on eligible catalogue items.</> : SITE_MARKET === "EU" ? <><b>Orders dispatch after payment confirmation.</b> Tracked European delivery on eligible catalogue items.</> : <><b>Order before 2 PM ET for same-day processing.</b> Tracked U.S. delivery and free priority shipping over $300.</>}</span></div>
         {coa ? <><Link className="cp-coa-cta" href={coaPath ?? "/coas"}>✓ View exact product COA</Link><Link href="/verify-your-vial" className="mt-3 inline-flex text-xs font-semibold text-sage-deep underline decoration-sage-deep/30 underline-offset-4">How to verify the vial and lot <i className="ri-arrow-right-line ml-1" /></Link></> : <Link className="cp-coa-cta" href="/coas">Search the COA library</Link>}
         <p className="cp-pdp-mobile-description">{product.shortDescription}</p>
@@ -107,6 +124,6 @@ export function ProductClient({ product, coa, coaPath, hasEndotoxinReport = fals
         <Link className="cp-lab-support" href="/contact">Ask a Lab Specialist →</Link>
       </div>
     </section>
-    {!locked && !kitMode && <div className="cp-mobile-buy"><span><small>{product.name}</small><b>{formatPrice(total)}</b></span><button type="button" onClick={add}>Add to cart</button></div>}
+    {!locked && !kitMode && !bogoMode && <div className="cp-mobile-buy"><span><small>{product.name}</small><b>{formatPrice(total)}</b></span><button type="button" onClick={add}>Add to cart</button></div>}
   </>;
 }
