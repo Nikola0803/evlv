@@ -92,7 +92,8 @@ export function KitsClient({ kits, products, isUS }: { kits: KitProduct[]; produ
           })}
         </ol>
         <p className="mt-3 text-xs text-ivory/50">
-          Ends Mon Nov 30, 11:59 PM PT. Kit pricing does not combine with BOGO, codes or member discounts.
+          Ends Mon Nov 30, 11:59 PM PT. Kit pricing does not combine with BOGO, codes or member discounts. Larger kit
+          orders can take a little longer to ship.
           {isUS ? " Free priority shipping over $300." : ""}
         </p>
         {!live && <p className="mt-3 text-sm font-semibold" style={{ color: LIME }}>The kit sale has ended. Kits are at their regular price.</p>}
