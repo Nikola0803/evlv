@@ -113,7 +113,6 @@ const nextConfig: NextConfig = {
       { source: "/shop/ss-31-10mg", destination: "/shop/ss-31-50mg", permanent: true },
       { source: "/shop/tb-500-20mg", destination: "/shop/tb-500-10mg", permanent: true },
       { source: "/shop/tb-500-5mg", destination: "/shop/tb-500-10mg", permanent: true },
-      { source: "/shop/tesamorelin-20mg", destination: "/shop/tesamorelin-10mg", permanent: true },
       // Legacy public product names remain in backlinks, old campaigns, and
       // historical search results. Preserve that equity instead of returning
       // a 404 after the customer-facing catalogue names changed.
@@ -134,10 +133,9 @@ const nextConfig: NextConfig = {
       { source: "/shop/cagrilintide-20mg", destination: "/shop/cagrilintide-10mg", permanent: true },
       { source: "/shop/cartalax-20mg", destination: "/bioregulators", permanent: true },
       { source: "/shop/dsip-5mg", destination: "/shop/dsip-10mg", permanent: true },
-      { source: "/shop/evlv-3-60mg", destination: "/shop/evlv-3-30mg", permanent: true },
       { source: "/shop/gp-3-15mg", destination: "/shop/evlv-3-15mg", permanent: true },
       { source: "/shop/gp-3-30mg", destination: "/shop/evlv-3-30mg", permanent: true },
-      { source: "/shop/gp-3-60mg", destination: "/shop/evlv-3-30mg", permanent: true },
+      { source: "/shop/gp-3-60mg", destination: "/shop/evlv-3-60mg", permanent: true },
       { source: "/shop/:retired(hcg-2000iu|hcg-5000iu|cerebrolysin-60mg|ara-290-50mg)", destination: "/shop", permanent: true },
       { source: "/shop/humanin-10mg", destination: "/mitochondrial-research-peptides", permanent: true },
       { source: "/shop/korean-pink-glutathione-1200mg", destination: "/shop/glutathione-1500mg", permanent: true },
@@ -148,7 +146,16 @@ const nextConfig: NextConfig = {
       { source: "/shop/semaglutide-5mg", destination: "/shop/evlv-1-5mg", permanent: true },
       { source: "/shop/semaglutide-10mg", destination: "/shop/evlv-1-10mg", permanent: true },
       { source: "/shop/thymosin-alpha-1-5mg", destination: "/shop/thymosin-alpha-1-10mg", permanent: true },
-      { source: "/shop/tirzepatide-60mg", destination: "/shop/evlv-2-60mg", permanent: true },
+      { source: "/shop/tirzepatide-60mg", destination: "/shop/evlv-2-30mg", permanent: true },
+      // Nov 25 Warrior list: sizes no longer carried (permanent) and products
+      // hidden until the list gives them a price (temporary).
+      { source: "/shop/evlv-3-5mg", destination: "/shop/evlv-3-10mg", permanent: true },
+      { source: "/shop/evlv-1-20mg", destination: "/shop/evlv-1-10mg", permanent: true },
+      { source: "/shop/evlv-2-60mg", destination: "/shop/evlv-2-30mg", permanent: true },
+      { source: "/shop/cjc-ipa-blend-20mg", destination: "/shop/cjc-ipa-blend-10mg", permanent: false },
+      { source: "/shop/oxytocin-1mg", destination: "/shop/oxytocin-5mg", permanent: false },
+      { source: "/shop/hexarelin-2mg", destination: "/shop/hexarelin-10mg", permanent: false },
+      { source: "/shop/:hidden(5-amino-1mq-30mg|pinealon-2mg)", destination: "/shop", permanent: false },
       // Retired bundle product pages (bundles page itself already -> /shop).
       { source: "/shop/:bundle(starter-bundle|energy-mitochondrial|flagship-90-day-full-optimization|founder-ceo-focus|fat-loss-summer-shred|gut-repair|injury-repair|longevity-long-term-thinker|muscle-building-recomp|sleep-optimization)", destination: "/shop", permanent: true },
       // Pages from the previous site build.
