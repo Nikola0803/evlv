@@ -123,8 +123,7 @@ const nextConfig: NextConfig = {
       { source: "/shop/tirzepatide-30mg", destination: "/shop/evlv-2-30mg", permanent: true },
       // Search Console "Not found (404)" cleanup (Nov 2026): old catalogue
       // sizes and products Google still crawls. Each goes to the closest
-      // live product or research hub. Items with no equivalent (HCG,
-      // Cerebrolysin, ARA-290) are left as 404 on purpose.
+      // live product or research hub; items with no equivalent go to /shop.
       { source: "/shop/5-amino-1mq-5mg", destination: "/shop/5-amino-1mq-30mg", permanent: true },
       { source: "/shop/5-amino-1mq-50mg", destination: "/shop/5-amino-1mq-30mg", permanent: true },
       { source: "/shop/bacteriostatic-water-30ml", destination: "/shop/bacteriostatic-water-10ml", permanent: true },
@@ -139,6 +138,7 @@ const nextConfig: NextConfig = {
       { source: "/shop/gp-3-15mg", destination: "/shop/evlv-3-15mg", permanent: true },
       { source: "/shop/gp-3-30mg", destination: "/shop/evlv-3-30mg", permanent: true },
       { source: "/shop/gp-3-60mg", destination: "/shop/evlv-3-30mg", permanent: true },
+      { source: "/shop/:retired(hcg-2000iu|hcg-5000iu|cerebrolysin-60mg|ara-290-50mg)", destination: "/shop", permanent: true },
       { source: "/shop/humanin-10mg", destination: "/mitochondrial-research-peptides", permanent: true },
       { source: "/shop/korean-pink-glutathione-1200mg", destination: "/shop/glutathione-1500mg", permanent: true },
       { source: "/shop/kpv-oral-500mcg", destination: "/shop/kpv-10mg", permanent: true },
