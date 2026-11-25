@@ -2,6 +2,7 @@ import { Product, ProductVariant } from "./types";
 import { applyInventorySnapshot } from "./inventory-snapshot";
 import { getQuantityUnitPrice } from "./quantity-pricing";
 import { applyCadPricing } from "./cad-pricing";
+import { WARRIOR_RETAIL_PRICES } from "./warrior-pricing";
 
 /**
  * Mock catalog shaped to mirror the WooCommerce REST/Store API product
@@ -32,6 +33,7 @@ const EVLV3_VARIANTS: ProductVariant[] = [
   { slug: "evlv-3-15mg", label: "15mg", price: 96.67, inStock: true },
   { slug: "evlv-3-20mg", label: "20mg", price: 89.99, inStock: true },
   { slug: "evlv-3-30mg", label: "30mg", price: 129.99, inStock: true },
+  { slug: "evlv-3-60mg", label: "60mg", price: 96.0, inStock: true },
 ];
 
 const CJC_IPA_BLEND_VARIANTS: ProductVariant[] = [
@@ -85,17 +87,32 @@ const WOLVERINE_VARIANTS: ProductVariant[] = [
   { slug: "wolverine-20mg", label: "20mg", price: 114.00, inStock: true },
 ];
 
-// Prices are set directly in product/variant objects above.
-// No storefront overrides needed.
-const STOREFRONT_PRICE_OVERRIDES = new Map<string, number>([]);
+const TESAMORELIN_VARIANTS: ProductVariant[] = [
+  { slug: "tesamorelin-10mg", label: "10mg", price: 54.99, inStock: true },
+  { slug: "tesamorelin-20mg", label: "20mg", price: 104.0, inStock: true },
+];
 
+// Warrior retail list (2026-11-25) wins over the prices written in the
+// product/variant objects above. A listed product also gets a fixed 10-vial
+// kit at full retail, matching the CRM's retailCasePriceCents.
 function applyStorefrontPrice(product: Product): Product {
+  const listed = WARRIOR_RETAIL_PRICES[product.slug];
   return {
     ...product,
-    price: STOREFRONT_PRICE_OVERRIDES.get(product.slug) ?? product.price,
+    ...(listed
+      ? {
+          price: listed.price,
+          bulkOption: {
+            qty: 10,
+            price: listed.kit,
+            savePercent: Math.max(0, Math.round((1 - listed.kit / (listed.price * 10)) * 100)),
+          },
+          fixedBulkPricing: true,
+        }
+      : {}),
     variants: product.variants?.map((variant) => ({
       ...variant,
-      price: STOREFRONT_PRICE_OVERRIDES.get(variant.slug) ?? variant.price,
+      price: WARRIOR_RETAIL_PRICES[variant.slug]?.price ?? variant.price,
     })),
   };
 }
@@ -217,6 +234,25 @@ export const products: Product[] = [
     storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
     badges: ["Case Pricing Available"],
     batch: { code: "MSV-6472318-P", date: "2026-06-08", status: "PASS" },
+    variants: EVLV3_VARIANTS,
+  },
+  {
+    id: "evlv3-60",
+    slug: "evlv-3-60mg",
+    sku: "RET60",
+    name: "GLP3-R 60MG",
+    category: "peptides",
+    categoryLabel: "Peptide Research",
+    image: "/images/products/evlv-3-60mg.png",
+    price: 96.0,
+    casNumber: "2381089-83-2",
+    rating: 0,
+    reviewCount: 0,
+    inStock: true,
+    shortDescription: "Tri-agonist research peptide, extra-high concentration.",
+    description: "GLP3-R 60mg vial supplied for laboratory analytical research.",
+    storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
+    badges: ["Case Pricing Available"],
     variants: EVLV3_VARIANTS,
   },
 
@@ -557,6 +593,48 @@ export const products: Product[] = [
     storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
     badges: ["Case Pricing Available"],
     batch: { code: "EVLV-TES10-07", date: "2026-07-18", status: "PASS" },
+    variants: TESAMORELIN_VARIANTS,
+  },
+  {
+    id: "tes-20",
+    slug: "tesamorelin-20mg",
+    sku: "TES20",
+    name: "TESAMORELIN 20MG",
+    category: "peptides",
+    categoryLabel: "Peptide Research",
+    image: "/images/certified/evlv-glp3r.png",
+    price: 104.0,
+    casNumber: "218949-48-5",
+    rating: 0,
+    reviewCount: 0,
+    inStock: true,
+    seoTitle: "Tesamorelin 20mg Research Peptide | GHRH-Analog",
+    shortDescription: "GHRH-analog research peptide, high concentration.",
+    description: "Tesamorelin 20mg vial supplied for laboratory analytical research.",
+    storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
+    badges: ["Case Pricing Available"],
+    variants: TESAMORELIN_VARIANTS,
+  },
+
+  // ---- Tesamorelin / Ipamorelin blend ----
+  {
+    id: "tes-ipa-15",
+    slug: "tesamorelin-ipamorelin-15mg",
+    sku: "TESIPA-15",
+    name: "TESAMORELIN / IPAMORELIN BLEND 15MG",
+    category: "peptides",
+    categoryLabel: "Peptide Research",
+    format: "blend",
+    image: "/images/certified/evlv-glp3r.png",
+    price: 135.0,
+    rating: 0,
+    reviewCount: 0,
+    inStock: true,
+    seoTitle: "Tesamorelin / Ipamorelin Blend 15mg | Research Peptide",
+    shortDescription: "GHRH-analog and GHRP research blend.",
+    description: "Tesamorelin / Ipamorelin blend 15mg vial supplied for laboratory analytical research.",
+    storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
+    badges: ["Case Pricing Available"],
   },
 
   // ---- GHK-Cu ----
