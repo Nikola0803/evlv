@@ -133,7 +133,7 @@ const nextConfig: NextConfig = {
       { source: "/shop/cagrilintide-20mg", destination: "/shop/cagrilintide-10mg", permanent: true },
       { source: "/shop/cartalax-20mg", destination: "/bioregulators", permanent: true },
       { source: "/shop/dsip-5mg", destination: "/shop/dsip-10mg", permanent: true },
-      { source: "/shop/gp-3-15mg", destination: "/shop/evlv-3-15mg", permanent: true },
+      { source: "/shop/gp-3-15mg", destination: "/shop/evlv-3-30mg", permanent: true },
       { source: "/shop/gp-3-30mg", destination: "/shop/evlv-3-30mg", permanent: true },
       { source: "/shop/gp-3-60mg", destination: "/shop/evlv-3-60mg", permanent: true },
       { source: "/shop/:retired(hcg-2000iu|hcg-5000iu|cerebrolysin-60mg|ara-290-50mg)", destination: "/shop", permanent: true },
@@ -150,6 +150,7 @@ const nextConfig: NextConfig = {
       // Nov 25 Warrior list: sizes no longer carried (permanent) and products
       // hidden until the list gives them a price (temporary).
       { source: "/shop/evlv-3-5mg", destination: "/shop/evlv-3-10mg", permanent: true },
+      { source: "/shop/evlv-3-15mg", destination: "/shop/evlv-3-30mg", permanent: true },
       { source: "/shop/evlv-1-20mg", destination: "/shop/evlv-1-10mg", permanent: true },
       { source: "/shop/evlv-2-60mg", destination: "/shop/evlv-2-30mg", permanent: true },
       { source: "/shop/cjc-ipa-blend-20mg", destination: "/shop/cjc-ipa-blend-10mg", permanent: false },
