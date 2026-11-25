@@ -243,7 +243,7 @@ export const products: Product[] = [
     name: "GLP3-R 60MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/products/evlv-3-60mg.png",
+    image: "/images/products/evlv-3-20mg.png",
     price: 96.0,
     casNumber: "2381089-83-2",
     rating: 0,
