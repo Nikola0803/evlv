@@ -48,7 +48,6 @@ const INVENTORY_SHEET_SLUGS = new Set([
   "evlv-2-30mg",
   "evlv-2-40mg",
   "evlv-3-10mg",
-  "evlv-3-15mg",
   "evlv-3-20mg",
   "evlv-3-30mg",
   "evlv-3-60mg",

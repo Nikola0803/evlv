@@ -30,7 +30,6 @@ export const WARRIOR_RETAIL_PRICES: Record<string, { price: number; kit: number 
   "evlv-2-30mg": { price: 52.50, kit: 525.00 },
   "evlv-2-40mg": { price: 47.50, kit: 475.00 },
   "evlv-3-10mg": { price: 28.00, kit: 280.00 },
-  "evlv-3-15mg": { price: 90.00, kit: 900.00 },
   "evlv-3-20mg": { price: 45.00, kit: 450.00 },
   "evlv-3-30mg": { price: 56.00, kit: 560.00 },
   "evlv-3-60mg": { price: 96.00, kit: 960.00 },
