@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import { crmConfigured } from "./crm-proxy";
 import { getLiveProducts, mergeProducts } from "./product-feed";
 import { getProducts, withQuantityPricing } from "./products";
+import { WARRIOR_RETAIL_PRICES } from "./warrior-pricing";
 import { getMarketId, isAustralianMarket } from "./market";
 import { applyAuDisplayName, applyAuFallbackPrice, AU_PRICE_SCHEDULE } from "./au-pricing";
 import { applyGbPricing, GB_PRICE_SCHEDULE } from "./gb-pricing";
@@ -151,7 +152,21 @@ async function resolveCatalogProducts() {
 
   if (crmConfigured()) {
     const approvedLiveProducts = liveProducts.filter((product) => INVENTORY_SHEET_SLUGS.has(product.slug));
+    const sheetBySlug = new Map(sheetProducts.map((product) => [product.slug, product]));
     return mergeProducts(sheetProducts, approvedLiveProducts, true)
+      // The reviewed Warrior list owns the 10-pack and the size switcher:
+      // CRM rows can carry old variant prices, a discounted case, or miss a
+      // newly added size until the CRM is redeployed.
+      .map((product) => {
+        const reviewed = sheetBySlug.get(product.slug);
+        if (!reviewed || !WARRIOR_RETAIL_PRICES[product.slug]) return product;
+        return {
+          ...product,
+          bulkOption: reviewed.bulkOption,
+          fixedBulkPricing: reviewed.fixedBulkPricing,
+          variants: reviewed.variants,
+        };
+      })
       .map((product) => applyStorefrontRules(product, approvedPriceBySlug, approvedImageBySlug))
       .map(preventUnpricedOrders)
       .map(restrictVariantsToStorefront)
