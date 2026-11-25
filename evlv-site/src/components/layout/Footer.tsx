@@ -7,7 +7,7 @@ const SHOP = [
   ["All Products", "/shop"], ["Research Peptides", "/research-peptides"],
   ["Peptide Blends", "/peptide-blends"], ["Bioregulators", "/bioregulators"],
   ["Metabolic Research", "/metabolic-research-peptides"], ["Mitochondrial Research", "/mitochondrial-research-peptides"],
-  ["Research Peptides USA", "/research-peptides-usa"], ["COA Library", "/coas"],
+  ["Research Peptides USA", "/research-peptides-usa"], ["COA Library", "/coas"], ["Wholesale Peptides", "/wholesale"],
 ] as const;
 
 const SUPPORT = [
@@ -25,7 +25,7 @@ export function Footer() {
   const market = getMarket();
   const isUS = market.id === "US";
   const isNiftipay = market.paymentProvider === "niftipay";
-  const shopLinks = !isUS ? SHOP.filter(([label]) => label !== "Research Peptides USA") : SHOP;
+  const shopLinks = !isUS ? SHOP.filter(([label]) => label !== "Research Peptides USA" && label !== "Wholesale Peptides") : SHOP;
   const supportLinks = !isUS ? SUPPORT.filter(([label]) => label !== "Service Discount") : SUPPORT;
   return (
     <footer className="cp-footer">
