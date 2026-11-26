@@ -67,3 +67,29 @@ if __name__=='__main__':
     for s in only:
         n,m=ITEMS[s]; make(n,m,os.path.join(outdir,f'{s}-v2.png'))
     print('done',len(only))
+
+# ---- strength swap on an existing white/green product photo (same layout) ----
+def swap_strength(src,mg,out):
+    a=np.asarray(Image.open(src).convert('RGB')).astype(float)
+    g=a.mean(2)
+    def right(x0,y0,y1,th,w):
+        s=g[y0:y1,x0:x0+w]<th; xs=np.where(s.any(0))[0]; return x0+xs.max()
+    bx=right(240,459,525,90,225); vx=right(675,850,906,70,200)
+    erase(a,244,459,bx+7,526); verase(a,681,849,vx+7,907)
+    img=Image.fromarray(a.clip(0,255).astype('uint8'))
+    pill(img,248,463,59,mg,35,False,30)
+    pill(img,685,854,49,mg,31,True,22)
+    img.save(out,optimize=True)
+
+def make_bw(out):
+    a=base.copy()
+    erase(a,248,398,545,457); erase(a,244,476,414,549)
+    verase(a,680,786,955,908); verase(a,680,942,862,1024)
+    img=Image.fromarray(a.clip(0,255).astype('uint8'))
+    draw_name(img,'BAC WATER',254,449,62,285,GREEN)
+    pill(img,250,481,62,'10ML',37,False,33)
+    draw_name(img,'BAC WATER',687,836,56,255,(20,20,20))
+    pill(img,686,854,47,'10ML',31,True,22)
+    d=ImageDraw.Draw(img); d.text((688,970),'Bacteriostatic',font=ImageFont.truetype(SEMI,26),fill=GREEN,anchor='ls')
+    pill(img,687,978,40,'STERILE',23,False,16)
+    img.save(out,optimize=True)
