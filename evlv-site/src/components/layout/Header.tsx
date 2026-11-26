@@ -9,6 +9,8 @@ import type { Product } from "@/lib/types";
 
 export function Header({ products }: { products?: Product[] } = {}) {
   const isUS = (process.env.NEXT_PUBLIC_SITE_MARKET ?? "US") === "US";
+  // No kits on the Australian site (/kits 404s there).
+  const showKits = (process.env.NEXT_PUBLIC_SITE_MARKET ?? "US") !== "AU";
   const [open, setOpen] = useState(false);
   const { count, openCart } = useCart();
   return (
@@ -17,6 +19,7 @@ export function Header({ products }: { products?: Product[] } = {}) {
         <Logo tone="charcoal" imgClassName="cp-logo" />
         <nav className={open ? "cp-nav cp-nav-open" : "cp-nav"} onClick={() => setOpen(false)}>
           <div className="cp-nav-dropdown"><button type="button"><i className="ri-menu-2-line" /> Shop All</button><div className="cp-nav-dropdown-menu"><Link href="/shop?category=peptides">Shop Peptides</Link><Link href="/shop?focus=bioregulators">Shop Bioregulators</Link><Link href="/shop?focus=metabolic">Shop Lipotropics</Link><Link href="/shop?format=oral">Shop Capsules</Link><Link href="/shop">Shop All</Link></div></div>
+          {showKits && <Link href="/kits">Peptide Kits</Link>}
           <Link href="/track-order">Track Order</Link>
           <Link href="/coas">COA Library</Link>
           {isUS && <Link href="/wholesale">Wholesale</Link>}
