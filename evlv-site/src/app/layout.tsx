@@ -23,6 +23,7 @@ import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { ChunkErrorReload } from "@/components/layout/ChunkErrorReload";
 import { DeferredWidgets } from "@/components/layout/DeferredWidgets";
 import { HalloweenExperience } from "@/components/promotion/HalloweenExperience";
+import { isBogoLive } from "@/lib/promo-offer";
 import { getMarket, getAllMarkets, type MarketId } from "@/lib/market";
 
 const MARKET = getMarket();
@@ -53,7 +54,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const isAccessRoute = ACCESS_ROUTES.some((route) => pathname.startsWith(route));
   // Unknown path (proxy did not run): emit no canonical rather than a wrong one.
   const canonicalPath = pathname.startsWith("/") ? pathname.replace(/(.)\/+$/, "$1") : null;
-  const blackFridayLive = Date.now() < new Date("2026-12-01T07:59:59.000Z").getTime();
+  // isBogoLive is false on the AU site (no BOGO there).
+  const blackFridayLive = isBogoLive();
   const MARKET_TITLES: Record<string, string> = {
     AU: "Research Peptides Australia | Verified COAs | EVLV",
     GB: "Research Peptides UK | Verified COAs | EVLV",

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getCatalogProducts } from "@/lib/catalog";
+import { notFound } from "next/navigation";
 import { getMarket } from "@/lib/market";
 import { KitsClient, type KitProduct } from "./KitsClient";
 
@@ -12,6 +13,8 @@ export const metadata: Metadata = {
 
 export default async function KitsPage() {
   const market = getMarket();
+  // No kit sale on the Australian site.
+  if (market.id === "AU") notFound();
   const catalog = await getCatalogProducts();
   const kits: KitProduct[] = catalog
     .filter((product) => product.inStock && product.bulkOption?.qty === 10 && product.format !== "supplies")
