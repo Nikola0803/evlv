@@ -136,10 +136,13 @@ async function resolveCatalogProducts() {
       .filter((product): product is NonNullable<typeof product> => product !== null);
     if (!crmConfigured() || liveProducts.length === 0) return fallbackProducts;
     const liveAuSlugs = new Set(liveProducts.map((product) => product.slug));
+    // Guard: even if the CRM still has an extra active AU mapping, only
+    // products on the AU price list can appear on the AU site.
     const liveAuProducts = liveProducts
+      .filter((product) => product.slug in AU_PRICE_SCHEDULE)
       .map((product) => ({
         ...product,
-        variants: product.variants?.filter((variant) => liveAuSlugs.has(variant.slug)),
+        variants: product.variants?.filter((variant) => liveAuSlugs.has(variant.slug) && variant.slug in AU_PRICE_SCHEDULE),
       }));
     return mergeProducts(fallbackProducts, liveAuProducts).map(applyAuDisplayName).map(withQuantityPricing);
   }

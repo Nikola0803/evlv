@@ -3,6 +3,8 @@ import { applyInventorySnapshot } from "./inventory-snapshot";
 import { getQuantityUnitPrice } from "./quantity-pricing";
 import { applyCadPricing } from "./cad-pricing";
 import { WARRIOR_RETAIL_PRICES } from "./warrior-pricing";
+import { applyAuFallbackPrice } from "./au-pricing";
+import { isAustralianMarket } from "./market";
 
 /**
  * Mock catalog shaped to mirror the WooCommerce REST/Store API product
@@ -1808,7 +1810,16 @@ export const products: Product[] = [
 ];
 
 export function getProducts() {
-  return applyInventorySnapshot(products).map(applyStorefrontPrice).map(applyCadPricing).map(withQuantityPricing);
+  const all = applyInventorySnapshot(products).map(applyStorefrontPrice).map(applyCadPricing).map(withQuantityPricing);
+  // Australia has its own supplier and catalog. On the AU site the static
+  // catalog is ONLY the AU price list (au-pricing.ts), at AU prices, so no
+  // search, menu, quiz, upsell or product page can show a US product or a
+  // US price. Never remove this guard.
+  if (!isAustralianMarket()) return all;
+  return all
+    .map(applyAuFallbackPrice)
+    .filter((product): product is Product => product !== null)
+    .map(withQuantityPricing);
 }
 
 /** Normalize every catalog source to the same public quantity offer. Live
