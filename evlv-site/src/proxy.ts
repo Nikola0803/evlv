@@ -62,7 +62,7 @@ export function proxy(request: NextRequest) {
     : requestHost.endsWith("evlvpeptides.co.uk") ? "GB"
     : requestHost.endsWith("evlvpeptides.eu") ? "EU"
     : "US";
-  const auBlockedRoutes = ["/research-peptides-usa", "/heroes-discount", "/compare", "/wholesale"];
+  const auBlockedRoutes = ["/research-peptides-usa", "/heroes-discount", "/compare", "/wholesale", "/kits"];
   if (hostMarketId === "AU" && auBlockedRoutes.some((path) => request.nextUrl.pathname === path || request.nextUrl.pathname.startsWith(`${path}/`))) {
     return NextResponse.redirect(new URL("/", request.url), 307);
   }

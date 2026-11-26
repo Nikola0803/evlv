@@ -8,6 +8,7 @@ import { useCart } from "@/lib/cart-context";
 import { useCurrency } from "@/lib/currency-context";
 import { getProductImage } from "@/lib/product-images";
 import { KIT_SALE_TIERS, isKitSaleLive, kitSalePercent } from "@/lib/kit-sale";
+import { KITS_FAQ } from "./kits-content";
 
 export interface KitProduct {
   id: string;
@@ -58,10 +59,15 @@ export function KitsClient({ kits, products, isUS }: { kits: KitProduct[]; produ
       {/* Hero + tier ladder */}
       <section className="mx-auto max-w-[1180px] px-4 pb-10 pt-12 md:px-8 md:pt-16">
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color: LIME }}>
-          Black Friday to Cyber Monday · Kits only
+          {live ? "Black Friday to Cyber Monday · Kits only" : "Research peptide kits · 10 vials each"}
         </p>
         <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold leading-tight md:text-6xl">
-          The more kits, the lower <span style={{ color: LIME }}>every</span> kit.
+          <span className="block text-2xl text-ivory/80 md:text-3xl">Cheap peptide kits.</span>
+          {live ? (
+            <>The more kits, the lower <span style={{ color: LIME }}>every</span> kit.</>
+          ) : (
+            <>USA made peptide kits, <span style={{ color: LIME }}>10 vials</span> each.</>
+          )}
         </h1>
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ivory/70 md:text-base">
           A kit is 10 vials of one compound. Mix any compounds: every kit in your cart drops to the price of your
@@ -132,6 +138,53 @@ export function KitsClient({ kits, products, isUS }: { kits: KitProduct[]; produ
               );
             })}
           </div>
+          {/* SEO copy: what a kit is, why it is cheaper, internal links. */}
+          <div className="mt-14 grid gap-10 border-t border-stone pt-10 md:grid-cols-[1.1fr_1fr] md:gap-14">
+            <div>
+              <h2 className="font-display text-2xl font-semibold md:text-3xl">USA made peptide kits for labs that order in volume</h2>
+              <p className="mt-4 text-sm leading-relaxed text-charcoal/75 md:text-base">
+                An EVLV peptide kit is 10 vials of one research compound, so you can stock the compounds your lab runs
+                most in a single order. Every card above shows the kit price and the price per vial
+                {live ? ", and right now every kit you add lowers the price of all your kits, down to our wholesale price at 5 kits" : ""}.
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-charcoal/75 md:text-base">
+                Cheap should not mean unverified. Each batch is linked to its certificate of analysis in the{" "}
+                <Link href="/coas" className="underline underline-offset-2">COA library</Link>, and you can check the lot
+                on any vial with <Link href="/verify-your-vial" className="underline underline-offset-2">Verify Your Vial</Link>.
+                Kits ship from the United States with tracking{isUS ? ", with free priority shipping on orders over $300" : ""}.
+              </p>
+              <ul className="mt-5 space-y-2 text-sm text-charcoal/75">
+                <li>· 10 vials of the same compound and labeled amount in every kit</li>
+                <li>· Lot-specific COAs and batch codes on every vial</li>
+                <li>· Tracked U.S. shipping, see our <Link href="/shipping" className="underline underline-offset-2">shipping policy</Link></li>
+                <li>
+                  · Want single vials instead? <Link href="/shop" className="underline underline-offset-2">Shop all research peptides</Link>
+                  {isUS && (
+                    <>
+                      {" "}or read about <Link href="/research-peptides-usa" className="underline underline-offset-2">research peptides in the USA</Link>
+                    </>
+                  )}
+                </li>
+                {isUS && (
+                  <li>
+                    · Ordering kits every month for a business? <Link href="/wholesale" className="underline underline-offset-2">Apply for wholesale pricing</Link>
+                  </li>
+                )}
+              </ul>
+            </div>
+            <div>
+              <h2 className="font-display text-xl font-semibold md:text-2xl">Peptide kit questions</h2>
+              <dl className="mt-4 divide-y divide-stone border-y border-stone">
+                {KITS_FAQ.map((item) => (
+                  <div key={item.question} className="py-4">
+                    <dt className="text-sm font-semibold">{item.question}</dt>
+                    <dd className="mt-1.5 text-sm leading-relaxed text-charcoal/70">{item.answer}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+
           <p className="mt-8 text-xs leading-relaxed text-soft-gray">
             All products are strictly for laboratory research use only. Not for human or veterinary use.
           </p>

@@ -803,3 +803,7 @@ body:has(.cp-access-shell) [aria-label="Open live chat"]{display:none!important}
 @media(max-width:620px){.cp-pdp-summary .cp-pack-grid-large{gap:6px}.cp-pdp-summary .cp-pack-grid-large .cp-pack-option{min-height:120px;padding:12px 9px}.cp-pdp-summary .cp-pack-grid-large .cp-pack-heading{font-size:13px}.cp-pdp-summary .cp-pack-grid-large .cp-pack-price{font-size:15px}.cp-pdp-summary .cp-pack-grid-large .cp-pack-wholesale .cp-pack-price{font-size:13px}}
 
 .cp-pdp-summary .cp-pack-grid-large .cp-pack-heading{justify-content:space-between}
+/* Nav has 6 items since Peptide Kits was added: tighten it on small laptops so
+   "Shop All" does not wrap and the Shop Now button is not cut off. */
+.cp-nav-dropdown>button{white-space:nowrap}
+@media(min-width:981px) and (max-width:1200px){.cp-header-inner{grid-template-columns:140px 1fr auto;gap:14px}.cp-nav{gap:16px;font-size:11px}.cp-header-actions .cp-header-shop{padding:0 16px}}
