@@ -7,8 +7,10 @@ import { useRouter } from "next/navigation";
 import { getProducts } from "@/lib/products";
 import { useCurrency } from "@/lib/currency-context";
 import { getProductImage } from "@/lib/product-images";
+import type { Product } from "@/lib/types";
 
-export function SearchWidget() {
+// Searches the same catalog the shop shows (CRM-merged, market-specific).
+export function SearchWidget({ products }: { products?: Product[] } = {}) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -36,10 +38,11 @@ export function SearchWidget() {
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    return getProducts()
+    const list = products && products.length > 0 ? products : getProducts();
+    return list
       .filter((p) => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.categoryLabel.toLowerCase().includes(q))
       .slice(0, 6);
-  }, [query]);
+  }, [query, products]);
 
   function goToShop() {
     if (!query.trim()) return;
