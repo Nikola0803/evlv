@@ -56,6 +56,8 @@ export function HalloweenExperience() {
     return () => window.clearTimeout(timer);
   }, [config]);
 
+  // No BOGO popup on the Australian site, whatever the CRM feed says.
+  if (process.env.NEXT_PUBLIC_SITE_MARKET?.toUpperCase() === "AU") return null;
   if (!config?.live || !config.themeActive) return null;
 
   const timer = (
