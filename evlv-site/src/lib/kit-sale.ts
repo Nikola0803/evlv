@@ -4,6 +4,7 @@
  * every kit (10-vial pack) gets the tier for the TOTAL kits in the cart,
  * counted across products. Kits never take BOGO or codes.
  */
+import { isAustralianMarket } from "./market";
 export const KIT_SALE_ENDS_AT = new Date("2026-12-01T07:59:59.000Z").getTime();
 
 export const KIT_SALE_TIERS = [
@@ -20,6 +21,9 @@ export function kitSalePercent(totalKits: number): number {
   return percent;
 }
 
+// No kit sale on the Australian site: Nikola wants no deep discounts there,
+// and the CRM gives AU no kit tiers (kitSaleBrand is US-only).
 export function isKitSaleLive(now = Date.now()): boolean {
+  if (isAustralianMarket()) return false;
   return now < KIT_SALE_ENDS_AT;
 }
