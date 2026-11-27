@@ -63,6 +63,8 @@ function repriceAuLines(lines: CartLine[]): CartLine[] {
   if (!isAustralianMarket()) return lines;
   const catalog = getProducts();
   return lines.map((line) => {
+    // The free BAC water gift stays at $0.
+    if (isGiftLine(line.packLabel)) return line;
     const current = catalog.find((product) => product.slug === line.product.slug);
     if (!current) return line;
     return { ...line, product: current, unitPrice: getQuantityUnitPrice(current.price, line.qty) };
