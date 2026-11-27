@@ -49,8 +49,8 @@ const FAQ = [
  * - "high-cro" = HIGH CRO landing (BOGO, kits, P2P steps, COA proof, reviews)
  * Set HOME_LAYOUT=high-cro on Vercel and redeploy to switch for everyone
  * ("cro" still works as an alias). ?home=high-cro or ?home=ruo previews
- * either one on any deploy. AU always keeps the RUO landing: its offers and
- * payment flow differ.
+ * either one on any deploy. AU follows the same switch (on the AU Vercel
+ * project) and gets the AU version of HIGH CRO (see CroHome.tsx).
  */
 type HomeLanding = "high-cro" | "ruo";
 function parseLanding(value: string | undefined): HomeLanding | null {
@@ -67,7 +67,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const market = getMarket();
   const isAu = market.id === "AU";
   const { home } = await searchParams;
-  if (!isAu && homeLayout(home) === "high-cro") {
+  if (homeLayout(home) === "high-cro") {
     const [catalog, coas] = await Promise.all([getCatalogProducts(), getCoaEntries()]);
     return <CroHome products={catalog} coas={coas} />;
   }

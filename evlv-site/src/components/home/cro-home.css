@@ -198,3 +198,6 @@
   .cro-clock b{font-size:13px;padding:5px 6px}
 }
 @media(prefers-reduced-motion:reduce){.cro-seller,.cro-kit-card,.cro-cat img{transition:none}}
+
+/* AU sale: struck-through "was" price before the sale price */
+.cro-home .cro-was{margin-right:8px;font-weight:400;font-size:.82em;opacity:.5}
