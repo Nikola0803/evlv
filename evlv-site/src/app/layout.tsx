@@ -124,7 +124,8 @@ const ORGANIZATION_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "Organization",
   "@id": `${SITE_URL}/#organization`,
-  name: "EVLV",
+  name: "EVLV Peptides",
+  alternateName: ["EVLV", "EVLV Research", "evlvpeptides.com"],
   url: SITE_URL,
   logo: `${SITE_URL}/logo/evlv-logo-light.png`,
   description: "High-purity research peptides supplied for laboratory and in-vitro analytical research. Batch-level Certificates of Analysis published. Not for human or animal use.",
@@ -137,14 +138,19 @@ const ORGANIZATION_JSON_LD = {
     areaServed: MARKET.country,
     availableLanguage: "English",
   },
-  sameAs: ["https://www.instagram.com/evlvtoday/"],
+  sameAs: [
+    "https://www.instagram.com/evlvtoday/",
+    "https://medium.com/@evlvpeptides",
+    "https://www.evlv.bio/",
+  ],
 };
 
 const WEBSITE_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   "@id": `${SITE_URL}/#website`,
-  name: "EVLV",
+  name: "EVLV Peptides",
+  alternateName: ["EVLV", "evlvpeptides.com"],
   url: SITE_URL,
   inLanguage: MARKET.locale,
   publisher: { "@id": `${SITE_URL}/#organization` },

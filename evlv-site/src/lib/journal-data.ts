@@ -404,6 +404,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     readTime: "7 min read",
     relatedLinks: [
       { label: "WOLVERINE Blend research hub", href: "/wolverine-blend-research", description: "View current WOLVERINE listings, available strengths, and the documentation path." },
+      { label: "WOLVERINE 20mg research blend", href: "/shop/wolverine-20mg", description: "Open the WOLVERINE 20MG product listing and its lot-specific COA." },
       { label: "BPC-157 research hub", href: "/bpc-157-research", description: "Review standalone BPC-157 research products and their separate COA records." },
       { label: "TB-500 research hub", href: "/tb-500-research", description: "Review standalone TB-500 research products and their separate COA records." },
     ],
@@ -476,6 +477,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     relatedLinks: [
       { label: "GLOW Blend research hub", href: "/glow-blend-research", description: "View the current GLOW 70MG listing, product-specific documentation, and active catalogue status." },
       { label: "COA library", href: "/coas", description: "Search published reports by product and batch identifier." },
+      { label: "GLOW 70mg research blend", href: "/shop/glow-70mg", description: "Open the GLOW 70MG product listing with its named components and current COA." },
     ],
     body: [
       "GLOW is a multi-analyte research blend. The EVLV GLOW 70MG listing identifies GHK-Cu, BPC-157, and TB-500 as its three named components. That formulation describes the intended material, but it does not replace the analytical review required for a specific lot. A laboratory should evaluate the product listing and the report that identifies the same blended sample together.",
@@ -500,6 +502,8 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     relatedLinks: [
       { label: "GLOW Blend research hub", href: "/glow-blend-research", description: "Review the current GLOW 70MG listing and its available documentation." },
       { label: "KLOW Blend research hub", href: "/klow-blend-research", description: "Review the separate KLOW listing, named components, and COA path." },
+      { label: "KLOW 80mg product page", href: "/shop/klow-80mg", description: "The KLOW 80MG listing: four named components and the matching lot COA." },
+      { label: "GLOW 70mg product page", href: "/shop/glow-70mg", description: "The GLOW 70MG listing: three named components and the matching lot COA." },
     ],
     body: [
       "GLOW and KLOW are different multi-analyte research blends. Their names are sometimes discussed together, but a useful comparison begins with the catalogue identity of each material rather than an assumed shared purpose. Each blend has its own named components, labeled quantity, lot history, and analytical documentation requirements.",
@@ -543,6 +547,11 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     image: "/images/science/testing.jpg",
     publishedDate: "2026-10-29",
     readTime: "7 min read",
+    relatedLinks: [
+      { label: "KLOW 80mg research blend", href: "/shop/klow-80mg", description: "Open the KLOW 80MG product listing with its named components and current COA." },
+      { label: "What is KLOW peptide?", href: "/klow-peptide", description: "A short reference on what the KLOW name describes and how the blend is documented." },
+      { label: "GLOW vs KLOW", href: "/journal/glow-vs-klow-peptide-blend-research", description: "Compare the named components and documentation paths for both blends." },
+    ],
     body: [
       "KLOW is a multi-analyte research blend. In the EVLV catalogue, the KLOW 80MG listing identifies four named components: GHK-Cu, KPV, TB-500, and BPC-157. That combination is the starting point for research catalogue review, not a conclusion about a sample's identity, purity, performance, or intended use. A blend should be evaluated as the identified material on its own listing and against the report that names that same blended sample.",
       "The first question is simple: what does the product actually list? For KLOW, review the named components, total labeled quantity, product name, available strength, and lot or sample identifier. These are the fields that allow a laboratory to connect a vial, listing, and report. A similar formulation name, an image of a vial, or a generic specification sheet is not an exact batch match.",
