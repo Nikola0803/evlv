@@ -46,12 +46,11 @@ const FAQ = [
 /**
  * Which landing the US homepage shows:
  * - "high-cro" = HIGH CRO landing (BOGO, kits, P2P steps, COA proof, reviews),
- *                the US default
- * - "ruo"      = RUO landing, the original documentation-first page, the AU default
- * HOME_LAYOUT=high-cro|ruo on Vercel overrides the default for a project
- * ("cro" still works as an alias). ?home=high-cro or ?home=ruo previews
- * either one on any deploy. AU flips with HOME_LAYOUT=high-cro on the AU
- * Vercel project and gets the AU version of HIGH CRO (see CroHome.tsx).
+ *                the default on US and AU (AU gets its own version, see CroHome.tsx)
+ * - "ruo"      = RUO landing, the original documentation-first page
+ * HOME_LAYOUT=ruo on a Vercel project switches that site back ("cro" still
+ * works as an alias for high-cro). ?home=high-cro or ?home=ruo previews
+ * either one on any deploy.
  */
 type HomeLanding = "high-cro" | "ruo";
 function parseLanding(value: string | undefined): HomeLanding | null {
@@ -60,15 +59,15 @@ function parseLanding(value: string | undefined): HomeLanding | null {
   if (v === "ruo") return "ruo";
   return null;
 }
-function homeLayout(param: string | string[] | undefined, isAu: boolean): HomeLanding {
-  return parseLanding(Array.isArray(param) ? param[0] : param) ?? parseLanding(process.env.HOME_LAYOUT) ?? (isAu ? "ruo" : "high-cro");
+function homeLayout(param: string | string[] | undefined): HomeLanding {
+  return parseLanding(Array.isArray(param) ? param[0] : param) ?? parseLanding(process.env.HOME_LAYOUT) ?? "high-cro";
 }
 
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const market = getMarket();
   const isAu = market.id === "AU";
   const { home } = await searchParams;
-  if (homeLayout(home, isAu) === "high-cro") {
+  if (homeLayout(home) === "high-cro") {
     const [catalog, coas] = await Promise.all([getCatalogProducts(), getCoaEntries()]);
     return <CroHome products={catalog} coas={coas} />;
   }

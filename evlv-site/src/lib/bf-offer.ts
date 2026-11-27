@@ -35,13 +35,14 @@ export function isFreeBacLive(now = Date.now()): boolean {
 }
 
 /**
- * The AU popup and bar claim "40% off", so they only switch on once the AU
- * sale is deployed (evlv #148 + CRM #70): set NEXT_PUBLIC_AU_BF_POPUP=1 on
- * the AU Vercel project after that.
+ * AU popup, countdown bar and HIGH CRO sale section: on by default during the
+ * AU sale window (evlv #148 + CRM #70 are live). NEXT_PUBLIC_AU_BF_POPUP=0
+ * hides just the popup/bar/section; NEXT_PUBLIC_AU_BF_SALE_DISABLED=1 turns
+ * off the whole AU sale.
  */
 export function isAuBfSaleLive(now = Date.now()): boolean {
   if (marketId() !== "AU") return false;
-  if (process.env.NEXT_PUBLIC_AU_BF_POPUP !== "1") return false;
+  if (process.env.NEXT_PUBLIC_AU_BF_POPUP === "0") return false;
   if (process.env.NEXT_PUBLIC_AU_BF_SALE_DISABLED === "1") return false;
   return now >= AU_BF_SALE_STARTS_AT && now < BF_SALE_ENDS_AT;
 }
