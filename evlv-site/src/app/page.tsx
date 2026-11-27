@@ -44,23 +44,30 @@ const FAQ = [
 ] as const;
 
 /**
- * Which homepage the US site shows: "ruo" = the original documentation-first
- * layout (default), "cro" = the conversion layout (BOGO, kits, P2P steps, COA
- * proof). Set HOME_LAYOUT=cro on Vercel and redeploy to switch for everyone;
- * ?home=cro or ?home=ruo previews either one on any deploy. AU always keeps
- * the original: its offers and payment flow differ.
+ * Which landing the US homepage shows:
+ * - "ruo"      = RUO landing, the original documentation-first page (default)
+ * - "high-cro" = HIGH CRO landing (BOGO, kits, P2P steps, COA proof, reviews)
+ * Set HOME_LAYOUT=high-cro on Vercel and redeploy to switch for everyone
+ * ("cro" still works as an alias). ?home=high-cro or ?home=ruo previews
+ * either one on any deploy. AU always keeps the RUO landing: its offers and
+ * payment flow differ.
  */
-function homeLayout(param: string | string[] | undefined): "cro" | "ruo" {
-  const value = (Array.isArray(param) ? param[0] : param)?.toLowerCase();
-  if (value === "cro" || value === "ruo") return value;
-  return process.env.HOME_LAYOUT?.toLowerCase() === "cro" ? "cro" : "ruo";
+type HomeLanding = "high-cro" | "ruo";
+function parseLanding(value: string | undefined): HomeLanding | null {
+  const v = value?.trim().toLowerCase();
+  if (v === "high-cro" || v === "highcro" || v === "cro") return "high-cro";
+  if (v === "ruo") return "ruo";
+  return null;
+}
+function homeLayout(param: string | string[] | undefined): HomeLanding {
+  return parseLanding(Array.isArray(param) ? param[0] : param) ?? parseLanding(process.env.HOME_LAYOUT) ?? "ruo";
 }
 
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const market = getMarket();
   const isAu = market.id === "AU";
   const { home } = await searchParams;
-  if (!isAu && homeLayout(home) === "cro") {
+  if (!isAu && homeLayout(home) === "high-cro") {
     const [catalog, coas] = await Promise.all([getCatalogProducts(), getCoaEntries()]);
     return <CroHome products={catalog} coas={coas} />;
   }
