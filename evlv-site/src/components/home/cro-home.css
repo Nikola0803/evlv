@@ -66,12 +66,14 @@
 .cro-trust a{margin-top:2px;color:var(--cro-accent);font-size:11px;font-weight:600}
 
 /* Kits */
-.cro-kits-banner{background:linear-gradient(100deg,var(--cro-green) 0,var(--cro-mineral) 100%);color:#fff}
-.cro-kits-banner{position:relative;overflow:hidden}
+.cro-kits-banner{background:var(--cro-green);color:#fff}
+/* Same rounded card and width as the hero. */
+.cro-kits-banner{position:relative;overflow:hidden;width:min(1320px,calc(100% - 64px));margin:24px auto 0;border-radius:22px;box-shadow:0 18px 48px rgba(11,47,44,.11)}
+.cro-kits-banner>.cro-kits-inner{width:auto;margin:0;padding-left:64px}
 .cro-kits-inner{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;min-height:380px}
 .cro-kits-inner p{max-width:470px;margin:12px 0 22px;color:#d3e0db;font-size:14px;line-height:1.6}
 /* Full bleed: the photo runs to the right edge of the screen. */
-.cro-kits-image{position:absolute;top:0;right:0;bottom:0;width:50vw}
+.cro-kits-image{position:absolute;top:0;right:0;bottom:0;width:55%}
 .cro-kits-image:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b2f2c 0,rgba(11,47,44,.4) 18%,rgba(11,47,44,0) 40%)}
 .cro-kits-image img{object-fit:cover}
 .cro-kit-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:-28px;position:relative;z-index:1;padding-bottom:56px}
@@ -159,9 +161,11 @@
   .cro-sellers-band{padding:36px 0 44px}
   .cro-sellers{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-inline:-16px;padding:0 16px 6px}
   .cro-seller{flex:0 0 46%;scroll-snap-align:start}
-  .cro-kits-inner{grid-template-columns:1fr;gap:24px;padding-block:40px 56px}
-  .cro-kits-image{position:relative;width:auto;height:220px;margin-inline:-16px}
-  .cro-kits-image:after{background:linear-gradient(180deg,#234b48 0,rgba(11,47,44,0) 30%)}
+  .cro-kits-banner{width:calc(100% - 26px);border-radius:16px}
+  .cro-kits-banner>.cro-kits-inner{padding:34px 22px 56px}
+  .cro-kits-inner{grid-template-columns:1fr;gap:24px}
+  .cro-kits-image{position:relative;width:auto;height:220px;margin-inline:-22px}
+  .cro-kits-image:after{background:linear-gradient(180deg,#0b2f2c 0,rgba(11,47,44,0) 30%)}
   .cro-kit-cards{grid-template-columns:1fr;gap:10px;padding-bottom:40px}
   .cro-steps{grid-template-columns:1fr}
   .cro-steps-band{padding:42px 0}
