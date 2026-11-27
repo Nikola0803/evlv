@@ -45,12 +45,12 @@ const FAQ = [
 
 /**
  * Which landing the US homepage shows:
- * - "ruo"      = RUO landing, the original documentation-first page (default)
- * - "high-cro" = HIGH CRO landing (BOGO, kits, P2P steps, COA proof, reviews)
- * Set HOME_LAYOUT=high-cro on Vercel and redeploy to switch for everyone
- * ("cro" still works as an alias). ?home=high-cro or ?home=ruo previews
- * either one on any deploy. AU follows the same switch (on the AU Vercel
- * project) and gets the AU version of HIGH CRO (see CroHome.tsx).
+ * - "high-cro" = HIGH CRO landing (BOGO, kits, P2P steps, COA proof, reviews),
+ *                the default on US and AU (AU gets its own version, see CroHome.tsx)
+ * - "ruo"      = RUO landing, the original documentation-first page
+ * HOME_LAYOUT=ruo on a Vercel project switches that site back ("cro" still
+ * works as an alias for high-cro). ?home=high-cro or ?home=ruo previews
+ * either one on any deploy.
  */
 type HomeLanding = "high-cro" | "ruo";
 function parseLanding(value: string | undefined): HomeLanding | null {
@@ -60,7 +60,7 @@ function parseLanding(value: string | undefined): HomeLanding | null {
   return null;
 }
 function homeLayout(param: string | string[] | undefined): HomeLanding {
-  return parseLanding(Array.isArray(param) ? param[0] : param) ?? parseLanding(process.env.HOME_LAYOUT) ?? "ruo";
+  return parseLanding(Array.isArray(param) ? param[0] : param) ?? parseLanding(process.env.HOME_LAYOUT) ?? "high-cro";
 }
 
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

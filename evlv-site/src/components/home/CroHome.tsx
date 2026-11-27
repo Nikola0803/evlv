@@ -22,7 +22,7 @@ import "./cro-home.css";
  *
  * Australia gets the same layout with AU truths only: no BOGO and no kits
  * (the CRM gives AU neither), the 40% Black Friday sale only while
- * isAuBfSaleLive() (AU sale deployed + NEXT_PUBLIC_AU_BF_POPUP=1), card
+ * isAuBfSaleLive() (on during the AU sale unless NEXT_PUBLIC_AU_BF_POPUP=0), card
  * payment through Niftipay, tracked Australian delivery, AU support email,
  * and no lot-specific COA card (AU names differ from the US labels).
  */
