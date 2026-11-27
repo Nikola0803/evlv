@@ -45,6 +45,20 @@ const FAQ: ReadonlyArray<readonly [string, string]> = [
   ["Can I speak with someone before ordering?", "Yes. Email office@evlvpeptides.com or use the chat. We help with documentation, order status and wholesale questions, without giving medical advice."],
 ];
 
+/**
+ * Hero rating row ("★★★★★ 4.8 · 2,000+ buyer reviews"). Hidden until real
+ * numbers are configured: set HOME_REVIEW_RATING (e.g. 4.8) and
+ * HOME_REVIEW_COUNT (e.g. 2000) on Vercel, from a real review source, plus
+ * HOME_REVIEW_URL pointing at that source. Never fill these with made-up
+ * numbers: there are no EVLV reviews in this codebase or the CRM today.
+ */
+function heroRating() {
+  const rating = Number(process.env.HOME_REVIEW_RATING);
+  const count = Math.floor(Number(process.env.HOME_REVIEW_COUNT));
+  if (!(rating > 0 && rating <= 5) || !(count > 0)) return null;
+  return { rating: rating.toFixed(1), count: count.toLocaleString("en-US"), url: process.env.HOME_REVIEW_URL || "" };
+}
+
 function numericPurity(purity?: string) {
   return purity && /^\d+(\.\d+)?%$/.test(purity.trim()) ? purity.trim() : undefined;
 }
@@ -75,6 +89,7 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
 
   const proof = coas.find((c) => c.label === PROOF_LOT);
   const reportCount = new Set(coas.map((c) => c.url)).size;
+  const reviews = heroRating();
 
   return (
     <div className="cro-home">
@@ -85,6 +100,9 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
           <h1>Precision.<br />Proven by lot.</h1>
           <p>Independent third-party testing with published Certificates of Analysis you can check before you buy.</p>
           <Link className="cro-btn cro-btn-light" href="/shop?utm_source=site&utm_medium=hero&utm_campaign=bf_2026">Shop all compounds</Link>
+          {reviews && (
+            <span className="cro-rating"><i aria-hidden>★★★★★</i><b>{reviews.rating}</b> · {reviews.url ? <a href={reviews.url} target="_blank" rel="noopener">{reviews.count}+ buyer reviews</a> : <>{reviews.count}+ buyer reviews</>}</span>
+          )}
           <span className="cro-hero-proof">✓ {reportCount}+ published lab reports &nbsp;·&nbsp; HPLC / UPLC-MS &nbsp;·&nbsp; U.S. fulfillment</span>
           {bogo && (
             <div className="cro-hero-strip">
