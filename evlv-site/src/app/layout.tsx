@@ -22,7 +22,6 @@ import { OmnisendSnippet } from "@/components/layout/OmnisendSnippet";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { ChunkErrorReload } from "@/components/layout/ChunkErrorReload";
 import { DeferredWidgets } from "@/components/layout/DeferredWidgets";
-import { HalloweenExperience } from "@/components/promotion/HalloweenExperience";
 import { isBogoLive } from "@/lib/promo-offer";
 import { getMarket, getAllMarkets, type MarketId } from "@/lib/market";
 
@@ -175,7 +174,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <UkResearchBanner />
       <AnnouncementBar />
       <Header products={products} />
-      <main className="flex-1 bg-white pt-[90px] md:pt-[100px]"><HalloweenExperience />{children}</main>
+      <main className="flex-1 bg-white pt-[90px] md:pt-[100px]">{children}</main>
       <Footer />
       <CartToast />
       <DeferredWidgets showQuiz={REQUEST_MARKET.id === "AU"} />

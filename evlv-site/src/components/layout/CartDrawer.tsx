@@ -12,6 +12,8 @@ import { useCouponValidation } from "@/lib/use-coupon-validation";
 import { getStoredUser } from "@/lib/auth";
 import { getProductImage } from "@/lib/product-images";
 import { trackEvent } from "@/lib/pixel";
+import { FreeBacGiftCard } from "@/components/promotion/FreeBacGift";
+import { FREE_BAC_PACK_LABEL } from "@/lib/bf-offer";
 
 export function CartDrawer() {
   const { lines, subtotal, isOpen, closeCart, removeLine, setLineQty } = useCart();
@@ -100,6 +102,7 @@ export function CartDrawer() {
           ) : (
             <>
               <ShippingProgressBar qualifyingSubtotal={discountedSubtotal} />
+              <FreeBacGiftCard />
 
               <div className="space-y-5">
                 {lines.map((line) => (
@@ -119,7 +122,13 @@ export function CartDrawer() {
                           <i className="ri-close-line text-sm" />
                         </button>
                       </div>
-                      <p className="text-xs text-charcoal/50">{line.packLabel === "10 Pack" && line.qty % 10 === 0 ? `${line.qty / 10} kit${line.qty === 10 ? "" : "s"} · ${line.qty} vials` : line.qty === 1 ? "1 Vial" : `${line.qty} Pack`}</p>
+                      <p className="text-xs text-charcoal/50">{line.packLabel === FREE_BAC_PACK_LABEL ? "Free gift · today only" : line.packLabel === "10 Pack" && line.qty % 10 === 0 ? `${line.qty / 10} kit${line.qty === 10 ? "" : "s"} · ${line.qty} vials` : line.qty === 1 ? "1 Vial" : `${line.qty} Pack`}</p>
+                      {line.packLabel === FREE_BAC_PACK_LABEL ? (
+                        <div className="mt-2 flex items-center justify-between">
+                          <span className="text-xs text-charcoal/50">Qty 1</span>
+                          <span className="text-sm font-semibold text-sage-deep">FREE</span>
+                        </div>
+                      ) : (
                       <div className="mt-2 flex items-center justify-between">
                         <div className="flex items-center gap-2 rounded-md border border-stone px-2 py-1">
                           <button type="button" onClick={() => setLineQty(line.product.id, line.packLabel, line.qty - (line.packLabel === "Wholesale · 10-vial case" || line.packLabel === "10 Pack" ? 10 : 1))} className="text-charcoal/60 hover:text-charcoal">
@@ -132,6 +141,7 @@ export function CartDrawer() {
                         </div>
                         <span className="text-sm font-semibold text-charcoal">{formatPrice(line.qty * line.unitPrice)}</span>
                       </div>
+                      )}
                     </div>
                   </div>
                 ))}
