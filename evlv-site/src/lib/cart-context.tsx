@@ -6,6 +6,9 @@ import { trackEvent } from "./pixel";
 import { trackOmnisendAddedToCart } from "./omnisend";
 import { getQuantityUnitPrice } from "./quantity-pricing";
 import { useCurrency } from "./currency-context";
+import { getProducts } from "./products";
+import { isAustralianMarket } from "./market";
+import { AU_BF_ENDS_AT, AU_BF_STARTS_AT } from "./au-black-friday";
 import { FREE_BAC_ENDS_AT, FREE_BAC_PACK_LABEL } from "./bf-offer";
 
 const isGiftLine = (packLabel: string) => packLabel === FREE_BAC_PACK_LABEL;
@@ -53,6 +56,21 @@ function loadStoredLines(): CartLine[] {
   }
 }
 
+// AU prices change when the Black Friday sale starts and ends. A saved cart
+// keeps the unit price it was added at, so on the AU site every line is
+// repriced from the current catalog (the same prices the CRM charges).
+function repriceAuLines(lines: CartLine[]): CartLine[] {
+  if (!isAustralianMarket()) return lines;
+  const catalog = getProducts();
+  return lines.map((line) => {
+    // The free BAC water gift stays at $0.
+    if (isGiftLine(line.packLabel)) return line;
+    const current = catalog.find((product) => product.slug === line.product.slug);
+    if (!current) return line;
+    return { ...line, product: current, unitPrice: getQuantityUnitPrice(current.price, line.qty) };
+  });
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const { currency } = useCurrency();
   const [lines, setLines] = useState<CartLine[]>([]);
@@ -65,9 +83,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const stored = loadStoredLines();
     if (stored.length > 0) {
-      setLines(stored);
+      setLines(repriceAuLines(stored));
     }
     hasHydrated.current = true;
+  }, []);
+
+  // Reprice an open AU cart the moment the sale starts or ends.
+  useEffect(() => {
+    if (!isAustralianMarket()) return;
+    const now = Date.now();
+    const next = [AU_BF_STARTS_AT, AU_BF_ENDS_AT].find((at) => at > now);
+    if (next == null || next - now > 2_147_000_000) return;
+    const timer = window.setTimeout(() => setLines((prev) => repriceAuLines(prev)), next - now + 1000);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // Persist cart to localStorage on every change, but only after the initial

@@ -16,6 +16,7 @@ import { KitSalePanel, useKitsInCart } from "@/components/product/KitSalePanel";
 import { BogoPanel, bogoTotal } from "@/components/product/BogoPanel";
 import { isKitSaleLive, kitSalePercent } from "@/lib/kit-sale";
 import { isBogoLive } from "@/lib/promo-offer";
+import { AU_BF_SHOWN_PERCENT } from "@/lib/au-black-friday";
 
 const SITE_MARKET = process.env.NEXT_PUBLIC_SITE_MARKET ?? "US";
 const FULFILLMENT_TRUST = SITE_MARKET === "AU"
@@ -60,6 +61,8 @@ export function ProductClient({ product, coa, coaPath, hasEndotoxinReport = fals
   const kitPrice = kitMode ? (packs[kitIndex].totalPrice ?? packs[kitIndex].unitPrice * 10) : 0;
   const kitsInCart = useKitsInCart();
   const kitPercent = kitMode ? kitSalePercent(kitsInCart + kits) : 0;
+  // AU Black Friday: price is already the sale price, compareAtPrice the 40%-off "was".
+  const auSale = product.saleRegularPrice != null && product.compareAtPrice != null;
   const locked = (!!product.memberOnly || !!product.restricted) && !authorized;
   const total = kitMode ? kitPrice * kits : selected.unitPrice * selected.qty;
   const add = () => kitMode
@@ -79,7 +82,7 @@ export function ProductClient({ product, coa, coaPath, hasEndotoxinReport = fals
       <div className="cp-pdp-summary">
         <small className="cp-pdp-kicker">Premium Research Peptide</small>
         <h1>{product.name}</h1>
-        <div className="cp-pdp-price"><div>{headline ? <><strong className="whitespace-nowrap">{formatPrice(headline.price)}</strong><span className="whitespace-nowrap text-sm text-sage">{headline.was !== undefined && <span className="mr-2 line-through text-sage/60">{formatPrice(headline.was)}</span>}{headline.note}</span></> : <><strong>{formatPrice(selected.unitPrice)}</strong>{product.compareAtPrice && selected.qty === 1 && <span className="ml-2 text-sm line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>}</>}</div><span>● In stock · Ready to dispatch</span></div>
+        <div className="cp-pdp-price"><div>{headline ? <><strong className="whitespace-nowrap">{formatPrice(headline.price)}</strong><span className="whitespace-nowrap text-sm text-sage">{headline.was !== undefined && <span className="mr-2 line-through text-sage/60">{formatPrice(headline.was)}</span>}{headline.note}</span></> : <><strong>{formatPrice(selected.unitPrice)}</strong>{product.compareAtPrice && selected.qty === 1 && <span className="ml-2 text-sm line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>}{auSale && selected.qty === 1 && <span className="cp-pdp-sale-chip">&minus;{AU_BF_SHOWN_PERCENT}% Black Friday</span>}</>}</div><span>● In stock · Ready to dispatch</span></div>
         <p className="cp-pdp-description">{product.shortDescription}</p>
         {product.variants && product.variants.length > 1 && <div className="cp-size-row">{product.variants.map(v => <Link key={v.slug} href={`/shop/${v.slug}`} className={v.slug === product.slug ? "active" : ""}>{v.label}</Link>)}</div>}
         {saleSwitch && !locked && (

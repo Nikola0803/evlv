@@ -30,6 +30,9 @@ export interface Product {
   price: number;
   /** Strikethrough price shown as "was £X" (sale display). Used by GB market. */
   compareAtPrice?: number;
+  /** Set while a sale lowers `price`: the regular price before the sale.
+   * Marks the product as already on sale (see au-black-friday.ts). */
+  saleRegularPrice?: number;
   /** Hardcoded CAD retail price. Overrides the USD→CAD conversion rate when
    * the visitor's currency is CAD. Set by applyCadPricing() in the pipeline. */
   cadPrice?: number;

@@ -5,6 +5,7 @@ import { applyCadPricing } from "./cad-pricing";
 import { WARRIOR_RETAIL_PRICES } from "./warrior-pricing";
 import { applyAuFallbackPrice } from "./au-pricing";
 import { isAustralianMarket } from "./market";
+import { applyAuBlackFridaySale } from "./au-black-friday";
 
 /**
  * Mock catalog shaped to mirror the WooCommerce REST/Store API product
@@ -1809,7 +1810,10 @@ export const products: Product[] = [
   },
 ];
 
-export function getProducts() {
+/** Catalog at regular prices. The AU Black Friday sale is applied on top by
+ * getProducts() and getCatalogProducts(); build other catalogs from this one
+ * so the sale is never applied twice or lost in a merge. */
+export function getRegularProducts() {
   const all = applyInventorySnapshot(products).map(applyStorefrontPrice).map(applyCadPricing).map(withQuantityPricing);
   // Australia has its own supplier and catalog. On the AU site the static
   // catalog is ONLY the AU price list (au-pricing.ts), at AU prices, so no
@@ -1820,6 +1824,11 @@ export function getProducts() {
     .map(applyAuFallbackPrice)
     .filter((product): product is Product => product !== null)
     .map(withQuantityPricing);
+}
+
+/** The catalog as shoppers see it now (AU Black Friday prices while live). */
+export function getProducts() {
+  return getRegularProducts().map((product) => applyAuBlackFridaySale(product));
 }
 
 /** Normalize every catalog source to the same public quantity offer. Live

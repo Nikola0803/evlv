@@ -96,7 +96,10 @@ export function SearchWidget({ products }: { products?: Product[] } = {}) {
                             <p className="text-sm font-medium text-charcoal">{p.name}</p>
                             <p className="text-xs text-charcoal/50">{p.categoryLabel}</p>
                           </div>
-                          <span className="text-sm font-semibold text-charcoal">{formatPrice(p.price)}</span>
+                          <span className="flex flex-col items-end">
+                            {p.saleRegularPrice != null && p.compareAtPrice != null && <s className="text-xs text-charcoal/40">{formatPrice(p.compareAtPrice)}</s>}
+                            <span className="text-sm font-semibold text-charcoal">{formatPrice(p.price)}</span>
+                          </span>
                         </Link>
                       ))}
                       <button
