@@ -432,6 +432,17 @@ export default function CheckoutPage() {
               {/* Payment method */}
               <div className="cp-checkout-panel">
                 <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-charcoal/50">Payment Method</h2>
+                <div className="mb-4 rounded-lg border border-sage-deep/20 bg-sage-deep/[0.05] p-4">
+                  <p className="text-sm font-semibold text-charcoal">How paying works (takes about 1 minute)</p>
+                  <ol className="mt-2 space-y-1.5 text-sm leading-relaxed text-charcoal/75">
+                    <li><b className="text-charcoal">1.</b> Pick Cash App, Venmo or Zelle below and place your order. You save 5%.</li>
+                    <li><b className="text-charcoal">2.</b> On the next screen you get your exact total, a one-tap pay link (Cash App / Venmo) and your order code.</li>
+                    <li><b className="text-charcoal">3.</b> Send the payment with the order code in the note. We confirm it and your order ships.</li>
+                  </ol>
+                  <p className="mt-2 text-xs leading-relaxed text-charcoal/55">
+                    The payment account shows as <b>Warrior Distributions</b>, EVLV&apos;s payment partner. That is the right place to pay.
+                  </p>
+                </div>
                 <div className="grid gap-3 sm:grid-cols-3">
                   <button
                     type="button"

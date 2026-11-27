@@ -807,6 +807,11 @@ body:has(.cp-access-shell) [aria-label="Open live chat"]{display:none!important}
    "Shop All" does not wrap and the Shop Now button is not cut off. */
 .cp-nav-dropdown>button{white-space:nowrap}
 @media(min-width:981px) and (max-width:1200px){.cp-header-inner{grid-template-columns:140px 1fr auto;gap:14px}.cp-nav{gap:16px;font-size:11px}.cp-header-actions .cp-header-shop{padding:0 16px}}
+/* Trust line right under the Buy button */
+.cp-buy-trust{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:10px;color:#203A37;font-size:11.5px;font-weight:600}
+.cp-buy-trust li{display:flex;align-items:center;gap:5px}
+.cp-buy-trust i{color:#327657;font-size:14px}
+@media(max-width:620px){.cp-buy-trust{order:3;gap:6px 12px;font-size:11px}}
 
 /* Black Friday 2026 popup (src/components/promotion/BlackFridayPopup.tsx) */
 .bfp-backdrop{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:16px;background:rgba(3,6,8,.72);backdrop-filter:blur(6px);animation:bfpFade .25s ease-out}
