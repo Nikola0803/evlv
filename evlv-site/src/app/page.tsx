@@ -45,12 +45,13 @@ const FAQ = [
 
 /**
  * Which landing the US homepage shows:
- * - "ruo"      = RUO landing, the original documentation-first page (default)
- * - "high-cro" = HIGH CRO landing (BOGO, kits, P2P steps, COA proof, reviews)
- * Set HOME_LAYOUT=high-cro on Vercel and redeploy to switch for everyone
+ * - "high-cro" = HIGH CRO landing (BOGO, kits, P2P steps, COA proof, reviews),
+ *                the US default
+ * - "ruo"      = RUO landing, the original documentation-first page, the AU default
+ * HOME_LAYOUT=high-cro|ruo on Vercel overrides the default for a project
  * ("cro" still works as an alias). ?home=high-cro or ?home=ruo previews
- * either one on any deploy. AU follows the same switch (on the AU Vercel
- * project) and gets the AU version of HIGH CRO (see CroHome.tsx).
+ * either one on any deploy. AU flips with HOME_LAYOUT=high-cro on the AU
+ * Vercel project and gets the AU version of HIGH CRO (see CroHome.tsx).
  */
 type HomeLanding = "high-cro" | "ruo";
 function parseLanding(value: string | undefined): HomeLanding | null {
@@ -59,15 +60,15 @@ function parseLanding(value: string | undefined): HomeLanding | null {
   if (v === "ruo") return "ruo";
   return null;
 }
-function homeLayout(param: string | string[] | undefined): HomeLanding {
-  return parseLanding(Array.isArray(param) ? param[0] : param) ?? parseLanding(process.env.HOME_LAYOUT) ?? "ruo";
+function homeLayout(param: string | string[] | undefined, isAu: boolean): HomeLanding {
+  return parseLanding(Array.isArray(param) ? param[0] : param) ?? parseLanding(process.env.HOME_LAYOUT) ?? (isAu ? "ruo" : "high-cro");
 }
 
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const market = getMarket();
   const isAu = market.id === "AU";
   const { home } = await searchParams;
-  if (homeLayout(home) === "high-cro") {
+  if (homeLayout(home, isAu) === "high-cro") {
     const [catalog, coas] = await Promise.all([getCatalogProducts(), getCoaEntries()]);
     return <CroHome products={catalog} coas={coas} />;
   }
