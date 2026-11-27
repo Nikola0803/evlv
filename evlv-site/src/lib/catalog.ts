@@ -2,7 +2,8 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { crmConfigured } from "./crm-proxy";
 import { getLiveProducts, mergeProducts } from "./product-feed";
-import { getProducts, withQuantityPricing } from "./products";
+import { getRegularProducts, withQuantityPricing } from "./products";
+import { applyAuBlackFridaySale } from "./au-black-friday";
 import { WARRIOR_RETAIL_PRICES } from "./warrior-pricing";
 import { getMarketId, isAustralianMarket } from "./market";
 import { applyAuDisplayName, applyAuFallbackPrice, AU_PRICE_SCHEDULE } from "./au-pricing";
@@ -113,7 +114,7 @@ async function resolveCatalogProducts() {
   if (isGbMarket()) {
     // GB catalog is defined entirely by GB_PRICE_SCHEDULE — no US slugs bleed through.
     // Single-vial only for launch; bulk pricing stripped by applyGbPricing().
-    const fallbackProducts = getProducts()
+    const fallbackProducts = getRegularProducts()
       .map(applyGbPricing)
       .filter((product): product is NonNullable<typeof product> => product !== null);
     if (!crmConfigured() || liveProducts.length === 0) return fallbackProducts;
@@ -130,7 +131,7 @@ async function resolveCatalogProducts() {
     // The AU CRM brand is the catalog boundary. crmGet sends the AU project's
     // CRM_STORE_DOMAIN, and the CRM returns only active StoreMappings for that
     // brand. No second env-maintained slug list is needed or allowed to drift.
-    const fallbackProducts = getProducts()
+    const fallbackProducts = getRegularProducts()
       .filter((product) => product.slug in AU_PRICE_SCHEDULE)
       .map(applyAuFallbackPrice)
       .filter((product): product is NonNullable<typeof product> => product !== null);
@@ -146,7 +147,7 @@ async function resolveCatalogProducts() {
       }));
     return mergeProducts(fallbackProducts, liveAuProducts).map(applyAuDisplayName).map(withQuantityPricing);
   }
-  const sheetProducts = getProducts().filter((product) => INVENTORY_SHEET_SLUGS.has(product.slug));
+  const sheetProducts = getRegularProducts().filter((product) => INVENTORY_SHEET_SLUGS.has(product.slug));
   const approvedPriceBySlug = new Map(sheetProducts.map((product) => [product.slug, product.price]));
   const approvedImageBySlug = new Map(
     sheetProducts.filter((p) => p.image).map((product) => [product.slug, product.image as string]),
@@ -194,5 +195,6 @@ const getCachedCatalogProducts = unstable_cache(
 );
 
 export async function getCatalogProducts() {
-  return getCachedCatalogProducts();
+  // The sale is applied outside the 120s cache so it starts and ends on time.
+  return (await getCachedCatalogProducts()).map((product) => applyAuBlackFridaySale(product));
 }

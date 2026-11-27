@@ -11,6 +11,7 @@ import { getStoredUser } from "@/lib/auth";
 import { getProductImage } from "@/lib/product-images";
 import { isBogoLive } from "@/lib/promo-offer";
 import { bfWasPrice } from "@/lib/bf-was-prices";
+import { AU_BF_SHOWN_PERCENT } from "@/lib/au-black-friday";
 
 export function ProductCard({ product, coaVerified = false }: { product: Product; coaVerified?: boolean }) {
   const { selected } = usePackSelection(product);
@@ -31,7 +32,12 @@ export function ProductCard({ product, coaVerified = false }: { product: Product
   const cadOverride = selected.qty === 1 ? product.cadPrice : undefined;
   // Black Friday "was" price: only the documented prior USD price (see
   // bf-was-prices.ts), single vial, USD shoppers, while the sale runs.
-  const wasPrice = !product.compareAtPrice && selected.qty === 1 && currency === "USD" ? bfWasPrice(product.slug, selected.unitPrice) : undefined;
+  // AU Black Friday: the catalog already carries the sale price and its
+  // 40%-off "was" price (au-black-friday.ts).
+  const auSale = product.saleRegularPrice != null && product.compareAtPrice != null;
+  const wasPrice = auSale
+    ? (selected.qty === 1 ? product.compareAtPrice : undefined)
+    : !product.compareAtPrice && selected.qty === 1 && currency === "USD" ? bfWasPrice(product.slug, selected.unitPrice) : undefined;
   return (
     <article className="cp-product-card">
       {coaVerified && <span className="cp-coa-badge">✓ COA Up-to-date</span>}
@@ -41,6 +47,11 @@ export function ProductCard({ product, coaVerified = false }: { product: Product
       {isBogoLive() && product.inStock && !locked && (
         <span className="cp-bogo-badge" title="Buy 1, get 1 free: add 2 and the cheaper one is free (50% off a pair of the same product). Auto-applied at checkout.">
           <b>&minus;50%</b><i>BOGO &middot; Buy 2</i>
+        </span>
+      )}
+      {auSale && product.inStock && !locked && (
+        <span className="cp-bogo-badge" title="Black Friday to Cyber Monday: 40% off, already in the price. No code needed.">
+          <b>&minus;{AU_BF_SHOWN_PERCENT}%</b><i>Black Friday</i>
         </span>
       )}
       <Link href={`/shop/${product.slug}`} className="cp-product-shot">
@@ -54,7 +65,7 @@ export function ProductCard({ product, coaVerified = false }: { product: Product
             {wasPrice && <s className="cp-was-price">{formatPrice(wasPrice)}</s>}
             <span className="flex items-baseline gap-1.5">
               <strong>{formatPrice(selected.unitPrice, cadOverride)}</strong>
-              {product.compareAtPrice && selected.qty === 1 && (
+              {product.compareAtPrice && !auSale && selected.qty === 1 && (
                 <span className="text-xs line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>
               )}
             </span>

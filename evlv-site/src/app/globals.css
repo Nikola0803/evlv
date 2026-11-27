@@ -786,6 +786,7 @@ body:has(.cp-access-shell) [aria-label="Open live chat"]{display:none!important}
 .cp-bogo-badge b{color:#c6ff3d;font-size:26px;font-weight:900;letter-spacing:-.04em}
 .cp-bogo-badge i{margin-top:4px;color:#fff;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
 @media(max-width:620px){.cp-bogo-badge{top:8px;left:8px;padding:6px 8px 5px;border-radius:10px}.cp-bogo-badge b{font-size:19px}.cp-bogo-badge i{font-size:7px;margin-top:3px}.cp-product-card:has(.cp-bogo-badge) .cp-coa-badge{top:auto;bottom:auto;top:62px;left:8px;right:auto}}
+.cp-pdp-sale-chip{display:inline-block;margin-left:8px;padding:3px 8px;border-radius:6px;background:#07090f;color:#c6ff3d;font-size:12px;font-weight:800;letter-spacing:.04em;vertical-align:middle;white-space:nowrap}
 
 /* Product page: larger 1 Vial / 10 Pack tiles with a wholesale tile alongside */
 .cp-pdp-summary .cp-pack-grid-large .cp-pack-option{min-height:132px;padding:16px 14px;text-align:left}
