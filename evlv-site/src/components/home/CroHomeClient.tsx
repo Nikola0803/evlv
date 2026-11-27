@@ -1,0 +1,76 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import type { Product } from "@/lib/types";
+import { useCart } from "@/lib/cart-context";
+import { useCurrency } from "@/lib/currency-context";
+import { isBogoLive } from "@/lib/promo-offer";
+import { BF_SALE_ENDS_AT, FREE_BAC_ENDS_AT, isFreeBacLive } from "@/lib/bf-offer";
+import { getProductImage } from "@/lib/product-images";
+import { pad, useCountdown } from "@/components/promotion/useCountdown";
+
+/** Big "00d 00h 00m 00s" clock for the hero strip and the final CTA. */
+export function CroCountdown({ label = "Ends in" }: { label?: string }) {
+  const sale = useCountdown(BF_SALE_ENDS_AT);
+  if (!sale || sale.done) return null;
+  const parts = [[sale.days, "d"], [sale.hours, "h"], [sale.minutes, "m"], [sale.seconds, "s"]] as const;
+  return (
+    <span className="cro-clock" aria-label="Black Friday countdown">
+      <small>{label}</small>
+      {parts.map(([value, unit]) => <b key={unit}>{pad(value)}<i>{unit}</i></b>)}
+    </span>
+  );
+}
+
+/** "Free BAC water today only" note. Hides itself at the gift cutoff. */
+export function CroGiftNote() {
+  const gift = useCountdown(FREE_BAC_ENDS_AT);
+  if (!gift || gift.done || !isFreeBacLive()) return null;
+  return <span className="cro-gift-note">+ Free BAC water with any order, today only</span>;
+}
+
+export interface CroSeller {
+  product: Product;
+  /** Latest reported purity from a published COA, e.g. "99.63%". */
+  purity?: string;
+}
+
+/**
+ * Best-seller style card from the Align layout, priced the EVLV way: while
+ * the BOGO sale runs a pair of the same vial costs one vial price ("2 for $X"),
+ * which is exactly what checkout charges. After the sale it falls back to the
+ * normal single-vial price and a single add.
+ */
+export function CroSellerCard({ product, purity }: CroSeller) {
+  const { addToCart } = useCart();
+  const { formatPrice } = useCurrency();
+  const bogo = isBogoLive() && product.inStock;
+  const qty = bogo ? 2 : 1;
+  return (
+    <article className="cro-seller">
+      {bogo && <span className="cro-badge">BOGO FREE</span>}
+      <Link href={`/shop/${product.slug}`} className="cro-seller-shot">
+        <Image src={getProductImage(product)} alt={`${product.name} EVLV research vial`} width={420} height={420} sizes="(min-width: 1100px) 190px, 46vw" />
+      </Link>
+      <Link href={`/shop/${product.slug}`}><h3>{product.name}</h3></Link>
+      {bogo ? (
+        <>
+          <strong className="cro-price">2 for {formatPrice(product.price)}</strong>
+          <small className="cro-each">{formatPrice(product.price / 2)} each</small>
+        </>
+      ) : (
+        <strong className="cro-price">{formatPrice(product.price)}</strong>
+      )}
+      {purity && <small className="cro-purity">✓ {purity} purity (lab report)</small>}
+      <button
+        type="button"
+        className="cro-add"
+        disabled={!product.inStock}
+        onClick={() => addToCart(product, qty, product.price, "1 Vial")}
+      >
+        {product.inStock ? (bogo ? "Add 2 to cart" : "Add to cart") : "Sold out"}
+      </button>
+    </article>
+  );
+}

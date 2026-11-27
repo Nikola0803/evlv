@@ -3,7 +3,8 @@ import Link from "next/link";
 import { getShopListProducts } from "@/lib/products";
 import { getCatalogProducts } from "@/lib/catalog";
 import { ProductCard } from "@/components/product/ProductCard";
-import { getCoaMap } from "@/lib/coa-data";
+import { getCoaEntries, getCoaMap } from "@/lib/coa-data";
+import { CroHome } from "@/components/home/CroHome";
 import { WelcomeOffer } from "@/components/home/WelcomeOffer";
 import { ResearchSetCampaignHomeHero } from "@/components/promotion/ResearchSetCampaign";
 import { DeferredBackgrounds } from "@/components/performance/DeferredBackgrounds";
@@ -45,6 +46,12 @@ const FAQ = [
 export default async function Home() {
   const market = getMarket();
   const isAu = market.id === "AU";
+  // US gets the conversion layout (BOGO, kits, P2P steps, COA proof). AU keeps
+  // the original layout: its offers and payment flow differ.
+  if (!isAu) {
+    const [catalog, coas] = await Promise.all([getCatalogProducts(), getCoaEntries()]);
+    return <CroHome products={catalog} coas={coas} />;
+  }
   const why = isAu ? [
     ["Australian Fulfillment", "Reviewed AU catalogue items are dispatched with tracked delivery.", "why-manufacturing.webp"],
     WHY[1],
