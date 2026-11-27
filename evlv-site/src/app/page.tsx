@@ -43,12 +43,24 @@ const FAQ = [
   ["Can I speak with someone before ordering?", "Yes. Our U.S.-based support team can help with documentation, order status, wholesale inquiries, and general product information without providing medical advice."],
 ] as const;
 
-export default async function Home() {
+/**
+ * Which homepage the US site shows: "ruo" = the original documentation-first
+ * layout (default), "cro" = the conversion layout (BOGO, kits, P2P steps, COA
+ * proof). Set HOME_LAYOUT=cro on Vercel and redeploy to switch for everyone;
+ * ?home=cro or ?home=ruo previews either one on any deploy. AU always keeps
+ * the original: its offers and payment flow differ.
+ */
+function homeLayout(param: string | string[] | undefined): "cro" | "ruo" {
+  const value = (Array.isArray(param) ? param[0] : param)?.toLowerCase();
+  if (value === "cro" || value === "ruo") return value;
+  return process.env.HOME_LAYOUT?.toLowerCase() === "cro" ? "cro" : "ruo";
+}
+
+export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const market = getMarket();
   const isAu = market.id === "AU";
-  // US gets the conversion layout (BOGO, kits, P2P steps, COA proof). AU keeps
-  // the original layout: its offers and payment flow differ.
-  if (!isAu) {
+  const { home } = await searchParams;
+  if (!isAu && homeLayout(home) === "cro") {
     const [catalog, coas] = await Promise.all([getCatalogProducts(), getCoaEntries()]);
     return <CroHome products={catalog} coas={coas} />;
   }

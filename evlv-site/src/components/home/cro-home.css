@@ -21,9 +21,9 @@
 .cro-pill-dark{background:var(--cro-green);color:#fff;margin-bottom:14px}
 .cro-badge{position:absolute;top:10px;left:10px;z-index:2;padding:4px 8px;border-radius:5px;background:var(--cro-green);color:#fff;font-size:9px;font-weight:800;letter-spacing:.05em}
 
-/* Hero */
-.cro-hero{display:grid;grid-template-columns:1fr 1fr;min-height:520px;background:var(--cro-green);color:#fff}
-.cro-hero-copy{display:flex;flex-direction:column;justify-content:center;padding:56px 48px 40px max(24px,calc((100vw - 1180px)/2))}
+/* Hero: the original EVLV rounded "pill" card, inside the page width. */
+.cro-hero{display:grid;grid-template-columns:45% 55%;width:min(1320px,calc(100% - 64px));min-height:540px;margin:30px auto 0;border-radius:22px;overflow:hidden;background:var(--cro-green);color:#fff;box-shadow:0 18px 48px rgba(11,47,44,.11)}
+.cro-hero-copy{display:flex;flex-direction:column;justify-content:center;padding:52px 28px 40px 64px}
 .cro-kicker{margin-bottom:16px;color:#b9d6c8;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 .cro-hero h1{font-size:clamp(40px,4.6vw,60px);line-height:1;letter-spacing:-.045em}
 .cro-hero-copy>p{max-width:460px;margin:20px 0 26px;color:#d3e0db;font-size:16px;line-height:1.6}
@@ -33,6 +33,7 @@
 .cro-hero-strip p b{color:#fff}
 .cro-gift-note{display:block;color:#b9d6c8;font-weight:600}
 .cro-hero-image{position:relative;min-height:360px}
+.cro-hero-image:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b2f2c 0,rgba(11,47,44,.85) 7%,rgba(11,47,44,.35) 20%,rgba(11,47,44,0) 38%)}
 .cro-hero-image img{object-fit:cover;object-position:60% center}
 .cro-clock{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
 .cro-clock small{margin-right:4px;font-size:11px;opacity:.75}
@@ -66,9 +67,12 @@
 
 /* Kits */
 .cro-kits-banner{background:linear-gradient(100deg,var(--cro-green) 0,var(--cro-mineral) 100%);color:#fff}
-.cro-kits-inner{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;min-height:340px}
+.cro-kits-banner{position:relative;overflow:hidden}
+.cro-kits-inner{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;min-height:380px}
 .cro-kits-inner p{max-width:470px;margin:12px 0 22px;color:#d3e0db;font-size:14px;line-height:1.6}
-.cro-kits-image{position:relative;height:300px;border-radius:14px;overflow:hidden}
+/* Full bleed: the photo runs to the right edge of the screen. */
+.cro-kits-image{position:absolute;top:0;right:0;bottom:0;width:50vw}
+.cro-kits-image:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b2f2c 0,rgba(11,47,44,.4) 18%,rgba(11,47,44,0) 40%)}
 .cro-kits-image img{object-fit:cover}
 .cro-kit-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:-28px;position:relative;z-index:1;padding-bottom:56px}
 .cro-kit-card{position:relative;display:flex;gap:14px;align-items:center;padding:14px;border:1px solid var(--cro-line);border-radius:12px;background:#fff;box-shadow:0 10px 26px rgba(11,47,44,.07);transition:.2s}
@@ -91,6 +95,7 @@
 .cro-steps small{display:block;margin-top:4px;color:var(--cro-muted);font-size:12px;line-height:1.5}
 
 /* COA proof */
+.cro-proof-band{background:linear-gradient(180deg,#fff 0,var(--cro-mist) 100%)}
 .cro-proof{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding-block:72px}
 .cro-proof-image{position:relative;height:280px;margin-bottom:20px;border-radius:14px;overflow:hidden}
 .cro-proof-image img{object-fit:cover}
@@ -133,11 +138,11 @@
 .cro-faq details p{padding:0 0 16px;color:var(--cro-muted);font-size:13px;line-height:1.65}
 
 /* Final offer */
-.cro-final{background:var(--cro-porcelain)}
-.cro-final-inner{display:grid;grid-template-columns:1fr 40%;gap:40px;align-items:center;min-height:420px}
+.cro-final{position:relative;overflow:hidden;background:var(--cro-porcelain)}
+.cro-final-inner{display:grid;grid-template-columns:1fr 40%;gap:40px;align-items:center;min-height:460px}
 .cro-final h2{font-size:clamp(28px,3.4vw,40px)}
 .cro-final p{max-width:500px;margin:12px 0 14px;color:#4f5c58;font-size:14px;line-height:1.65}
-.cro-final-image{position:relative;height:420px}
+.cro-final-image{position:absolute;top:0;right:0;bottom:0;width:42vw}
 .cro-final-image img{object-fit:cover;object-position:center 40%}
 
 @media(max-width:1100px){
@@ -146,15 +151,17 @@
 }
 @media(max-width:860px){
   .cro-wrap{width:calc(100% - 32px)}
-  .cro-hero{grid-template-columns:1fr}
-  .cro-hero-copy{padding:40px 20px 28px}
+  .cro-hero{grid-template-columns:1fr;width:calc(100% - 26px);margin-top:14px;border-radius:16px}
+  .cro-hero-copy{padding:34px 22px 26px}
   .cro-hero-image{min-height:230px}
+  .cro-hero-image:after{background:linear-gradient(180deg,#0b2f2c 0,rgba(11,47,44,0) 30%)}
   .cro-hero-strip{margin-top:26px}
   .cro-sellers-band{padding:36px 0 44px}
   .cro-sellers{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-inline:-16px;padding:0 16px 6px}
   .cro-seller{flex:0 0 46%;scroll-snap-align:start}
   .cro-kits-inner{grid-template-columns:1fr;gap:24px;padding-block:40px 56px}
-  .cro-kits-image{height:200px}
+  .cro-kits-image{position:relative;width:auto;height:220px;margin-inline:-16px}
+  .cro-kits-image:after{background:linear-gradient(180deg,#234b48 0,rgba(11,47,44,0) 30%)}
   .cro-kit-cards{grid-template-columns:1fr;gap:10px;padding-bottom:40px}
   .cro-steps{grid-template-columns:1fr}
   .cro-steps-band{padding:42px 0}
@@ -164,7 +171,7 @@
   .cro-cat{flex:0 0 40%}
   .cro-faq{grid-template-columns:1fr;gap:12px;padding-block:24px 48px}
   .cro-final-inner{grid-template-columns:1fr;gap:0;padding-top:44px}
-  .cro-final-image{height:260px}
+  .cro-final-image{position:relative;width:auto;height:280px;margin-inline:-16px}
 }
 @media(max-width:520px){
   .cro-hero h1{font-size:38px}

@@ -163,7 +163,7 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
 
       {/* COA proof */}
       {proof && (
-        <section className="cro-wrap cro-proof">
+        <div className="cro-proof-band"><section className="cro-wrap cro-proof">
           <div>
             <div className="cro-proof-image"><Image src="/images/certified/evlv-quality-transparency-v2.webp" alt="EVLV GLP3-R research vial with lot COA label" fill sizes="(min-width: 981px) 45vw, 100vw" /></div>
             <small className="cro-eyebrow">Certificates published by lot</small>
@@ -183,7 +183,7 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
             </dl>
             <footer><Link href={getCoaLotPath(proof)}>Open the full report</Link><a href={proof.url} target="_blank" rel="noopener">PDF ↗</a></footer>
           </article>
-        </section>
+        </section></div>
       )}
 
       {/* Categories */}
