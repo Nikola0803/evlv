@@ -126,7 +126,7 @@
 
 /* Categories */
 .cro-cats-section{padding-block:72px 40px}
-.cro-cats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.cro-cats{display:grid;grid-template-columns:repeat(var(--cro-cat-cols,5),1fr);gap:14px}
 .cro-cat{display:block}
 .cro-cat-shot{position:relative;display:block;aspect-ratio:1;margin-bottom:10px;overflow:hidden;border:1px solid var(--cro-line);border-radius:12px;background:#f3f4f1}
 .cro-cat-shot img{object-fit:cover;transition:.4s}

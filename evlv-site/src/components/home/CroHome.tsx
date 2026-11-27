@@ -252,7 +252,7 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
           <div><small className="cro-eyebrow">Find your starting point</small><h2>One standard.<br />More ways to research.</h2></div>
           <Link href="/shop" className="cro-link">View all products</Link>
         </header>
-        <div className="cro-cats">
+        <div className="cro-cats" style={{ ["--cro-cat-cols" as string]: categories.length }}>
           {categories.map((cat) => (
             <Link key={cat.title} href={cat.href} className="cro-cat">
               <span className="cro-cat-shot"><Image src={cat.image} alt="" fill sizes="(min-width: 981px) 220px, 44vw" /></span>
