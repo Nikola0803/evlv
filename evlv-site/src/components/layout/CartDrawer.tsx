@@ -225,6 +225,9 @@ export function CartDrawer() {
                 <span className="text-charcoal/60">Subtotal</span>
                 <span className="font-medium text-charcoal">{formatPrice(displaySubtotal)}</span>
               </div>
+              {coupon.automaticPromotion === "AU_BF40_2026" && (
+                <p className="text-xs font-medium text-sage-deep">Black Friday 40% off is already in these prices. No code needed.</p>
+              )}
               {discount > 0 && (
                 <div className="flex items-center justify-between">
                   <span className="text-sage-deep">

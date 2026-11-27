@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getMarket } from "@/lib/market";
+import { AU_BF_SHOWN_PERCENT, isAuBlackFridayLive } from "@/lib/au-black-friday";
 
 const SALE_ENDS = new Date("2026-10-27T04:59:59Z");
 
@@ -15,6 +16,17 @@ export function AnnouncementBar() {
     : market.id === "EU"
     ? "European delivery | Customer support"
     : "Free priority shipping over $300 | Same-day support";
+
+  // AU Black Friday to Cyber Monday (no BOGO on AU). Ends with the US sale:
+  // Mon Nov 30 11:59 PM PT = Tue Dec 1 6:59 PM AEDT.
+  if (isAuBlackFridayLive()) {
+    return (
+      <div className="cp-announcement">
+        <span><b>Black Friday to Cyber Monday · {AU_BF_SHOWN_PERCENT}% off everything</b> · No code needed · Ends Tue 1 Dec, 6:59 PM AEDT</span>
+        <span>{shippingText}</span>
+      </div>
+    );
+  }
 
   if (saleActive) {
     return (

@@ -23,6 +23,8 @@ import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { ChunkErrorReload } from "@/components/layout/ChunkErrorReload";
 import { DeferredWidgets } from "@/components/layout/DeferredWidgets";
 import { HalloweenExperience } from "@/components/promotion/HalloweenExperience";
+import { AuBlackFridayPopup } from "@/components/promotion/AuBlackFridayPopup";
+import { isAuBlackFridayLive } from "@/lib/au-black-friday";
 import { isBogoLive } from "@/lib/promo-offer";
 import { getMarket, getAllMarkets, type MarketId } from "@/lib/market";
 
@@ -64,9 +66,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = MARKET_TITLES[MARKET.id] ?? "Research Peptides for Sale in the USA | Verified COAs | EVLV";
   const description = `${MARKET.fulfillmentLabel} research peptides for laboratory and in-vitro analytical research, with exact product and batch COAs clearly labeled when available. Research use only.`;
   const socialImage = "/images/certified/evlv-hero-multi-vials.webp";
-  const socialTitle = blackFridayLive ? "EVLV Black Friday BOGO | Buy 1, Get 1 Free" : title;
+  const auBlackFriday = isAuBlackFridayLive();
+  const socialTitle = blackFridayLive ? "EVLV Black Friday BOGO | Buy 1, Get 1 Free"
+    : auBlackFriday ? "EVLV Australia Black Friday | 40% Off Everything" : title;
   const socialDescription = blackFridayLive
     ? "Buy any two eligible research products and the cheaper one is free, with no pair limit. Automatic discount and free priority shipping at $300. Research use only."
+    : auBlackFriday ? "Black Friday to Cyber Monday: 40% off every research product, already in the price. No code needed. Research use only."
     : description;
 
   return {
@@ -175,7 +180,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <UkResearchBanner />
       <AnnouncementBar />
       <Header products={products} />
-      <main className="flex-1 bg-white pt-[90px] md:pt-[100px]"><HalloweenExperience />{children}</main>
+      <main className="flex-1 bg-white pt-[90px] md:pt-[100px]"><HalloweenExperience /><AuBlackFridayPopup />{children}</main>
       <Footer />
       <CartToast />
       <DeferredWidgets showQuiz={REQUEST_MARKET.id === "AU"} />
