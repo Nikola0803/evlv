@@ -34,6 +34,9 @@ export interface CroSeller {
   product: Product;
   /** Latest reported purity from a published COA, e.g. "99.63%". */
   purity?: string;
+  /** AU Black Friday is live: the catalog price is already the sale price and
+   * compareAtPrice is its 40%-off "was" price (au-black-friday.ts). */
+  au40?: boolean;
 }
 
 /**
@@ -42,14 +45,16 @@ export interface CroSeller {
  * which is exactly what checkout charges. After the sale it falls back to the
  * normal single-vial price and a single add.
  */
-export function CroSellerCard({ product, purity }: CroSeller) {
+export function CroSellerCard({ product, purity, au40 = false }: CroSeller) {
   const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
   const bogo = isBogoLive() && product.inStock;
   const qty = bogo ? 2 : 1;
+  const was = au40 && product.compareAtPrice && product.compareAtPrice > product.price ? product.compareAtPrice : undefined;
   return (
     <article className="cro-seller">
       {bogo && <span className="cro-badge">BOGO FREE</span>}
+      {was && product.inStock && <span className="cro-badge">40% OFF</span>}
       <Link href={`/shop/${product.slug}`} className="cro-seller-shot">
         <Image src={getProductImage(product)} alt={`${product.name} EVLV research vial`} width={420} height={420} sizes="(min-width: 1100px) 190px, 46vw" />
       </Link>
@@ -60,7 +65,7 @@ export function CroSellerCard({ product, purity }: CroSeller) {
           <small className="cro-each">{formatPrice(product.price / 2)} each</small>
         </>
       ) : (
-        <strong className="cro-price">{formatPrice(product.price)}</strong>
+        <strong className="cro-price">{was && <s className="cro-was">{formatPrice(was)}</s>}{formatPrice(product.price)}</strong>
       )}
       {purity && <small className="cro-purity">✓ {purity} purity (lab report)</small>}
       <button
