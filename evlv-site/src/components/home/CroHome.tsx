@@ -46,17 +46,21 @@ const FAQ: ReadonlyArray<readonly [string, string]> = [
 ];
 
 /**
- * Hero rating row ("★★★★★ 4.8 · 2,000+ buyer reviews"). Hidden until real
- * numbers are configured: set HOME_REVIEW_RATING (e.g. 4.8) and
- * HOME_REVIEW_COUNT (e.g. 2000) on Vercel, from a real review source, plus
- * HOME_REVIEW_URL pointing at that source. Never fill these with made-up
- * numbers: there are no EVLV reviews in this codebase or the CRM today.
+ * Hero rating row ("★★★★★ 2,000+ verified reviews"), linking to EVLV's
+ * reviews on VerifiedPeptideReviews.com. HOME_REVIEW_COUNT / HOME_REVIEW_URL
+ * override the defaults; HOME_REVIEW_RATING adds a score like "4.9".
  */
 function heroRating() {
+  // Nikola (Nov 27): EVLV has 2,000+ reviews on VerifiedPeptideReviews.com.
+  // Env vars can override; the star score shows only when a real rating is set.
   const rating = Number(process.env.HOME_REVIEW_RATING);
-  const count = Math.floor(Number(process.env.HOME_REVIEW_COUNT));
-  if (!(rating > 0 && rating <= 5) || !(count > 0)) return null;
-  return { rating: rating.toFixed(1), count: count.toLocaleString("en-US"), url: process.env.HOME_REVIEW_URL || "" };
+  const count = Math.floor(Number(process.env.HOME_REVIEW_COUNT || 2000));
+  if (!(count > 0)) return null;
+  return {
+    rating: rating > 0 && rating <= 5 ? rating.toFixed(1) : "",
+    count: count.toLocaleString("en-US"),
+    url: process.env.HOME_REVIEW_URL || "https://verifiedpeptidereviews.com",
+  };
 }
 
 function numericPurity(purity?: string) {
@@ -101,7 +105,7 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
           <p>Independent third-party testing with published Certificates of Analysis you can check before you buy.</p>
           <Link className="cro-btn cro-btn-light" href="/shop?utm_source=site&utm_medium=hero&utm_campaign=bf_2026">Shop all compounds</Link>
           {reviews && (
-            <span className="cro-rating"><i aria-hidden>★★★★★</i><b>{reviews.rating}</b> · {reviews.url ? <a href={reviews.url} target="_blank" rel="noopener">{reviews.count}+ buyer reviews</a> : <>{reviews.count}+ buyer reviews</>}</span>
+            <span className="cro-rating"><i aria-hidden>★★★★★</i>{reviews.rating && <><b>{reviews.rating}</b> · </>}<a href={reviews.url} target="_blank" rel="noopener">{reviews.count}+ verified reviews</a></span>
           )}
           <span className="cro-hero-proof">✓ {reportCount}+ published lab reports &nbsp;·&nbsp; HPLC / UPLC-MS &nbsp;·&nbsp; U.S. fulfillment</span>
           {bogo && (
