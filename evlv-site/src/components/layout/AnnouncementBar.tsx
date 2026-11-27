@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getMarket } from "@/lib/market";
-import { AU_BF_SHOWN_PERCENT, isAuBlackFridayLive } from "@/lib/au-black-friday";
+import { BfCountdownStrip } from "@/components/promotion/BfCountdownStrip";
 
 const SALE_ENDS = new Date("2026-10-27T04:59:59Z");
 
@@ -17,17 +17,6 @@ export function AnnouncementBar() {
     ? "European delivery | Customer support"
     : "Free priority shipping over $300 | Same-day support";
 
-  // AU Black Friday to Cyber Monday (no BOGO on AU). Ends with the US sale:
-  // Mon Nov 30 11:59 PM PT = Tue Dec 1 6:59 PM AEDT.
-  if (isAuBlackFridayLive()) {
-    return (
-      <div className="cp-announcement">
-        <span><b>Black Friday to Cyber Monday · {AU_BF_SHOWN_PERCENT}% off everything</b> · No code needed · Ends Tue 1 Dec, 6:59 PM AEDT</span>
-        <span>{shippingText}</span>
-      </div>
-    );
-  }
-
   if (saleActive) {
     return (
       <div className="cp-announcement">
@@ -40,7 +29,7 @@ export function AnnouncementBar() {
 
   return (
     <div className="cp-announcement">
-      <span><b>RESEARCH USE ONLY</b> · Not for human or veterinary use</span>
+      <BfCountdownStrip fallback={<span><b>RESEARCH USE ONLY</b> · Not for human or veterinary use</span>} />
       <span>{shippingText}</span>
       {isUS && <span><Link href="/heroes-discount" className="cp-announcement-heroes">Military &amp; Veterans — 25% for life →</Link></span>}
     </div>
