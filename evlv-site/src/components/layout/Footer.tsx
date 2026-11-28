@@ -5,9 +5,9 @@ import { getMarket } from "@/lib/market";
 
 const SHOP = [
   ["All Products", "/shop"], ["Research Peptides", "/research-peptides"],
+  ["Buy PT-141", "/buy-pt-141"], ["Buy Sermorelin", "/buy-sermorelin"], ["Buy Glutathione 1500mg", "/buy-glutathione-1500mg"],
   ["Peptide Blends", "/peptide-blends"], ["Bioregulators", "/bioregulators"],
   ["Metabolic Research", "/metabolic-research-peptides"], ["Mitochondrial Research", "/mitochondrial-research-peptides"],
-  ["Buy PT-141", "/buy-pt-141"], ["Buy Sermorelin", "/buy-sermorelin"], ["Buy Glutathione 1500mg", "/buy-glutathione-1500mg"],
   ["Research Peptides USA", "/research-peptides-usa"], ["COA Library", "/coas"], ["Wholesale Peptides", "/wholesale"],
 ] as const;
 
