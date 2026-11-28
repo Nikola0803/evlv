@@ -62,14 +62,7 @@ export function proxy(request: NextRequest) {
     : requestHost.endsWith("evlvpeptides.co.uk") ? "GB"
     : requestHost.endsWith("evlvpeptides.eu") ? "EU"
     : "US";
-  const isUsMarket = hostMarketId === "US";
-  if (isUsMarket && request.nextUrl.pathname.startsWith("/coas/") && request.nextUrl.pathname.toLowerCase().endsWith(".pdf")) {
-    return new NextResponse("Not Found", {
-      status: 404,
-      headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex, nofollow, noarchive" },
-    });
-  }
-  const auBlockedRoutes = ["/research-peptides-usa", "/american-made-peptides", "/heroes-discount", "/compare", "/wholesale"];
+  const auBlockedRoutes = ["/research-peptides-usa", "/american-made-peptides", "/heroes-discount", "/compare", "/wholesale", "/kits"];
   if (hostMarketId === "AU" && auBlockedRoutes.some((path) => request.nextUrl.pathname === path || request.nextUrl.pathname.startsWith(`${path}/`))) {
     return NextResponse.redirect(new URL("/", request.url), 307);
   }

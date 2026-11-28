@@ -2,7 +2,9 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { crmConfigured } from "./crm-proxy";
 import { getLiveProducts, mergeProducts } from "./product-feed";
-import { getProducts, withQuantityPricing } from "./products";
+import { getRegularProducts, withQuantityPricing } from "./products";
+import { applyAuBlackFridaySale } from "./au-black-friday";
+import { WARRIOR_RETAIL_PRICES } from "./warrior-pricing";
 import { getMarketId, isAustralianMarket } from "./market";
 import { applyAuDisplayName, applyAuFallbackPrice, AU_PRICE_SCHEDULE } from "./au-pricing";
 import { applyGbPricing, GB_PRICE_SCHEDULE } from "./gb-pricing";
@@ -11,14 +13,13 @@ import { applyGbPricing, GB_PRICE_SCHEDULE } from "./gb-pricing";
 // The CRM is allowed to update matching products, but stale CRM-only rows must
 // never create cards for products that are not present in this sheet.
 const INVENTORY_SHEET_SLUGS = new Set([
-  "5-amino-1mq-30mg",
   "aod-9604-5mg",
   "aod-9604-10mg",
+  "bacteriostatic-water-10ml",
   "bpc-157-5mg",
   "bpc-157-10mg",
   "cagrilintide-10mg",
   "cjc-ipa-blend-10mg",
-  "cjc-ipa-blend-20mg",
   "dsip-10mg",
   "dsip-15mg",
   "epitalon-10mg",
@@ -28,7 +29,6 @@ const INVENTORY_SHEET_SLUGS = new Set([
   "ghrp-6-5mg",
   "glow-70mg",
   "glutathione-1500mg",
-  "hexarelin-2mg",
   "hexarelin-10mg",
   "igf-1-lr3-1mg",
   "ipamorelin-10mg",
@@ -41,25 +41,22 @@ const INVENTORY_SHEET_SLUGS = new Set([
   "mots-c-10mg",
   "nad-500mg",
   "nad-1000mg",
-  "oxytocin-1mg",
   "oxytocin-5mg",
-  "pinealon-2mg",
   "pt-141-10mg",
   "evlv-2-10mg",
   "evlv-2-15mg",
   "evlv-2-20mg",
   "evlv-2-30mg",
   "evlv-2-40mg",
-  "evlv-2-60mg",
-  "evlv-3-5mg",
   "evlv-3-10mg",
-  "evlv-3-15mg",
   "evlv-3-20mg",
   "evlv-3-30mg",
+  "evlv-3-60mg",
+  "tesamorelin-20mg",
+  "tesamorelin-ipamorelin-15mg",
   "selank-10mg",
   "evlv-1-5mg",
   "evlv-1-10mg",
-  "evlv-1-20mg",
   "evlv-1-30mg",
   "semax-10mg",
   "sermorelin-5mg",
@@ -68,14 +65,15 @@ const INVENTORY_SHEET_SLUGS = new Set([
   "ss-31-50mg",
   "tb-500-10mg",
   "tesamorelin-10mg",
+  "thymosin-alpha-1-10mg",
+  "vip-10mg",
+  "wolverine-20mg",
 ]);
 
 // These spreadsheet rows have inventory but neither an exact Valkyrie price
 // nor a Retail Vial value. Keep their pages/catalog records, but do not accept
 // orders until the owner supplies a verified price.
-const MISSING_VERIFIED_PRICE = new Set([
-  "pinealon-2mg",
-]);
+const MISSING_VERIFIED_PRICE = new Set<string>([]);
 
 const applyStorefrontRules = <T extends { slug: string; price: number; image?: string }>(
   product: T,
@@ -116,7 +114,7 @@ async function resolveCatalogProducts() {
   if (isGbMarket()) {
     // GB catalog is defined entirely by GB_PRICE_SCHEDULE — no US slugs bleed through.
     // Single-vial only for launch; bulk pricing stripped by applyGbPricing().
-    const fallbackProducts = getProducts()
+    const fallbackProducts = getRegularProducts()
       .map(applyGbPricing)
       .filter((product): product is NonNullable<typeof product> => product !== null);
     if (!crmConfigured() || liveProducts.length === 0) return fallbackProducts;
@@ -133,20 +131,23 @@ async function resolveCatalogProducts() {
     // The AU CRM brand is the catalog boundary. crmGet sends the AU project's
     // CRM_STORE_DOMAIN, and the CRM returns only active StoreMappings for that
     // brand. No second env-maintained slug list is needed or allowed to drift.
-    const fallbackProducts = getProducts()
+    const fallbackProducts = getRegularProducts()
       .filter((product) => product.slug in AU_PRICE_SCHEDULE)
       .map(applyAuFallbackPrice)
       .filter((product): product is NonNullable<typeof product> => product !== null);
     if (!crmConfigured() || liveProducts.length === 0) return fallbackProducts;
     const liveAuSlugs = new Set(liveProducts.map((product) => product.slug));
+    // Guard: even if the CRM still has an extra active AU mapping, only
+    // products on the AU price list can appear on the AU site.
     const liveAuProducts = liveProducts
+      .filter((product) => product.slug in AU_PRICE_SCHEDULE)
       .map((product) => ({
         ...product,
-        variants: product.variants?.filter((variant) => liveAuSlugs.has(variant.slug)),
+        variants: product.variants?.filter((variant) => liveAuSlugs.has(variant.slug) && variant.slug in AU_PRICE_SCHEDULE),
       }));
     return mergeProducts(fallbackProducts, liveAuProducts).map(applyAuDisplayName).map(withQuantityPricing);
   }
-  const sheetProducts = getProducts().filter((product) => INVENTORY_SHEET_SLUGS.has(product.slug));
+  const sheetProducts = getRegularProducts().filter((product) => INVENTORY_SHEET_SLUGS.has(product.slug));
   const approvedPriceBySlug = new Map(sheetProducts.map((product) => [product.slug, product.price]));
   const approvedImageBySlug = new Map(
     sheetProducts.filter((p) => p.image).map((product) => [product.slug, product.image as string]),
@@ -154,7 +155,21 @@ async function resolveCatalogProducts() {
 
   if (crmConfigured()) {
     const approvedLiveProducts = liveProducts.filter((product) => INVENTORY_SHEET_SLUGS.has(product.slug));
+    const sheetBySlug = new Map(sheetProducts.map((product) => [product.slug, product]));
     return mergeProducts(sheetProducts, approvedLiveProducts, true)
+      // The reviewed Warrior list owns the 10-pack and the size switcher:
+      // CRM rows can carry old variant prices, a discounted case, or miss a
+      // newly added size until the CRM is redeployed.
+      .map((product) => {
+        const reviewed = sheetBySlug.get(product.slug);
+        if (!reviewed || !WARRIOR_RETAIL_PRICES[product.slug]) return product;
+        return {
+          ...product,
+          bulkOption: reviewed.bulkOption,
+          fixedBulkPricing: reviewed.fixedBulkPricing,
+          variants: reviewed.variants,
+        };
+      })
       .map((product) => applyStorefrontRules(product, approvedPriceBySlug, approvedImageBySlug))
       .map(preventUnpricedOrders)
       .map(restrictVariantsToStorefront)
@@ -180,5 +195,6 @@ const getCachedCatalogProducts = unstable_cache(
 );
 
 export async function getCatalogProducts() {
-  return getCachedCatalogProducts();
+  // The sale is applied outside the 120s cache so it starts and ends on time.
+  return (await getCachedCatalogProducts()).map((product) => applyAuBlackFridaySale(product));
 }

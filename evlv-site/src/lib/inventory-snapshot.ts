@@ -2,54 +2,37 @@ import type { Product } from "./types";
 
 export interface InventoryRow {
   slug: string;
-  sku: string;
-  productName: string;
+  sku?: string;
+  productName?: string;
   status: string;
   stockStatus: string;
   stockQty: number;
   retailPrice?: number;
 }
 
-/** Last verified fallback from the owner's private Google Sheet. */
-export const INVENTORY_SNAPSHOT: InventoryRow[] = [
-  ["aod-9604-10mg", "10AD", "AOD-9604 — 10mg", 10, 64.99],
-  ["bpc-tb-500-blend-20mg", "BB20", "BPC+TB-500 Blend — 20mg", 11, 79.99],
-  ["cartalax-20mg", "CART20", "Cartalax — 20mg", 10, 59.99],
-  ["cerebrolysin-60mg", "CBL60", "Cerebrolysin — 60mg", 10, 54.99],
-  ["cjc-ipa-blend-10mg", "CP10", "CJC/Ipa Blend — 10mg", 31, 74.99],
-  ["cjc-ipa-blend-20mg", "CP20", "CJC/Ipa Blend — 20mg", 10, 129.99],
-  ["ghk-cu-50mg", "GHK50", "GHK-CU — 50mg", 29, 39.99],
-  ["glow-70mg", "GW70", "GLOW Blend — 70mg", 9, 99.99],
-  ["kpv-10mg", "KPV10", "KPV — 10mg", 20, 39.99],
-  ["klow-80mg", "KW80", "KLOW Blend — 80mg", 75, 109.99],
-  ["mots-c-10mg", "MOT10", "MOTS-C — 10mg", 25, 39.99],
-  ["mots-c-40mg", "MOT40", "MOTS-C — 40mg", 20, 109.99],
-  ["nad-500mg", "NAD500", "NAD+ — 500mg", 19, 64.99],
-  ["oxytocin-10mg", "OXY10", "Oxytocin — 10mg", 10, 39.99],
-  ["korean-pink-glutathione-1200mg", "PG1200", "Korean Pink Glutathione — 1200mg", 25, 59.99],
-  ["pt-141-10mg", "PT10", "PT-141 — 10mg", 10, 39.99],
-  ["evlv-3-5mg", "RET5", "GLP3-R — 5mg", 10, 39.0],
-  ["evlv-3-10mg", "RET10", "GLP3-R — 10mg", 40, 58.5],
-  ["evlv-3-15mg", "RET15", "GLP3-R — 15mg", 24, 96.67],
-  ["evlv-3-30mg", "RET30", "GLP3-R — 30mg", 20, 129.99],
-  ["evlv-1-5mg", "SEM5", "GLP1-S — 5mg", 20, 39.0],
-  ["evlv-1-10mg", "SEM10", "GLP1-S — 10mg", 15, 49.99],
-  ["evlv-1-20mg", "SEM20", "GLP1-S — 20mg", 10, 69.0],
-  ["selank-10mg", "SLK10", "Selank — 10mg", 4, 49.99],
-  ["semax-10mg", "SMX10", "Semax — 10mg", 5, 49.99],
-  ["ss-31-10mg", "SS3110", "SS-31 — 10mg", 10, 45],
-  ["thymosin-alpha-1-5mg", "TA15", "Thymosin Alpha-1 — 5mg", 10, 44.99],
-  ["tesamorelin-10mg", "TES10", "Tesamorelin — 10mg", 5, 59.99],
-  ["evlv-2-10mg", "TIR10", "GLP2-T — 10mg", 19, 49.0],
-  ["evlv-2-15mg", "TIR15", "GLP2-T — 15mg", 30, 99],
-  ["evlv-2-20mg", "TIR20", "GLP2-T — 20mg", 10, 69.99],
-  ["evlv-2-30mg", "TIR30", "GLP2-T — 30mg", 19, 108.5],
-  ["evlv-2-40mg", "TIR40", "GLP2-T — 40mg", 10, 129.0],
-  ["evlv-2-60mg", "TIR60", "GLP2-T — 60mg", 7, 149],
-  ["bacteriostatic-water-10ml", "BAC10", "BW - 10ML", 44, 10],
-].map(([slug, sku, productName, stockQty, retailPrice]) => ({
-  slug: String(slug), sku: String(sku), productName: String(productName), status: "publish", stockStatus: "instock",
-  stockQty: Number(stockQty), retailPrice: Number(retailPrice),
+/** Last verified fallback from the Warrior inventory sheet (2026-11-25). */
+const WARRIOR_STOCK_BY_SLUG: Record<string, number> = {
+  "5-amino-1mq-30mg": 10, "5-amino-1mq-50mg": 0, "5-amino-1mq-5mg": 0, "aod-9604-10mg": 10, "aod-9604-5mg": 0,
+  "bacteriostatic-water-10ml": 265, "bpc-157-10mg": 115, "bpc-157-5mg": 0, "cagrilintide-10mg": 29, "cartalax-20mg": 0,
+  "cjc-ipa-blend-10mg": 90, "cjc-ipa-blend-20mg": 0, "dsip-10mg": 22, "dsip-15mg": 0, "dsip-5mg": 0,
+  "epitalon-10mg": 0, "epitalon-50mg": 10, "evlv-1-10mg": 10, "evlv-1-30mg": 19, "evlv-1-5mg": 0,
+  "evlv-2-10mg": 0, "evlv-2-15mg": 0, "evlv-2-20mg": 10, "evlv-2-30mg": 19, "evlv-2-40mg": 0,
+  "evlv-3-10mg": 30, "evlv-3-15mg": 4, "evlv-3-20mg": 0, "evlv-3-30mg": 44, "evlv-3-60mg": 20,
+  "gac-water-10ml": 0, "ghk-cu-100mg": 15, "ghk-cu-50mg": 0, "ghrp-6-10mg": 0, "ghrp-6-5mg": 0,
+  "glow-70mg": 30, "glutathione-1000mg": 0, "glutathione-1200mg": 0, "glutathione-1500mg": 0, "glutathione-500mg": 0,
+  "glutathione-600mg": 0, "hexarelin-10mg": 90, "hexarelin-2mg": 9, "hexarelin-5mg": 0, "igf-1-lr3-1mg": 4,
+  "ipamorelin-10mg": 94, "ipamorelin-5mg": 0, "kisspeptin-10mg": 10, "klow-80mg": 24, "kpv-10mg": 4,
+  "ll-37-10mg": 8, "melanotan-i-10mg": 28, "melanotan-ii-10mg": 0, "mots-c-10mg": 134, "mots-c-20mg": 0,
+  "mots-c-40mg": 0, "nad-1000mg": 217, "nad-100mg": 0, "nad-500mg": 9, "oxytocin-10mg": 0,
+  "oxytocin-1mg": 10, "oxytocin-5mg": 19, "pinealon-10mg": 0, "pinealon-20mg": 0, "pinealon-2mg": 10,
+  "pt-141-10mg": 19, "selank-10mg": 108, "semax-10mg": 103, "sermorelin-10mg": 9, "sermorelin-5mg": 20,
+  "slu-pp-332-10mg": 19, "snap-8-10mg": 0, "ss-31-10mg": 0, "ss-31-50mg": 10, "tb-500-10mg": 10,
+  "tesamorelin-10mg": 20, "tesamorelin-20mg": 10, "tesamorelin-ipamorelin-15mg": 9, "tesamorelin-ipamorelin-20mg": 0, "thymosin-alpha-1-10mg": 10,
+  "vip-10mg": 10, "wolverine-10mg": 0, "wolverine-20mg": 110,
+};
+
+export const INVENTORY_SNAPSHOT: InventoryRow[] = Object.entries(WARRIOR_STOCK_BY_SLUG).map(([slug, stockQty]) => ({
+  slug, status: "publish", stockStatus: stockQty > 0 ? "instock" : "outofstock", stockQty,
 }));
 
 export const SLUG_BY_INVENTORY_SKU: Record<string, string> = {
@@ -69,19 +52,19 @@ export const SLUG_BY_INVENTORY_SKU: Record<string, string> = {
 const normalizedSku = (value: string) => value.toUpperCase().replace(/[^A-Z0-9]/g, "");
 const usablePrice = (value: number | undefined) => typeof value === "number" && Number.isFinite(value) && value > 0;
 const displayName = (value: string) => value.replace(/\s+[—-]\s+(?=\d)/, " ").toUpperCase();
-const publicDisplayName = (row: InventoryRow) => normalizedSku(row.sku) === "BAC10" ? "BW - 10ML" : displayName(row.productName);
+const publicDisplayName = (row: InventoryRow) => normalizedSku(row.sku ?? "") === "BAC10" ? "BW - 10ML" : displayName(row.productName ?? "");
 const isAvailable = (row: InventoryRow) => row.status.toLowerCase() === "publish" && row.stockStatus.toLowerCase() === "instock" && row.stockQty > 0;
 
 export function applyInventoryRows(source: Product[], rows: InventoryRow[], addMissing = false, preserveUnlisted = false): Product[] {
-  const resolvedRows = rows.map((row) => ({ ...row, slug: row.slug || SLUG_BY_INVENTORY_SKU[row.sku.toUpperCase()] || "" }));
+  const resolvedRows = rows.map((row) => ({ ...row, slug: row.slug || SLUG_BY_INVENTORY_SKU[(row.sku ?? "").toUpperCase()] || "" }));
   const bySlug = new Map(resolvedRows.filter((row) => row.slug).map((row) => [row.slug, row]));
-  const bySku = new Map(resolvedRows.map((row) => [normalizedSku(row.sku), row]));
+  const bySku = new Map(resolvedRows.filter((row) => row.sku).map((row) => [normalizedSku(row.sku ?? ""), row]));
   const products: Product[] = source.map((product) => {
     const row = bySlug.get(product.slug) ?? bySku.get(normalizedSku(product.sku));
     return {
       ...product,
-      sku: row?.sku ?? product.sku,
-      name: row ? publicDisplayName(row) : product.name,
+      sku: row?.sku || product.sku,
+      name: row?.productName ? publicDisplayName(row) : product.name,
       stockQty: row?.stockQty ?? (preserveUnlisted ? product.stockQty : 0),
       price: usablePrice(product.price) ? product.price : row?.retailPrice ?? product.price,
       inStock: row ? isAvailable(row) : preserveUnlisted ? product.inStock : false,
@@ -99,7 +82,7 @@ export function applyInventoryRows(source: Product[], rows: InventoryRow[], addM
   if (!addMissing) return products;
   const existingSlugs = new Set(products.map((product) => product.slug));
   for (const row of resolvedRows) {
-    if (!row.slug || existingSlugs.has(row.slug) || !isAvailable(row) || !usablePrice(row.retailPrice)) continue;
+    if (!row.slug || !row.sku || !row.productName || existingSlugs.has(row.slug) || !isAvailable(row) || !usablePrice(row.retailPrice)) continue;
     const name = publicDisplayName(row);
     products.push({
       id: `sheet-${row.sku}`, slug: row.slug, sku: row.sku, name,
@@ -116,8 +99,7 @@ export function applyInventoryRows(source: Product[], rows: InventoryRow[], addM
 }
 
 export function applyInventorySnapshot(source: Product[]): Product[] {
-  // The bundled snapshot is deliberately partial. If the live sheet cannot be
-  // reached, use its known stock overrides without hiding the rest of the
-  // locally maintained in-stock catalogue.
-  return applyInventoryRows(source, INVENTORY_SNAPSHOT, false, true);
+  // This is a complete verified availability snapshot for the public US
+  // catalogue. If the CRM cannot be reached, never fall back to stale stock.
+  return applyInventoryRows(source, INVENTORY_SNAPSHOT, false, false);
 }

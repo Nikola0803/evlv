@@ -1,0 +1,293 @@
+import Image from "next/image";
+import Link from "next/link";
+import type { Product } from "@/lib/types";
+import type { CoaEntry } from "@/lib/coa-data";
+import { getCoaLotPath } from "@/lib/coa-lots";
+import { getProductImage } from "@/lib/product-images";
+import { currentDealKind, dealCopy } from "@/lib/promo-offer";
+import { isKitSaleLive } from "@/lib/kit-sale";
+import { isAuBfSaleLive, saleEndLabel } from "@/lib/bf-offer";
+import { getMarket } from "@/lib/market";
+import { CroCountdown, CroGiftNote, CroSellerCard } from "./CroHomeClient";
+import "./cro-home.css";
+
+/*
+ * US homepage in the conversion layout (announcement bar, one-CTA hero, sale
+ * strip, best sellers, trust strip, kits, three steps, COA proof, categories,
+ * FAQ, final offer). Every claim here is backed by the code or the published
+ * records: BOGO and kit terms mirror promo-offer.ts / kit-sale.ts (what the
+ * CRM charges), the COA card is the real DPS-7594640 report, and payment
+ * copy matches the checkout's "How paying works" box. There are no buyer
+ * reviews on file yet, so there is no reviews section (never invent one).
+ *
+ * Australia gets the same layout with AU truths only: no BOGO and no kits
+ * (the CRM gives AU neither), the 40% Black Friday sale only while
+ * isAuBfSaleLive() (on during the AU sale unless NEXT_PUBLIC_AU_BF_POPUP=0), card
+ * payment through Niftipay, tracked Australian delivery, AU support email,
+ * and no lot-specific COA card (AU names differ from the US labels).
+ */
+
+// Featured vials, in this order when in stock. Curated, not sales-ranked.
+const FEATURED = ["evlv-3-10mg", "evlv-2-10mg", "bpc-157-10mg", "klow-80mg", "ghk-cu-50mg", "mots-c-10mg", "tesamorelin-10mg", "wolverine-10mg"];
+const FEATURED_KITS = ["evlv-3-10mg", "bpc-157-10mg", "evlv-2-10mg"];
+
+// The proof card shows one real report, exactly as printed on the PDFs
+// (/coas/evlv-dps-7594640.pdf and its separate endotoxin report).
+const PROOF_LOT = "DPS-7594640";
+
+const CATEGORIES = [
+  { title: "Research Peptides", sub: "Single compounds", href: "/research-peptides", image: "/images/products/bpc-157-10mg-v2.png" },
+  { title: "Metabolic Research", sub: "GLP research series", href: "/metabolic-research-peptides", image: "/images/products/evlv-3-10mg-v2.png" },
+  { title: "Peptide Blends", sub: "KLOW, GLOW and more", href: "/peptide-blends", image: "/images/products/klow-80mg-v2.png" },
+  { title: "Peptide Kits", sub: "10 vials per kit", href: "/kits", image: "/images/certified/evlv-dispatch-card.webp" },
+  { title: "Lab Supplies", sub: "Bacteriostatic water", href: "/research-lab-supplies", image: "/images/products/bacteriostatic-water-10ml-v2.png" },
+];
+
+const AU_FAQ = (supportEmail: string): ReadonlyArray<readonly [string, string]> => [
+  ["How does the Black Friday sale work?", `Every product is 40% off, already shown in the price, with no code needed. Quantity savings for 3, 5 or 10 vials still apply on top. Coupons and other discounts do not stack with the sale. It ends ${saleEndLabel()}.`],
+  ["How do I pay?", "By credit or debit card. After you enter your delivery details you continue to Niftipay's secure hosted payment page. EVLV never sees or stores your card details."],
+  ["Are EVLV products intended for human use?", "No. Every product sold by EVLV is supplied strictly for laboratory and analytical research. Products are not for human or veterinary consumption."],
+  ["How can I verify the batch I receive?", "Use the lot number on your vial or carton in our COA Library to open the matching Certificate of Analysis and testing documentation."],
+  ["When will my research order dispatch?", "Orders dispatch after payment confirmation, with tracked Australian delivery. Carrier tracking is provided after dispatch."],
+  ["Can I speak with someone before ordering?", `Yes. Email ${supportEmail} or use the chat. We help with documentation and order status questions, without giving medical advice.`],
+];
+
+const B2G1_FAQ: readonly [string, string] = ["How does Buy 2, Get 1 Free work?", "Add any 3 eligible single vials and the cheapest one is free, applied automatically at checkout with no code. Mix and match across the catalogue: out of 6 vials the 2 cheapest are free, out of 9 the 3 cheapest. Kits are not included, and the offer does not stack with other discounts. It ends Sun Dec 6, 11:59 PM PT."];
+
+const FAQ: ReadonlyArray<readonly [string, string]> = [
+  ["How does the Black Friday BOGO work?", "Add any 2 eligible single vials and the cheaper one is free, applied automatically at checkout with no code. Every extra pair gets another free item: out of 4 vials the 2 cheapest are free, out of 10 the 5 cheapest. Kits are not part of BOGO (they have their own kit pricing), and BOGO does not stack with other discounts. The sale ends Mon Nov 30, 11:59 PM PT."],
+  ["How do I pay?", "Choose Cash App, Venmo or Zelle at checkout and save 5%. The next screen gives you your exact total, a one-tap pay link (Cash App / Venmo) and your order code. The payment account shows as Warrior Distributions, EVLV's payment partner."],
+  ["Are EVLV products intended for human use?", "No. Every product sold by EVLV is supplied strictly for laboratory and analytical research. Products are not for human or veterinary consumption."],
+  ["How can I verify the batch I receive?", "Use the lot number on your vial or carton in our COA Library to open the matching Certificate of Analysis and testing documentation."],
+  ["When will my research order dispatch?", "In-stock orders placed before 2 PM ET are prioritized for same-day processing once payment is confirmed. Tracking is provided when the carrier accepts the shipment."],
+  ["Can I speak with someone before ordering?", "Yes. Email office@evlvpeptides.com or use the chat. We help with documentation, order status and wholesale questions, without giving medical advice."],
+];
+
+/**
+ * Hero rating row ("★★★★★ 2,000+ verified reviews"), linking to EVLV's
+ * reviews on VerifiedPeptideReviews.com. HOME_REVIEW_COUNT / HOME_REVIEW_URL
+ * override the defaults; HOME_REVIEW_RATING adds a score like "4.9".
+ */
+function heroRating() {
+  // Nikola (Nov 27): EVLV has 2,000+ reviews on VerifiedPeptideReviews.com.
+  // Env vars can override; the star score shows only when a real rating is set.
+  const rating = Number(process.env.HOME_REVIEW_RATING);
+  const count = Math.floor(Number(process.env.HOME_REVIEW_COUNT || 2000));
+  if (!(count > 0)) return null;
+  return {
+    rating: rating > 0 && rating <= 5 ? rating.toFixed(1) : "",
+    count: count.toLocaleString("en-US"),
+    url: process.env.HOME_REVIEW_URL || "https://verifiedpeptidereviews.com",
+  };
+}
+
+function numericPurity(purity?: string) {
+  return purity && /^\d+(\.\d+)?%$/.test(purity.trim()) ? purity.trim() : undefined;
+}
+
+export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntry[] }) {
+  const market = getMarket();
+  const au = market.id === "AU";
+  // BOGO until Mon Nov 30 11:59 PM PT, then Buy 2 Get 1 by itself (promo-offer.ts).
+  const kind = au ? null : currentDealKind();
+  const bogo = kind !== null;
+  const deal = dealCopy(kind);
+  const b2g1 = kind === "b2g1";
+  const au40 = au && isAuBfSaleLive();
+  const onSale = bogo || au40;
+  const kitSale = isKitSaleLive();
+  const campaign = au ? "bf_au40_2026" : b2g1 ? deal.utm : "bf_2026";
+  const faq = au ? AU_FAQ(market.supportEmail).slice(au40 ? 0 : 1) : b2g1 ? [B2G1_FAQ, ...FAQ.slice(1)] : bogo ? FAQ : FAQ.slice(1);
+  const categories = au ? CATEGORIES.filter((c) => c.href !== "/kits") : CATEGORIES;
+  const bySlug = new Map(products.map((p) => [p.slug, p]));
+
+  // Latest numeric purity per product slug, from the published COA list.
+  const purityBySlug = new Map<string, string>();
+  for (const coa of coas) {
+    const value = numericPurity(coa.purity);
+    if (value) purityBySlug.set(coa.slug, value);
+  }
+
+  const sellers = FEATURED.map((slug) => bySlug.get(slug)).filter((p): p is Product => !!p && p.inStock);
+  for (const p of products) {
+    if (sellers.length >= 6) break;
+    if (p.inStock && p.format !== "supplies" && !sellers.includes(p)) sellers.push(p);
+  }
+  const isKit = (p?: Product): p is Product => !!p && p.inStock && p.bulkOption?.qty === 10 && p.format !== "supplies";
+  const kits = FEATURED_KITS.map((slug) => bySlug.get(slug)).filter(isKit);
+  for (const p of products) {
+    if (kits.length >= 3) break;
+    if (isKit(p) && !kits.includes(p)) kits.push(p);
+  }
+
+  const proof = coas.find((c) => c.label === PROOF_LOT);
+  const reportCount = new Set(coas.map((c) => c.url)).size;
+  const reviews = heroRating();
+
+  return (
+    <div className="cro-home">
+      {/* Hero */}
+      <section className="cro-hero">
+        <div className="cro-hero-copy">
+          <small className="cro-kicker">{b2g1 ? "Stock-Up Week · Buy 2, get 1 free" : bogo ? "Black Friday · Buy one, get one free" : au40 ? "Black Friday · 40% off sitewide" : "Documentation first"}</small>
+          <h1>Precision.<br />Proven by lot.</h1>
+          <p>Independent third-party testing with published Certificates of Analysis you can check before you buy.</p>
+          <Link className="cro-btn cro-btn-light" href={`/shop?utm_source=site&utm_medium=hero&utm_campaign=${campaign}`}>Shop all compounds</Link>
+          {reviews && (
+            <span className="cro-rating"><i aria-hidden>★★★★★</i>{reviews.rating && <><b>{reviews.rating}</b> · </>}<a href={reviews.url} target="_blank" rel="noopener">{reviews.count}+ verified reviews</a></span>
+          )}
+          <span className="cro-hero-proof">✓ {reportCount}+ published lab reports &nbsp;·&nbsp; HPLC / UPLC-MS &nbsp;·&nbsp; {au ? "Australian fulfillment" : "U.S. fulfillment"}</span>
+          {bogo && (
+            <div className="cro-hero-strip">
+              <span className="cro-pill">{b2g1 ? "3 FOR 2" : "BOGO FREE"}</span>
+              <p><b>{b2g1 ? "Buy 2, get 1 free" : "Buy one, get one free"}</b> on single vials. Auto-applied at checkout, no code. <CroGiftNote /></p>
+              <CroCountdown />
+            </div>
+          )}
+          {au40 && (
+            <div className="cro-hero-strip">
+              <span className="cro-pill">40% OFF</span>
+              <p><b>40% off sitewide</b>, already in the price. No code needed, and quantity savings still apply. <CroGiftNote /></p>
+              <CroCountdown />
+            </div>
+          )}
+        </div>
+        <div className="cro-hero-image">
+          <Image src="/images/certified/evlv-hero-multi-vials.webp" alt="EVLV research vials and cartons" fill priority fetchPriority="high" sizes="(min-width: 981px) 50vw, 100vw" />
+        </div>
+      </section>
+
+      {/* Best sellers + trust strip */}
+      <section className="cro-sellers-band">
+        <div className="cro-wrap">
+          <header className="cro-head">
+            <div><small className="cro-eyebrow">{b2g1 ? "Buy 2, get 1 free" : bogo ? "Buy one, get one free" : au40 ? "40% off sitewide" : "Featured"}</small><h2>{b2g1 ? "Stock-up picks" : onSale ? "Black Friday picks" : "Featured compounds"}</h2></div>
+            <Link href="/shop" className="cro-link">View all</Link>
+          </header>
+          <div className="cro-sellers">
+            {sellers.slice(0, 6).map((product) => <CroSellerCard key={product.id} product={product} purity={purityBySlug.get(product.slug)} au40={au40} />)}
+          </div>
+          <div className="cro-trust">
+            <div><i className="ri-flask-line" /><span><b>Third-party lab tested</b><small>HPLC / UPLC-MS by Horizon Analytical and OPTIQ</small></span></div>
+            <div><i className="ri-file-text-line" /><span><b>COAs published by lot</b><Link href="/coas">View lab reports</Link></span></div>
+            {au
+              ? <div><i className="ri-truck-line" /><span><b>Tracked Australian delivery</b><small>Dispatched after payment confirmation</small></span></div>
+              : <div><i className="ri-truck-line" /><span><b>Order before 2 PM ET</b><small>Same-day processing, tracked U.S. shipping</small></span></div>}
+            <div><i className="ri-customer-service-2-line" /><span><b>Real support, 7 days</b><a href={`mailto:${market.supportEmail}`}>{market.supportEmail}</a></span></div>
+          </div>
+        </div>
+      </section>
+
+      {/* Kits banner + cards (US only: AU has no kits) */}
+      {!au && <section className="cro-kits-banner">
+        <div className="cro-wrap cro-kits-inner">
+          <div>
+            <small className="cro-eyebrow cro-eyebrow-light">Peptide kits · 10 vials each</small>
+            <h2>{kitSale ? "Kits. Up to 40% off." : "Complete 10-vial kits."}</h2>
+            <p>{kitSale ? "Black Friday kit pricing: 2 kits 10% off, 3 kits 20%, 4 kits 30%, 5 or more 40%. Counted across every kit in your cart. Kits have their own pricing and are not part of BOGO." : "Ten vials of one compound, shipped together with the batch documentation."}</p>
+            <Link className="cro-btn cro-btn-light" href="/kits">Shop kits</Link>
+          </div>
+          <div className="cro-kits-image"><Image src="/images/certified/evlv-dispatch-card.webp" alt="EVLV shipping carton with a research vial" fill sizes="(min-width: 981px) 45vw, 100vw" /></div>
+        </div>
+      </section>}
+      {!au && kits.length > 0 && (
+        <section className="cro-wrap cro-kit-cards">
+          {kits.map((kit) => (
+            <Link key={kit.id} href={`/shop/${kit.slug}?kit=1`} className="cro-kit-card">
+              {kitSale && <span className="cro-badge">UP TO 40% OFF</span>}
+              <Image src={getProductImage(kit)} alt={`${kit.name} kit`} width={180} height={180} sizes="96px" />
+              <span>
+                <b>{kit.name} Kit</b>
+                <strong>${kit.bulkOption!.price.toFixed(2)} <small>/ 10 vials</small></strong>
+                <small>${(kit.bulkOption!.price / 10).toFixed(2)} per vial{kitSale ? " before kit discount" : ""}</small>
+                <em>View kit</em>
+              </span>
+            </Link>
+          ))}
+        </section>
+      )}
+
+      {/* Three steps */}
+      <section className="cro-steps-band">
+        <div className="cro-wrap">
+          <small className="cro-eyebrow">How ordering works</small>
+          <h2>Order in three steps.</h2>
+          <div className="cro-steps">
+            {au ? (<>
+            <article><b>1</b><span><strong>Choose your compounds</strong><small>{au40 ? "40% off is already in every price. Buy 3, 5 or 10 vials for extra quantity savings." : "Pick single vials or 3, 5 or 10 vial packs. Every product page links its lab reports."}</small></span></article>
+            <article><b>2</b><span><strong>Pay securely by card</strong><small>Credit or debit card on Niftipay&apos;s secure hosted payment page. EVLV never sees your card details.</small></span></article>
+            <article><b>3</b><span><strong>Dispatched once payment is confirmed</strong><small>Tracked Australian delivery. Shipping options and charges are shown at checkout.</small></span></article>
+            </>) : (<>
+            <article><b>1</b><span><strong>Choose your compounds</strong><small>{b2g1 ? "Add any 3 eligible vials and the cheapest one is free. Applied automatically, no code." : bogo ? "Add any 2 eligible vials and the cheaper one is free. Applied automatically, no code." : "Pick vials or kits. Every product page links its lab reports."}</small></span></article>
+            <article><b>2</b><span><strong>Pay with Cash App, Venmo or Zelle</strong><small>Save 5%. You get a one-tap pay link and your order code. Payments show as Warrior Distributions, our payment partner.</small></span></article>
+            <article><b>3</b><span><strong>Ships once payment is confirmed</strong><small>Before 2 PM ET: same-day processing, tracked. Free priority shipping over $300.</small></span></article>
+            </>)}
+          </div>
+          <Link href="/shipping" className="cro-link">Shipping details</Link>
+        </div>
+      </section>
+
+      {/* COA proof */}
+      {!au && proof && (
+        <div className="cro-proof-band"><section className="cro-wrap cro-proof">
+          <div>
+            <div className="cro-proof-image"><Image src="/images/certified/evlv-quality-transparency-v2.webp" alt="EVLV GLP3-R research vial with lot COA label" fill sizes="(min-width: 981px) 45vw, 100vw" /></div>
+            <small className="cro-eyebrow">Certificates published by lot</small>
+            <h2>Read the certificate before you buy.</h2>
+            <p>Batches go to an independent U.S. lab for UPLC-MS purity and identity testing, with a separate endotoxin report where available. The reports are public. This is one of them, exactly as printed.</p>
+            <Link className="cro-btn cro-btn-outline" href="/coas">View lab reports</Link>
+          </div>
+          <article className="cro-coa-card">
+            <header><small>Certificate of analysis</small><span>COA</span></header>
+            <h3>{proof.productName}</h3>
+            <p className="cro-coa-meta">{proof.lab} · Lot {proof.label} · Analyzed Nov 6, 2026</p>
+            <dl>
+              <div><dt>Purity<small>UPLC-MS · spec &gt;98%</small></dt><dd>✓ {proof.purity}</dd></div>
+              <div><dt>Identity<small>UPLC-MS</small></dt><dd>✓ Matches</dd></div>
+              <div><dt>Quantity<small>Labeled 10 mg</small></dt><dd>✓ 9.85 mg</dd></div>
+              <div><dt>Endotoxin<small>Separate report</small></dt><dd>✓ &lt;0.05 EU/mL</dd></div>
+            </dl>
+            <footer><Link href={getCoaLotPath(proof)}>Open the full report</Link><a href={proof.url} target="_blank" rel="noopener">PDF ↗</a></footer>
+          </article>
+        </section></div>
+      )}
+
+      {/* Categories */}
+      <section className="cro-wrap cro-cats-section">
+        <header className="cro-head">
+          <div><small className="cro-eyebrow">Find your starting point</small><h2>One standard.<br />More ways to research.</h2></div>
+          <Link href="/shop" className="cro-link">View all products</Link>
+        </header>
+        <div className="cro-cats" style={{ ["--cro-cat-cols" as string]: categories.length }}>
+          {categories.map((cat) => (
+            <Link key={cat.title} href={cat.href} className="cro-cat">
+              <span className="cro-cat-shot"><Image src={cat.image} alt="" fill sizes="(min-width: 981px) 220px, 44vw" /></span>
+              <b>{cat.title}</b><small>{cat.sub}</small>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="cro-wrap cro-faq">
+        <div><small className="cro-eyebrow">Frequently asked questions</small><h2>Want to learn more?</h2><p>Clear answers, before you order.</p><Link href="/faq" className="cro-link">View all FAQs</Link></div>
+        <div>{faq.map(([q, a]) => <details key={q}><summary>{q}<span>+</span></summary><p>{a}</p></details>)}</div>
+      </section>
+
+      {/* Final offer */}
+      <section className="cro-final">
+        <div className="cro-wrap cro-final-inner">
+          <div>
+            {bogo && <span className="cro-pill cro-pill-dark">{b2g1 ? "3 FOR 2" : "BOGO FREE"}</span>}
+            {au40 && <span className="cro-pill cro-pill-dark">40% OFF</span>}
+            <h2>{b2g1 ? "Buy 2, get 1 free." : bogo ? "Buy one, get one free." : au40 ? "40% off sitewide." : "Documented. Tested. Ready to ship."}</h2>
+            <p>{b2g1 ? `Add any 3 eligible single vials and the cheapest one is free, applied automatically at checkout. Stock-Up Week ends ${saleEndLabel()}. Free priority shipping over $300.` : bogo ? `Add any 2 eligible single vials and the cheaper one is free, applied automatically at checkout. Black Friday ends ${saleEndLabel()}. Free priority shipping over $300.` : au40 ? `Every product is 40% off, already in the price, with no code needed. Quantity savings still apply. Black Friday ends ${saleEndLabel()}.` : "Browse the catalog with a published lab report behind every listed lot."}</p>
+            {onSale && <CroCountdown label="Sale ends in" />}
+            <Link className="cro-btn cro-btn-dark cro-btn-wide" href={`/shop?utm_source=site&utm_medium=home_final&utm_campaign=${campaign}`}>Shop all compounds</Link>
+          </div>
+          <div className="cro-final-image"><Image src="/images/bf/evlv-bf-popup-glp3r.webp" alt="EVLV GLP3-R research vial" fill sizes="(min-width: 981px) 40vw, 100vw" /></div>
+        </div>
+      </section>
+    </div>
+  );
+}

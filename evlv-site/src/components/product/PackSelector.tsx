@@ -77,20 +77,34 @@ export function PackSelector({
   packIndex,
   onSelect,
   formatPrice,
+  wholesaleHref,
 }: {
   packs: Pack[];
   packIndex: number;
   onSelect: (i: number) => void;
   formatPrice: (n: number) => string;
+  /** When set, a third "Buying wholesale?" tile is shown next to the packs. */
+  wholesaleHref?: string;
 }) {
-  if (packs.length < 2) return null;
+  if (packs.length < 2 && !wholesaleHref) return null;
+
+  const tileCount = packs.length + (wholesaleHref ? 1 : 0);
+  // Up to three tiles share one row at equal width (1 Vial | 10 Pack | Wholesale).
+  // Longer ladders keep four columns and the wholesale tile spans its own row.
+  const columns = tileCount <= 3 ? tileCount : 4;
+  const wholesaleFullRow = wholesaleHref && tileCount > 3;
 
   return (
     <div className="cp-pack-selector">
       <label>Pack size <span>Choose quantity</span></label>
-      <div className="cp-pack-grid">
+      <div
+        className={`cp-pack-grid${tileCount <= 3 ? " cp-pack-grid-large" : ""}`}
+        style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+      >
         {packs.map((pack, i) => {
           const active = packIndex === i;
+          const multi = pack.qty > 1;
+          const total = pack.totalPrice ?? pack.unitPrice * pack.qty;
           return (
             <button
               key={pack.label}
@@ -106,15 +120,40 @@ export function PackSelector({
               {pack.savePercent ? (
                 <span className="cp-pack-saving">Save {pack.savePercent}%</span>
               ) : (
-                <span className="cp-pack-saving">Standard price</span>
+                <span className="cp-pack-saving">{multi ? `${pack.qty} vials` : "Single vial"}</span>
               )}
-              <span className="cp-pack-price">
-                {formatPrice(pack.unitPrice)}
-                <small>/vial</small>
-              </span>
+              {multi ? (
+                <span className="cp-pack-price">
+                  {formatPrice(total)}
+                  <small>total</small>
+                  <em className="cp-pack-unit">{formatPrice(pack.unitPrice)}/vial</em>
+                </span>
+              ) : (
+                <span className="cp-pack-price">
+                  {formatPrice(pack.unitPrice)}
+                  <small>/vial</small>
+                </span>
+              )}
             </button>
           );
         })}
+        {wholesaleHref && (
+          <a
+            href={wholesaleHref}
+            className="cp-pack-option cp-pack-wholesale"
+            style={wholesaleFullRow ? { gridColumn: "1 / -1" } : undefined}
+          >
+            <div className="cp-pack-heading">
+              <span>Wholesale</span>
+              <i aria-hidden="true" className="ri-store-2-line" />
+            </div>
+            <span className="cp-pack-saving">Buying wholesale peptides?</span>
+            <span className="cp-pack-price">
+              Click here <i aria-hidden="true" className="ri-arrow-right-line" />
+              <em className="cp-pack-unit">Approved accounts only</em>
+            </span>
+          </a>
+        )}
       </div>
     </div>
   );

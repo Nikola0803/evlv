@@ -12,6 +12,7 @@ const CONTENT_RELEASE = new Date("2026-10-28T00:00:00.000Z");
 const STATIC_ROUTES = [
   { path: "/", priority: 1, changeFrequency: "daily" as const },
   { path: "/shop", priority: 0.9, changeFrequency: "daily" as const },
+  { path: "/kits", priority: 0.9, changeFrequency: "daily" as const },
   { path: "/pens", priority: 0.9, changeFrequency: "weekly" as const },
   { path: "/research-peptides-usa", priority: 0.9, changeFrequency: "weekly" as const },
   { path: "/american-made-peptides", priority: 0.9, changeFrequency: "weekly" as const },
@@ -55,7 +56,7 @@ const STATIC_ROUTES = [
   { path: "/faq", priority: 0.4, changeFrequency: "monthly" as const },
   { path: "/contact", priority: 0.3, changeFrequency: "yearly" as const },
   { path: "/track-order", priority: 0.4, changeFrequency: "monthly" as const },
-  { path: "/wholesale", priority: 0.4, changeFrequency: "monthly" as const },
+  { path: "/wholesale", priority: 0.7, changeFrequency: "weekly" as const },
   { path: "/ambassadors", priority: 0.4, changeFrequency: "monthly" as const },
   { path: "/heroes-discount", priority: 0.3, changeFrequency: "monthly" as const },
   { path: "/plans", priority: 0.3, changeFrequency: "monthly" as const },
@@ -71,7 +72,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const products = await getCatalogProducts();
 
   const blockedNonUsRoutes = ["/research-peptides-usa", "/american-made-peptides", "/heroes-discount", "/wholesale"];
-  const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.filter((r) => isUS || !blockedNonUsRoutes.includes(r.path)).map((r) => ({
+  const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.filter((r) => isUS || !blockedNonUsRoutes.includes(r.path))
+    // No kits on the Australian site (/kits 404s there).
+    .filter((r) => market.id !== "AU" || r.path !== "/kits").map((r) => ({
     url: `${BASE_URL}${r.path}`,
     lastModified: CONTENT_RELEASE,
     changeFrequency: r.changeFrequency,

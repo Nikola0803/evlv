@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import { getStoredToken } from "@/lib/auth";
+import { WHOLESALE_APPLY_URL } from "@/lib/wholesale-portal";
 import { useCart } from "@/lib/cart-context";
 import type { Product } from "@/lib/types";
 
@@ -85,15 +85,15 @@ export function WholesalePanel() {
         <i className="ri-store-2-line text-2xl text-charcoal/30" />
         <p className="mt-3 font-display text-lg font-semibold text-charcoal">No wholesale account yet</p>
         <p className="mx-auto mt-2 max-w-md text-sm text-charcoal/60">
-          Submit a wholesale/dropshipping inquiry, and once approved and linked to your account, your invoices and
-          settings will show up here.
+          Apply for a wholesale account. Once we approve you, sign in here with the same email you applied with to
+          see wholesale case pricing, order, and track your invoices.
         </p>
-        <Link
-          href="/wholesale#apply"
+        <a
+          href={WHOLESALE_APPLY_URL}
           className="mt-5 inline-block rounded-md bg-copper px-6 py-3 text-[12px] font-semibold uppercase tracking-[0.15em] text-charcoal transition hover:bg-copper-light"
         >
-          Submit an Inquiry
-        </Link>
+          Apply for wholesale
+        </a>
       </div>
     );
   }
