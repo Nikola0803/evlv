@@ -7,8 +7,10 @@ import { useRouter } from "next/navigation";
 import { getProducts } from "@/lib/products";
 import { useCurrency } from "@/lib/currency-context";
 import { getProductImage } from "@/lib/product-images";
+import type { Product } from "@/lib/types";
 
-export function SearchWidget() {
+// Searches the same catalog the shop shows (CRM-merged, market-specific).
+export function SearchWidget({ products }: { products?: Product[] } = {}) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -36,10 +38,11 @@ export function SearchWidget() {
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    return getProducts()
+    const list = products && products.length > 0 ? products : getProducts();
+    return list
       .filter((p) => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.categoryLabel.toLowerCase().includes(q))
       .slice(0, 6);
-  }, [query]);
+  }, [query, products]);
 
   function goToShop() {
     if (!query.trim()) return;
@@ -93,7 +96,10 @@ export function SearchWidget() {
                             <p className="text-sm font-medium text-charcoal">{p.name}</p>
                             <p className="text-xs text-charcoal/50">{p.categoryLabel}</p>
                           </div>
-                          <span className="text-sm font-semibold text-charcoal">{formatPrice(p.price)}</span>
+                          <span className="flex flex-col items-end">
+                            {p.saleRegularPrice != null && p.compareAtPrice != null && <s className="text-xs text-charcoal/40">{formatPrice(p.compareAtPrice)}</s>}
+                            <span className="text-sm font-semibold text-charcoal">{formatPrice(p.price)}</span>
+                          </span>
                         </Link>
                       ))}
                       <button

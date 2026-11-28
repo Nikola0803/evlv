@@ -119,7 +119,7 @@ export function CoasClient({ coaEntries }: { coaEntries: CoaEntry[] }) {
                 const product = productBySlug.get(coa.slug);
                 const endotoxinUrl = getEndotoxinReport(coa.label);
                 const imageProduct = product ?? productBySlug.get(COA_IMAGE_PRODUCT_SLUG[coa.slug]);
-                const image = imageProduct ? getProductImage(imageProduct) : "/images/products/vial-placeholder.png";
+                const image = imageProduct ? getProductImage(imageProduct) : "/images/certified/evlv-glp3r.png";
                 return (
                   <Link
                     key={coa.url}

@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AccountAccess } from "@/app/account/AccountAccess";
 import { PayoutSettings, type PayoutInfo } from "@/app/account/PayoutSettings";
-import { clearAuth, getStoredToken, getStoredUser } from "@/lib/auth";
+import { ReferralFlyer } from "@/components/referral/ReferralFlyer";
+import { QuickPartnerApply, hasPartnerEligibleSession } from "@/components/partner/QuickPartnerApply";
+import { clearAuth, getStoredToken } from "@/lib/auth";
 
 type View = "overview" | "performance" | "conversions" | "offer" | "payouts" | "links";
 type Status = "NONE" | "PENDING" | "APPROVED" | "REJECTED";
@@ -105,7 +106,14 @@ export function PartnerCommandCenter() {
   const [mounted, setMounted] = useState(false);
   const [data, setData] = useState<PartnerData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  // Set when the CRM couldn't be reached (or answered with something other
+  // than a status). We still show the Apply card instead of a raw error:
+  // applying is safe to repeat and reports the real status back.
+  const [statusUnavailable, setStatusUnavailable] = useState(false);
+  // Set when the stored sign-in was rejected (expired / issued before a
+  // secret rotation / another store). The stale token is cleared and the
+  // sign-in form is shown with this note, then /partner loads again.
+  const [signInNote, setSignInNote] = useState("");
   const [view, setView] = useState<View>("overview");
   const [copied, setCopied] = useState("");
   const [destination, setDestination] = useState(DESTINATIONS[0].path);
@@ -116,9 +124,8 @@ export function PartnerCommandCenter() {
   const [savingOffer, setSavingOffer] = useState(false);
   const [offerMessage, setOfferMessage] = useState("");
 
-  async function load() {
-    setLoading(true);
-    setError("");
+  async function load(options: { quiet?: boolean } = {}) {
+    if (!options.quiet) setLoading(true);
     try {
       const response = await fetch("/api/affiliate/dashboard", {
         method: "POST",
@@ -126,12 +133,23 @@ export function PartnerCommandCenter() {
         body: JSON.stringify({ token: getStoredToken() }),
       });
       const body = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(body?.error || "Partner Command is temporarily unavailable.");
+      if (response.status === 401) {
+        clearAuth();
+        setData(null);
+        setSignInNote("Please sign in again to continue. Your partner link is one tap away after that.");
+        return;
+      }
+      if (!response.ok || typeof body?.status !== "string") throw new Error("status unavailable");
+      setStatusUnavailable(false);
       setData(body);
       setOfferCode(body.couponCode || body.referralCode || "");
       setCustomerDiscount(body.customerDiscountPercent || 0);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Partner Command is temporarily unavailable.");
+    } catch {
+      // A background re-check that fails keeps whatever is on screen.
+      if (!options.quiet) {
+        setData(null);
+        setStatusUnavailable(true);
+      }
     } finally {
       setLoading(false);
     }
@@ -139,9 +157,18 @@ export function PartnerCommandCenter() {
 
   useEffect(() => {
     setMounted(true);
-    if (getStoredUser() && getStoredToken()) load();
+    if (hasPartnerEligibleSession()) load();
     else setLoading(false);
   }, []);
+
+  // While an application is pending, re-check every 30s so the command
+  // center opens by itself the moment the team taps Approve.
+  const pending = data?.status === "PENDING";
+  useEffect(() => {
+    if (!pending) return;
+    const timer = window.setInterval(() => load({ quiet: true }), 30_000);
+    return () => window.clearInterval(timer);
+  }, [pending]);
 
   const baseUrl = typeof window === "undefined" ? "https://www.evlvpeptides.com" : window.location.origin;
   const referralCode = data?.referralCode ?? "";
@@ -203,17 +230,48 @@ export function PartnerCommandCenter() {
   }
 
   if (!mounted) return null;
-  if (!getStoredUser() || !getStoredToken()) {
-    return <AccountAccess initialMode="signin" redirectTo="/partner" partnerMode />;
+  if (!hasPartnerEligibleSession()) {
+    return (
+      <>
+        {signInNote && (
+          <div className="bg-[#eef2ef] px-4 pt-8">
+            <p className="mx-auto max-w-xl rounded-lg border border-[#d5dfda] bg-white px-4 py-3 text-center text-sm text-[#355f55]">{signInNote}</p>
+          </div>
+        )}
+        <AccountAccess initialMode="signin" redirectTo="/partner" partnerMode />
+      </>
+    );
   }
   if (loading) return <PortalState icon="ri-loader-4-line animate-spin" title="Loading Partner Command" body="Syncing attribution and commission data…" />;
-  if (error) return <PortalState icon="ri-error-warning-line" title="Unable to load the portal" body={error} action={<button onClick={load} className="portal-button">Try again</button>} />;
-  if (!data || data.status === "NONE") {
-    return <PortalState icon="ri-user-add-line" title="Partner access has not been requested" body="Submit an application first. Once approved, this becomes your private performance command center." action={<Link href="/ambassadors#apply" className="portal-button">Apply for consideration</Link>} />;
+  if (statusUnavailable || !data || data.status === "NONE") {
+    return (
+      <main className="flex min-h-[70vh] items-center justify-center bg-[#eef2ef] px-4 py-16">
+        <div className="w-full max-w-xl">
+          <div className="mb-6 text-center">
+            <i className="ri-user-add-line text-4xl text-[#356f60]" />
+            <h1 className="mt-4 font-display text-3xl font-semibold text-[#102d28]">Unlock your Partner Command</h1>
+            <p className="mt-3 text-sm leading-7 text-[#60706b]">One tap to apply. We get notified instantly, and once approved this page becomes your private dashboard with your 15% link, code, live sales and payouts.</p>
+          </div>
+          <QuickPartnerApply
+            onApplied={(status) => {
+              // Show the result right away, then fetch the full record.
+              setStatusUnavailable(false);
+              setData({ status: (status as Status) || "PENDING" } as PartnerData);
+              load({ quiet: true });
+            }}
+          />
+          {statusUnavailable && (
+            <p className="mt-4 text-center text-xs leading-5 text-[#60706b]">
+              Already applied? <button type="button" onClick={() => load()} className="font-semibold text-[#16483f] underline underline-offset-2">Check my status</button>
+            </p>
+          )}
+        </div>
+      </main>
+    );
   }
-  if (data.status === "PENDING") return <PortalState icon="ri-time-line" title="Application under review" body="Your application is in the review queue. We will email you as soon as a decision is made." />;
+  if (data.status === "PENDING") return <PortalState icon="ri-time-line" title="You're in the approval queue" body="Our team was notified the moment you applied and most partners are approved the same day. Keep this page open: it unlocks by itself as soon as you're approved, and we'll email you too." action={<button onClick={() => load()} className="portal-button">Check now</button>} />;
   if (data.status === "REJECTED") return <PortalState icon="ri-information-line" title="Partner access is not active" body="Contact the EVLV partnerships team if your audience or circumstances have changed." />;
-  if (!hasCompleteApprovedData(data)) return <PortalState icon="ri-refresh-line" title="Partner data could not be verified" body="The portal received an incomplete response and will not substitute placeholder figures. Refresh to retrieve your live account data." action={<button onClick={load} className="portal-button">Refresh live data</button>} />;
+  if (!hasCompleteApprovedData(data)) return <PortalState icon="ri-refresh-line" title="Partner data could not be verified" body="The portal received an incomplete response and will not substitute placeholder figures. Refresh to retrieve your live account data." action={<button onClick={() => load()} className="portal-button">Refresh live data</button>} />;
 
   const available = data.commissionAvailableCents ?? 0;
   const minPayout = data.minPayoutCents ?? 0;
@@ -268,6 +326,7 @@ export function PartnerCommandCenter() {
                   <p className="text-sm leading-6 text-[#60706b]">Every visitor entering through this link is attributed to your partner profile.</p>
                   <code className="mt-5 block break-all rounded-lg bg-[#eef3f0] p-4 text-xs text-[#315d53]">{mainLink}</code>
                   <button onClick={() => copy(mainLink, "main")} className="portal-button mt-4 w-full">{copied === "main" ? "Copied" : "Copy referral link"}</button>
+                  {referralCode && <div className="mt-5"><ReferralFlyer link={mainLink} code={referralCode} label="partner" /></div>}
                 </Panel>
               </div>
 

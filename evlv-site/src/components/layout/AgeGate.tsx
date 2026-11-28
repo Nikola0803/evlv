@@ -15,6 +15,9 @@ const ACCESS_TTL_DAYS = 30;
 const CAMPAIGN_PARAM = "age_verified";
 const CAMPAIGN_SESSION_KEY = "evlv_campaign_entry";
 
+// Kill switch: NEXT_PUBLIC_REQUIRE_ACCOUNT_GATE=1 brings back the sign-in wall.
+const OPEN_ACCESS = process.env.NEXT_PUBLIC_REQUIRE_ACCOUNT_GATE !== "1";
+
 const GATE_BYPASS_PATHS = ["/login", "/register", "/account", "/join25"];
 
 function isEmailCampaignVisit(url: URL) {
@@ -72,23 +75,19 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
 
     if (!allowed) {
       trackEvent("research_gate_view", {
-        gate_type: campaign ? "campaign" : "auth",
+        gate_type: campaign ? "campaign" : OPEN_ACCESS ? "open" : "auth",
         campaign: attribution?.campaign,
         source: attribution?.source,
       });
     }
     queueMicrotask(() => {
+      // Black Friday 2026: every visitor gets the one-click research-use
+      // confirmation. The account sign-in wall hid prices from everyone who
+      // did not come from an email link.
       setCampaignMode(campaign);
       setAccepted(allowed);
     });
   }, [initialAccepted, pathname]);
-
-  useEffect(() => {
-    if (accepted) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previous; };
-  }, [accepted, campaignMode]);
 
   function stripCampaignParam() {
     const url = new URL(window.location.href);
@@ -110,7 +109,7 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
   return <>
     {children}
     {!accepted && (
-      campaignMode ? (
+      campaignMode || OPEN_ACCESS ? (
         <div className="cp-ruo-gate cp-ruo-gate-simple" role="dialog" aria-modal="true" aria-labelledby="cp-ruo-title">
           <section className="cp-ruo-auth-card">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -120,16 +119,19 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
             <p className="cp-ruo-auth-sub">EVLV products are supplied exclusively for laboratory and analytical research. No account required.</p>
             <div className="cp-ruo-entry-attestation">
               <strong>By entering, you confirm:</strong>
-              <span>You are 21 or older and a qualified professional. Products are for in-vitro research only—not for human consumption, clinical, or veterinary use—and you accept the <Link href="/terms" target="_blank" rel="noreferrer">Terms &amp; Conditions</Link>.</span>
+              <span>You are 21 or older and a qualified professional. Products are for in-vitro research only, not for human consumption, clinical, or veterinary use, and you accept the <Link href="/terms" target="_blank" rel="noreferrer">Terms &amp; Conditions</Link>.</span>
             </div>
-            <button className="cp-ruo-entry-primary" type="button" onClick={() => completeAccess("campaign")}>I Confirm &amp; Enter</button>
-            <p className="cp-ruo-entry-footnote">Your campaign link provides streamlined access. No email re-entry needed.</p>
+            <button className="cp-ruo-entry-primary" type="button" onClick={() => completeAccess(campaignMode ? "campaign" : "email")}>I Confirm &amp; Enter</button>
+            <p className="cp-ruo-entry-footnote">
+              {campaignMode ? "Your campaign link provides streamlined access. No email re-entry needed." : <>No account needed. Already have one? <Link href="/login">Sign in</Link></>}
+            </p>
           </section>
         </div>
       ) : (
         <div className="cp-ruo-gate-auth-overlay" role="dialog" aria-modal="true">
           <AccountAccess
             initialMode="signin"
+            gateMode={true}
             onSuccess={() => completeAccess("email")}
           />
         </div>

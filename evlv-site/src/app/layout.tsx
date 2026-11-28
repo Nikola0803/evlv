@@ -14,6 +14,7 @@ import { ReferralCapture } from "@/components/layout/ReferralCapture";
 import { VerificationSync } from "@/components/layout/VerificationSync";
 import { MembershipSync } from "@/components/layout/MembershipSync";
 import { AgeGate } from "@/components/layout/AgeGate";
+import { UkResearchBanner } from "@/components/layout/UkResearchBanner";
 import { CartProvider } from "@/lib/cart-context";
 import { CurrencyProvider } from "@/lib/currency-context";
 import { GoogleAnalytics } from "@/components/layout/GoogleAnalytics";
@@ -21,8 +22,8 @@ import { OmnisendSnippet } from "@/components/layout/OmnisendSnippet";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { ChunkErrorReload } from "@/components/layout/ChunkErrorReload";
 import { DeferredWidgets } from "@/components/layout/DeferredWidgets";
-import { HalloweenExperience } from "@/components/promotion/HalloweenExperience";
-import { getMarket, getAllMarkets } from "@/lib/market";
+import { currentDealKind } from "@/lib/promo-offer";
+import { getMarket, getAllMarkets, type MarketId } from "@/lib/market";
 
 const MARKET = getMarket();
 const SITE_URL = MARKET.siteUrl;
@@ -31,6 +32,7 @@ const CRM_PUBLIC_URL = process.env.NEXT_PUBLIC_CRM_URL || "https://crm.evlvpepti
 const CRM_TRACKING_KEY = process.env.NEXT_PUBLIC_CRM_TRACKING_KEY || "cmtzmexzs002qbeckbre23u9i";
 const CHECKOUT_ROUTES = ["/checkout", "/order-success", "/payment-return", "/payment-failed"];
 const ACCESS_ROUTES = ["/account", "/login", "/register"];
+const AUTH_ONLY_ROUTES = ["/login", "/register", "/card"];
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -49,7 +51,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();
   const pathname = requestHeaders.get("x-pathname") ?? "";
   const isAccessRoute = ACCESS_ROUTES.some((route) => pathname.startsWith(route));
-  const blackFridayLive = Date.now() < new Date("2026-12-01T07:59:59.000Z").getTime();
+  // Unknown path (proxy did not run): emit no canonical rather than a wrong one.
+  const canonicalPath = pathname.startsWith("/") ? pathname.replace(/(.)\/+$/, "$1") : null;
+  // isBogoLive is false on the AU site (no BOGO there).
+  const dealKind = currentDealKind();
+  const blackFridayLive = dealKind === "bogo";
+  const b2g1Live = dealKind === "b2g1";
   const MARKET_TITLES: Record<string, string> = {
     AU: "Research Peptides Australia | Verified COAs | EVLV",
     GB: "Research Peptides UK | Verified COAs | EVLV",
@@ -58,9 +65,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = MARKET_TITLES[MARKET.id] ?? "Research Peptides for Sale in the USA | Verified COAs | EVLV";
   const description = `${MARKET.fulfillmentLabel} research peptides for laboratory and in-vitro analytical research, with exact product and batch COAs clearly labeled when available. Research use only.`;
   const socialImage = "/images/certified/evlv-hero-multi-vials.webp";
-  const socialTitle = blackFridayLive ? "EVLV Black Friday BOGO | Buy 1, Get 1 Free" : title;
+  const socialTitle = blackFridayLive ? "EVLV Black Friday BOGO | Buy 1, Get 1 Free" : b2g1Live ? "EVLV Stock-Up Week | Buy 2, Get 1 Free" : title;
   const socialDescription = blackFridayLive
     ? "Buy any two eligible research products and the cheaper one is free, with no pair limit. Automatic discount and free priority shipping at $300. Research use only."
+    : b2g1Live
+    ? "Buy any 3 eligible single vials and the cheapest one is free, mix and match, no limit. Automatic discount and free priority shipping at $300. Research use only."
     : description;
 
   return {
@@ -75,20 +84,33 @@ export async function generateMetadata(): Promise<Metadata> {
       "third-party tested peptides",
       "research chemicals",
     ],
-    alternates: {
-      canonical: "/",
-      languages: {
-        ...Object.fromEntries(ALL_MARKETS.map((m) => [m.hreflangLocale, `${m.siteUrl}/`])),
-        "x-default": "https://www.evlvpeptides.com/",
-      },
-    },
+    // Self-referencing default. Pages that set their own alternates override
+    // this. Before, every page without its own canonical (e.g. /pens, /plans,
+    // /shipping, /terms) inherited canonical "/" and told Google it was a
+    // duplicate of the homepage. Query strings (?age_verified=1, ?ref=...)
+    // are dropped because the path comes from x-pathname, not the full URL.
+    alternates: canonicalPath
+      ? {
+          canonical: canonicalPath,
+          // Market hreflang stays on the homepage only; per-path US/AU
+          // hreflang is already sent as a Link header by proxy.ts.
+          ...(canonicalPath === "/"
+            ? {
+                languages: {
+                  ...Object.fromEntries(ALL_MARKETS.map((m) => [m.hreflangLocale, `${m.siteUrl}/`])),
+                  "x-default": "https://www.evlvpeptides.com/",
+                },
+              }
+            : {}),
+        }
+      : undefined,
     openGraph: {
       type: "website",
       url: SITE_URL,
       siteName: "EVLV",
       title: socialTitle,
       description: socialDescription,
-      images: [{ url: socialImage, width: 1200, height: 630, alt: blackFridayLive ? "EVLV Black Friday BOGO buy one get one free event" : "EVLV research peptides" }],
+      images: [{ url: socialImage, width: 1200, height: 630, alt: blackFridayLive ? "EVLV Black Friday BOGO buy one get one free event" : b2g1Live ? "EVLV Stock-Up Week buy 2 get 1 free" : "EVLV research peptides" }],
     },
     twitter: {
       card: "summary_large_image",
@@ -140,25 +162,31 @@ const WEBSITE_JSON_LD = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const hdrs = await headers();
   const pathname = hdrs.get("x-pathname") ?? "";
+  // Prefer x-market (set by proxy.ts from the actual request hostname) so currency
+  // is always correct even when NEXT_PUBLIC_SITE_MARKET is misconfigured.
+  const xMarket = hdrs.get("x-market") as MarketId | null;
+  const REQUEST_MARKET = xMarket ? (getAllMarkets().find(m => m.id === xMarket) ?? MARKET) : MARKET;
   const isCheckoutRoute = CHECKOUT_ROUTES.some((r) => pathname.startsWith(r));
   const isAccessRoute = ACCESS_ROUTES.some((r) => pathname.startsWith(r));
-  const isGateBypass = ["/login", "/register", "/account", "/join25"].some((route) => pathname === route || pathname.startsWith(`${route}/`));
-  const accessCookie = MARKET.id === "US" && (await cookies()).get("evlv_research_access")?.value === "1";
+  const isAuthOnlyRoute = AUTH_ONLY_ROUTES.some((r) => pathname.startsWith(r));
+  const isGateBypass = ["/login", "/register", "/account", "/join25", "/card"].some((route) => pathname === route || pathname.startsWith(`${route}/`));
+  const accessCookie = REQUEST_MARKET.id === "US" && (await cookies()).get("evlv_research_access")?.value === "1";
 
   const products = isCheckoutRoute ? [] : await getCatalogProducts();
   const storefront = (
     <>
+      <UkResearchBanner />
       <AnnouncementBar />
       <Header products={products} />
-      <main className="flex-1 bg-white pt-[90px] md:pt-[100px]"><HalloweenExperience />{children}</main>
+      <main className="flex-1 bg-white pt-[90px] md:pt-[100px]">{children}</main>
       <Footer />
       <CartToast />
-      <DeferredWidgets showQuiz={MARKET.id === "AU"} />
+      <DeferredWidgets showQuiz={REQUEST_MARKET.id === "AU"} />
     </>
   );
 
   return (
-    <html lang={MARKET.locale} className={`${poppins.variable} ${inter.variable} h-full antialiased`}>
+    <html lang={REQUEST_MARKET.locale} className={`${poppins.variable} ${inter.variable} h-full antialiased`}>
       <head>
         {/* Non-render-blocking: fetched in background, applied when ready. Eliminates ~200ms+ CSS block on first load. */}
         <link rel="preload" href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" as="style" />
@@ -175,7 +203,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <ReferralCapture />
         <VerificationSync />
         <MembershipSync />
-        <CurrencyProvider marketCurrency={MARKET.currency}>
+        <CurrencyProvider marketCurrency={REQUEST_MARKET.currency}>
           <CartProvider>
             {isCheckoutRoute ? (
               <>
@@ -189,14 +217,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 <main className="flex-1 bg-white">{children}</main>
                 <footer className="border-t border-stone py-5 text-center">
                   <p className="text-[11px] text-charcoal/40">
-                    © EVLV {new Date().getFullYear()} · {MARKET.legalEntity} ·{" "}
+                    &copy; EVLV {new Date().getFullYear()} &middot; {REQUEST_MARKET.legalEntity} &middot;{" "}
                     <Link href="/ruo" className="hover:underline">Research Use Only</Link>
                   </p>
                 </footer>
               </>
-            ) : isAccessRoute ? (
+            ) : isAuthOnlyRoute ? (
               <main className="flex-1 bg-[#f7fbf9]">{children}</main>
-            ) : MARKET.id !== "US" ? (
+            ) : REQUEST_MARKET.id !== "US" ? (
               storefront
             ) : (
               <AgeGate initialAccepted={isGateBypass || accessCookie}>

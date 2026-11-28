@@ -47,7 +47,10 @@ export function ShopClient({ products: initialProducts, verifiedCoaSlugs, isAu =
   }, []);
 
   const list=useMemo(() => {
-    let next=products.filter(p => p.inStock);
+    // The public catalogue lists only products confirmed available in the
+    // current Warrior inventory snapshot. Direct legacy pages remain intact
+    // for existing links, but unavailable products do not clutter shopping.
+    let next=products.filter((product) => product.inStock);
     const focus=params.get("focus");
     if(focus){const group=groups.find(g=>g.slug===focus);if(group){const slugs=new Set(group.products.map(p=>p.slug));next=next.filter(p=>slugs.has(p.slug));}}
     if(filter!=="all") next=next.filter(p=>p.category===filter || p.format===filter);

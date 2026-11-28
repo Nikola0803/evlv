@@ -34,7 +34,7 @@ const TABS: { key: Tab; label: string; icon: string; vipOnly?: boolean }[] = [
   { key: "addresses", label: "Addresses", icon: "ri-map-pin-line" },
   { key: "affiliate", label: "Ambassador", icon: "ri-handshake-line" },
   { key: "verification", label: "Verification", icon: "ri-shield-check-line" },
-  { key: "wholesale", label: "Wholesale", icon: "ri-store-2-line" },
+  ...((process.env.NEXT_PUBLIC_SITE_MARKET ?? "US") === "US" ? [{ key: "wholesale" as Tab, label: "Wholesale", icon: "ri-store-2-line" }] : []),
   { key: "vip-pens", label: "VIP Pens", icon: "ri-vip-crown-line", vipOnly: true },
   { key: "profile", label: "Profile", icon: "ri-user-settings-line" },
 ];
@@ -107,7 +107,10 @@ function AccountPageInner() {
 
   if (!user) {
     const requestedReturnTo = searchParams.get("returnTo");
-    const redirectTo = requestedReturnTo?.startsWith("/") && !requestedReturnTo.startsWith("//") ? requestedReturnTo : "/account";
+    // Keep ?tab= through sign-in so email links like /account?tab=affiliate
+    // land back on the right panel instead of the default tab.
+    const tabReturn = tabParam && /^[a-z-]+$/.test(tabParam) ? `/account?tab=${tabParam}` : "/account";
+    const redirectTo = requestedReturnTo?.startsWith("/") && !requestedReturnTo.startsWith("//") ? requestedReturnTo : tabReturn;
     return <AccountAccess initialMode={searchParams.get("mode") === "register" ? "register" : "signin"} redirectTo={redirectTo} />;
   }
 

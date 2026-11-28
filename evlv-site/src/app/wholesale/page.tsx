@@ -4,14 +4,21 @@ import Link from "next/link";
 import { Reveal } from "@/components/ui/Reveal";
 
 import { getMarket } from "@/lib/market";
+import { WHOLESALE_APPLY_URL, WHOLESALE_LOGIN_URL } from "@/lib/wholesale-portal";
 const SITE_URL = getMarket().siteUrl;
 
 export const metadata: Metadata = {
-  title: "Wholesale Research Peptides | Bulk & White Label",
+  title: "Wholesale Peptides & Peptide Wholesale USA",
   description:
-    "EVLV wholesale peptides for qualified U.S. research businesses. Low-MOQ laboratory research supply, available lot-specific analytical records, dedicated account support, and U.S. fulfillment.",
+    "Peptide wholesale for approved U.S. labs, research organizations and resellers. Bulk research peptides with lot-specific COAs, clear RUO labeling, account support and U.S. fulfillment. Apply for wholesale pricing.",
   keywords: [
     "wholesale peptides",
+    "peptide wholesale",
+    "bulk peptides",
+    "bulk peptide wholesale",
+    "bulk research peptides",
+    "peptide wholesale usa",
+    "peptide wholesale suppliers",
     "wholesale peptides usa",
     "bulk peptide supply",
     "lab-grade peptide supply",
@@ -72,6 +79,16 @@ const WHOLESALE_PAGE_JSON_LD = {
 };
 
 const FAQ = [
+  {
+    question: "Can I see wholesale peptide prices before applying?",
+    answer:
+      "No. Wholesale pricing is shown only to approved accounts after they sign in to the EVLV partner portal. Retail prices are always visible in the public shop. Apply once, and after approval your login shows the wholesale catalogue and tier pricing for bulk research peptides.",
+  },
+  {
+    question: "Does EVLV sell wholesale peptides to individuals for personal use?",
+    answer:
+      "No. Every product is supplied for laboratory research use only and is not for human or animal use. Wholesale accounts are approved for research laboratories, research organizations and verified resellers of research-use-only materials. Applications that describe personal use are declined.",
+  },
   {
     question: "Where can a qualified U.S. business buy wholesale peptides?",
     answer:
@@ -140,6 +157,83 @@ const PROGRAMS = [
   },
 ];
 
+const FULL_BUILD = {
+  number: "03",
+  icon: "ri-rocket-2-line",
+  eyebrow: "Everything, done for you.",
+  title: "Full Business Build",
+  price: "$10,000",
+  priceNote: "all in, one-time",
+  body: "A complete, ready-to-run research supply business: your own branded website, the CRM that runs it, stock and shipping automations, and a mobile app for order alerts and tracking. Launch with $5,000 of EVLV inventory already included.",
+  highlights: [
+    { icon: "ri-store-2-line", label: "Branded website" },
+    { icon: "ri-dashboard-3-line", label: "CRM + admin" },
+    { icon: "ri-loop-right-line", label: "Stock + shipping automations" },
+    { icon: "ri-smartphone-line", label: "Mobile app" },
+    { icon: "ri-archive-stack-line", label: "$5,000 stock included" },
+  ],
+  groups: [
+    {
+      title: "Website and storefront",
+      icon: "ri-store-2-line",
+      items: [
+        "Custom-branded storefront on your own domain",
+        "Product pages, COA library and research-use-only compliance pages",
+        "Checkout, customer accounts and order history",
+        "SEO-ready structure, sitemap and analytics setup",
+      ],
+    },
+    {
+      title: "CRM and operations",
+      icon: "ri-dashboard-3-line",
+      items: [
+        "Orders, customers, invoices and payments in one dashboard",
+        "Coupons, affiliate and referral tracking",
+        "Profit reporting per order and per product",
+        "Staff logins with roles and two-factor sign-in",
+      ],
+    },
+    {
+      title: "Automations",
+      icon: "ri-loop-right-line",
+      items: [
+        "Live stock sync, so sold-out items stop selling automatically",
+        "Shipping labels and tracking numbers created from each order",
+        "Order, shipping and delivery emails to your customers",
+        "Low-stock alerts and reorder reminders",
+      ],
+    },
+    {
+      title: "Mobile app",
+      icon: "ri-smartphone-line",
+      items: [
+        "Push notifications for every new order and payment",
+        "Shipment tracking at a glance",
+        "Quick order lookup and status updates on the go",
+      ],
+    },
+    {
+      title: "Inventory and catalog",
+      icon: "ri-archive-stack-line",
+      items: [
+        "$5,000 of EVLV research inventory at wholesale pricing, included",
+        "Access to the extended catalog beyond the public shop",
+        "Custom RUO-compliant labels and packaging",
+        "Lot-specific COAs for every batch you stock",
+      ],
+    },
+    {
+      title: "Launch support",
+      icon: "ri-customer-service-2-line",
+      items: [
+        "Setup, configuration and data import handled by our team",
+        "Walkthrough and training for you and your staff",
+        "A dedicated partner contact after launch",
+      ],
+    },
+  ],
+};
+
 const CAPABILITIES = [
   { icon: "ri-shield-check-line", title: "Clear RUO labeling", body: "Products are labeled for research use only and not for human or animal use. Available lot-specific analytical records are published for review." },
   { icon: "ri-microscope-line", title: ">98% purity, GMP-aligned supply", body: "Each lot verified at >98% purity by HPLC and identity-confirmed by mass spectrometry. Sourced from GMP-aligned manufacturing with consistent synthesis standards." },
@@ -187,10 +281,10 @@ const COMPARISON = [
 ];
 
 const STEPS = [
-  { number: "01", title: "Review the portal", body: "Visit the wholesale partner portal to review pricing, product availability, catalog documentation, and account requirements before submitting.", link: { label: "Open partner portal", href: "/account?tab=wholesale" } },
-  { number: "02", title: "Confirm fit", body: "Use account support to discuss quantities, documentation needs, volume forecasting, and inventory holds. An account contact is assigned after initial review." },
-  { number: "03", title: "Plan the order", body: "Coordinate catalog supply or qualifying custom runs with practical turnaround expectations. Pricing, MOQs, and fulfillment terms confirmed in writing." },
-  { number: "04", title: "Fulfill with confidence", body: "Receive research-use-only products backed by lot-specific COAs, full traceability documentation, and ongoing partner-level account support." },
+  { number: "01", title: "Apply", body: "Complete the short partner application: business name, contact, website or storefront, the audience you serve, and your expected volume. It takes about two minutes.", link: { label: "Start the application", href: WHOLESALE_APPLY_URL } },
+  { number: "02", title: "Review", body: "The EVLV partner team reviews every application by hand, usually within one to two business days, and may ask a follow-up question about your research-use-only operating plan." },
+  { number: "03", title: "Approval and sign-in", body: "Approved accounts sign in to the partner portal to see the wholesale catalogue, tier pricing, minimums and documentation. Prices are never shown publicly.", link: { label: "Approved account login", href: WHOLESALE_LOGIN_URL } },
+  { number: "04", title: "Order and fulfill", body: "Order bulk research peptides as often as you need. Receive RUO-labeled products backed by lot-specific COAs, traceability records and partner-level account support." },
 ];
 
 export default function WholesalePage() {
@@ -202,9 +296,9 @@ export default function WholesalePage() {
 
       <div className="border-b border-stone bg-white py-2.5 text-center text-xs text-charcoal/60">
         Already a partner?{" "}
-        <Link href="/account?tab=wholesale" className="font-semibold text-sage-deep underline underline-offset-2 hover:text-charcoal">
-          Sign in to your dashboard
-        </Link>
+        <a href={WHOLESALE_LOGIN_URL} className="font-semibold text-sage-deep underline underline-offset-2 hover:text-charcoal">
+          Sign in to the partner portal
+        </a>
       </div>
 
       {/* Hero */}
@@ -224,25 +318,25 @@ export default function WholesalePage() {
           <div className="relative z-10 flex min-h-[650px] items-center px-6 py-14 sm:px-10 md:min-h-[690px] md:px-16 lg:px-20">
             <div className="max-w-[650px]">
               <p className="mb-5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#b9d9ce]">
-                <span className="h-px w-8 bg-[#b9d9ce]/70" /> EVLV Wholesale Partner Program
+                <span className="h-px w-8 bg-[#b9d9ce]/70" /> Wholesale Peptides USA · EVLV Partner Program
               </p>
               <h1 className="font-display text-[42px] font-semibold leading-[1.02] tracking-[-0.025em] text-white sm:text-5xl md:text-6xl lg:text-[68px]">
-                Wholesale peptides, built for serious operators.
+                Peptide wholesale for approved labs and resellers.
               </h1>
               <p className="mt-6 max-w-xl text-base leading-relaxed text-white/75 md:text-lg">
-                Lab-grade bulk peptide supply for qualified U.S. research businesses. Low-MOQ access,
+                Wholesale peptides and bulk research peptides for qualified U.S. research businesses. Low-MOQ access,
                 clearly labeled RUO products, available lot-specific analytical records, and dedicated account support.
               </p>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/55">
-                Wholesale and white label available after review. Both require vetting and a documented operating plan.
+                Wholesale pricing is visible only to approved accounts after sign-in. Wholesale and white label are available after review.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/wholesale/apply" className="rounded-md bg-white px-6 py-3.5 text-[12px] font-bold uppercase tracking-[0.16em] text-[#07383a] transition hover:bg-[#edf5f2]">
+                <a href={WHOLESALE_APPLY_URL} className="rounded-md bg-white px-6 py-3.5 text-[12px] font-bold uppercase tracking-[0.16em] text-[#07383a] transition hover:bg-[#edf5f2]">
                   Apply for partner access <i className="ri-arrow-right-line" />
-                </Link>
-                <Link href="/account?tab=wholesale" className="rounded-md border border-white/35 bg-white/5 px-6 py-3.5 text-[12px] font-bold uppercase tracking-[0.16em] text-white backdrop-blur-sm transition hover:bg-white/12">
-                  Visit partner portal
-                </Link>
+                </a>
+                <a href={WHOLESALE_LOGIN_URL} className="rounded-md border border-white/35 bg-white/5 px-6 py-3.5 text-[12px] font-bold uppercase tracking-[0.16em] text-white backdrop-blur-sm transition hover:bg-white/12">
+                  Approved account login
+                </a>
               </div>
               <div className="mt-10 grid max-w-xl grid-cols-2 gap-3 border-t border-white/15 pt-7 text-xs text-white/75 sm:grid-cols-4">
                 <span className="flex items-center gap-2"><i className="ri-archive-2-line text-[#b9d9ce]" /> Low-MOQ access</span>
@@ -270,10 +364,10 @@ export default function WholesalePage() {
       <section id="programs" className="pb-20 pt-10 md:pb-28 md:pt-14">
         <div className="mx-auto max-w-[1320px] px-5 md:px-8">
           <Reveal className="mx-auto mb-11 max-w-3xl text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-sage-deep">Two ways to partner</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-sage-deep">Three ways to partner</p>
             <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-charcoal md:text-5xl">Choose the operating model that fits.</h2>
             <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-charcoal/60 md:text-base">
-              Bulk wholesale or white label — or combine both. Every proposal is scoped around your catalog, volume, and fulfillment needs.
+              Bulk wholesale, white label, or the full build with everything set up for you. Every proposal is scoped around your catalog, volume, and fulfillment needs.
             </p>
           </Reveal>
 
@@ -288,9 +382,62 @@ export default function WholesalePage() {
                 <ul className="mt-6 space-y-3 border-t border-charcoal/10 pt-5">
                   {program.points.map((point) => <li key={point} className="flex items-center gap-2.5 text-sm text-charcoal/75"><i className="ri-check-line text-sage-deep" />{point}</li>)}
                 </ul>
-                <Link href="/wholesale/apply" className="mt-7 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.15em] text-sage-deep">Apply for this model <i className="ri-arrow-right-line" /></Link>
+                <a href={WHOLESALE_APPLY_URL} className="mt-7 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.15em] text-sage-deep">Apply for this model <i className="ri-arrow-right-line" /></a>
               </article>
             ))}
+          </Reveal>
+
+          {/* Full business build: turnkey package */}
+          <Reveal className="mx-auto mt-5 max-w-[900px]">
+            <article id="full-build" className="relative overflow-hidden rounded-2xl bg-[#07383a] p-7 text-white shadow-[0_22px_60px_rgba(7,56,58,.28)] md:p-10">
+              <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#9fc9bc]/10 blur-2xl" />
+              <span className="absolute right-5 top-5 rounded-full bg-[#e5c494] px-3 py-1 text-[9px] font-bold uppercase tracking-[0.15em] text-[#07383a]">Turnkey · Most complete</span>
+              <div className="relative grid gap-8 md:grid-cols-[1.25fr_.75fr] md:items-end">
+                <div>
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-xl text-[#e5c494]"><i className={FULL_BUILD.icon} /></div>
+                  <p className="mt-7 text-[10px] font-bold uppercase tracking-[0.18em] text-[#9fc9bc]">{FULL_BUILD.number} · {FULL_BUILD.eyebrow}</p>
+                  <h3 className="mt-2 font-display text-3xl font-semibold md:text-4xl">{FULL_BUILD.title}</h3>
+                  <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/70">{FULL_BUILD.body}</p>
+                </div>
+                <div style={{ borderColor: "rgba(255,255,255,.15)" }} className="rounded-xl border bg-white/[.06] p-5 md:text-right">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">Package price</p>
+                  <p className="mt-1 font-display text-4xl font-semibold text-[#e5c494] md:text-5xl">{FULL_BUILD.price}</p>
+                  <p className="mt-1 text-xs text-white/60">{FULL_BUILD.priceNote}</p>
+                  <p className="mt-3 text-xs font-semibold text-white/85">Includes $5,000 in stock</p>
+                </div>
+              </div>
+
+              <ul style={{ borderColor: "rgba(255,255,255,.10)" }} className="relative mt-8 flex flex-wrap gap-2.5 border-t pt-6">
+                {FULL_BUILD.highlights.map((h) => (
+                  <li key={h.label} style={{ borderColor: "rgba(255,255,255,.15)" }} className="inline-flex items-center gap-2 rounded-full border bg-white/[.05] px-3.5 py-2 text-xs text-white/85"><i className={`${h.icon} text-[#9fc9bc]`} />{h.label}</li>
+                ))}
+              </ul>
+
+              <details style={{ borderColor: "rgba(255,255,255,.10)" }} className="group relative mt-6 rounded-xl border bg-white/[.03] [&_summary::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-[11px] font-bold uppercase tracking-[0.15em] text-white">
+                  See everything included
+                  <i className="ri-arrow-down-s-line text-lg transition-transform group-open:rotate-180" />
+                </summary>
+                <div style={{ borderColor: "rgba(255,255,255,.10)" }} className="grid gap-x-8 gap-y-7 border-t px-5 py-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {FULL_BUILD.groups.map((g) => (
+                    <div key={g.title}>
+                      <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#9fc9bc]"><i className={`${g.icon} text-sm`} />{g.title}</p>
+                      <ul className="mt-3 space-y-2.5">
+                        {g.items.map((item) => <li key={item} className="flex items-start gap-2 text-[13px] leading-snug text-white/75"><i className="ri-check-line mt-0.5 text-[#e5c494]" />{item}</li>)}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <p style={{ borderColor: "rgba(255,255,255,.10)" }} className="border-t px-5 py-4 text-[11px] leading-relaxed text-white/45">
+                  All products remain for laboratory research use only. The package covers software, setup and inventory; it is not a franchise and carries no earnings guarantee. Final scope is confirmed in writing after review.
+                </p>
+              </details>
+
+              <div className="relative mt-7 flex flex-col gap-3 sm:flex-row">
+                <a href={WHOLESALE_APPLY_URL} className="inline-flex items-center justify-center gap-2 rounded-md bg-[#e5c494] px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.15em] text-[#07383a] transition hover:bg-[#efd5ad]">Apply for the full build <i className="ri-arrow-right-line" /></a>
+                <a href="/contact?topic=full-build#contact-form" style={{ borderColor: "rgba(255,255,255,.25)" }} className="inline-flex items-center justify-center gap-2 rounded-md border px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.15em] text-white transition hover:bg-white/10">Talk to the team</a>
+              </div>
+            </article>
           </Reveal>
         </div>
       </section>
@@ -388,6 +535,62 @@ export default function WholesalePage() {
         </div>
       </section>
 
+      {/* Long-form guide */}
+      <section className="border-t border-stone bg-white py-20 md:py-28">
+        <div className="mx-auto max-w-[860px] px-5 md:px-8">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-sage-deep">Buyer&apos;s guide</p>
+          <h2 className="mt-3 font-display text-3xl font-semibold leading-tight text-charcoal md:text-4xl">Wholesale peptides and bulk research peptides, explained</h2>
+          <div className="mt-6 space-y-5 text-sm leading-relaxed text-charcoal/70 md:text-base">
+            <p>
+              Sourcing research compounds in volume is different from buying a single vial. Laboratories and resellers need consistent lots,
+              documentation they can file, predictable lead times, and pricing that improves as order size grows. The EVLV peptide wholesale
+              program is set up for exactly that: approved accounts get a dedicated wholesale catalogue with tier pricing, priority allocation
+              when stock is limited, and a direct contact for reorders and documentation questions.
+            </p>
+            <h3 className="pt-3 font-display text-xl font-semibold text-charcoal md:text-2xl">Who qualifies for peptide wholesale</h3>
+            <p>
+              Wholesale accounts are approved for independent and university-affiliated research laboratories, research organizations and
+              contract research teams with recurring supply needs, procurement teams buying bulk research peptides on behalf of a lab, and
+              verified resellers or distributors of research-use-only materials who operate a compliant storefront. Approval is not automatic,
+              and applications that do not fit a research-use-only model are declined.
+            </p>
+            <h3 className="pt-3 font-display text-xl font-semibold text-charcoal md:text-2xl">How wholesale pricing works</h3>
+            <p>
+              Wholesale peptide pricing is tiered: the per-unit price drops as order quantity grows, and larger multi-SKU orders are quoted for
+              established partners. Because pricing depends on your tier, minimums and catalogue access, it is shown only inside the partner
+              portal after your account is approved and you sign in. Retail prices stay visible in the public shop for anyone who needs a
+              single research kit.
+            </p>
+            <h3 className="pt-3 font-display text-xl font-semibold text-charcoal md:text-2xl">Documentation you can match to every vial</h3>
+            <p>
+              The biggest risk when buying wholesale peptides is inconsistency between lots. A reseller who ships a vial that does not match its
+              label loses customers; a lab that runs an assay on impure material loses weeks. Every EVLV lot is checked by an independent
+              third-party laboratory, and the certificate of analysis for that lot is available before and after purchase. A useful COA shows
+              identity (usually confirmed by mass spectrometry), purity by HPLC, the lot number and the test date, and the lot number on the
+              vials you receive should match it. Our guide on <Link href="/coas" className="font-semibold text-sage-deep underline underline-offset-2">reading a peptide COA</Link> walks through each field.
+            </p>
+            <h3 className="pt-3 font-display text-xl font-semibold text-charcoal md:text-2xl">U.S. fulfillment instead of overseas bulk</h3>
+            <p>
+              Many low-cost bulk peptide suppliers ship directly from overseas, with long customs delays, thin paperwork, and no reliable way
+              to match a vial to a test result. EVLV wholesale orders ship from inside the United States with tracking, so lead times stay
+              short and predictable. Lyophilized research peptides are packed to stay cold, dry and protected from light in transit, and
+              storage guidance is included with every order.
+            </p>
+            <h3 className="pt-3 font-display text-xl font-semibold text-charcoal md:text-2xl">A focused catalogue, sold only when in stock</h3>
+            <p>
+              Rather than listing hundreds of compounds that cannot be kept on the shelf, the wholesale catalogue concentrates on the research
+              peptides and blends that laboratories and resellers reorder most often. Items are offered only when they are actually in stock,
+              which keeps allocation honest and protects your own customer commitments.
+            </p>
+            <p className="rounded-lg border border-stone bg-ivory-soft p-4 text-xs leading-relaxed text-charcoal/60">
+              All EVLV products are sold strictly for laboratory research use only. They are not drugs, foods, dietary supplements or
+              cosmetics, are not intended for human or animal use, and are not intended to diagnose, treat, cure or prevent any disease.
+              Statements on this page have not been evaluated by the FDA.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* FAQ */}
       <section className="bg-ivory-soft py-20 md:py-28">
         <div className="mx-auto max-w-[980px] px-5 md:px-8">
@@ -413,21 +616,21 @@ export default function WholesalePage() {
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#b9d9ce]">Partner application</p>
             <h2 className="mt-3 font-display text-4xl font-semibold leading-tight md:text-5xl">Ready to apply?</h2>
             <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-white/65 md:text-base">
-              Our six-step compliance application collects the information needed to review your business, confirm catalog access, and assign a dedicated account contact.
+              The partner application collects what we need to review your business, confirm catalogue access and assign an account contact. Approved accounts sign in to see wholesale pricing.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-4">
-              <Link
-                href="/wholesale/apply"
+              <a
+                href={WHOLESALE_APPLY_URL}
                 className="rounded-md bg-white px-8 py-4 text-[12px] font-bold uppercase tracking-[0.16em] text-[#07383a] transition hover:bg-[#edf5f2]"
               >
-                Start compliance application <i className="ri-arrow-right-line" />
-              </Link>
-              <Link
-                href="/account?tab=wholesale"
+                Apply for wholesale access <i className="ri-arrow-right-line" />
+              </a>
+              <a
+                href={WHOLESALE_LOGIN_URL}
                 className="rounded-md border border-white/35 bg-white/5 px-8 py-4 text-[12px] font-bold uppercase tracking-[0.16em] text-white backdrop-blur-sm transition hover:bg-white/12"
               >
-                Existing partner portal
-              </Link>
+                Approved account login
+              </a>
             </div>
             <div className="mx-auto mt-10 max-w-2xl grid grid-cols-1 gap-3 border-t border-white/15 pt-7 text-xs text-white/65 sm:grid-cols-2">
               <p className="flex items-start gap-2.5 text-left"><i className="ri-check-line mt-0.5 shrink-0 text-[#b9d9ce]" /> Products carry clear RUO labeling; available lot-specific analytical documentation is identified before ordering.</p>

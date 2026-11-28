@@ -4,7 +4,9 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 
 const CartDrawer = dynamic(() => import("./CartDrawer").then((mod) => mod.CartDrawer), { ssr: false });
-const ConversionPrompts = dynamic(() => import("./ConversionPrompts").then((mod) => mod.ConversionPrompts), { ssr: false });
+// Black Friday popup is the only popup (Nov 27): the exit-intent 10% email
+// offer and the GLP availability toast (ConversionPrompts) are retired.
+const BlackFridayPopup = dynamic(() => import("@/components/promotion/BlackFridayPopup").then((mod) => mod.BlackFridayPopup), { ssr: false });
 const LiveChat = dynamic(() => import("./LiveChat").then((mod) => mod.LiveChat), { ssr: false });
 const QuizWidget = dynamic(() => import("./QuizWidget").then((mod) => mod.QuizWidget), { ssr: false });
 
@@ -20,5 +22,5 @@ export function DeferredWidgets({ showQuiz = false }: { showQuiz?: boolean }) {
   }, []);
 
   if (!ready) return null;
-  return <><CartDrawer /><ConversionPrompts /><LiveChat />{showQuiz ? <QuizWidget /> : null}</>;
+  return <><CartDrawer /><BlackFridayPopup /><LiveChat />{showQuiz ? <QuizWidget /> : null}</>;
 }

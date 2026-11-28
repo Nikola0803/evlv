@@ -21,26 +21,26 @@ export const PENS: Pen[] = [
   {
     slug: "bpc-157-pen",
     name: "BPC-157",
-    subtitle: "Tissue Repair Pen",
+    subtitle: "BPC-157 Research Pen",
     dose: "5mg",
     doses: 30,
     usdPrice: 189,
     cadPrice: 261,
     description:
       "BPC-157 (Body Protection Compound) pre-filled autoinjector. 5mg per pen, 30 single-dose cartridges. Sterile, lyophilised peptide. For laboratory research use only.",
-    tags: ["Repair", "Gut"],
+    tags: ["BPC-157", "Peptide"],
   },
   {
     slug: "tb-500-pen",
     name: "TB-500",
-    subtitle: "Recovery Pen",
+    subtitle: "TB-500 Research Pen",
     dose: "10mg",
     doses: 30,
     usdPrice: 219,
     cadPrice: 302,
     description:
-      "Thymosin Beta-4 fragment pre-filled autoinjector. 10mg per pen, 30 doses. Supports tissue healing and angiogenesis research. For laboratory research use only.",
-    tags: ["Recovery", "Healing"],
+      "Thymosin Beta-4 fragment pre-filled autoinjector. 10mg per pen, 30 doses. Angiogenesis and structural research compound. For laboratory research use only.",
+    tags: ["TB-500", "Peptide"],
   },
   {
     slug: "sermorelin-pen",
@@ -100,7 +100,7 @@ export const PENS: Pen[] = [
     cadPrice: 261,
     description:
       "GHK-Cu (Copper Peptide) pre-filled autoinjector. 50mg per pen, 30 doses. Tissue remodelling and wound-healing research compound. For laboratory research use only.",
-    tags: ["Copper", "Repair"],
+    tags: ["Copper", "GHK-Cu"],
   },
   {
     slug: "nad-pen",

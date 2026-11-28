@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getStoredToken } from "@/lib/auth";
+import { clearAuth, getStoredToken } from "@/lib/auth";
 import { AffiliateForm } from "@/app/ambassadors/AffiliateForm";
 import { PayoutSettings, type PayoutInfo } from "./PayoutSettings";
+import { ReferralFlyer } from "@/components/referral/ReferralFlyer";
 
 type AffiliateStatus = "NONE" | "PENDING" | "APPROVED" | "REJECTED";
 
@@ -32,7 +33,9 @@ const PAYOUT_LABELS: Record<NonNullable<PayoutInfo["payoutMethod"]>, string> = {
 
 export function AffiliatePanel() {
   const [data, setData] = useState<DashboardData | null>(null);
-  const [error, setError] = useState("");
+  // "signin": the stored token was rejected. "unavailable": the CRM didn't
+  // answer with a status. Neither shows a raw error; see the render below.
+  const [problem, setProblem] = useState<"" | "signin" | "unavailable">("");
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [requesting, setRequesting] = useState(false);
@@ -40,7 +43,7 @@ export function AffiliatePanel() {
 
   function load() {
     setLoading(true);
-    setError("");
+    setProblem("");
     fetch("/api/affiliate/dashboard", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -48,10 +51,17 @@ export function AffiliatePanel() {
     })
       .then(async (res) => {
         const body = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(body?.error || "Couldn't load your affiliate status.");
+        if (res.status === 401) {
+          setProblem("signin");
+          return;
+        }
+        if (!res.ok || typeof body?.status !== "string") throw new Error("status unavailable");
         setData(body);
       })
-      .catch((err) => setError(err instanceof Error ? err.message : "Couldn't load your affiliate status."))
+      .catch(() => {
+        setData(null);
+        setProblem("unavailable");
+      })
       .finally(() => setLoading(false));
   }
 
@@ -93,27 +103,42 @@ export function AffiliatePanel() {
 
   if (loading) return <p className="text-sm text-charcoal/50">Loading your affiliate status…</p>;
 
-  if (error) {
+  if (problem === "signin") {
     return (
       <div className="rounded-lg border border-stone bg-white p-8 text-center">
-        <i className="ri-information-line text-2xl text-charcoal/30" />
-        <p className="mt-3 font-display text-lg font-semibold text-charcoal">Affiliate status not available yet</p>
-        <p className="mx-auto mt-2 max-w-md text-sm text-charcoal/60">{error}</p>
+        <i className="ri-lock-line text-2xl text-charcoal/40" />
+        <p className="mt-3 font-display text-lg font-semibold text-charcoal">Please sign in again</p>
+        <p className="mx-auto mt-2 max-w-md text-sm text-charcoal/60">
+          Your sign-in has expired. Sign in once more and you can claim your 15% partner link in one tap.
+        </p>
+        <button
+          type="button"
+          onClick={() => { clearAuth(); window.location.href = "/partner"; }}
+          className="mt-5 inline-block rounded-md bg-charcoal px-6 py-3 text-xs font-semibold uppercase tracking-wide text-ivory"
+        >
+          Sign in
+        </button>
       </div>
     );
   }
 
-  if (!data || data.status === "NONE") {
+  if (problem === "unavailable" || !data || data.status === "NONE") {
     return (
       <div>
         <div className="mb-6 rounded-lg border border-stone bg-ivory-soft p-6">
-          <p className="font-display text-lg font-semibold text-charcoal">Become an EVLV Affiliate</p>
+          <p className="font-display text-lg font-semibold text-charcoal">Claim your 15% partner link</p>
           <p className="mt-2 text-sm text-charcoal/60">
-            Earn commission referring researchers and labs to EVLV. Applications are reviewed by hand, typically
-            within a couple of business days.
+            Earn 15% on every order placed through your link or code. Apply in one tap below; our team is notified
+            right away and most partners are approved the same day.
           </p>
         </div>
         <AffiliateForm onApplied={load} />
+        {problem === "unavailable" && (
+          <p className="mt-4 text-center text-xs text-charcoal/50">
+            Already applied?{" "}
+            <button type="button" onClick={load} className="font-semibold text-charcoal underline underline-offset-2">Check my status</button>
+          </p>
+        )}
       </div>
     );
   }
@@ -122,11 +147,12 @@ export function AffiliatePanel() {
     return (
       <div className="rounded-lg border border-stone bg-white p-8 text-center">
         <i className="ri-time-line text-2xl text-copper" />
-        <p className="mt-3 font-display text-lg font-semibold text-charcoal">Application under review</p>
+        <p className="mt-3 font-display text-lg font-semibold text-charcoal">You&apos;re in the approval queue</p>
         <p className="mx-auto mt-2 max-w-md text-sm text-charcoal/60">
-          We review every affiliate application by hand. You&apos;ll get an email once a decision is made - usually
-          within a couple of business days.
+          Our team was notified the moment you applied, and most partners are approved the same day. We&apos;ll email
+          you as soon as your link is live.
         </p>
+        <a href="/partner" className="mt-5 inline-block rounded-md bg-charcoal px-6 py-3 text-xs font-semibold uppercase tracking-wide text-ivory">Open Partner Command</a>
       </div>
     );
   }
@@ -179,6 +205,8 @@ export function AffiliatePanel() {
           </button>
         </div>
       </div>
+
+      <div className="mb-8"><ReferralFlyer link={referralLink} code={data.referralCode} label="partner" /></div>
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
         <StatCard label="Clicks (30d)" value={String(data.clicks30d ?? 0)} />

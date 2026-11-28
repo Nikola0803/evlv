@@ -19,6 +19,7 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const email = typeof body.email === "string" ? body.email.trim() : "";
+  const phone = typeof body.phone === "string" ? body.phone.trim() : "";
   const subject = typeof body.subject === "string" ? body.subject.trim() : "";
   const message = typeof body.message === "string" ? body.message.trim() : "";
   const source = typeof body.source === "string" ? body.source.trim() : "au-redesign-contact";
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
     const res = await fetch(`${process.env.CRM_API_URL}/api/forms/submit`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ publicKey, name, email, subject, message, source }),
+      body: JSON.stringify({ publicKey, name, email, phone: phone || undefined, subject, message, source }),
       cache: "no-store",
       signal: AbortSignal.timeout(15_000),
     });
