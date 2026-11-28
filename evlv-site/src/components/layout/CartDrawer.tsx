@@ -14,6 +14,7 @@ import { getProductImage } from "@/lib/product-images";
 import { trackEvent } from "@/lib/pixel";
 import { FreeBacGiftCard } from "@/components/promotion/FreeBacGift";
 import { FREE_BAC_PACK_LABEL } from "@/lib/bf-offer";
+import { currentDealKind, dealCopy } from "@/lib/promo-offer";
 
 export function CartDrawer() {
   const { lines, subtotal, isOpen, closeCart, removeLine, setLineQty } = useCart();
@@ -40,6 +41,8 @@ export function CartDrawer() {
   const coupon = useCouponValidation(promoCode, cartItemsForCoupon, couponCustomerEmail);
   const automaticJoin25 = coupon.valid && coupon.automaticPromotion === "JOIN25_FIRST_ORDER";
   const automaticHalloween = coupon.valid && coupon.automaticPromotion === "HALLOWEEN_BOGO_2026";
+  // Same CRM promotion id for both deals; dealKind says which rule was applied.
+  const deal = dealCopy(coupon.dealKind ?? currentDealKind() ?? "bogo");
   const kitTier = coupon.kitTier && coupon.kitTier.kits > 0 ? coupon.kitTier : null;
   const automaticGlpPromotion = coupon.valid && coupon.automaticPromotion === "GLP_PAIR_OCT_2026";
   const automaticResearchSet = coupon.valid && coupon.automaticPromotion === "RESEARCH_SET_OCT_2026";
@@ -163,11 +166,11 @@ export function CartDrawer() {
             )}
             {automaticHalloween ? (
               <div className="mb-4 rounded-md border border-[#39ff14]/40 bg-black p-3 text-[#39ff14]">
-                <p className="flex items-center gap-1.5 text-xs font-semibold"><i className="ri-checkbox-circle-fill" /> Black Friday BOGO automatically applied</p>
-                <p className="mt-1 text-[10px] leading-relaxed text-[#39ff14]/80">You saved {formatPrice(discount - (kitTier?.discountUsd ?? 0))}. Add more pairs to unlock more free items. No stacking.</p>
+                <p className="flex items-center gap-1.5 text-xs font-semibold"><i className="ri-checkbox-circle-fill" /> {deal.applied} automatically</p>
+                <p className="mt-1 text-[10px] leading-relaxed text-[#39ff14]/80">You saved {formatPrice(discount - (kitTier?.discountUsd ?? 0))}. {deal.kind === "b2g1" ? "Every 3rd vial is free, the cheapest ones." : "Add more pairs to unlock more free items."} No stacking.</p>
                 {coupon.heroesDiscountPaused && (
                   <p className="mt-1.5 border-t border-[#39ff14]/20 pt-1.5 text-[10px] leading-relaxed text-[#39ff14]/80">
-                    Your 25% service discount is paused on this order because BOGO saves you more. Discounts do not combine. It comes back automatically after the sale.
+                    Your 25% service discount is paused on this order because {deal.tag} saves you more. Discounts do not combine. It comes back automatically after the sale.
                   </p>
                 )}
               </div>
@@ -241,7 +244,7 @@ export function CartDrawer() {
               {discount > 0 && (
                 <div className="flex items-center justify-between">
                   <span className="text-sage-deep">
-                    {kitTier && kitTier.discountUsd > 0 ? (automaticHalloween && discount > kitTier.discountUsd ? "BOGO + kit pricing" : "Kit pricing") : automaticHalloween ? "Black Friday BOGO" : automaticGlpPromotion ? "GLP Pair Event" : automaticResearchSet ? "Research Set (30% off)" : "Discount"}
+                    {kitTier && kitTier.discountUsd > 0 ? (automaticHalloween && discount > kitTier.discountUsd ? `${deal.tag} + kit pricing` : "Kit pricing") : automaticHalloween ? deal.rowLabel : automaticGlpPromotion ? "GLP Pair Event" : automaticResearchSet ? "Research Set (30% off)" : "Discount"}
                   </span>
                   <span className="font-medium text-sage-deep">-{formatPrice(discount)}</span>
                 </div>

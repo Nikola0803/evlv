@@ -5,24 +5,28 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
 import {
-  BF_POPUP_IMAGE, BF_SALE_ENDS_AT, FREE_BAC_ENDS_AT, type BfPopupMode,
-  freeBacEndLabel, isAuBfSaleLive, isUsBfSaleLive, saleEndLabel,
+  BF_POPUP_IMAGE, FREE_BAC_ENDS_AT, type BfPopupMode,
+  freeBacEndLabel, isAuBfSaleLive, isUsDealLive, saleEndLabel, saleEndsAt,
 } from "@/lib/bf-offer";
+import { currentDealKind, dealCopy } from "@/lib/promo-offer";
 import { isKitSaleLive } from "@/lib/kit-sale";
 import { getMarket, getMarketId } from "@/lib/market";
 import { pad, shortCountdown, useCountdown } from "./useCountdown";
 import { useFreeBacGift } from "./FreeBacGift";
 
-const SEEN_KEY = "evlv_bf_popup_seen_v1";
+// Per deal, so a shopper who saw the BOGO popup still sees the Buy 2 Get 1 one.
+const seenKey = () => `evlv_bf_popup_seen_v1${currentDealKind() === "b2g1" ? "_b2g1" : ""}`;
 const SHOW_DELAY_MS = 3500;
 const HIDDEN_ROUTES = ["/checkout", "/order-success", "/payment", "/login", "/register", "/account", "/card", "/wholesale"];
 
 function pickMode(pathname: string, search: URLSearchParams, hasKitInCart: boolean): BfPopupMode | null {
   if (getMarketId() === "AU") return isAuBfSaleLive() ? "au40" : null;
-  if (!isUsBfSaleLive()) return null;
+  if (!isUsDealLive()) return null;
   const kitVisit = pathname.startsWith("/kits") || search.get("kit") === "1"
     || (search.get("utm_campaign") ?? "").toLowerCase().includes("kit") || hasKitInCart;
-  return kitVisit && isKitSaleLive() ? "kits" : "bogo";
+  if (kitVisit && isKitSaleLive()) return "kits";
+  // BOGO until Mon Nov 30 11:59 PM PT, then Buy 2 Get 1 by itself.
+  return currentDealKind() ?? null;
 }
 
 /** "Ends tonight" / "Ends Monday" in the market's own time zone. */
@@ -37,6 +41,7 @@ function endsPill(endsAt: number): string {
 // Phone card (Nikola's Nov 27 reference): image on top, short headline, checks.
 const MOBILE: Record<BfPopupMode, { badge: string; head: string; accent: string; checks: string[] }> = {
   bogo: { badge: "+1 FREE", head: "Buy one, get one", accent: "free.", checks: ["On single vials, no code needed", "2 + 2 free, 3 + 3 free, no pair limit", "Free priority shipping over $300"] },
+  b2g1: { badge: "3 FOR 2", head: "Buy 2, get 1", accent: "free.", checks: ["On single vials, mix and match", "The cheapest of every 3 is free, no limit", "Free priority shipping over $300"] },
   kits: { badge: "UP TO 40% OFF", head: "Kits down to", accent: "wholesale.", checks: ["2 kits 10% off, 3 kits 20% off", "5+ kits 40% off every kit", "Mix any products, no code needed"] },
   au40: { badge: "40% OFF", head: "40% off", accent: "sitewide.", checks: ["Every product, no code needed", "Quantity savings still apply", "Tracked Australian delivery"] },
 };
@@ -50,6 +55,12 @@ const COPY: Record<BfPopupMode, {
     cta: "Stock up now", href: "/shop?utm_source=popup&utm_medium=site&utm_campaign=bf_bogo_2026",
     rows: [["Stock up", "2 + 2 free, 3 + 3 free"], ["Over $300", "Free priority shipping"], ["No code", "Cheaper item free, automatically"]],
     terms: "Single vials. Applied automatically, no code. No stacking.",
+  },
+  b2g1: {
+    lead: "Buy 2, get 1", big: "FREE", title: "Stock up once, from one batch.",
+    cta: "Shop the bundle", href: "/shop?utm_source=popup&utm_medium=site&utm_campaign=b2g1_stockup_2026",
+    rows: [["Buy 2", "Get the 3rd free, 33% off"], ["Over $300", "Free priority shipping"], ["No code", "Cheapest of every 3 free, automatically"]],
+    terms: "Single vials. Mix any products. Applied automatically, no code. No stacking. Kits not included.",
   },
   kits: {
     lead: "Kits up to", big: "40% OFF", title: "The more kits, the lower every kit.",
@@ -73,7 +84,7 @@ export function BlackFridayPopup() {
   const [mode, setMode] = useState<BfPopupMode | null>(null);
   const [open, setOpen] = useState(false);
   const [takeGift, setTakeGift] = useState(true);
-  const sale = useCountdown(BF_SALE_ENDS_AT);
+  const sale = useCountdown(saleEndsAt());
   const giftClock = useCountdown(FREE_BAC_ENDS_AT);
   const hasKitInCart = lines.some((l) => l.packLabel === "10 Pack");
 
@@ -85,7 +96,7 @@ export function BlackFridayPopup() {
       return () => window.clearTimeout(t);
     }
     if (HIDDEN_ROUTES.some((r) => pathname.startsWith(r))) return;
-    try { if (sessionStorage.getItem(SEEN_KEY) === "1") return; } catch { /* storage blocked */ }
+    try { if (sessionStorage.getItem(seenKey()) === "1") return; } catch { /* storage blocked */ }
     const next = pickMode(pathname, search, hasKitInCart);
     if (!next) return;
     // Wait for the research-use gate to be accepted before showing.
@@ -97,7 +108,7 @@ export function BlackFridayPopup() {
       }
       setMode(next);
       setOpen(true);
-      try { sessionStorage.setItem(SEEN_KEY, "1"); } catch { /* ignore */ }
+      try { sessionStorage.setItem(seenKey(), "1"); } catch { /* ignore */ }
     };
     timer = window.setTimeout(tryShow, SHOW_DELAY_MS);
     return () => window.clearTimeout(timer);
@@ -112,6 +123,7 @@ export function BlackFridayPopup() {
 
   if (!open || !mode || !sale || sale.done) return null;
   const copy = COPY[mode];
+  const event = mode === "b2g1" ? dealCopy("b2g1").event : "Black Friday";
   const giftLive = gift.live && giftClock !== null && !giftClock.done;
   const close = () => setOpen(false);
   const go = () => {
@@ -138,7 +150,7 @@ export function BlackFridayPopup() {
           <span className="bfm-badge">{m.badge}</span>
           <button type="button" className="bfm-close" onClick={close} aria-label="Close offer"><span aria-hidden="true">×</span></button>
         </div>
-        <p className="bfm-eyebrow">Black Friday · {endsPill(BF_SALE_ENDS_AT)}</p>
+        <p className="bfm-eyebrow">{event} · {endsPill(saleEndsAt())}</p>
         <h2 id="bfm-title">{m.head} <em>{m.accent}</em></h2>
         <ul className="bfm-checks">
           <li>{m.checks[0]}</li>
@@ -158,12 +170,12 @@ export function BlackFridayPopup() {
 
         <div className="bfp-hero" style={{ backgroundImage: `url('${BF_POPUP_IMAGE}')` }}>
           <div className="bfp-hero-top">
-            <span className="bfp-pill"><i />{endsPill(BF_SALE_ENDS_AT)}</span>
-            <p className="bfp-eyebrow">Black Friday · Our biggest sale of the year</p>
+            <span className="bfp-pill"><i />{endsPill(saleEndsAt())}</span>
+            <p className="bfp-eyebrow">{mode === "b2g1" ? "Stock-Up Week · Mix and match single vials" : "Black Friday · Our biggest sale of the year"}</p>
             <h2 id="bfp-title"><span>{copy.lead}</span><b>{copy.big}</b></h2>
           </div>
           <div className="bfp-clock">
-            <span className="bfp-clock-label">Until Black Friday ends</span>
+            <span className="bfp-clock-label">Until {event} ends</span>
             <div className="bfp-clock-boxes" aria-label={`Sale ends in ${shortCountdown(sale)}`}>
               {units.map(([label, value]) => <span key={label}><b>{pad(value)}</b><small>{label}</small></span>)}
             </div>
@@ -191,7 +203,7 @@ export function BlackFridayPopup() {
 
           <button type="button" className="bfp-cta" onClick={go}>{copy.cta}</button>
           <p className="bfp-terms">
-            <b>{mode === "kits" ? "Kit pricing" : mode === "au40" ? "40% off" : "Buy one, get one free"} ends {saleEndLabel()}</b>
+            <b>{mode === "kits" ? "Kit pricing" : mode === "au40" ? "40% off" : mode === "b2g1" ? "Buy 2, get 1 free" : "Buy one, get one free"} ends {saleEndLabel()}</b>
             {copy.terms}
             {giftLive && <> Free BAC water: one per order with any product, ends {freeBacEndLabel()}.</>}
           </p>

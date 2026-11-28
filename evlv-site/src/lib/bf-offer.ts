@@ -7,7 +7,7 @@
  *    (CRM src/lib/free-bac-gift.ts gives one 10 ml vial at $0 on any order
  *    that also has another product; the site only shows and adds it).
  */
-import { BOGO_ENDS_AT } from "./promo-offer";
+import { BOGO_ENDS_AT, currentDealKind, dealCopy, dealEndsAt } from "./promo-offer";
 import { getMarketId, type MarketId } from "./market";
 
 export const BF_SALE_ENDS_AT = BOGO_ENDS_AT;
@@ -21,7 +21,7 @@ export const FREE_BAC_ENDS_AT = new Date("2026-11-28T07:59:59.000Z").getTime();
 // swapping it so the image cache never serves the old one. Never bronze.
 export const BF_POPUP_IMAGE = "/images/bf/evlv-bf-popup-glp3r.webp";
 
-export type BfPopupMode = "bogo" | "kits" | "au40";
+export type BfPopupMode = "bogo" | "b2g1" | "kits" | "au40";
 
 function marketId(): MarketId {
   return getMarketId();
@@ -51,9 +51,23 @@ export function isUsBfSaleLive(now = Date.now()): boolean {
   return marketId() === "US" && now < BF_SALE_ENDS_AT;
 }
 
+/**
+ * US popup + countdown bar: on while BOGO runs, then while Buy 2 Get 1 runs
+ * (switches by itself at Mon Nov 30, 11:59:59 PM PT, see promo-offer.ts).
+ */
+export function isUsDealLive(now = Date.now()): boolean {
+  return marketId() === "US" && currentDealKind(now) !== null;
+}
+
+/** When the sale shown in the popup / bar ends (AU 40%, US BOGO or B2G1). */
+export function saleEndsAt(now = Date.now()): number {
+  if (marketId() === "AU") return BF_SALE_ENDS_AT;
+  return dealEndsAt(currentDealKind(now));
+}
+
 /** Sale end shown in copy, in the shopper's market time. */
 export function saleEndLabel(): string {
-  return marketId() === "AU" ? "Tue 1 Dec, 6:59 PM AEDT" : "Mon Nov 30, 11:59 PM PT";
+  return marketId() === "AU" ? "Tue 1 Dec, 6:59 PM AEDT" : dealCopy().endLabel;
 }
 
 export function freeBacEndLabel(): string {

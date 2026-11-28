@@ -9,7 +9,7 @@ import { useCart } from "@/lib/cart-context";
 import { useCurrency } from "@/lib/currency-context";
 import { getStoredUser } from "@/lib/auth";
 import { getProductImage } from "@/lib/product-images";
-import { isBogoLive } from "@/lib/promo-offer";
+import { dealCopy, isMultiBuyLive } from "@/lib/promo-offer";
 import { bfWasPrice } from "@/lib/bf-was-prices";
 import { AU_BF_SHOWN_PERCENT } from "@/lib/au-black-friday";
 
@@ -43,10 +43,11 @@ export function ProductCard({ product, coaVerified = false }: { product: Product
       {coaVerified && <span className="cp-coa-badge">✓ COA Up-to-date</span>}
       {/* Black Friday BOGO: the price itself is unchanged; the second item in
           every pair is free at checkout, so the badge says BOGO, not a bare
-          "-50%" off a list price. Hides itself after the sale cutoff. */}
-      {isBogoLive() && product.inStock && !locked && (
-        <span className="cp-bogo-badge" title="Buy 1, get 1 free: add 2 and the cheaper one is free (50% off a pair of the same product). Auto-applied at checkout.">
-          <b>&minus;50%</b><i>BOGO &middot; Buy 2</i>
+          "-50%" off a list price. After Cyber Monday it turns into the
+          Buy 2 Get 1 badge by itself (promo-offer.ts). */}
+      {isMultiBuyLive() && product.inStock && !locked && (
+        <span className="cp-bogo-badge" title={dealCopy().badgeTitle}>
+          <b>{dealCopy().badgeBig}</b><i>{dealCopy().badgeSmall}</i>
         </span>
       )}
       {auSale && product.inStock && !locked && (
