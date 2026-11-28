@@ -9,6 +9,7 @@ import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Header } from "@/components/layout/Header";
 import { getCatalogProducts } from "@/lib/catalog";
 import { Footer } from "@/components/layout/Footer";
+import { PreFooterBogo } from "@/components/promotion/PreFooterBogo";
 import { CartToast } from "@/components/layout/CartToast";
 import { ReferralCapture } from "@/components/layout/ReferralCapture";
 import { VerificationSync } from "@/components/layout/VerificationSync";
@@ -179,6 +180,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <AnnouncementBar />
       <Header products={products} />
       <main className="flex-1 bg-white pt-[90px] md:pt-[100px]">{children}</main>
+      <PreFooterBogo />
       <Footer />
       <CartToast />
       <DeferredWidgets showQuiz={REQUEST_MARKET.id === "AU"} />
