@@ -14,7 +14,7 @@ export function bogoTotal(unitPrice: number, vials: number) {
 /**
  * Black Friday BOGO view on a product page (single vials): a vial stepper
  * that starts at 2 and shows the pair price. Checkout pairs vials across the
- * whole cart (cheaper one free), so this is the price for this product alone.
+ * whole cart (cheapest half free), so this is the price for this product alone.
  */
 export function BogoPanel({
   product,
@@ -38,7 +38,7 @@ export function BogoPanel({
       <p className="text-[10px] font-bold uppercase tracking-[0.16em]" style={{ color: LIME }}>
         Black Friday BOGO · ends Mon Nov 30
       </p>
-      <p className="mt-1 text-sm text-white/75">Buy any 2 vials, the cheaper one is free. Every pair, mix any products. No code needed.</p>
+      <p className="mt-1 text-sm text-white/75">Buy any 2 vials, the cheaper one is free. Mix any products: the cheapest half of your vials is free. No code needed.</p>
 
       <div className="mt-4 flex items-center justify-between gap-3">
         <div className="flex items-center rounded-md border border-white/25">

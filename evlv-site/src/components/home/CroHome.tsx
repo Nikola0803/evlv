@@ -53,7 +53,7 @@ const AU_FAQ = (supportEmail: string): ReadonlyArray<readonly [string, string]> 
 ];
 
 const FAQ: ReadonlyArray<readonly [string, string]> = [
-  ["How does the Black Friday BOGO work?", "Add any 2 eligible single vials and the cheaper one is free, applied automatically at checkout with no code. Every extra pair gets another free item. Kits are not part of BOGO (they have their own kit pricing), and BOGO does not stack with other discounts. The sale ends Mon Nov 30, 11:59 PM PT."],
+  ["How does the Black Friday BOGO work?", "Add any 2 eligible single vials and the cheaper one is free, applied automatically at checkout with no code. Every extra pair gets another free item: out of 4 vials the 2 cheapest are free, out of 10 the 5 cheapest. Kits are not part of BOGO (they have their own kit pricing), and BOGO does not stack with other discounts. The sale ends Mon Nov 30, 11:59 PM PT."],
   ["How do I pay?", "Choose Cash App, Venmo or Zelle at checkout and save 5%. The next screen gives you your exact total, a one-tap pay link (Cash App / Venmo) and your order code. The payment account shows as Warrior Distributions, EVLV's payment partner."],
   ["Are EVLV products intended for human use?", "No. Every product sold by EVLV is supplied strictly for laboratory and analytical research. Products are not for human or veterinary consumption."],
   ["How can I verify the batch I receive?", "Use the lot number on your vial or carton in our COA Library to open the matching Certificate of Analysis and testing documentation."],
