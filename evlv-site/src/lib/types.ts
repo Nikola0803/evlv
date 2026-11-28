@@ -56,6 +56,10 @@ export interface Product {
   description: string;
   /** Optional SEO-optimized title for the shop page, overrides the auto-generated one. */
   seoTitle?: string;
+  /** Optional SEO-optimized meta description for the shop page, overrides the
+   * auto-generated one. Used to surface buy-intent phrasing and the exact mg
+   * strength without altering the on-card `shortDescription`. */
+  seoDescription?: string;
   storage: string;
   reconstitution?: string;
   badges?: string[];

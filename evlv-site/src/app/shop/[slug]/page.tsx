@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     : product.seoTitle ?? `${product.name} ${productType} | COA & Purity`;
   const description = product.slug === "klow-80mg"
     ? "KLOW peptide 80mg research blend containing GHK-Cu, KPV, TB-500, and BPC-157. Review composition, exact-product COA documentation, and laboratory specifications. Research use only."
-    : `${product.name}: ${product.shortDescription} ${product.purity ? `Reported purity: ${product.purity}.` : ""} Review current batch documentation. Research use only; not for human or veterinary use.`.trim();
+    : product.seoDescription ?? `${product.name}: ${product.shortDescription} ${product.purity ? `Reported purity: ${product.purity}.` : ""} Review current batch documentation. Research use only; not for human or veterinary use.`.trim();
   return {
     title,
     description,

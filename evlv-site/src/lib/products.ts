@@ -960,6 +960,9 @@ export const products: Product[] = [
     rating: 4.6,
     reviewCount: 25,
     inStock: true,
+    seoTitle: "Buy PT-141 10mg Powder | PT-141 Research Peptide COA & Purity",
+    seoDescription:
+      "Buy PT-141 10mg lyophilized powder for laboratory research. Reported purity 99.1%, independently tested, with lot-specific COA documentation and U.S. dispatch. Research use only; not for human or veterinary use.",
     shortDescription: "Melanocortin research peptide, standard concentration.",
     description: "PT-141 10mg vial supplied for laboratory analytical research. 99.1% purity verified by independent third-party testing.",
     storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
@@ -1116,6 +1119,9 @@ export const products: Product[] = [
     rating: 4.6,
     reviewCount: 0,
     inStock: true,
+    seoTitle: "Buy Sermorelin 10mg | Sermorelin Research Peptide COA & Purity",
+    seoDescription:
+      "Buy sermorelin 10mg lyophilized powder for laboratory research. Reported purity 99.3%, independently tested, with lot-specific COA documentation and U.S. dispatch. Research use only; not for human or veterinary use.",
     shortDescription: "GHRH(1-29)-analog research peptide, standard concentration.",
     description: "Sermorelin 10mg vial supplied for laboratory analytical research. 99.3% purity verified by independent third-party testing.",
     storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
@@ -1505,6 +1511,9 @@ export const products: Product[] = [
     rating: 4.7,
     reviewCount: 0,
     inStock: true,
+    seoTitle: "Buy Glutathione 1500mg | 1500 mg Glutathione Research Material & COA",
+    seoDescription:
+      "Buy glutathione 1500mg (1500 mg) research material for laboratory use. Reported purity 99.3%, independently tested, with lot-specific COA documentation and U.S. dispatch. Research use only; not for human or veterinary use.",
     shortDescription: "Glutathione tripeptide research material, high concentration.",
     description: "Glutathione 1500mg vial supplied for laboratory analytical research. 99.3% purity verified by independent third-party testing.",
     storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
@@ -1624,6 +1633,9 @@ export const products: Product[] = [
     reviewCount: 0,
     inStock: true,
     stockQty: 20,
+    seoTitle: "Buy Sermorelin 5mg | Sermorelin Research Peptide Vial & COA",
+    seoDescription:
+      "Buy sermorelin 5mg lyophilized powder for laboratory research, with lot-specific COA documentation and U.S. dispatch. Research use only; not for human or veterinary use.",
     shortDescription: "Sermorelin research peptide, low concentration.",
     description: "Sermorelin 5mg vial supplied for laboratory research use only.",
     storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
