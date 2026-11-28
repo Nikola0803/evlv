@@ -22,7 +22,7 @@ import { OmnisendSnippet } from "@/components/layout/OmnisendSnippet";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { ChunkErrorReload } from "@/components/layout/ChunkErrorReload";
 import { DeferredWidgets } from "@/components/layout/DeferredWidgets";
-import { isBogoLive } from "@/lib/promo-offer";
+import { currentDealKind } from "@/lib/promo-offer";
 import { getMarket, getAllMarkets, type MarketId } from "@/lib/market";
 
 const MARKET = getMarket();
@@ -54,7 +54,9 @@ export async function generateMetadata(): Promise<Metadata> {
   // Unknown path (proxy did not run): emit no canonical rather than a wrong one.
   const canonicalPath = pathname.startsWith("/") ? pathname.replace(/(.)\/+$/, "$1") : null;
   // isBogoLive is false on the AU site (no BOGO there).
-  const blackFridayLive = isBogoLive();
+  const dealKind = currentDealKind();
+  const blackFridayLive = dealKind === "bogo";
+  const b2g1Live = dealKind === "b2g1";
   const MARKET_TITLES: Record<string, string> = {
     AU: "Research Peptides Australia | Verified COAs | EVLV",
     GB: "Research Peptides UK | Verified COAs | EVLV",
@@ -63,9 +65,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = MARKET_TITLES[MARKET.id] ?? "Research Peptides for Sale in the USA | Verified COAs | EVLV";
   const description = `${MARKET.fulfillmentLabel} research peptides for laboratory and in-vitro analytical research, with exact product and batch COAs clearly labeled when available. Research use only.`;
   const socialImage = "/images/certified/evlv-hero-multi-vials.webp";
-  const socialTitle = blackFridayLive ? "EVLV Black Friday BOGO | Buy 1, Get 1 Free" : title;
+  const socialTitle = blackFridayLive ? "EVLV Black Friday BOGO | Buy 1, Get 1 Free" : b2g1Live ? "EVLV Stock-Up Week | Buy 2, Get 1 Free" : title;
   const socialDescription = blackFridayLive
     ? "Buy any two eligible research products and the cheaper one is free, with no pair limit. Automatic discount and free priority shipping at $300. Research use only."
+    : b2g1Live
+    ? "Buy any 3 eligible single vials and the cheapest one is free, mix and match, no limit. Automatic discount and free priority shipping at $300. Research use only."
     : description;
 
   return {
@@ -106,7 +110,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: "EVLV",
       title: socialTitle,
       description: socialDescription,
-      images: [{ url: socialImage, width: 1200, height: 630, alt: blackFridayLive ? "EVLV Black Friday BOGO buy one get one free event" : "EVLV research peptides" }],
+      images: [{ url: socialImage, width: 1200, height: 630, alt: blackFridayLive ? "EVLV Black Friday BOGO buy one get one free event" : b2g1Live ? "EVLV Stock-Up Week buy 2 get 1 free" : "EVLV research peptides" }],
     },
     twitter: {
       card: "summary_large_image",

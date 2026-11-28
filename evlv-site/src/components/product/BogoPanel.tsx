@@ -2,13 +2,14 @@
 
 import type { Product } from "@/lib/types";
 import { useCart } from "@/lib/cart-context";
+import { currentDealKind, dealCopy, dealFreeUnits, dealTotal, vialsToNextFree, type DealKind } from "@/lib/promo-offer";
 
 const LIME = "#C6FF3D";
 const MAX_VIALS = 20;
 
-/** Vials of this product paid for with BOGO: the cheaper of every pair is free. */
-export function bogoTotal(unitPrice: number, vials: number) {
-  return unitPrice * Math.ceil(vials / 2);
+/** Price of N vials of this product under the live deal (BOGO: 1 of 2 free; Buy 2 Get 1: 1 of 3 free). */
+export function bogoTotal(unitPrice: number, vials: number, kind: DealKind = currentDealKind() ?? "bogo") {
+  return dealTotal(unitPrice, vials, kind);
 }
 
 /**
@@ -30,15 +31,18 @@ export function BogoPanel({
   formatPrice: (n: number) => string;
 }) {
   const { addToCart } = useCart();
-  const free = Math.floor(vials / 2);
-  const total = bogoTotal(unitPrice, vials);
+  const kind = currentDealKind() ?? "bogo";
+  const deal = dealCopy(kind);
+  const free = dealFreeUnits(vials, kind);
+  const total = bogoTotal(unitPrice, vials, kind);
+  const toNext = vialsToNextFree(vials, kind);
 
   return (
     <div className="cp-kit-panel mt-4 rounded-lg border p-4" style={{ borderColor: "#0b2f2c", background: "#07090F", color: "#fff" }}>
       <p className="text-[10px] font-bold uppercase tracking-[0.16em]" style={{ color: LIME }}>
-        Black Friday BOGO · ends Mon Nov 30
+        {deal.event} {deal.tag} · ends {deal.endShort}
       </p>
-      <p className="mt-1 text-sm text-white/75">Buy any 2 vials, the cheaper one is free. Mix any products: the cheapest half of your vials is free. No code needed.</p>
+      <p className="mt-1 text-sm text-white/75">{deal.rule} {deal.ruleLong} No code needed.</p>
 
       <div className="mt-4 flex items-center justify-between gap-3">
         <div className="flex items-center rounded-md border border-white/25">
@@ -53,7 +57,11 @@ export function BogoPanel({
       </div>
 
       <p className="mt-2 text-xs text-white/60">
-        {vials % 2 === 1 ? "Add 1 more vial (any product) and the cheaper one is free." : `${free} ${free === 1 ? "vial" : "vials"} free with BOGO.`}
+        {kind === "bogo"
+          ? (vials % 2 === 1 ? "Add 1 more vial (any product) and the cheaper one is free." : `${free} ${free === 1 ? "vial" : "vials"} free with BOGO.`)
+          : (free === 0
+            ? `Add ${toNext} more ${toNext === 1 ? "vial" : "vials"} (any product) and the cheapest one is free.`
+            : `${free} ${free === 1 ? "vial" : "vials"} free. Add ${toNext} more for another free vial.`)}
       </p>
 
       <button

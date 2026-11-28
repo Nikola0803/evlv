@@ -15,7 +15,7 @@ import { getProductImage } from "@/lib/product-images";
 import { KitSalePanel, useKitsInCart } from "@/components/product/KitSalePanel";
 import { BogoPanel, bogoTotal } from "@/components/product/BogoPanel";
 import { isKitSaleLive, kitSalePercent } from "@/lib/kit-sale";
-import { isBogoLive } from "@/lib/promo-offer";
+import { currentDealKind, dealCopy, isMultiBuyLive } from "@/lib/promo-offer";
 import { AU_BF_SHOWN_PERCENT } from "@/lib/au-black-friday";
 
 const SITE_MARKET = process.env.NEXT_PUBLIC_SITE_MARKET ?? "US";
@@ -56,8 +56,12 @@ export function ProductClient({ product, coa, coaPath, hasEndotoxinReport = fals
   const saleSwitch = SITE_MARKET === "US" && isKitSaleLive() && kitIndex >= 0;
   const kitMode = saleSwitch && packIndex === kitIndex;
   const vialIndex = packs.findIndex((pack) => pack.qty === 1);
-  const bogoMode = saleSwitch && isBogoLive() && vialIndex >= 0 && packIndex === vialIndex;
-  const [vials, setVials] = useState(2);
+  // Deal view on single vials: BOGO during Black Friday (with the kit switch),
+  // then Buy 2 Get 1 on every US product page after Mon Nov 30 11:59 PM PT.
+  const dealKind = currentDealKind();
+  const deal = dealCopy(dealKind);
+  const bogoMode = SITE_MARKET === "US" && isMultiBuyLive() && (saleSwitch || dealKind === "b2g1") && vialIndex >= 0 && packIndex === vialIndex;
+  const [vials, setVials] = useState(deal.minUnits);
   const kitPrice = kitMode ? (packs[kitIndex].totalPrice ?? packs[kitIndex].unitPrice * 10) : 0;
   const kitsInCart = useKitsInCart();
   const kitPercent = kitMode ? kitSalePercent(kitsInCart + kits) : 0;
@@ -72,8 +76,8 @@ export function ProductClient({ product, coa, coaPath, hasEndotoxinReport = fals
   // or the BOGO price per vial for the selected number of vials.
   const headline = kitMode
     ? { price: kitPrice * (1 - kitPercent / 100), was: kitPercent > 0 ? kitPrice : undefined, note: "per kit" }
-    : bogoMode && vials >= 2
-      ? { price: bogoTotal(selected.unitPrice, vials) / vials, was: selected.unitPrice, note: "per vial with BOGO" }
+    : bogoMode && vials >= deal.minUnits
+      ? { price: bogoTotal(selected.unitPrice, vials) / vials, was: selected.unitPrice, note: `per vial with ${deal.tag}` }
       : null;
 
   return <>
@@ -90,17 +94,17 @@ export function ProductClient({ product, coa, coaPath, hasEndotoxinReport = fals
             type="button"
             role="switch"
             aria-checked={kitMode}
-            aria-label="Buy as kits instead of BOGO vials"
+            aria-label={`Buy as kits instead of ${deal.tag} vials`}
             className="cp-kit-promo mt-4 flex w-full items-center justify-between gap-3 rounded-lg px-4 py-3 text-left"
             style={{ background: "#07090F", color: "#fff" }}
             onClick={() => setPackIndex(kitMode ? (vialIndex >= 0 ? vialIndex : 0) : kitIndex)}
           >
             <span>
               <span className="block text-[10px] font-bold uppercase tracking-[0.16em]" style={{ color: "#C6FF3D" }}>Black Friday sale</span>
-              <span className="block text-sm font-semibold">{kitMode ? "Buying as kits: up to 40% off, 5 kits = wholesale price" : "Buying BOGO: buy 2 vials, cheaper one free"}</span>
+              <span className="block text-sm font-semibold">{kitMode ? "Buying as kits: up to 40% off, 5 kits = wholesale price" : `Buying ${deal.tag}: ${deal.rule.toLowerCase()}`}</span>
             </span>
             <span className="flex shrink-0 items-center gap-2 text-xs font-bold">
-              <span style={{ color: kitMode ? "rgba(255,255,255,0.7)" : "#C6FF3D" }}>BOGO</span>
+              <span style={{ color: kitMode ? "rgba(255,255,255,0.7)" : "#C6FF3D" }}>{deal.kind === "bogo" ? "BOGO" : "3 for 2"}</span>
               <span aria-hidden="true" className="relative inline-block h-6 w-11 rounded-full transition" style={{ background: kitMode ? "#C6FF3D" : "rgba(255,255,255,0.25)" }}>
                 <span className="absolute top-0.5 h-5 w-5 rounded-full transition-all" style={{ left: kitMode ? 22 : 2, background: kitMode ? "#07090F" : "#fff" }} />
               </span>
