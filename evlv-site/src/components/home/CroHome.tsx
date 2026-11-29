@@ -285,7 +285,7 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
             {onSale && <CroCountdown label="Sale ends in" />}
             <Link className="cro-btn cro-btn-dark cro-btn-wide" href={`/shop?utm_source=site&utm_medium=home_final&utm_campaign=${campaign}`}>Shop all compounds</Link>
           </div>
-          <div className="cro-final-image"><Image src="/images/bf/evlv-bf-popup-glp3r.webp" alt="EVLV GLP3-R research vial" fill sizes="(min-width: 981px) 40vw, 100vw" /></div>
+          <div className="cro-final-image"><Image src="/images/promo/bogo-vials.webp" alt="EVLV research vials — buy one, get one free" fill sizes="(min-width: 981px) 40vw, 100vw" /></div>
         </div>
       </section>
     </div>
