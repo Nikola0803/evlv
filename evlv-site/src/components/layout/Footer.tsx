@@ -34,7 +34,7 @@ export function Footer() {
           <div className="cp-footer-brand">
             <Logo tone="ivory" imgClassName="cp-footer-logo" />
             <p>Premium research-use-only peptides backed by transparent batch documentation.</p>
-            <a href={`mailto:${market.supportEmail}`}>{market.supportEmail}</a>
+            <Link href="/contact">Contact support</Link>
           </div>
 
           <FooterColumn title="Shop" links={shopLinks} />
@@ -53,7 +53,7 @@ export function Footer() {
             <span><i className="ri-lock-line" />Secure checkout</span>
           </div>
           <div className="cp-footer-contact-meta">
-            <a href={`mailto:${market.supportEmail}`}>{market.supportEmail}</a>
+            <Link href="/contact">Contact support</Link>
           </div>
           <nav aria-label="Legal"><Link href="/ruo">Research Use Only</Link><Link href="/indemnity-waiver">Indemnity</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link></nav>
         </div>
