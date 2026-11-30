@@ -7,10 +7,12 @@
  *    (CRM src/lib/free-bac-gift.ts gives one 10 ml vial at $0 on any order
  *    that also has another product; the site only shows and adds it).
  */
-import { BOGO_ENDS_AT, currentDealKind, dealCopy, dealEndsAt } from "./promo-offer";
+import { currentDealKind, dealCopy, dealEndsAt } from "./promo-offer";
 import { getMarketId, type MarketId } from "./market";
 
-export const BF_SALE_ENDS_AT = BOGO_ENDS_AT;
+// AU's standalone 40% Black Friday offer retains its original cutoff. It is
+// not extended by the US-only EVLV rebrand BOGO.
+export const BF_SALE_ENDS_AT = new Date("2026-12-01T07:59:59.000Z").getTime();
 export const AU_BF_SALE_STARTS_AT = new Date("2026-11-27T00:00:00.000Z").getTime();
 
 export const FREE_BAC_SLUG = "bacteriostatic-water-10ml";

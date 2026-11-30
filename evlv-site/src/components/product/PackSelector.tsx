@@ -96,7 +96,7 @@ export function PackSelector({
 
   return (
     <div className="cp-pack-selector">
-      <label>Pack size <span>Choose quantity</span></label>
+      <label>Purchase option <span>Single vial, 10-pack, or wholesale</span></label>
       <div
         className={`cp-pack-grid${tileCount <= 3 ? " cp-pack-grid-large" : ""}`}
         style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
@@ -147,7 +147,7 @@ export function PackSelector({
               <span>Wholesale</span>
               <i aria-hidden="true" className="ri-store-2-line" />
             </div>
-            <span className="cp-pack-saving">Buying wholesale peptides?</span>
+            <span className="cp-pack-saving">10+ vials or approved accounts</span>
             <span className="cp-pack-price">
               Click here <i aria-hidden="true" className="ri-arrow-right-line" />
               <em className="cp-pack-unit">Approved accounts only</em>
