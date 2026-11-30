@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function WholesaleApplyPage() {
   return (
-    <div className="min-h-screen bg-[#07383a]">
+    <div className="min-h-screen bg-black">
       {/* Back navigation */}
       <div className="border-b border-white/10 px-5 py-3">
         <div className="mx-auto max-w-[1180px]">
@@ -36,7 +36,7 @@ export default function WholesaleApplyPage() {
 
       {/* Header */}
       <div className="border-b border-white/10 px-5 py-10 text-center text-white">
-        <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#b9d9ce]">
+        <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-white/65">
           Partner Compliance Application
         </p>
         <h1 className="mt-3 font-display text-3xl font-semibold leading-tight md:text-4xl">

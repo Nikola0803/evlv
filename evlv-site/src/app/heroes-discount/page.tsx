@@ -67,7 +67,7 @@ const FAQ = [
   },
   {
     q: "What if I have trouble submitting verification?",
-    a: "Contact our support team at office@evlvpeptides.com — we're available 7 days a week and can assist with manual verification.",
+    a: "Contact our support team using the secure contact form — we're available 7 days a week and can assist with manual verification.",
   },
 ] as const;
 
@@ -213,7 +213,7 @@ export default function HeroesDiscountPage() {
               </div>
               <div className="mt-6 space-y-2.5 text-sm text-charcoal/60">
                 <p className="flex items-center gap-2.5">
-                  <i className="ri-mail-line text-sage-deep" /> office@evlvpeptides.com
+                  <i className="ri-mail-line text-sage-deep" /> Contact support through the secure form
                 </p>
               </div>
               <p className="mt-6 rounded-lg border border-stone bg-white p-4 text-xs leading-relaxed text-charcoal/45">

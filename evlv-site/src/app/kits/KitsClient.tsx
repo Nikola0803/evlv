@@ -59,19 +59,19 @@ export function KitsClient({ kits, products, isUS }: { kits: KitProduct[]; produ
       {/* Hero + tier ladder */}
       <section className="mx-auto max-w-[1180px] px-4 pb-10 pt-12 md:px-8 md:pt-16">
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color: LIME }}>
-          {live ? "Black Friday to Cyber Monday · Kits only" : "Research peptide kits · 10 vials each"}
+          {live ? "Black Friday to Cyber Monday · Research peptide kits" : "Research peptide kits · 10 vials each"}
         </p>
         <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold leading-tight md:text-6xl">
-          <span className="block text-2xl text-ivory/80 md:text-3xl">Cheap peptide kits.</span>
+          <span className="block text-2xl text-ivory/80 md:text-3xl">Research peptide kits.</span>
           {live ? (
             <>The more kits, the lower <span style={{ color: LIME }}>every</span> kit.</>
           ) : (
-            <>USA made peptide kits, <span style={{ color: LIME }}>10 vials</span> each.</>
+            <>One compound. <span style={{ color: LIME }}>10 vials</span> per kit.</>
           )}
         </h1>
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ivory/70 md:text-base">
-          A kit is 10 vials of one compound. Mix any compounds: every kit in your cart drops to the price of your
-          total. At 5 kits you pay our wholesale price, no application needed.
+          Each EVLV peptide kit contains 10 vials of one research compound. Mix compounds across your order: every kit
+          is priced from your total number of kits. At 5 kits, you unlock wholesale-level volume pricing without an application.
         </p>
 
         <ol className="mt-8 grid grid-cols-5 gap-1.5 md:gap-3" aria-label="Kit price tiers">
@@ -115,24 +115,36 @@ export function KitsClient({ kits, products, isUS }: { kits: KitProduct[]; produ
               const n = picked[kit.id] ?? 0;
               const salePrice = kit.kitPrice * (1 - percent / 100);
               return (
-                <article key={kit.id} className="flex flex-col rounded-md border border-stone bg-white p-3 md:p-4">
-                  <Link href={`/shop/${kit.slug}?kit=1`} className="relative block aspect-square overflow-hidden rounded bg-ivory-soft">
-                    <Image src={getProductImage(kit)} alt={kit.name} fill sizes="(max-width: 768px) 45vw, 260px" className="object-contain p-3" />
+                <article key={kit.id} className="group flex flex-col overflow-hidden rounded-md border-2 border-stone bg-white transition hover:border-charcoal">
+                  <Link href={`/shop/${kit.slug}?kit=1`} className="relative block aspect-[1.08/1] border-b border-stone bg-white">
+                    <Image
+                      src={getProductImage(kit)}
+                      alt={kit.name}
+                      fill
+                      sizes="(max-width: 768px) 45vw, 260px"
+                      className="object-contain p-1 transition duration-300 group-hover:scale-[1.02]"
+                    />
                   </Link>
-                  <h3 className="mt-3 text-sm font-semibold leading-snug md:text-base"><Link href={`/shop/${kit.slug}?kit=1`}>{kit.name}</Link></h3>
-                  <p className="text-[11px] uppercase tracking-[0.1em] text-soft-gray">Kit · 10 vials</p>
-                  <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
-                    <span className="font-display text-lg font-semibold md:text-xl">{formatPrice(salePrice)}</span>
-                    {percent > 0 && <span className="text-xs text-soft-gray line-through">{formatPrice(kit.kitPrice)}</span>}
-                  </div>
-                  <p className="text-[11px] text-soft-gray">{formatPrice(salePrice / 10)} per vial</p>
-                  <div className="mt-auto flex items-center justify-between gap-2 pt-3">
-                    <div className="flex items-center rounded-md border border-stone">
-                      <button type="button" aria-label={`One less ${kit.name} kit`} onClick={() => setKits(kit.id, n - 1, kit.maxKits)} className="h-9 w-9 text-lg text-charcoal/70 disabled:opacity-30" disabled={n === 0}>−</button>
-                      <span className="w-7 text-center text-sm font-semibold" aria-live="polite">{n}</span>
-                      <button type="button" aria-label={`One more ${kit.name} kit`} onClick={() => setKits(kit.id, n + 1, kit.maxKits)} className="h-9 w-9 text-lg text-charcoal/70 disabled:opacity-30" disabled={n >= kit.maxKits}>+</button>
+                  <div className="flex flex-1 flex-col p-3 md:p-4">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-soft-gray">10-vial kit</p>
+                    <h3 className="mt-1 text-sm font-semibold leading-snug md:text-base"><Link href={`/shop/${kit.slug}?kit=1`}>{kit.name}</Link></h3>
+                    <div className="mt-3 flex items-end justify-between gap-2">
+                      <div>
+                        <div className="flex flex-wrap items-baseline gap-x-2">
+                          <span className="font-display text-lg font-semibold md:text-xl">{formatPrice(salePrice)}</span>
+                          {percent > 0 && <span className="text-xs text-soft-gray line-through">{formatPrice(kit.kitPrice)}</span>}
+                        </div>
+                        <p className="mt-0.5 text-[11px] text-soft-gray">{formatPrice(salePrice / 10)} per vial</p>
+                      </div>
                     </div>
-                    <span className="text-[11px] text-soft-gray">{n === 1 ? "1 kit" : `${n} kits`}</span>
+                    <div className="mt-4 flex items-center justify-between border-t border-stone pt-3">
+                      <span className="text-[11px] font-semibold text-charcoal/70">Quantity</span>
+                      <div className="flex items-center border-2 border-charcoal">
+                        <button type="button" aria-label={`One less ${kit.name} kit`} onClick={() => setKits(kit.id, n - 1, kit.maxKits)} className="grid h-8 w-8 place-items-center text-lg text-charcoal/70 disabled:opacity-30" disabled={n === 0}>−</button>
+                        <span className="grid h-8 w-8 place-items-center border-x border-stone text-sm font-semibold" aria-live="polite">{n}</span>
+                        <button type="button" aria-label={`One more ${kit.name} kit`} onClick={() => setKits(kit.id, n + 1, kit.maxKits)} className="grid h-8 w-8 place-items-center bg-charcoal text-lg text-white disabled:opacity-30" disabled={n >= kit.maxKits}>+</button>
+                      </div>
+                    </div>
                   </div>
                 </article>
               );
@@ -141,14 +153,14 @@ export function KitsClient({ kits, products, isUS }: { kits: KitProduct[]; produ
           {/* SEO copy: what a kit is, why it is cheaper, internal links. */}
           <div className="mt-14 grid gap-10 border-t border-stone pt-10 md:grid-cols-[1.1fr_1fr] md:gap-14">
             <div>
-              <h2 className="font-display text-2xl font-semibold md:text-3xl">USA made peptide kits for labs that order in volume</h2>
+              <h2 className="font-display text-2xl font-semibold md:text-3xl">Research peptide kits for labs that order in volume</h2>
               <p className="mt-4 text-sm leading-relaxed text-charcoal/75 md:text-base">
-                An EVLV peptide kit is 10 vials of one research compound, so you can stock the compounds your lab runs
-                most in a single order. Every card above shows the kit price and the price per vial
+                EVLV research peptide kits contain 10 vials of one research compound, so your lab can stock the compounds it runs
+                most in a single order. Every card above shows the kit price and price per vial
                 {live ? ", and right now every kit you add lowers the price of all your kits, down to our wholesale price at 5 kits" : ""}.
               </p>
               <p className="mt-3 text-sm leading-relaxed text-charcoal/75 md:text-base">
-                Cheap should not mean unverified. Each batch is linked to its certificate of analysis in the{" "}
+                Volume pricing should not mean unverified material. Each peptide kit batch is linked to its certificate of analysis in the{" "}
                 <Link href="/coas" className="underline underline-offset-2">COA library</Link>, and you can check the lot
                 on any vial with <Link href="/verify-your-vial" className="underline underline-offset-2">Verify Your Vial</Link>.
                 Kits ship from the United States with tracking{isUS ? ", with free priority shipping on orders over $300" : ""}.

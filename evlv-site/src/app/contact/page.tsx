@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import Link from "next/link";
 import { getMarket } from "@/lib/market";
 import { ContactForm } from "./ContactForm";
 
@@ -35,9 +36,7 @@ export default function ContactPage() {
 
             <div className="space-y-4">
               <ContactRow icon="ri-mail-line" label={`${market.countryName} support`}>
-                <a href={`mailto:${market.supportEmail}`} data-cfasync="false" className="text-sm text-sage-deep transition hover:underline">
-                  {market.supportEmail}
-                </a>
+                <Link href="#contact-form" className="text-sm text-sage-deep transition hover:underline">Use the secure contact form below</Link>
               </ContactRow>
               <ContactRow icon="ri-time-line" label="Response Time">
                 <p className="text-sm text-charcoal/60">Typically within minutes during business hours</p>

@@ -10,7 +10,7 @@ import {
 } from "@/lib/bf-offer";
 import { currentDealKind, dealCopy } from "@/lib/promo-offer";
 import { isKitSaleLive } from "@/lib/kit-sale";
-import { getMarket, getMarketId } from "@/lib/market";
+import { getMarketId } from "@/lib/market";
 import { pad, shortCountdown, useCountdown } from "./useCountdown";
 import { useFreeBacGift } from "./FreeBacGift";
 
@@ -22,7 +22,7 @@ const HIDDEN_ROUTES = ["/checkout", "/order-success", "/payment", "/login", "/re
 function pickMode(pathname: string, search: URLSearchParams, hasKitInCart: boolean): BfPopupMode | null {
   if (getMarketId() === "AU") return isAuBfSaleLive() ? "au40" : null;
   if (!isUsDealLive()) return null;
-  const kitVisit = pathname.startsWith("/kits") || search.get("kit") === "1"
+  const kitVisit = pathname.startsWith("/peptide-kits") || pathname.startsWith("/kits") || search.get("kit") === "1"
     || (search.get("utm_campaign") ?? "").toLowerCase().includes("kit") || hasKitInCart;
   if (kitVisit && isKitSaleLive()) return "kits";
   // BOGO until Mon Nov 30 11:59 PM PT, then Buy 2 Get 1 by itself.
@@ -64,7 +64,7 @@ const COPY: Record<BfPopupMode, {
   },
   kits: {
     lead: "Kits up to", big: "40% OFF", title: "The more kits, the lower every kit.",
-    cta: "Shop kits", href: "/kits?utm_source=popup&utm_medium=site&utm_campaign=bf_kits_2026",
+    cta: "Shop kits", href: "/peptide-kits?utm_source=popup&utm_medium=site&utm_campaign=bf_kits_2026",
     rows: [["2 kits", "10% off every kit"], ["3 kits", "20% off every kit"], ["5+ kits", "40% off, wholesale price"]],
     terms: "Counted on all kits in your cart, mix any products. Kits don't take BOGO or codes.",
   },
@@ -136,7 +136,6 @@ export function BlackFridayPopup() {
     : [["Hours", sale.hours], ["Mins", sale.minutes], ["Secs", sale.seconds]];
 
   const m = MOBILE[mode];
-  const support = getMarket().supportEmail;
   const giftCheck = giftLive && (
     gift.claimed
       ? <li className="bfm-gift">Free BAC water added to your cart</li>
@@ -162,7 +161,7 @@ export function BlackFridayPopup() {
           <span>{sale.days > 0 && <><b>{sale.days}</b><small>d</small></>}<b>{pad(sale.hours)}</b><small>hrs</small><b>{pad(sale.minutes)}</b><small>min</small><b>{pad(sale.seconds)}</b><small>sec</small></span>
         </div>
         <button type="button" className="bfm-cta" onClick={go}>{mode === "kits" ? "Shop the kit deal" : "Shop the deal"}</button>
-        <p className="bfm-fine">Ends {saleEndLabel()}. Questions? <a href={`mailto:${support}`}>{support}</a></p>
+        <p className="bfm-fine">Ends {saleEndLabel()}. Questions? <Link href="/contact">Contact support</Link></p>
         <button type="button" className="bfp-dismiss bfm-dismiss" onClick={close}>No thanks</button>
       </section>
       <section className="bfp" role="dialog" aria-modal="true" aria-labelledby="bfp-title">
@@ -207,7 +206,7 @@ export function BlackFridayPopup() {
             {copy.terms}
             {giftLive && <> Free BAC water: one per order with any product, ends {freeBacEndLabel()}.</>}
           </p>
-          {mode === "bogo" && isKitSaleLive() && <Link href="/kits?utm_source=popup&utm_medium=site&utm_campaign=bf_kits_2026" className="bfp-alt" onClick={close}>Buying in bulk? Kits go down to wholesale price →</Link>}
+          {mode === "bogo" && isKitSaleLive() && <Link href="/peptide-kits?utm_source=popup&utm_medium=site&utm_campaign=bf_kits_2026" className="bfp-alt" onClick={close}>Buying in bulk? Kits go down to wholesale price →</Link>}
           <button type="button" className="bfp-dismiss" onClick={close}>No thanks</button>
         </div>
       </section>

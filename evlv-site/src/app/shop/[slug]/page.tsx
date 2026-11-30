@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { getProductBySlug, getProducts, getShopListProducts } from "@/lib/products";
 import { getCatalogProducts } from "@/lib/catalog";
 import { getCoaMap } from "@/lib/coa-data";
-import { getCoaLotPath, getEndotoxinReport } from "@/lib/coa-lots";
+import { getCoaLotPath } from "@/lib/coa-lots";
 import { ProductClient } from "./ProductClient";
 import { getProductImage } from "@/lib/product-images";
 import { ProductCard } from "@/components/product/ProductCard";
@@ -73,6 +73,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         : product.format === "nasal" || product.format === "device"
           ? "Research device"
           : "Lyophilized powder";
+  const researchContext = compoundHub?.overview ?? `${product.name} is listed as a sealed laboratory research material. Each listed strength is its own product record, with its own price, stock status, labeled amount, and documentation status.`;
+  const identityContext = compoundHub?.identityContext ?? `${product.name} is identified on this listing by its product name${product.casNumber ? ` and catalogue CAS reference ${product.casNumber}` : ""}. These reference fields describe the intended research material; the analytical status of a specific vial depends on the product- and lot-matched documentation available for that sample.`;
+  const analyticalReview = compoundHub?.analyticalFocus ?? "Before relying on a laboratory report, match the product name, labeled strength, and identified sample or lot. Review the issuing laboratory, analytical method, test date, and reported result for the exact material under evaluation.";
   const productJsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -174,30 +177,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </nav>
       </div>
       <div className="mx-auto max-w-[1400px] px-4 pb-5 md:px-8">
-        <ProductClient product={product} coa={coa} coaPath={coa ? getCoaLotPath(coa) : undefined} hasEndotoxinReport={Boolean(coa && getEndotoxinReport(coa.label))} />
+        <ProductClient product={product} coa={coa} coaPath={coa ? getCoaLotPath(coa) : undefined} productForm={productForm} researchContext={researchContext} identityContext={identityContext} analyticalReview={analyticalReview} />
       </div>
-      <section className="cp-pdp-details" aria-labelledby="product-description-heading">
-        <div>
-          <small className="cp-pdp-kicker">Product information</small>
-          <h2 id="product-description-heading">Product description</h2>
-          <p>{product.description}</p>
-          <p>EVLV fulfills research products from the United States and publishes product-specific batch documentation when a matching laboratory report is available. Testing methods and results are specific to the product and batch identified in each report.</p>
-          <p>This product is supplied in the format shown on this page: {productForm.toLowerCase()}.</p>
-          <p><strong>For laboratory research use only. Not for human or veterinary use.</strong></p>
-        </div>
-        <div>
-          <small className="cp-pdp-kicker">At a glance</small>
-          <h2>Research specifications</h2>
-          <dl>
-            <div><dt>Product</dt><dd>{product.name}</dd></div>
-            <div><dt>SKU</dt><dd>{product.sku}</dd></div>
-            <div><dt>Purity</dt><dd>{product.purity || "See current COA"}</dd></div>
-            <div><dt>Form</dt><dd>{productForm}</dd></div>
-            {product.casNumber && <div><dt>CAS number</dt><dd>{product.casNumber}</dd></div>}
-            {product.avgMass && <div><dt>Verified content</dt><dd>{product.avgMass}</dd></div>}
-          </dl>
-        </div>
-      </section>
       {compoundHub && <CompoundProductAuthority product={product} hub={compoundHub} />}
       {product.slug === "klow-80mg" && (
         <section className="cp-klow-research" aria-labelledby="klow-research-heading">
