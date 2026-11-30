@@ -208,7 +208,7 @@ export default function AboutPage() {
               <ButtonLink href="/contact" variant="dark" size="lg" className="mt-8">Contact EVLV <i className="ri-arrow-right-line" /></ButtonLink>
             </div>
             <div className="grid content-center gap-5 border-t border-stone bg-white p-7 md:border-l md:border-t-0 md:p-10">
-              <ContactLine icon="ri-mail-line" label="Email" value="office@evlvpeptides.com" href="mailto:office@evlvpeptides.com" />
+              <ContactLine icon="ri-mail-line" label="Support" value="Contact the EVLV team" href="/contact" />
               <ContactLine icon="ri-file-list-3-line" label="Documentation" value="Browse the COA library" href="/coas" />
               <ContactLine icon="ri-truck-line" label="Existing order" value="Track your shipment" href="/track-order" />
             </div>
@@ -233,7 +233,7 @@ export default function AboutPage() {
 
 function ContactLine({ icon, label, value, href }: { icon: string; label: string; value: string; href: string }) {
   return (
-    <Link href={href} data-cfasync={href.startsWith("mailto:") ? "false" : undefined} className="group flex items-center gap-4 rounded-xl border border-stone p-4 transition hover:border-sage-deep hover:bg-sage-mist">
+    <Link href={href} className="group flex items-center gap-4 rounded-xl border border-stone p-4 transition hover:border-sage-deep hover:bg-sage-mist">
       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sage-mist text-lg text-sage-deep"><i className={icon} /></span>
       <span className="min-w-0 flex-1"><small className="block text-[9px] font-semibold uppercase tracking-[.15em] text-soft-gray">{label}</small><strong className="mt-1 block truncate text-sm font-semibold text-charcoal">{value}</strong></span>
       <i className="ri-arrow-right-line text-soft-gray transition-transform group-hover:translate-x-1" />
