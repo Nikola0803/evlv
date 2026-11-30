@@ -198,6 +198,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <ChunkErrorReload />
         <GoogleAnalytics />
         <OmnisendSnippet />
+        {/* Queues window.cc(...) goal calls made before the lazy pixel loads. */}
+        <Script id="cc-queue" strategy="afterInteractive">
+          {"window.cc=window.cc||function(){(window.cc.q=window.cc.q||[]).push(arguments)}"}
+        </Script>
         <Script src={`${CRM_PUBLIC_URL}/pixel.js`} data-key={CRM_TRACKING_KEY} strategy="lazyOnload" />
         <ReferralCapture />
         <VerificationSync />
