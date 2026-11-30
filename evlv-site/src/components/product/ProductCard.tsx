@@ -8,12 +8,12 @@ import { usePackSelection } from "./PackSelector";
 import { useCart } from "@/lib/cart-context";
 import { useCurrency } from "@/lib/currency-context";
 import { getStoredUser } from "@/lib/auth";
-import { getProductImage } from "@/lib/product-images";
 import { dealCopy, isMultiBuyLive } from "@/lib/promo-offer";
 import { bfWasPrice } from "@/lib/bf-was-prices";
 import { AU_BF_SHOWN_PERCENT } from "@/lib/au-black-friday";
+import { getProductImage } from "@/lib/product-images";
 
-export function ProductCard({ product, coaVerified = false }: { product: Product; coaVerified?: boolean }) {
+export function ProductCard({ product, coaVerified = false, catalogue = false }: { product: Product; coaVerified?: boolean; catalogue?: boolean }) {
   const { selected } = usePackSelection(product);
   const { addToCart } = useCart();
   const { formatPrice, currency } = useCurrency();
@@ -38,6 +38,45 @@ export function ProductCard({ product, coaVerified = false }: { product: Product
   const wasPrice = auSale
     ? (selected.qty === 1 ? product.compareAtPrice : undefined)
     : !product.compareAtPrice && selected.qty === 1 && currency === "USD" ? bfWasPrice(product.slug, selected.unitPrice) : undefined;
+
+  // The shop is a catalogue, not the place to explain every promotion and
+  // documentation detail. Keep that detail on the PDP and let the grid scan
+  // like a clean product index: image, compound, available strengths, price.
+  const strengths = Array.from(new Set(product.variants?.map((variant) => variant.label) ?? [])).sort(
+    (a, b) => Number.parseFloat(a) - Number.parseFloat(b),
+  );
+  const catalogueName = strengths.length > 1
+    ? product.name.replace(/\s+\d+(?:\.\d+)?\s*(?:mg|mcg|ml)$/i, "")
+    : product.name;
+  if (catalogue) {
+    const bogoLive = isMultiBuyLive() && product.inStock && !locked;
+    const dealPrice = bogoLive ? selected.unitPrice / 2 : selected.unitPrice;
+    return (
+      <article className="cp-product-card cp-product-card--catalogue">
+        {bogoLive && <span className="cp-catalogue-deal">1+1 FREE</span>}
+        <Link href={`/shop/${product.slug}`} className="cp-product-shot">
+          <Image src={getProductImage(product)} alt={`${product.name} EVLV research product`} width={640} height={640} sizes="(min-width: 1200px) 277px, (min-width: 621px) 42vw, 44vw" />
+        </Link>
+        <div className="cp-catalogue-copy">
+          <span className="cp-catalogue-category">{product.categoryLabel}</span>
+          <Link href={`/shop/${product.slug}`}><h3>{catalogueName}</h3></Link>
+          <div className="cp-catalogue-price">
+            <span>{bogoLive ? "From 2 for" : "From"} <strong>{formatPrice(selected.unitPrice, cadOverride)}</strong></span>
+            <small>{bogoLive ? `${formatPrice(dealPrice, cadOverride ? cadOverride / 2 : undefined)} each` : "per vial"}</small>
+          </div>
+          <p className="cp-catalogue-trust">✓ Lab tested · {bogoLive ? "second one free" : "research use only"}</p>
+          {locked ? (
+            <Link href="/account?tab=verification" className="cp-catalogue-add">Verify access</Link>
+          ) : (
+            <button type="button" className="cp-catalogue-add" disabled={!product.inStock} onClick={() => addToCart(product, selected.qty, selected.unitPrice, selected.label)}>
+              {product.inStock ? "Add to cart" : "Sold out"}
+            </button>
+          )}
+        </div>
+      </article>
+    );
+  }
+
   return (
     <article className="cp-product-card">
       {coaVerified && <span className="cp-coa-badge">✓ COA Up-to-date</span>}
