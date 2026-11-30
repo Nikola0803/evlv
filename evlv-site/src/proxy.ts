@@ -46,6 +46,17 @@ const COUNTRY_MARKETS: Record<string, ServedCountry> = {
   RS: "US",
 };
 
+// Operator countries may browse ANY of the three live storefronts (for QA and
+// support), instead of being pinned to a single market origin. Serbia is the
+// operator-access exception; a visitor from here on .com.au or .co.uk should
+// see that store, not get bounced back to .com. Non-operator visitors are
+// unaffected and still routed to their own market.
+const OPERATOR_COUNTRIES = new Set(["RS"]);
+
+const SERVED_HOSTS = new Set(
+  Object.values(MARKET_ORIGINS).map((origin) => new URL(origin).hostname),
+);
+
 function requestCountry(request: NextRequest): string {
   // Vercel supplies x-vercel-ip-country. CF-IPCountry keeps the same policy
   // working if a Cloudflare proxy sits in front of the deployment.
@@ -76,18 +87,25 @@ export function proxy(request: NextRequest) {
   // Let the dedicated explanation page render after the redirect, but do not
   // allow a blocked market to render any other site route or API response.
   if (!isLocalRequest(request) && !isAvailabilityPage) {
-    const marketId = COUNTRY_MARKETS[country];
-    if (!marketId) {
-      return unavailableResponse(request, country === "CA");
-    }
+    // Operators (e.g. Serbia) may view any of the three live storefronts for QA,
+    // so skip the single-origin pin when they are already on a served host.
+    const operatorBrowsing =
+      OPERATOR_COUNTRIES.has(country) && SERVED_HOSTS.has(request.nextUrl.hostname.toLowerCase());
 
-    const targetOrigin = MARKET_ORIGINS[marketId];
-    if (request.nextUrl.origin !== targetOrigin) {
-      const target = request.nextUrl.clone();
-      target.protocol = "https:";
-      target.hostname = new URL(targetOrigin).hostname;
-      target.port = "";
-      return NextResponse.redirect(target, 307);
+    if (!operatorBrowsing) {
+      const marketId = COUNTRY_MARKETS[country];
+      if (!marketId) {
+        return unavailableResponse(request, country === "CA");
+      }
+
+      const targetOrigin = MARKET_ORIGINS[marketId];
+      if (request.nextUrl.origin !== targetOrigin) {
+        const target = request.nextUrl.clone();
+        target.protocol = "https:";
+        target.hostname = new URL(targetOrigin).hostname;
+        target.port = "";
+        return NextResponse.redirect(target, 307);
+      }
     }
   }
 
@@ -118,7 +136,7 @@ export function proxy(request: NextRequest) {
     : requestHost.endsWith("evlvpeptides.co.uk") ? "GB"
     : requestHost.endsWith("evlvpeptides.eu") ? "EU"
     : "US";
-  const auBlockedRoutes = ["/research-peptides-usa", "/heroes-discount", "/compare", "/wholesale", "/peptide-kits", "/kits"];
+  const auBlockedRoutes = ["/research-peptides-usa", "/american-made-peptides", "/heroes-discount", "/compare", "/wholesale", "/peptide-kits", "/kits"];
   if (hostMarketId === "AU" && auBlockedRoutes.some((path) => request.nextUrl.pathname === path || request.nextUrl.pathname.startsWith(`${path}/`))) {
     return NextResponse.redirect(new URL("/", request.url), 307);
   }
