@@ -75,7 +75,12 @@ export async function POST(req: Request) {
   // checkout.
   const ipAddress = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || undefined;
   const userAgent = req.headers.get("user-agent") || undefined;
-  const { ok, status, data } = await crmFetch("/api/store/checkout", { ...checkoutBody, ipAddress, userAgent });
+  // The CRM pixel's first-party visitor cookie: lets CRM Analytics credit
+  // this order to the visit and campaign that brought the buyer. The CRM
+  // ignores the field if it doesn't know it, so this is safe on any version.
+  const rawVisitorId = req.headers.get("cookie")?.match(/(?:^|;\s*)_cc_vid=([^;]*)/)?.[1];
+  const visitorId = rawVisitorId && /^[A-Za-z0-9-]{8,64}$/.test(rawVisitorId) ? rawVisitorId : undefined;
+  const { ok, status, data } = await crmFetch("/api/store/checkout", { ...checkoutBody, ipAddress, userAgent, visitorId });
   if (!ok) return NextResponse.json(data, { status });
 
   const order = data && typeof data === "object" ? data as Record<string, unknown> : {};
