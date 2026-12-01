@@ -34,7 +34,7 @@ const FIT = [
 
 export default function AmbassadorsPage() {
   return (
-    <main className="evlv-ambassador-page overflow-hidden bg-[#f7f7f3] text-[#102d28]">
+    <main className="overflow-hidden bg-[#f7f7f3] text-[#102d28]">
       <div className="hidden border-b border-white/10 bg-[#082a27] py-2.5 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-white/65 sm:block">
         Existing EVLV partner?{" "}
         <Link href="/partner" className="text-[#b9d9ce] underline decoration-white/30 underline-offset-4 transition hover:text-white">Open Partner Command</Link>

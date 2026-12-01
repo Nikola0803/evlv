@@ -25,7 +25,7 @@ function pickMode(pathname: string, search: URLSearchParams, hasKitInCart: boole
   const kitVisit = pathname.startsWith("/peptide-kits") || pathname.startsWith("/kits") || search.get("kit") === "1"
     || (search.get("utm_campaign") ?? "").toLowerCase().includes("kit") || hasKitInCart;
   if (kitVisit && isKitSaleLive()) return "kits";
-  // BOGO until Mon Nov 30 11:59 PM PT, then Buy 2 Get 1 by itself.
+  // BOGO until Thu Dec 10 11:59 PM PT (Buy 2 Get 1 is off).
   return currentDealKind() ?? null;
 }
 
