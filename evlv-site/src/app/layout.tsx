@@ -23,6 +23,8 @@ import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { ChunkErrorReload } from "@/components/layout/ChunkErrorReload";
 import { DeferredWidgets } from "@/components/layout/DeferredWidgets";
 import { currentDealKind } from "@/lib/promo-offer";
+import { loadLiveDealKind } from "@/lib/live-deal";
+import { LiveDealProvider } from "@/components/promotion/LiveDealProvider";
 import { getMarket, getAllMarkets, type MarketId } from "@/lib/market";
 
 const MARKET = getMarket();
@@ -53,6 +55,7 @@ export async function generateMetadata(): Promise<Metadata> {
   // Unknown path (proxy did not run): emit no canonical rather than a wrong one.
   const canonicalPath = pathname.startsWith("/") ? pathname.replace(/(.)\/+$/, "$1") : null;
   // isBogoLive is false on the AU site (no BOGO there).
+  await loadLiveDealKind();
   const dealKind = currentDealKind();
   const blackFridayLive = dealKind === "bogo";
   const b2g1Live = dealKind === "b2g1";
@@ -66,7 +69,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const socialImage = "/images/certified/evlv-hero-multi-vials.webp";
   const socialTitle = blackFridayLive ? "EVLV Rebrand Event | Buy 1, Get 1 Free" : b2g1Live ? "EVLV Stock-Up Week | Buy 2, Get 1 Free" : title;
   const socialDescription = blackFridayLive
-    ? "To celebrate the EVLV rebrand, buy any two eligible research products and the cheaper one is free through Dec 10. Automatic discount and free priority shipping at $300. Research use only."
+    ? "To celebrate the EVLV rebrand, buy any two eligible research products and the cheaper one is free. Automatic discount and free priority shipping at $300. Research use only."
     : b2g1Live
     ? "Buy any 3 eligible single vials and the cheapest one is free, mix and match, no limit. Automatic discount and free priority shipping at $300. Research use only."
     : description;
@@ -158,6 +161,7 @@ const WEBSITE_JSON_LD = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const liveDeal = await loadLiveDealKind();
   const hdrs = await headers();
   const pathname = hdrs.get("x-pathname") ?? "";
   // Prefer x-market (set by proxy.ts from the actual request hostname) so currency
@@ -207,6 +211,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <ReferralCapture />
         <VerificationSync />
         <MembershipSync />
+        <LiveDealProvider kind={liveDeal}>
         <CurrencyProvider marketCurrency={REQUEST_MARKET.currency}>
           <CartProvider>
             {isCheckoutRoute ? (
@@ -237,6 +242,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             )}
           </CartProvider>
         </CurrencyProvider>
+        </LiveDealProvider>
       </body>
     </html>
   );

@@ -1173,3 +1173,6 @@ button.cp-kit-back{width:100%;border:0;background:none;cursor:pointer}
 .cp-catalogue-trust{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:14px;margin-bottom:12px;line-height:1.4}
 .cp-catalogue-trust b{color:#327657;font-weight:700}
 @media(max-width:620px){.cp-catalogue-trust{gap:3px 6px;margin-top:10px;margin-bottom:9px}}
+
+/* PDP note for the CRM deal switch (BOGO / Buy 2 Get 1) under the pack tiles. */
+.cp-pdp-deal-note{margin-top:12px;padding:11px 13px;border-radius:8px;background:#07090f;color:#fff;font-size:12px;line-height:1.45}.cp-pdp-deal-note b{color:#c6ff3d}

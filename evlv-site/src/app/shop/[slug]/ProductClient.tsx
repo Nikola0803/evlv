@@ -53,7 +53,10 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
   // then Buy 2 Get 1 on every US product page after Mon Nov 30 11:59 PM PT.
   const dealKind = currentDealKind();
   const deal = dealCopy(dealKind);
-  const bogoMode = SITE_MARKET === "US" && isMultiBuyLive() && (saleSwitch || dealKind === "b2g1") && vialIndex >= 0 && packIndex === vialIndex;
+  // Nikola (Dec 1 2026): keep the square pack tiles even when a deal is on;
+  // the deal shows as a note under them, not the stacked BOGO list.
+  const bogoMode = false;
+  const dealNote = SITE_MARKET === "US" && isMultiBuyLive() && !kitMode ? deal : null;
   const [vials, setVials] = useState(deal.minUnits);
   const kitPrice = kitMode ? (packs[kitIndex].totalPrice ?? packs[kitIndex].unitPrice * 10) : 0;
   const kitsInCart = useKitsInCart();
@@ -97,6 +100,7 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
         )}
         {!saleSwitch && <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} />}
         {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : kitMode ? <><KitSalePanel product={product} kitPrice={kitPrice} kits={kits} setKits={setKits} formatPrice={formatPrice} /><button type="button" className="cp-kit-back" onClick={() => { setPackIndex(vialIndex >= 0 ? vialIndex : 0); window.history.replaceState(null, "", `/shop/${product.slug}`); }}>Buying individual vials? See {deal.tag} →</button></> : bogoMode ? <BogoPanel product={product} unitPrice={selected.unitPrice} vials={vials} setVials={setVials} formatPrice={formatPrice} kitHref={kitIndex >= 0 ? `/shop/${product.slug}?kit=1` : undefined} /> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
+        {dealNote && !locked && <p className="cp-pdp-deal-note" role="note"><b>{dealNote.name}</b> · {dealNote.ruleLong} Applied automatically at checkout, kits excluded.</p>}
         <ul className="cp-pdp-order-notes" aria-label="Order information">
           <li><i className="ri-time-line" />{SITE_MARKET === "US" ? "Order before 2 PM ET, ships same day (Mon–Fri)" : "Tracked dispatch on eligible orders"}</li>
           <li><i className="ri-truck-line" />{SITE_MARKET === "US" ? "Free priority shipping over $300" : "Shipping options shown at checkout"}</li>
