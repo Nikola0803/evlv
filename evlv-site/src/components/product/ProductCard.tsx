@@ -8,7 +8,7 @@ import { usePackSelection } from "./PackSelector";
 import { useCart } from "@/lib/cart-context";
 import { useCurrency } from "@/lib/currency-context";
 import { getStoredUser } from "@/lib/auth";
-import { dealCopy, isMultiBuyLive } from "@/lib/promo-offer";
+import { currentDealKind, dealCopy, isMultiBuyLive } from "@/lib/promo-offer";
 import { bfWasPrice } from "@/lib/bf-was-prices";
 import { AU_BF_SHOWN_PERCENT } from "@/lib/au-black-friday";
 import { getProductImage } from "@/lib/product-images";
@@ -50,10 +50,14 @@ export function ProductCard({ product, coaVerified = false, catalogue = false }:
     : product.name;
   if (catalogue) {
     const bogoLive = isMultiBuyLive() && product.inStock && !locked;
-    const dealPrice = bogoLive ? selected.unitPrice / 2 : selected.unitPrice;
+    // BOGO: 2 for the price of 1. Buy 2 Get 1 (Dec 1-6): 3 for the price of 2.
+    const b2g1 = currentDealKind() === "b2g1";
+    const groupQty = b2g1 ? 3 : 2;
+    const paidQty = b2g1 ? 2 : 1;
+    const dealPrice = bogoLive ? (selected.unitPrice * paidQty) / groupQty : selected.unitPrice;
     return (
       <article className="cp-product-card cp-product-card--catalogue">
-        {bogoLive && <span className="cp-catalogue-deal">1+1 FREE</span>}
+        {bogoLive && <span className="cp-catalogue-deal">{b2g1 ? "2+1 FREE" : "1+1 FREE"}</span>}
         <Link href={`/shop/${product.slug}`} className="cp-product-shot">
           <Image src={getProductImage(product)} alt={`${product.name} EVLV research product`} width={640} height={640} sizes="(min-width: 1200px) 277px, (min-width: 621px) 42vw, 44vw" />
         </Link>
@@ -61,10 +65,10 @@ export function ProductCard({ product, coaVerified = false, catalogue = false }:
           <span className="cp-catalogue-category">{product.categoryLabel}</span>
           <Link href={`/shop/${product.slug}`}><h3>{catalogueName}</h3></Link>
           <div className="cp-catalogue-price">
-            <span>{bogoLive ? "From 2 for" : "From"} <strong>{formatPrice(selected.unitPrice, cadOverride)}</strong></span>
-            <small>{bogoLive ? `${formatPrice(dealPrice, cadOverride ? cadOverride / 2 : undefined)} each` : "per vial"}</small>
+            <span>{bogoLive ? `From ${groupQty} for` : "From"} <strong>{formatPrice(selected.unitPrice * (bogoLive ? paidQty : 1), cadOverride ? cadOverride * (bogoLive ? paidQty : 1) : undefined)}</strong></span>
+            <small>{bogoLive ? `${formatPrice(dealPrice, cadOverride ? (cadOverride * paidQty) / groupQty : undefined)} each` : "per vial"}</small>
           </div>
-          <p className="cp-catalogue-trust">✓ Lab tested · {bogoLive ? "second one free" : "research use only"}</p>
+          <p className="cp-catalogue-trust">✓ Lab tested · {bogoLive ? (b2g1 ? "third one free" : "second one free") : "research use only"}</p>
           {locked ? (
             <Link href="/account?tab=verification" className="cp-catalogue-add">Verify access</Link>
           ) : (
