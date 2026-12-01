@@ -114,8 +114,13 @@
 
 /* COA proof */
 .cro-proof-band{background:linear-gradient(180deg,#fff 0,var(--cro-mist) 100%)}
-.cro-proof{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding-block:80px}
-.cro-proof-image{position:relative;height:clamp(420px,42vw,620px);margin-bottom:20px;border-radius:14px;overflow:hidden}
+/* Image on the left spans the full height of the right column (heading,
+   intro and COA card), so both sides end at the same line. */
+.cro-proof{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"img copy" "img card";grid-template-rows:auto 1fr;column-gap:56px;row-gap:28px;padding-block:80px}
+.cro-proof-copy{grid-area:copy}
+.cro-proof-copy p{margin:12px 0 18px}
+.cro-proof .cro-coa-card{grid-area:card;align-self:end}
+.cro-proof-image{grid-area:img;position:relative;min-height:420px;border-radius:14px;overflow:hidden}
 .cro-proof-image img{object-fit:cover;object-position:center 60%}
 .cro-proof p{max-width:480px;margin:12px 0 20px;color:var(--cro-muted);font-size:14px;line-height:1.65}
 .cro-coa-card{padding:22px;border:1px solid var(--cro-line);border-radius:14px;background:#fff;box-shadow:0 16px 40px rgba(11,47,44,.08)}
@@ -190,8 +195,9 @@
   .cro-kit-cards{grid-template-columns:1fr;gap:10px;padding-bottom:40px}
   .cro-steps{grid-template-columns:1fr}
   .cro-steps-band{padding:48px 0}
-  .cro-proof{grid-template-columns:1fr;gap:28px;padding-block:48px}
-  .cro-proof-image{height:420px}
+  .cro-proof{grid-template-columns:1fr;grid-template-areas:"copy" "img" "card";grid-template-rows:auto;row-gap:22px;padding-block:48px}
+  .cro-proof-image{min-height:0;height:320px}
+  .cro-proof-image img{object-position:center 80%}
   .cro-cats{display:flex;overflow-x:auto;gap:12px;margin-inline:-16px;padding:0 16px 6px}
   .cro-cat{flex:0 0 40%}
   .cro-faq{grid-template-columns:1fr;gap:12px;padding-block:24px 48px}

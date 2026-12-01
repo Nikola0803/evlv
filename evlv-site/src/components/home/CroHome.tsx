@@ -263,8 +263,8 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
       {/* COA proof */}
       {!au && proof && (
         <div className="cro-proof-band"><section className="cro-wrap cro-proof">
-          <div>
-            <div className="cro-proof-image"><Image src="/images/certified/evlv-coa-lab-black-label.png" alt="EVLV GLP3-R black-label research vial in a laboratory" fill sizes="(min-width: 981px) 45vw, 100vw" /></div>
+          <div className="cro-proof-image"><Image src="/images/certified/evlv-coa-lab-black-label.png" alt="EVLV GLP3-R black-label research vial in a laboratory" fill sizes="(min-width: 981px) 45vw, 100vw" /></div>
+          <div className="cro-proof-copy">
             <small className="cro-eyebrow">Certificates published by lot</small>
             <h2>Read the certificate before you buy.</h2>
             <p>Batches go to an independent U.S. lab for UPLC-MS purity and identity testing, with a separate endotoxin report where available. The reports are public. This is one of them, exactly as printed.</p>
