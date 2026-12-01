@@ -1165,3 +1165,45 @@ body:has(.bfp-backdrop) [aria-label="Open live chat"]{display:none!important}
 .evlv-partner-portal .bg-\[\#356f60\],
 .evlv-partner-portal .accent-\[\#356f60\]{background-color:#111!important;accent-color:#111!important}
 .evlv-partner-portal .focus\:border-\[\#356f60\]:focus{border-color:#111!important}
+
+/* UK/AU product page buy box: Single vial / Pack / Mix strengths (PurchaseOptions.tsx) */
+.cp-buy{margin-top:18px}
+.cp-buy-title{margin-bottom:10px;color:#152522;font-size:13px;font-weight:700}
+.cp-buy-options{display:flex;flex-direction:column;gap:8px}
+.cp-buy-option{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 14px;border:1.5px solid #d8e2dc;border-radius:10px;background:#fff;color:#152522;text-align:left;transition:border-color .18s,background .18s}
+.cp-buy-option:hover{border-color:#327657}
+.cp-buy-option:focus-visible{outline:3px solid rgba(50,118,87,.2);outline-offset:2px}
+.cp-buy-radio{width:18px;height:18px;border:1.5px solid #9fb1a8;border-radius:50%;background:#fff}
+.cp-buy-option.active{border-color:#0b2f2c;background:#f3f7f5}
+.cp-buy-option.active .cp-buy-radio{border:5px solid #0b2f2c}
+.cp-buy-option-text{display:flex;min-width:0;flex-direction:column;gap:2px}
+.cp-buy-option-text b{font-size:14px}
+.cp-buy-option-text small{color:#6b7772;font-size:11px;line-height:1.35}
+.cp-buy-option-price{text-align:right;white-space:nowrap}
+.cp-buy-option-price strong{font-size:16px}
+.cp-buy-option-price small{margin-left:2px;color:#6b7772;font-size:10px;font-weight:600}
+.cp-buy-tag{display:inline-block;padding:3px 8px;border-radius:999px;background:#e6efe9;color:#24533f;font-size:10px;font-weight:700}
+.cp-buy-panel{margin:-2px 0 4px;padding:12px;border:1px solid #dce5df;border-radius:10px;background:#f8faf9}
+.cp-buy-packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cp-buy-packs button{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;border:1.5px solid #d8e2dc;border-radius:8px;background:#fff;color:#152522;text-align:left}
+.cp-buy-packs button:hover{border-color:#327657}
+.cp-buy-packs button.active{border-color:#0b2f2c;background:#0b2f2c;color:#fff}
+.cp-buy-packs b{font-size:13px}
+.cp-buy-packs em{color:#327657;font-size:10px;font-style:normal;font-weight:700}
+.cp-buy-packs strong{margin-top:4px;font-size:15px}
+.cp-buy-packs small{color:#6b7772;font-size:10px;font-weight:600}
+.cp-buy-packs button.active em,.cp-buy-packs button.active small{color:#cfe0d7}
+.cp-buy-mix{display:flex;flex-direction:column;gap:6px;list-style:none;margin:0;padding:0}
+.cp-buy-mix li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border:1px solid #e1e8e4;border-radius:8px;background:#fff}
+.cp-buy-mix li>span:first-child{display:flex;min-width:0;flex-direction:column}
+.cp-buy-mix b{font-size:13px}
+.cp-buy-mix small{color:#6b7772;font-size:10px;font-weight:600}
+.cp-buy-stepper{display:inline-flex;flex-shrink:0;align-items:center;border:1px solid #d8e2dc;border-radius:8px;overflow:hidden}
+.cp-buy-stepper button{width:36px;height:36px;border:0;background:#fff;color:#152522;font-size:17px}
+.cp-buy-stepper button:disabled{color:#c3cbc7}
+.cp-buy-stepper output{min-width:30px;text-align:center;font-size:13px;font-weight:700}
+.cp-buy-note{margin-top:10px;color:#586561;font-size:11px;line-height:1.45}
+.cp-buy-note b{color:#152522}
+.cp-buy .cp-pdp-add:disabled{opacity:.5}
+.cp-buy-foot{margin-top:9px;color:#586561;font-size:11px;line-height:1.45;text-align:center}
+@media(max-width:620px){.cp-buy{order:2}.cp-buy-option{min-height:60px;padding:11px 12px;gap:10px}.cp-buy-packs{gap:6px}.cp-buy-packs button{padding:9px 8px}.cp-buy-packs strong{font-size:14px}}

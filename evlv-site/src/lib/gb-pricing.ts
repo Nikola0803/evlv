@@ -49,9 +49,15 @@ export function applyGbPricing(product: Product): Product | null {
     name: entry.name,
     price: entry.price,
     compareAtPrice: entry.compareAtPrice,
-    // UK is single-vial only for launch — no bulk/case pricing yet
+    // UK sells single vials or 3/5/10 packs at the store-wide quantity
+    // discount (3% / 7% / 10%), the same per-line discount the CRM charges.
     bulkOption: undefined,
     fixedBulkPricing: undefined,
-    availablePackQuantities: undefined,
+    availablePackQuantities: [1, 3, 5, 10],
+    // Variants come from the US catalog with USD prices: keep only sizes the
+    // UK list sells, at their GBP price.
+    variants: product.variants
+      ?.filter((variant) => variant.slug in GB_PRICE_SCHEDULE)
+      .map((variant) => ({ ...variant, price: GB_PRICE_SCHEDULE[variant.slug].price })),
   };
 }

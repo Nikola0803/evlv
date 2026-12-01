@@ -17,9 +17,12 @@ import { BogoPanel, bogoTotal } from "@/components/product/BogoPanel";
 import { isKitSaleLive, kitSalePercent } from "@/lib/kit-sale";
 import { currentDealKind, dealCopy, isMultiBuyLive } from "@/lib/promo-offer";
 import { AU_BF_SHOWN_PERCENT } from "@/lib/au-black-friday";
+import { PurchaseOptions } from "@/components/product/PurchaseOptions";
 
 const SITE_MARKET = process.env.NEXT_PUBLIC_SITE_MARKET ?? "US";
-export function ProductClient({ product, coa, coaPath, productForm, researchContext, identityContext, analyticalReview }: { product: Product; coa?: CoaEntry; coaPath?: string; productForm: string; researchContext: string; identityContext: string; analyticalReview: string }) {
+// UK and AU: one buy box with Single vial / Pack / Mix strengths (PurchaseOptions).
+const REGIONAL_BUY_BOX = SITE_MARKET === "AU" || SITE_MARKET === "GB";
+export function ProductClient({ product, siblings = [product], coa, coaPath, productForm, researchContext, identityContext, analyticalReview }: { product: Product; siblings?: Product[]; coa?: CoaEntry; coaPath?: string; productForm: string; researchContext: string; identityContext: string; analyticalReview: string }) {
   const { packIndex, setPackIndex, packs, selected } = usePackSelection(product);
   const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
@@ -91,12 +94,12 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
             </div>
           </section>
         )}
-        {!saleSwitch && <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} />}
-        {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : kitMode ? <><KitSalePanel product={product} kitPrice={kitPrice} kits={kits} setKits={setKits} formatPrice={formatPrice} /><Link className="cp-kit-back" href={`/shop/${product.slug}`}>Buying individual vials? See {deal.tag} →</Link></> : bogoMode ? <BogoPanel product={product} unitPrice={selected.unitPrice} vials={vials} setVials={setVials} formatPrice={formatPrice} kitHref={kitIndex >= 0 ? `/shop/${product.slug}?kit=1` : undefined} /> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
+        {!saleSwitch && !REGIONAL_BUY_BOX && <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} />}
+        {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : REGIONAL_BUY_BOX ? <PurchaseOptions product={product} siblings={siblings} packs={packs} formatPrice={formatPrice} /> : kitMode ? <><KitSalePanel product={product} kitPrice={kitPrice} kits={kits} setKits={setKits} formatPrice={formatPrice} /><Link className="cp-kit-back" href={`/shop/${product.slug}`}>Buying individual vials? See {deal.tag} →</Link></> : bogoMode ? <BogoPanel product={product} unitPrice={selected.unitPrice} vials={vials} setVials={setVials} formatPrice={formatPrice} kitHref={kitIndex >= 0 ? `/shop/${product.slug}?kit=1` : undefined} /> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
         <ul className="cp-pdp-order-notes" aria-label="Order information">
           <li><i className="ri-time-line" />{SITE_MARKET === "US" ? "Order before 2 PM ET, ships same day (Mon–Fri)" : "Tracked dispatch on eligible orders"}</li>
           <li><i className="ri-truck-line" />{SITE_MARKET === "US" ? "Free priority shipping over $300" : "Shipping options shown at checkout"}</li>
-          <li><i className="ri-wallet-3-line" />Pay by Cash App, Venmo, or Zelle</li>
+          <li><i className="ri-wallet-3-line" />{SITE_MARKET === "US" ? "Pay by Cash App, Venmo, or Zelle" : "Secure card payment at checkout"}</li>
           <li><i className="ri-file-shield-2-line" />{coa?.purity ?? "Lot-specific"} reported purity · <Link href={coaPath ?? "/coas"}>View lab report</Link></li>
         </ul>
         <div className="cp-pdp-inline-accordions" aria-label="Product information">
@@ -149,6 +152,6 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
         </div>
       </div>
     </section>
-    {!locked && !kitMode && !bogoMode && <div className="cp-mobile-buy"><span><small>{product.name}</small><b>{formatPrice(total)}</b></span><button type="button" onClick={add}>Add to cart</button></div>}
+    {!locked && !kitMode && !bogoMode && !REGIONAL_BUY_BOX && <div className="cp-mobile-buy"><span><small>{product.name}</small><b>{formatPrice(total)}</b></span><button type="button" onClick={add}>Add to cart</button></div>}
   </>;
 }
