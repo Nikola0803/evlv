@@ -115,9 +115,9 @@ const nextConfig: NextConfig = {
       { source: "/shop/ss-31-10mg", destination: "/shop/ss-31-50mg", permanent: true },
       { source: "/shop/tb-500-20mg", destination: "/shop/tb-500-10mg", permanent: true },
       { source: "/shop/tb-500-5mg", destination: "/shop/tb-500-10mg", permanent: true },
-      // KPV oral tablets were withdrawn from the catalogue. Send the indexed
-      // URL to the standalone KPV vial listing rather than a 404.
-      { source: "/shop/kpv-oral-500mcg", destination: "/shop/kpv-10mg", permanent: true },
+      // KPV oral tablets were withdrawn from the catalogue; see the
+      // duplicate /shop/kpv-oral-500mcg redirect below in the Nov 2026
+      // Search Console batch, which already sends it to /shop/kpv-10mg.
       // Legacy public product names remain in backlinks, old campaigns, and
       // historical search results. Preserve that equity instead of returning
       // a 404 after the customer-facing catalogue names changed.
