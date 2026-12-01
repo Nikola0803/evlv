@@ -93,7 +93,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const journalEntries: MetadataRoute.Sitemap = getJournalArticles().map((a) => ({
     url: `${BASE_URL}/journal/${a.slug}`,
-    lastModified: new Date(a.publishedDate),
+    lastModified: new Date(a.updatedDate ?? a.publishedDate),
     changeFrequency: "monthly",
     priority: 0.5,
   }));

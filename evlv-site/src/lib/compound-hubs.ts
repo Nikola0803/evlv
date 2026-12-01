@@ -33,7 +33,7 @@ export const COMPOUND_HUBS = {
     categoryPaths: ["/research-peptides"],
     journalLinks: [
       { href: "/journal/bpc-157-peptide-research-documentation-guide", label: "BPC-157 product and documentation guide", description: "How to assess product identity, strengths, COAs, and lot-specific records." },
-      { href: "/journal/how-to-review-a-bpc-157-coa", label: "How to review a BPC-157 COA", description: "A sample, method, and result checklist for the exact material under review." },
+      { href: "/journal/where-to-buy-bpc-157", label: "How to review a BPC-157 COA", description: "A sample, method, and result checklist for the exact material under review." },
       { href: "/journal/bpc-157-vs-tb-500-research-documentation", label: "BPC-157 vs TB-500 documentation", description: "Why standalone products and reports remain distinct." },
       { href: "/journal/bpc-157-us-research-guide-2026", label: "BPC-157 U.S. research guide", description: "Compound background, sourcing standards, and U.S. research-use framing." },
     ],
@@ -240,7 +240,7 @@ export const COMPOUND_HUBS = {
     journalLinks: [
       { href: "/journal/glow-peptide-blend-research-guide", label: "GLOW Blend research guide", description: "What the GLOW Blend listing identifies and how to evaluate an exact record." },
       { href: "/journal/glow-vs-klow-peptide-blend-research", label: "GLOW vs KLOW", description: "Compare the named components and documentation paths for both blends." },
-      { href: "/journal/how-to-review-a-glow-blend-coa", label: "How to review a GLOW COA", description: "A practical checklist for product, lot, method, and result matching." },
+      { href: "/journal/where-to-buy-glow-peptide", label: "How to review a GLOW COA", description: "A practical checklist for product, lot, method, and result matching." },
     ],
     faq: [
       { question: "What compounds are listed in the GLOW Blend?", answer: "The EVLV GLOW Blend listing identifies GHK-Cu, BPC-157, and TB-500 as its named research components." },
@@ -290,7 +290,7 @@ export const COMPOUND_HUBS = {
     categoryPaths: ["/research-peptides", "/peptide-blends"],
     journalLinks: [
       { href: "/journal/cjc-ipamorelin-peptide-blend-documentation-guide", label: "CJC/Ipamorelin blend documentation guide", description: "How to assess components, strengths, COAs, and lot-specific records." },
-      { href: "/journal/how-to-review-a-wolverine-blend-coa", label: "How to review a blend COA", description: "A documentation checklist for an exact multi-analyte sample." },
+      { href: "/journal/wolverine-peptide-for-sale", label: "How to review a blend COA", description: "A documentation checklist for an exact multi-analyte sample." },
       { href: "/journal/understanding-peptide-purity", label: "Understanding peptide purity", description: "Why two named analytes require component-specific interpretation." },
     ],
     faq: [
@@ -393,7 +393,7 @@ export const COMPOUND_HUBS = {
     journalLinks: [
       { href: "/journal/wolverine-peptide-blend-research-guide", label: "WOLVERINE Blend research guide", description: "What the WOLVERINE listing identifies and how to evaluate an exact record." },
       { href: "/journal/wolverine-blend-vs-standalone-bpc-157-tb-500", label: "WOLVERINE vs standalone products", description: "Why blend and standalone documentation cannot be interchanged." },
-      { href: "/journal/how-to-review-a-wolverine-blend-coa", label: "How to review a WOLVERINE COA", description: "A practical checklist for product, lot, method, and result matching." },
+      { href: "/journal/wolverine-peptide-for-sale", label: "How to review a WOLVERINE COA", description: "A practical checklist for product, lot, method, and result matching." },
     ],
     faq: [
       { question: "What compounds are named in WOLVERINE Blend?", answer: "The EVLV WOLVERINE listing identifies BPC-157 and TB-500 as its named research components." },
