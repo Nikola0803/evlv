@@ -23,3 +23,7 @@ export async function GET() {
     },
   });
 }
+
+// If the CRM is still on a pixel.js without data-api support, it posts to its
+// own src (this URL): accept and forward that too, so deploy order doesn't matter.
+export { POST } from "../e/route";
