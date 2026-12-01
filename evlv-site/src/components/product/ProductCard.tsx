@@ -10,6 +10,7 @@ import { useCurrency } from "@/lib/currency-context";
 import { getStoredUser } from "@/lib/auth";
 import { dealCopy, isMultiBuyLive } from "@/lib/promo-offer";
 import { bfWasPrice } from "@/lib/bf-was-prices";
+import { US_LABEL_PERCENT, usLabelWasPrice } from "@/lib/us-price-label";
 import { AU_BF_SHOWN_PERCENT } from "@/lib/au-black-friday";
 import { getProductImage } from "@/lib/product-images";
 
@@ -37,7 +38,11 @@ export function ProductCard({ product, coaVerified = false, catalogue = false }:
   const auSale = product.saleRegularPrice != null && product.compareAtPrice != null;
   const wasPrice = auSale
     ? (selected.qty === 1 ? product.compareAtPrice : undefined)
-    : !product.compareAtPrice && selected.qty === 1 && currency === "USD" ? bfWasPrice(product.slug, selected.unitPrice) : undefined;
+    : !product.compareAtPrice && selected.qty === 1 && currency === "USD"
+      ? bfWasPrice(product.slug, selected.unitPrice) ?? usLabelWasPrice(product.slug, selected.unitPrice)
+      : undefined;
+  // US "30% off" label (us-price-label.ts): same charged price, single vial.
+  const usLabel = !auSale && currency === "USD" && product.inStock && !locked ? usLabelWasPrice(product.slug, product.price) : undefined;
 
   // The shop is a catalogue, not the place to explain every promotion and
   // documentation detail. Keep that detail on the PDP and let the grid scan
@@ -58,6 +63,7 @@ export function ProductCard({ product, coaVerified = false, catalogue = false }:
     return (
       <article className="cp-product-card cp-product-card--catalogue">
         {bogoLive && <span className="cp-catalogue-deal">1+1 FREE</span>}
+        {!bogoLive && usLabel && <span className="cp-catalogue-deal">{US_LABEL_PERCENT}% OFF</span>}
         <Link href={`/shop/${product.slug}`} className="cp-product-shot">
           <Image src={getProductImage(product).replace("/vials/", "/vials-cutout/")} alt={`${product.name} EVLV research product`} width={640} height={640} sizes="(min-width: 1200px) 277px, (min-width: 621px) 42vw, 44vw" />
         </Link>
@@ -68,7 +74,7 @@ export function ProductCard({ product, coaVerified = false, catalogue = false }:
             {priceRange ? (
               <span>From <strong>{formatPrice(priceRange.low.price, priceRange.low.cadPrice)}</strong> to <strong>{formatPrice(priceRange.high.price, priceRange.high.cadPrice)}</strong></span>
             ) : (
-              <span><strong>{formatPrice(selected.unitPrice, cadOverride)}</strong></span>
+              <span>{usLabel && <s className="cp-was-price">{formatPrice(usLabel)}</s>} <strong>{formatPrice(selected.unitPrice, cadOverride)}</strong></span>
             )}
             <small>per vial</small>
           </div>
@@ -95,6 +101,11 @@ export function ProductCard({ product, coaVerified = false, catalogue = false }:
       {isMultiBuyLive() && product.inStock && !locked && (
         <span className="cp-bogo-badge" title={dealCopy().badgeTitle}>
           <b>{dealCopy().badgeBig}</b><i>{dealCopy().badgeSmall}</i>
+        </span>
+      )}
+      {!isMultiBuyLive() && usLabel && (
+        <span className="cp-bogo-badge" title="Shown against this product's earlier list price. No code needed.">
+          <b>&minus;{US_LABEL_PERCENT}%</b><i>Off</i>
         </span>
       )}
       {auSale && product.inStock && !locked && (
