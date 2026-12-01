@@ -11,7 +11,21 @@
  * Kits never take either deal. No deal on the Australian site.
  * NEXT_PUBLIC_B2G1_DISABLED=1 hides the Buy 2 Get 1 copy (CRM: EVLV_B2G1_DISABLED=1).
  */
-import { isAustralianMarket } from "./market";
+import { getMarketId, isAustralianMarket } from "./market";
+
+/**
+ * Dec 1 2026 (Nikola): the US store is back on normal pricing. From this
+ * instant the US site shows no BOGO / Buy 2 Get 1 anywhere (bar, popup, cards,
+ * product page, cart) and no Black Friday kit tiers. Product pages go back to
+ * the 1 Vial / 3 / 5 / 10 Pack tiles with the Wholesale tile.
+ * Must match peptide-saas EVLV_HALLOWEEN_ENDS_AT + KIT_TIER_ENDS_AT.
+ * UK keeps its own setting; AU never had BOGO.
+ */
+export const US_NORMAL_PRICING_FROM = new Date("2026-12-01T20:00:00.000Z").getTime();
+
+export function usNormalPricing(now = Date.now()): boolean {
+  return getMarketId() === "US" && now >= US_NORMAL_PRICING_FROM;
+}
 
 export const BOGO_ENDS_AT = new Date("2026-12-11T07:59:59.000Z").getTime();
 export const B2G1_STARTS_AT = BOGO_ENDS_AT;
@@ -31,6 +45,7 @@ function b2g1Disabled() {
 /** Which deal is live right now on this market, or null. */
 export function currentDealKind(now = Date.now()): DealKind | null {
   if (isAustralianMarket()) return null;
+  if (usNormalPricing(now)) return null;
   if (now < BOGO_ENDS_AT) return "bogo";
   if (!b2g1Disabled() && now >= B2G1_STARTS_AT && now < B2G1_ENDS_AT) return "b2g1";
   return null;
