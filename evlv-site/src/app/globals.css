@@ -918,3 +918,33 @@ body:has(.bfp-backdrop) [aria-label="Open live chat"]{display:none!important}
 .cp-bogo-offer-grid{grid-template-columns:1fr}.cp-bogo-offer-grid button{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;min-height:68px;padding:8px 12px;gap:2px 8px}.cp-bogo-offer-title{grid-column:1;grid-row:1;align-self:center;font-size:13px;line-height:1.2}.cp-bogo-offer-detail{grid-column:1;grid-row:2;align-self:center;line-height:1.2}.cp-bogo-offer-grid strong{grid-column:2;grid-row:1;align-self:center;justify-self:end;line-height:1.2}.cp-bogo-offer-grid del{grid-column:2;grid-row:2;align-self:center;justify-self:end;line-height:1.2}.cp-bogo-offer-grid button{min-height:66px;padding:8px 10px}.cp-bogo-offer-title{font-size:12px}.cp-bogo-offer-detail{font-size:9px}.cp-bogo-offer-grid strong{font-size:14px}
 @media(max-width:620px){.cp-bogo-offer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:9px}.cp-bogo-offer-grid button{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;min-height:74px;padding:8px 9px;border:2px solid #d7d7d7;border-radius:8px;background:#fff;color:#111;gap:2px 7px;box-shadow:none}.cp-bogo-offer-grid button.active{border-color:#000;background:#fff;color:#111;box-shadow:none}.cp-bogo-offer-grid button:hover{border-color:#777;background:#fff;transform:none}.cp-bogo-offer-title{position:relative;grid-column:1;grid-row:1;font-size:11px}.cp-bogo-offer-title em{position:absolute;top:-1px;left:calc(100% + 7px);z-index:1;margin:0;padding:2px 4px;border-radius:3px;background:#111;color:#fff;font-size:7px;line-height:1.1;letter-spacing:.04em;white-space:nowrap}.cp-bogo-offer-detail{grid-column:1;grid-row:2;font-size:8.5px;line-height:1.25}.cp-bogo-offer-grid button.active .cp-bogo-offer-title em{background:#111;color:#fff}.cp-bogo-offer-grid button.active .cp-bogo-offer-detail{color:#666}.cp-bogo-offer-grid strong{grid-column:2;grid-row:2;align-self:end;justify-self:end;margin:0;font-size:13px}.cp-bogo-offer-grid del{display:none}}
 button.cp-kit-back{width:100%;border:0;background:none;cursor:pointer}
+
+/* Product page order notes + description dropdowns (as live Nov 30). */
+.cp-pdp-inline-accordions{margin-top:18px;border-top:1px solid #dcdcdc}
+.cp-pdp-inline-accordions details{border-bottom:1px solid #dcdcdc}
+.cp-pdp-inline-accordions summary{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:17px 2px;cursor:pointer;list-style:none;color:#111;font-size:14px;font-weight:800}
+.cp-pdp-inline-accordions summary::-webkit-details-marker{display:none}
+.cp-pdp-inline-accordions summary span{font-size:20px;font-weight:400;line-height:1;transition:transform .18s}
+.cp-pdp-inline-accordions details[open] summary span{transform:rotate(45deg)}
+.cp-pdp-inline-accordions details>div{padding:0 2px 20px;color:#555;font-size:13px;line-height:1.7}
+.cp-pdp-inline-accordions p+p{margin-top:12px}
+.cp-pdp-inline-accordions strong{color:#161616}
+.cp-pdp-inline-accordions a{display:inline-flex;margin:15px 17px 0 0;color:#111;font-size:11px;font-weight:800;text-decoration:underline;text-decoration-color:#b8b8b8;text-underline-offset:4px}
+.cp-pdp-inline-accordions dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:3px;border:1px solid #dedede;border-radius:7px;overflow:hidden}
+.cp-pdp-inline-accordions dl>div{min-height:78px;padding:12px;border-right:1px solid #dedede;border-bottom:1px solid #dedede}
+.cp-pdp-inline-accordions dt{color:#777;font-size:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.cp-pdp-inline-accordions dd{margin-top:5px;color:#161616;font-size:11px;font-weight:800;line-height:1.35}
+.cp-pdp-long-description h3{margin:18px 0 5px;color:#161616;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.cp-pdp-long-description h3:first-child{margin-top:0}
+@media(max-width:700px){.cp-pdp-inline-accordions{order:11}.cp-pdp-inline-accordions dl{grid-template-columns:repeat(2,minmax(0,1fr))}.cp-pdp-inline-accordions dl>div{min-height:72px}.cp-pdp-inline-accordions details>div{font-size:12px}.cp-pdp-long-description h3{font-size:10px}}
+.cp-pdp-order-notes{display:grid;gap:7px;margin-top:17px;color:#555;font-size:11px;font-weight:650;line-height:1.4}
+.cp-pdp-order-notes li{display:flex;align-items:flex-start;gap:8px}
+.cp-pdp-order-notes i{width:14px;padding-top:1px;color:#111;font-size:13px;text-align:center}
+.cp-pdp-order-notes a{color:#111;font-weight:800;text-decoration:underline;text-decoration-color:#b8b8b8;text-underline-offset:3px}
+@media(max-width:700px){.cp-pdp-order-notes{order:7;margin-top:14px;font-size:10px}}
+.cp-pdp-order-notes{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;row-gap:8px}
+.cp-pdp-order-notes li{min-width:0}
+@media(max-width:700px){.cp-pdp-order-notes{grid-template-columns:1fr}}
+.cp-pdp-order-notes{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;row-gap:8px}
+.cp-pdp-order-notes li{min-width:0}
+@media(max-width:700px){.cp-pdp-order-notes{grid-template-columns:1fr}}
