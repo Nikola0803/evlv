@@ -89,31 +89,8 @@ export function ProductClient({ product, coa, coaPath, hasEndotoxinReport = fals
         <div className="cp-pdp-price"><div>{headline ? <><strong className="whitespace-nowrap">{formatPrice(headline.price)}</strong><span className="whitespace-nowrap text-sm text-sage">{headline.was !== undefined && <span className="mr-2 line-through text-sage/60">{formatPrice(headline.was)}</span>}{headline.note}</span></> : <><strong>{formatPrice(selected.unitPrice)}</strong>{product.compareAtPrice && selected.qty === 1 && <span className="ml-2 text-sm line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>}{auSale && selected.qty === 1 && <span className="cp-pdp-sale-chip">&minus;{AU_BF_SHOWN_PERCENT}% Black Friday</span>}</>}</div><span>● In stock · Ready to dispatch</span></div>
         <p className="cp-pdp-description">{product.shortDescription}</p>
         {product.variants && product.variants.length > 1 && <div className="cp-size-row">{product.variants.map(v => <Link key={v.slug} href={`/shop/${v.slug}`} className={v.slug === product.slug ? "active" : ""}>{v.label}</Link>)}</div>}
-        {saleSwitch && !locked && (
-          <button
-            type="button"
-            role="switch"
-            aria-checked={kitMode}
-            aria-label={`Buy as kits instead of ${deal.tag} vials`}
-            className="cp-kit-promo mt-4 flex w-full items-center justify-between gap-3 rounded-lg px-4 py-3 text-left"
-            style={{ background: "#07090F", color: "#fff" }}
-            onClick={() => setPackIndex(kitMode ? (vialIndex >= 0 ? vialIndex : 0) : kitIndex)}
-          >
-            <span>
-              <span className="block text-[10px] font-bold uppercase tracking-[0.16em]" style={{ color: "#C6FF3D" }}>Black Friday sale</span>
-              <span className="block text-sm font-semibold">{kitMode ? "Buying as kits: up to 40% off, 5 kits = wholesale price" : `Buying ${deal.tag}: ${deal.rule.toLowerCase()}`}</span>
-            </span>
-            <span className="flex shrink-0 items-center gap-2 text-xs font-bold">
-              <span style={{ color: kitMode ? "rgba(255,255,255,0.7)" : "#C6FF3D" }}>{deal.kind === "bogo" ? "BOGO" : "3 for 2"}</span>
-              <span aria-hidden="true" className="relative inline-block h-6 w-11 rounded-full transition" style={{ background: kitMode ? "#C6FF3D" : "rgba(255,255,255,0.25)" }}>
-                <span className="absolute top-0.5 h-5 w-5 rounded-full transition-all" style={{ left: kitMode ? 22 : 2, background: kitMode ? "#07090F" : "#fff" }} />
-              </span>
-              <span style={{ color: kitMode ? "#C6FF3D" : "rgba(255,255,255,0.7)" }}>Kits</span>
-            </span>
-          </button>
-        )}
-        <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} />
-        {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : kitMode ? <KitSalePanel product={product} kitPrice={kitPrice} kits={kits} setKits={setKits} formatPrice={formatPrice} /> : bogoMode ? <BogoPanel product={product} unitPrice={selected.unitPrice} vials={vials} setVials={setVials} formatPrice={formatPrice} /> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
+        {!saleSwitch && <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} />}
+        {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : kitMode ? <><KitSalePanel product={product} kitPrice={kitPrice} kits={kits} setKits={setKits} formatPrice={formatPrice} /><button type="button" className="cp-kit-back" onClick={() => { setPackIndex(vialIndex >= 0 ? vialIndex : 0); window.history.replaceState(null, "", `/shop/${product.slug}`); }}>Buying individual vials? See {deal.tag} →</button></> : bogoMode ? <BogoPanel product={product} unitPrice={selected.unitPrice} vials={vials} setVials={setVials} formatPrice={formatPrice} kitHref={kitIndex >= 0 ? `/shop/${product.slug}?kit=1` : undefined} /> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
         {!locked && (
           <ul className="cp-buy-trust" aria-label="Why order from EVLV">
             <li><i className="ri-file-shield-2-line" />{coa ? "Exact batch COA" : "Third-party COAs"}</li>
