@@ -90,7 +90,7 @@ const Input = ({ label, req, hint, ...props }: { label: string; req?: boolean; h
 const Select = ({ label, req, hint, children, ...props }: { label: string; req?: boolean; hint?: string } & React.SelectHTMLAttributes<HTMLSelectElement>) => (
   <div className="flex flex-col gap-1.5">
     <label className="text-xs font-semibold uppercase tracking-[0.12em] text-white/70">{label}{req && <span className="ml-1 text-copper">*</span>}</label>
-    <select {...props} className="rounded border border-white/15 bg-[#111] px-3.5 py-2.5 text-sm text-white outline-none focus:border-copper/70 [&>option]:bg-[#111]">
+    <select {...props} className="rounded border border-white/15 bg-[#102e30] px-3.5 py-2.5 text-sm text-white outline-none focus:border-copper/70 [&>option]:bg-[#102e30]">
       {children}
     </select>
     {hint && <p className="text-[11px] leading-relaxed text-white/35">{hint}</p>}
@@ -107,7 +107,7 @@ const Textarea = ({ label, req, ...props }: { label: string; req?: boolean } & R
 const Check = ({ checked, onChange, children }: { checked: boolean; onChange: () => void; children: React.ReactNode }) => (
   <label className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors ${checked ? "border-copper/50 bg-copper/8" : "border-white/12 bg-white/5 hover:bg-white/8"}`}>
     <input type="checkbox" checked={checked} onChange={onChange} className="sr-only" />
-    <span className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border text-xs ${checked ? "border-copper bg-copper text-black" : "border-white/30"}`}>
+    <span className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border text-xs ${checked ? "border-copper bg-copper text-[#07383a]" : "border-white/30"}`}>
       {checked && <i className="ri-check-line" />}
     </span>
     <span className="text-sm leading-relaxed text-white/80">{children}</span>

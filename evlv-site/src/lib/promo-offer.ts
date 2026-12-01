@@ -2,7 +2,7 @@
  * The automatic multi-buy offer, one place for every banner, badge, popup,
  * PDP panel, cart and checkout line. It switches by itself on time, with no
  * deploy at the changeover:
- *  - EVLV rebrand BOGO until Thu Dec 10, 11:59:59 PM PT: the cheapest half
+ *  - Black Friday BOGO, extended through Thu Dec 10, 11:59:59 PM PT: the cheapest half
  *    of your single vials is free (floor(N/2)).
  *  - Then "Buy 2, Get 1 Free" until Sun Dec 6, 11:59:59 PM PT: the cheapest
  *    of every 3 single vials is free (floor(N/3)).
@@ -15,8 +15,7 @@ import { isAustralianMarket } from "./market";
 
 export const BOGO_ENDS_AT = new Date("2026-12-11T07:59:59.000Z").getTime();
 export const B2G1_STARTS_AT = BOGO_ENDS_AT;
-// BOGO is the active rebrand offer. Keep the later B2G1 tier disabled rather
-// than allowing the UI to silently switch to a different deal on Dec 11.
+// Buy 2 Get 1 stays off: BOGO runs to the end (matches the CRM, #81).
 export const B2G1_ENDS_AT = BOGO_ENDS_AT;
 // Optional "Buy 3, Get 2 Free" tier (5 for the price of 3). Must match the
 // CRM's B3G2_TIER_ENABLED. Off until Nikola says yes.
@@ -106,7 +105,7 @@ export interface DealCopy {
 const COPY: Record<DealKind, DealCopy> = {
   bogo: {
     kind: "bogo",
-    event: "EVLV Rebranding",
+    event: "Black Friday",
     name: "Buy 1, Get 1 Free",
     nameLower: "buy one, get one free",
     short: "BOGO sale",
@@ -115,13 +114,13 @@ const COPY: Record<DealKind, DealCopy> = {
     badgeTitle: "Buy 1, get 1 free: add 2 and the cheaper one is free (50% off a pair of the same product). Auto-applied at checkout.",
     rule: "Buy any 2 vials, the cheaper one is free.",
     ruleLong: "Mix any products: the cheapest half of your vials is free (out of 4, the 2 cheapest).",
-    applied: "EVLV Rebranding BOGO applied",
-    rowLabel: "EVLV Rebranding BOGO",
+    applied: "Black Friday BOGO applied",
+    rowLabel: "Black Friday BOGO",
     tag: "BOGO",
     minUnits: 2,
     endLabel: "Thu Dec 10, 11:59 PM PT",
-    endShort: "Dec 10",
-    utm: "evlv_rebrand_bogo_2026",
+    endShort: "Thu Dec 10",
+    utm: "bf_bogo_2026",
   },
   b2g1: {
     kind: "b2g1",

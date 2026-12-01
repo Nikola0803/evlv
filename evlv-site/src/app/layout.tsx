@@ -28,7 +28,6 @@ import { getMarket, getAllMarkets, type MarketId } from "@/lib/market";
 const MARKET = getMarket();
 const SITE_URL = MARKET.siteUrl;
 const ALL_MARKETS = getAllMarkets();
-const CRM_PUBLIC_URL = process.env.NEXT_PUBLIC_CRM_URL || "https://crm.evlvpeptides.com";
 const CRM_TRACKING_KEY = process.env.NEXT_PUBLIC_CRM_TRACKING_KEY || "cmtzmexzs002qbeckbre23u9i";
 const CHECKOUT_ROUTES = ["/checkout", "/order-success", "/payment-return", "/payment-failed"];
 const ACCESS_ROUTES = ["/account", "/login", "/register"];
@@ -65,9 +64,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = MARKET_TITLES[MARKET.id] ?? "Research Peptides for Sale in the USA | Verified COAs | EVLV";
   const description = `${MARKET.fulfillmentLabel} research peptides for laboratory and in-vitro analytical research, with exact product and batch COAs clearly labeled when available. Research use only.`;
   const socialImage = "/images/certified/evlv-hero-multi-vials.webp";
-  const socialTitle = blackFridayLive ? "EVLV Rebrand Event | Buy 1, Get 1 Free" : b2g1Live ? "EVLV Stock-Up Week | Buy 2, Get 1 Free" : title;
+  const socialTitle = blackFridayLive ? "EVLV Black Friday BOGO | Buy 1, Get 1 Free" : b2g1Live ? "EVLV Stock-Up Week | Buy 2, Get 1 Free" : title;
   const socialDescription = blackFridayLive
-    ? "To celebrate the EVLV rebrand, buy any two eligible research products and the cheaper one is free through Dec 10. Automatic discount and free priority shipping at $300. Research use only."
+    ? "Buy any two eligible research products and the cheaper one is free, with no pair limit. Automatic discount and free priority shipping at $300. Research use only."
     : b2g1Live
     ? "Buy any 3 eligible single vials and the cheapest one is free, mix and match, no limit. Automatic discount and free priority shipping at $300. Research use only."
     : description;
@@ -110,7 +109,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: "EVLV",
       title: socialTitle,
       description: socialDescription,
-      images: [{ url: socialImage, width: 1200, height: 630, alt: blackFridayLive ? "EVLV rebrand BOGO buy one get one free event" : b2g1Live ? "EVLV Stock-Up Week buy 2 get 1 free" : "EVLV research peptides" }],
+      images: [{ url: socialImage, width: 1200, height: 630, alt: blackFridayLive ? "EVLV Black Friday BOGO buy one get one free event" : b2g1Live ? "EVLV Stock-Up Week buy 2 get 1 free" : "EVLV research peptides" }],
     },
     twitter: {
       card: "summary_large_image",
@@ -198,7 +197,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <ChunkErrorReload />
         <GoogleAnalytics />
         <OmnisendSnippet />
-        <Script src={`${CRM_PUBLIC_URL}/pixel.js`} data-key={CRM_TRACKING_KEY} strategy="lazyOnload" />
+        {/* Queues window.cc(...) goal calls made before the lazy pixel loads. */}
+        <Script id="cc-queue" strategy="afterInteractive">
+          {"window.cc=window.cc||function(){(window.cc.q=window.cc.q||[]).push(arguments)}"}
+        </Script>
+        {/* Analytics script and events go through this site's own domain
+            (/api/s/*) so ad blockers don't drop visits; see src/app/api/s. */}
+        <Script src="/api/s/j" data-key={CRM_TRACKING_KEY} data-api="/api/s/e" strategy="lazyOnload" />
         <ReferralCapture />
         <VerificationSync />
         <MembershipSync />

@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     title: "Wholesale Peptides USA — Bulk Lab-Grade Supply & White Label | EVLV",
     description: "Low-MOQ wholesale research materials for qualified U.S. businesses, with clear RUO labeling, available lot-specific analytical records, and U.S. fulfillment.",
     images: [{
-      url: "/images/wholesale/evlv-b2b-fulfillment-black-vials-v2.png",
+      url: "/images/wholesale/evlv-b2b-fulfillment.png",
       width: 1600,
       height: 900,
       alt: "EVLV wholesale research-product fulfillment operation",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Wholesale Peptides USA | Lab-Grade Bulk Supply | EVLV",
     description: "Vetted bulk research-material supply for qualified U.S. businesses, with clear RUO labeling, available lot-specific analytical records, and dedicated account support.",
-    images: ["/images/wholesale/evlv-b2b-fulfillment-black-vials-v2.png"],
+    images: ["/images/wholesale/evlv-b2b-fulfillment.png"],
   },
 };
 
@@ -63,7 +63,7 @@ const WHOLESALE_SERVICE_JSON_LD = {
   areaServed: { "@type": "Country", name: "United States" },
   audience: { "@type": "BusinessAudience", audienceType: "Qualified research-product businesses and resellers" },
   url: `${SITE_URL}/wholesale`,
-  image: `${SITE_URL}/images/wholesale/evlv-b2b-fulfillment-black-vials-v2.png`,
+  image: `${SITE_URL}/images/wholesale/evlv-b2b-fulfillment.png`,
 };
 
 const WHOLESALE_PAGE_JSON_LD = {
@@ -74,7 +74,7 @@ const WHOLESALE_PAGE_JSON_LD = {
   name: "Wholesale Peptides USA for Approved U.S. Businesses",
   primaryImageOfPage: {
     "@type": "ImageObject",
-    url: `${SITE_URL}/images/wholesale/evlv-b2b-fulfillment-black-vials-v2.png`,
+    url: `${SITE_URL}/images/wholesale/evlv-b2b-fulfillment.png`,
   },
 };
 
@@ -303,22 +303,22 @@ export default function WholesalePage() {
 
       {/* Hero */}
       <section className="px-3 pb-12 pt-5 md:px-6 md:pb-16 md:pt-7">
-        <div className="relative mx-auto min-h-[650px] max-w-[1400px] overflow-hidden rounded-[26px] bg-[#050505] text-white shadow-[0_24px_70px_rgba(0,0,0,0.2)] md:min-h-[690px]">
+        <div className="relative mx-auto min-h-[650px] max-w-[1400px] overflow-hidden rounded-[26px] bg-[#062f31] text-white shadow-[0_24px_70px_rgba(7,42,43,0.18)] md:min-h-[690px]">
           <Image
-            src="/images/wholesale/evlv-b2b-fulfillment-black-vials-v2.png"
+            src="/images/wholesale/evlv-b2b-fulfillment.png"
             alt="EVLV wholesale research peptide fulfillment and lab-grade supply operation"
             fill
             priority
             sizes="(max-width: 768px) 100vw, 1400px"
             className="object-cover object-[64%_center] md:object-center"
           />
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,.98)_0%,rgba(0,0,0,.92)_34%,rgba(0,0,0,.42)_61%,rgba(0,0,0,.08)_100%)] md:bg-[linear-gradient(90deg,rgba(0,0,0,.98)_0%,rgba(0,0,0,.92)_35%,rgba(0,0,0,.35)_62%,rgba(0,0,0,.04)_100%)]" />
-          <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-black/70 to-transparent md:hidden" />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,36,38,.98)_0%,rgba(4,36,38,.92)_34%,rgba(4,36,38,.42)_61%,rgba(4,36,38,.08)_100%)] md:bg-[linear-gradient(90deg,rgba(4,36,38,.98)_0%,rgba(4,36,38,.92)_35%,rgba(4,36,38,.35)_62%,rgba(4,36,38,.04)_100%)]" />
+          <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#062f31]/70 to-transparent md:hidden" />
 
           <div className="relative z-10 flex min-h-[650px] items-center px-6 py-14 sm:px-10 md:min-h-[690px] md:px-16 lg:px-20">
             <div className="max-w-[650px]">
-              <p className="mb-5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-white/65">
-                <span className="h-px w-8 bg-white/50" /> Wholesale Peptides USA · EVLV Partner Program
+              <p className="mb-5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#b9d9ce]">
+                <span className="h-px w-8 bg-[#b9d9ce]/70" /> Wholesale Peptides USA · EVLV Partner Program
               </p>
               <h1 className="font-display text-[42px] font-semibold leading-[1.02] tracking-[-0.025em] text-white sm:text-5xl md:text-6xl lg:text-[68px]">
                 Peptide wholesale for approved labs and resellers.
@@ -331,7 +331,7 @@ export default function WholesalePage() {
                 Wholesale pricing is visible only to approved accounts after sign-in. Wholesale and white label are available after review.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <a href={WHOLESALE_APPLY_URL} className="rounded-md bg-white px-6 py-3.5 text-[12px] font-bold uppercase tracking-[0.16em] text-black transition hover:bg-white/85">
+                <a href={WHOLESALE_APPLY_URL} className="rounded-md bg-white px-6 py-3.5 text-[12px] font-bold uppercase tracking-[0.16em] text-[#07383a] transition hover:bg-[#edf5f2]">
                   Apply for partner access <i className="ri-arrow-right-line" />
                 </a>
                 <a href={WHOLESALE_LOGIN_URL} className="rounded-md border border-white/35 bg-white/5 px-6 py-3.5 text-[12px] font-bold uppercase tracking-[0.16em] text-white backdrop-blur-sm transition hover:bg-white/12">
@@ -339,10 +339,10 @@ export default function WholesalePage() {
                 </a>
               </div>
               <div className="mt-10 grid max-w-xl grid-cols-2 gap-3 border-t border-white/15 pt-7 text-xs text-white/75 sm:grid-cols-4">
-                <span className="flex items-center gap-2"><i className="ri-archive-2-line text-white/65" /> Low-MOQ access</span>
-                <span className="flex items-center gap-2"><i className="ri-time-line text-white/65" /> 3–5 day dispatch</span>
-                <span className="flex items-center gap-2"><i className="ri-customer-service-2-line text-white/65" /> Account support</span>
-                <span className="flex items-center gap-2"><i className="ri-shield-check-line text-white/65" /> Clear RUO labeling</span>
+                <span className="flex items-center gap-2"><i className="ri-archive-2-line text-[#b9d9ce]" /> Low-MOQ access</span>
+                <span className="flex items-center gap-2"><i className="ri-time-line text-[#b9d9ce]" /> 3–5 day dispatch</span>
+                <span className="flex items-center gap-2"><i className="ri-customer-service-2-line text-[#b9d9ce]" /> Account support</span>
+                <span className="flex items-center gap-2"><i className="ri-shield-check-line text-[#b9d9ce]" /> Clear RUO labeling</span>
               </div>
             </div>
           </div>
@@ -373,7 +373,7 @@ export default function WholesalePage() {
 
           <Reveal stagger className="mx-auto grid max-w-[900px] grid-cols-1 gap-5 md:grid-cols-2">
             {PROGRAMS.map((program) => (
-              <article key={program.title} className={`relative overflow-hidden rounded-2xl border p-7 md:p-8 ${program.featured ? "border-black bg-[#f7f7f7] shadow-[0_16px_45px_rgba(0,0,0,.08)]" : "border-stone bg-white"}`}>
+              <article key={program.title} className={`relative overflow-hidden rounded-2xl border p-7 md:p-8 ${program.featured ? "border-sage-deep bg-[#eef5f2] shadow-[0_16px_45px_rgba(11,65,64,.10)]" : "border-stone bg-white"}`}>
                 {"status" in program && program.status && <span className="absolute right-5 top-5 rounded-full bg-charcoal px-3 py-1 text-[9px] font-bold uppercase tracking-[0.15em] text-white/80">{program.status}</span>}
                 <div className="flex h-11 w-11 items-center justify-center rounded-full bg-sage-deep text-xl text-white"><i className={program.icon} /></div>
                 <p className="mt-7 text-[10px] font-bold uppercase tracking-[0.18em] text-sage-deep">{program.number} · {program.eyebrow}</p>
@@ -389,19 +389,19 @@ export default function WholesalePage() {
 
           {/* Full business build: turnkey package */}
           <Reveal className="mx-auto mt-5 max-w-[900px]">
-            <article id="full-build" className="relative overflow-hidden rounded-2xl bg-black p-7 text-white shadow-[0_22px_60px_rgba(0,0,0,.28)] md:p-10">
-              <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
-              <span className="absolute right-5 top-5 rounded-full bg-white px-3 py-1 text-[9px] font-bold uppercase tracking-[0.15em] text-black">Turnkey · Most complete</span>
+            <article id="full-build" className="relative overflow-hidden rounded-2xl bg-[#07383a] p-7 text-white shadow-[0_22px_60px_rgba(7,56,58,.28)] md:p-10">
+              <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#9fc9bc]/10 blur-2xl" />
+              <span className="absolute right-5 top-5 rounded-full bg-[#e5c494] px-3 py-1 text-[9px] font-bold uppercase tracking-[0.15em] text-[#07383a]">Turnkey · Most complete</span>
               <div className="relative grid gap-8 md:grid-cols-[1.25fr_.75fr] md:items-end">
                 <div>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-xl text-white"><i className={FULL_BUILD.icon} /></div>
-                  <p className="mt-7 text-[10px] font-bold uppercase tracking-[0.18em] text-white/60">{FULL_BUILD.number} · {FULL_BUILD.eyebrow}</p>
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-xl text-[#e5c494]"><i className={FULL_BUILD.icon} /></div>
+                  <p className="mt-7 text-[10px] font-bold uppercase tracking-[0.18em] text-[#9fc9bc]">{FULL_BUILD.number} · {FULL_BUILD.eyebrow}</p>
                   <h3 className="mt-2 font-display text-3xl font-semibold md:text-4xl">{FULL_BUILD.title}</h3>
                   <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/70">{FULL_BUILD.body}</p>
                 </div>
                 <div style={{ borderColor: "rgba(255,255,255,.15)" }} className="rounded-xl border bg-white/[.06] p-5 md:text-right">
                   <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">Package price</p>
-                  <p className="mt-1 font-display text-4xl font-semibold text-white md:text-5xl">{FULL_BUILD.price}</p>
+                  <p className="mt-1 font-display text-4xl font-semibold text-[#e5c494] md:text-5xl">{FULL_BUILD.price}</p>
                   <p className="mt-1 text-xs text-white/60">{FULL_BUILD.priceNote}</p>
                   <p className="mt-3 text-xs font-semibold text-white/85">Includes $5,000 in stock</p>
                 </div>
@@ -409,7 +409,7 @@ export default function WholesalePage() {
 
               <ul style={{ borderColor: "rgba(255,255,255,.10)" }} className="relative mt-8 flex flex-wrap gap-2.5 border-t pt-6">
                 {FULL_BUILD.highlights.map((h) => (
-                  <li key={h.label} style={{ borderColor: "rgba(255,255,255,.15)" }} className="inline-flex items-center gap-2 rounded-full border bg-white/[.05] px-3.5 py-2 text-xs text-white/85"><i className={`${h.icon} text-white/65`} />{h.label}</li>
+                  <li key={h.label} style={{ borderColor: "rgba(255,255,255,.15)" }} className="inline-flex items-center gap-2 rounded-full border bg-white/[.05] px-3.5 py-2 text-xs text-white/85"><i className={`${h.icon} text-[#9fc9bc]`} />{h.label}</li>
                 ))}
               </ul>
 
@@ -421,9 +421,9 @@ export default function WholesalePage() {
                 <div style={{ borderColor: "rgba(255,255,255,.10)" }} className="grid gap-x-8 gap-y-7 border-t px-5 py-6 sm:grid-cols-2 lg:grid-cols-3">
                   {FULL_BUILD.groups.map((g) => (
                     <div key={g.title}>
-                      <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-white/65"><i className={`${g.icon} text-sm`} />{g.title}</p>
+                      <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#9fc9bc]"><i className={`${g.icon} text-sm`} />{g.title}</p>
                       <ul className="mt-3 space-y-2.5">
-                        {g.items.map((item) => <li key={item} className="flex items-start gap-2 text-[13px] leading-snug text-white/75"><i className="ri-check-line mt-0.5 text-white/65" />{item}</li>)}
+                        {g.items.map((item) => <li key={item} className="flex items-start gap-2 text-[13px] leading-snug text-white/75"><i className="ri-check-line mt-0.5 text-[#e5c494]" />{item}</li>)}
                       </ul>
                     </div>
                   ))}
@@ -434,7 +434,7 @@ export default function WholesalePage() {
               </details>
 
               <div className="relative mt-7 flex flex-col gap-3 sm:flex-row">
-                <a href={WHOLESALE_APPLY_URL} className="inline-flex items-center justify-center gap-2 rounded-md bg-white px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.15em] text-black transition hover:bg-white/85">Apply for the full build <i className="ri-arrow-right-line" /></a>
+                <a href={WHOLESALE_APPLY_URL} className="inline-flex items-center justify-center gap-2 rounded-md bg-[#e5c494] px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.15em] text-[#07383a] transition hover:bg-[#efd5ad]">Apply for the full build <i className="ri-arrow-right-line" /></a>
                 <a href="/contact?topic=full-build#contact-form" style={{ borderColor: "rgba(255,255,255,.25)" }} className="inline-flex items-center justify-center gap-2 rounded-md border px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.15em] text-white transition hover:bg-white/10">Talk to the team</a>
               </div>
             </article>
@@ -443,10 +443,10 @@ export default function WholesalePage() {
       </section>
 
       {/* Infrastructure / reputation section */}
-      <section className="bg-[#f7f7f7] py-20 md:py-28">
+      <section className="bg-[#f2f6f4] py-20 md:py-28">
         <div className="mx-auto grid max-w-[1320px] grid-cols-1 items-center gap-12 px-5 md:px-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-20">
           <Reveal className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-white shadow-[0_20px_60px_rgba(10,52,53,.10)]">
-            <Image src="/images/wholesale/evlv-white-label-dropship-black-vials-v2.png" alt="EVLV white-label packaging and wholesale fulfillment operation" fill sizes="(max-width: 1024px) 100vw, 650px" className="object-cover" />
+            <Image src="/images/wholesale/evlv-white-label-dropship.png" alt="EVLV white label packaging and wholesale fulfillment operation" fill sizes="(max-width: 1024px) 100vw, 650px" className="object-cover" />
           </Reveal>
           <Reveal>
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-sage-deep">More than product supply</p>
@@ -498,7 +498,7 @@ export default function WholesalePage() {
                       <td className="px-5 py-4 leading-relaxed text-charcoal/60">{row.detail}</td>
                       <td className="px-5 py-4 text-center">
                         {row.available
-                          ? <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f1f1f1] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-black">{row.note ?? "Available"}</span>
+                          ? <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eef5f2] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-sage-deep">{row.note ?? "Available"}</span>
                           : <span className="inline-flex items-center gap-1.5 rounded-full bg-stone/60 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-charcoal/40">Not offered</span>
                         }
                       </td>
@@ -610,10 +610,10 @@ export default function WholesalePage() {
       </section>
 
       {/* Apply CTA */}
-      <section className="bg-black py-20 text-white md:py-28">
+      <section className="bg-[#07383a] py-20 text-white md:py-28">
         <div className="mx-auto max-w-[860px] px-5 text-center md:px-8">
           <Reveal>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/65">Partner application</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#b9d9ce]">Partner application</p>
             <h2 className="mt-3 font-display text-4xl font-semibold leading-tight md:text-5xl">Ready to apply?</h2>
             <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-white/65 md:text-base">
               The partner application collects what we need to review your business, confirm catalogue access and assign an account contact. Approved accounts sign in to see wholesale pricing.
@@ -621,7 +621,7 @@ export default function WholesalePage() {
             <div className="mt-8 flex flex-wrap justify-center gap-4">
               <a
                 href={WHOLESALE_APPLY_URL}
-                className="rounded-md bg-white px-8 py-4 text-[12px] font-bold uppercase tracking-[0.16em] text-black transition hover:bg-white/85"
+                className="rounded-md bg-white px-8 py-4 text-[12px] font-bold uppercase tracking-[0.16em] text-[#07383a] transition hover:bg-[#edf5f2]"
               >
                 Apply for wholesale access <i className="ri-arrow-right-line" />
               </a>
@@ -633,10 +633,10 @@ export default function WholesalePage() {
               </a>
             </div>
             <div className="mx-auto mt-10 max-w-2xl grid grid-cols-1 gap-3 border-t border-white/15 pt-7 text-xs text-white/65 sm:grid-cols-2">
-              <p className="flex items-start gap-2.5 text-left"><i className="ri-check-line mt-0.5 shrink-0 text-white/65" /> Products carry clear RUO labeling; available lot-specific analytical documentation is identified before ordering.</p>
-              <p className="flex items-start gap-2.5 text-left"><i className="ri-check-line mt-0.5 shrink-0 text-white/65" /> Low-MOQ wholesale with 3–5 day dispatch on in-stock catalog products. White label by application.</p>
-              <p className="flex items-start gap-2.5 text-left"><i className="ri-check-line mt-0.5 shrink-0 text-white/65" /> Documentation-first supply chain supports institutional-grade transparency for your operation.</p>
-              <p className="flex items-start gap-2.5 text-left"><i className="ri-check-line mt-0.5 shrink-0 text-white/65" /> Partners are solely responsible for the lawful handling, marketing, and use of supplied products in their jurisdiction.</p>
+              <p className="flex items-start gap-2.5 text-left"><i className="ri-check-line mt-0.5 shrink-0 text-[#b9d9ce]" /> Products carry clear RUO labeling; available lot-specific analytical documentation is identified before ordering.</p>
+              <p className="flex items-start gap-2.5 text-left"><i className="ri-check-line mt-0.5 shrink-0 text-[#b9d9ce]" /> Low-MOQ wholesale with 3–5 day dispatch on in-stock catalog products. White label by application.</p>
+              <p className="flex items-start gap-2.5 text-left"><i className="ri-check-line mt-0.5 shrink-0 text-[#b9d9ce]" /> Documentation-first supply chain supports institutional-grade transparency for your operation.</p>
+              <p className="flex items-start gap-2.5 text-left"><i className="ri-check-line mt-0.5 shrink-0 text-[#b9d9ce]" /> Partners are solely responsible for the lawful handling, marketing, and use of supplied products in their jurisdiction.</p>
             </div>
           </Reveal>
         </div>
