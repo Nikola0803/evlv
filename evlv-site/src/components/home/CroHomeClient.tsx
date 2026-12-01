@@ -7,8 +7,8 @@ import { useCart } from "@/lib/cart-context";
 import { useCurrency } from "@/lib/currency-context";
 import { currentDealKind } from "@/lib/promo-offer";
 import { FREE_BAC_ENDS_AT, isFreeBacLive, saleEndsAt } from "@/lib/bf-offer";
-import { getProductImage } from "@/lib/product-images";
 import { pad, useCountdown } from "@/components/promotion/useCountdown";
+import { getProductImage } from "@/lib/product-images";
 
 /** Big "00d 00h 00m 00s" clock for the hero strip and the final CTA. */
 export function CroCountdown({ label = "Ends in" }: { label?: string }) {
@@ -45,7 +45,7 @@ export interface CroSeller {
  * which is exactly what checkout charges. After the sale it falls back to the
  * normal single-vial price and a single add.
  */
-export function CroSellerCard({ product, purity, au40 = false }: CroSeller) {
+export function CroSellerCard({ product, au40 = false }: CroSeller) {
   const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
   // BOGO: 2 for the price of 1. Buy 2 Get 1 (after Cyber Monday): 3 for the price of 2.
@@ -70,14 +70,13 @@ export function CroSellerCard({ product, purity, au40 = false }: CroSeller) {
       ) : (
         <strong className="cro-price">{was && <s className="cro-was">{formatPrice(was)}</s>}{formatPrice(product.price)}</strong>
       )}
-      {purity && <small className="cro-purity">✓ {purity} purity (lab report)</small>}
       <button
         type="button"
         className="cro-add"
         disabled={!product.inStock}
         onClick={() => addToCart(product, qty, product.price, "1 Vial")}
       >
-        {product.inStock ? (bogo ? `Add ${qty} to cart` : "Add to cart") : "Sold out"}
+        {product.inStock ? "Add to cart" : "Sold out"}
       </button>
     </article>
   );

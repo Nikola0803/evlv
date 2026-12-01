@@ -49,7 +49,7 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
   const kitMode = saleSwitch && packIndex === kitIndex;
   const vialIndex = packs.findIndex((pack) => pack.qty === 1);
   // Deal view on single vials: BOGO during Black Friday (with the kit switch),
-  // then Buy 2 Get 1 if that tier is ever switched back on (promo-offer.ts).
+  // then Buy 2 Get 1 on every US product page after Mon Nov 30 11:59 PM PT.
   const dealKind = currentDealKind();
   const deal = dealCopy(dealKind);
   const bogoMode = SITE_MARKET === "US" && isMultiBuyLive() && (saleSwitch || dealKind === "b2g1") && vialIndex >= 0 && packIndex === vialIndex;
@@ -76,11 +76,21 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
     <section className="cp-pdp">
       <div className="cp-pdp-gallery"><Image src={getProductImage(product)} alt={`${product.name} EVLV research product`} width={1600} height={1600} sizes="(max-width: 1024px) 100vw, 52vw" priority /></div>
       <div className="cp-pdp-summary">
-        <small className="cp-pdp-kicker">Premium Research Peptide</small>
         <h1>{product.name}</h1>
-        <div className="cp-pdp-price"><div>{headline ? <><strong className="whitespace-nowrap">{formatPrice(headline.price)}</strong><span className="whitespace-nowrap text-sm text-sage">{headline.was !== undefined && <span className="mr-2 line-through text-sage/60">{formatPrice(headline.was)}</span>}{headline.note}</span></> : <><strong>{formatPrice(selected.unitPrice)}</strong>{product.compareAtPrice && selected.qty === 1 && <span className="ml-2 text-sm line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>}{auSale && selected.qty === 1 && <span className="cp-pdp-sale-chip">&minus;{AU_BF_SHOWN_PERCENT}% Black Friday</span>}</>}</div><span>● In stock · Ready to dispatch</span></div>
+        <div className="cp-pdp-price"><div>{headline ? <><div className="cp-pdp-price-main"><strong>{formatPrice(headline.price)}</strong>{headline.was !== undefined && <del>{formatPrice(headline.was)}</del>}</div><span className="cp-pdp-price-note">{headline.note}</span></> : <><strong>{formatPrice(selected.unitPrice)}</strong>{product.compareAtPrice && selected.qty === 1 && <span className="ml-2 text-sm line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>}{auSale && selected.qty === 1 && <span className="cp-pdp-sale-chip">&minus;{AU_BF_SHOWN_PERCENT}% Black Friday</span>}</>}</div><span>● In stock · Ready to dispatch</span></div>
         <p className="cp-pdp-description">{product.shortDescription}</p>
-        {product.variants && product.variants.length > 1 && <div className="cp-size-row">{product.variants.map(v => <Link key={v.slug} href={`/shop/${v.slug}`} className={v.slug === product.slug ? "active" : ""}>{v.label}</Link>)}</div>}
+        {product.variants && product.variants.length > 1 && (
+          <section className="cp-strength-picker" aria-label="Available strengths">
+            <span>Choose strength</span>
+            <div className="cp-size-row">
+              {product.variants.map((v) => (
+                <Link key={v.slug} href={`/shop/${v.slug}`} prefetch scroll={false} className={v.slug === product.slug ? "active" : ""} aria-current={v.slug === product.slug ? "page" : undefined}>
+                  {v.label}
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
         {!saleSwitch && <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} />}
         {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : kitMode ? <><KitSalePanel product={product} kitPrice={kitPrice} kits={kits} setKits={setKits} formatPrice={formatPrice} /><button type="button" className="cp-kit-back" onClick={() => { setPackIndex(vialIndex >= 0 ? vialIndex : 0); window.history.replaceState(null, "", `/shop/${product.slug}`); }}>Buying individual vials? See {deal.tag} →</button></> : bogoMode ? <BogoPanel product={product} unitPrice={selected.unitPrice} vials={vials} setVials={setVials} formatPrice={formatPrice} kitHref={kitIndex >= 0 ? `/shop/${product.slug}?kit=1` : undefined} /> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
         <ul className="cp-pdp-order-notes" aria-label="Order information">
