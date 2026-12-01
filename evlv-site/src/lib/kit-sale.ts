@@ -5,6 +5,7 @@
  * counted across products. Kits never take BOGO or codes.
  */
 import { isAustralianMarket } from "./market";
+import { usNormalPricing } from "./promo-offer";
 // Extended with the BOGO through Thu Dec 10, 11:59:59 PM PT (CRM KIT_TIER_ENDS_AT).
 export const KIT_SALE_ENDS_AT = new Date("2026-12-11T07:59:59.000Z").getTime();
 
@@ -26,5 +27,7 @@ export function kitSalePercent(totalKits: number): number {
 // and the CRM gives AU no kit tiers (kitSaleBrand is US-only).
 export function isKitSaleLive(now = Date.now()): boolean {
   if (isAustralianMarket()) return false;
+  // US normal pricing from Dec 1 2026: no kit tiers (CRM KIT_TIER_ENDS_AT).
+  if (usNormalPricing(now)) return false;
   return now < KIT_SALE_ENDS_AT;
 }
