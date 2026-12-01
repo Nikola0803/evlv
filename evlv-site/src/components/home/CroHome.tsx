@@ -161,8 +161,29 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
         </div>
       </section>
 
-      {/* Stacks & bundles (AU: same design as the US kits banner, shown at the top) */}
-      {useStacks && (<>
+      {/* Best sellers + trust strip */}
+      <section className="cro-sellers-band">
+        <div className="cro-wrap">
+          <header className="cro-head">
+            <div><small className="cro-eyebrow">{b2g1 ? "Buy 2, get 1 free" : bogo ? "Buy one, get one free" : au40 ? "40% off sitewide" : "Featured"}</small><h2>{b2g1 ? "Stock-up picks" : bogo ? "Rebrand picks" : au40 ? "Black Friday picks" : "Featured compounds"}</h2></div>
+            <Link href="/shop" className="cro-link">View all</Link>
+          </header>
+          <div className="cro-sellers">
+            {sellers.slice(0, 6).map((product) => <CroSellerCard key={product.id} product={product} purity={purityBySlug.get(product.slug)} au40={au40} />)}
+          </div>
+          <div className="cro-trust">
+            <div><i className="ri-flask-line" /><span><b>Third-party lab tested</b><small>HPLC / UPLC-MS by Horizon Analytical and OPTIQ</small></span></div>
+            <div><i className="ri-file-text-line" /><span><b>COAs published by lot</b><Link href="/coas">View lab reports</Link></span></div>
+            {au
+              ? <div><i className="ri-truck-line" /><span><b>Tracked Australian delivery</b><small>Dispatched after payment confirmation</small></span></div>
+              : <div><i className="ri-truck-line" /><span><b>Order before 2 PM ET</b><small>Same-day processing, tracked U.S. shipping</small></span></div>}
+            <div><i className="ri-customer-service-2-line" /><span><b>Real support, 7 days</b><Link href="/contact">Contact support</Link></span></div>
+          </div>
+        </div>
+      </section>
+
+      {/* Same slot, same design: US shows kits; AU/UK show Stacks & bundles */}
+      {useStacks ? (<>
       <section className="cro-kits-banner">
         <div className="cro-wrap cro-kits-inner">
           <div>
@@ -189,31 +210,8 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
           ))}
         </section>
       )}
-      </>)}
-
-      {/* Best sellers + trust strip */}
-      <section className="cro-sellers-band">
-        <div className="cro-wrap">
-          <header className="cro-head">
-            <div><small className="cro-eyebrow">{b2g1 ? "Buy 2, get 1 free" : bogo ? "Buy one, get one free" : au40 ? "40% off sitewide" : "Featured"}</small><h2>{b2g1 ? "Stock-up picks" : bogo ? "Rebrand picks" : au40 ? "Black Friday picks" : "Featured compounds"}</h2></div>
-            <Link href="/shop" className="cro-link">View all</Link>
-          </header>
-          <div className="cro-sellers">
-            {sellers.slice(0, 6).map((product) => <CroSellerCard key={product.id} product={product} purity={purityBySlug.get(product.slug)} au40={au40} />)}
-          </div>
-          <div className="cro-trust">
-            <div><i className="ri-flask-line" /><span><b>Third-party lab tested</b><small>HPLC / UPLC-MS by Horizon Analytical and OPTIQ</small></span></div>
-            <div><i className="ri-file-text-line" /><span><b>COAs published by lot</b><Link href="/coas">View lab reports</Link></span></div>
-            {au
-              ? <div><i className="ri-truck-line" /><span><b>Tracked Australian delivery</b><small>Dispatched after payment confirmation</small></span></div>
-              : <div><i className="ri-truck-line" /><span><b>Order before 2 PM ET</b><small>Same-day processing, tracked U.S. shipping</small></span></div>}
-            <div><i className="ri-customer-service-2-line" /><span><b>Real support, 7 days</b><Link href="/contact">Contact support</Link></span></div>
-          </div>
-        </div>
-      </section>
-
-      {/* Kits banner + cards (US only: AU has no kits) */}
-      {!useStacks && <section className="cro-kits-banner">
+      </>) : (<>
+      <section className="cro-kits-banner">
         <div className="cro-wrap cro-kits-inner">
           <div>
             <small className="cro-eyebrow cro-eyebrow-light">Peptide kits · 10 vials each</small>
@@ -223,8 +221,8 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
           </div>
           <div className="cro-kits-image"><Image src="/images/certified/evlv-kit-pyramid-wide-green-v1.png" alt="Six EVLV black-label research vials stacked as a kit pyramid" fill sizes="(min-width: 981px) 1320px, 100vw" /></div>
         </div>
-      </section>}
-      {!useStacks && kits.length > 0 && (
+      </section>
+      {kits.length > 0 && (
         <section className="cro-wrap cro-kit-cards">
           {kits.map((kit) => (
             <Link key={kit.id} href={`/shop/${kit.slug}?kit=1`} className="cro-kit-card">
@@ -240,6 +238,7 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
           ))}
         </section>
       )}
+      </>)}
 
       {/* Three steps */}
       <section className="cro-steps-band">
