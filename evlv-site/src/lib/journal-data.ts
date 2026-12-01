@@ -315,7 +315,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     label: "Documentation guide",
     title: "How to Read a TB-500 COA (and Check Which TB-500 You Actually Have)",
     excerpt:
-      "How to read a TB-500 COA: lot matching, purity, and the mass spectrometry result that tells you whether a vial is full-length thymosin beta-4 or a short fragment.",
+      "How to read a TB-500 COA: lot matching, purity, and the mass result that shows if a vial is full thymosin beta-4 or a short fragment.",
     image: "/images/science/standard.jpg",
     publishedDate: "2026-10-29",
     updatedDate: "2026-12-01",
@@ -328,7 +328,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     body: [
       "The biggest difference in the BPC-157 vs TB-500 comparison is that \"TB-500\" is not one standard molecule. Our main guide on [BPC-157 vs TB-500](/journal/bpc-157-vs-tb-500-research-documentation) explains why; this post shows how to read a TB-500 COA so you know exactly which material is in your vial.",
       "It covers documentation for laboratory research only. It is not dosing or use guidance.",
-      "## Two materials, one name",
+      "## TB-500 COA basics: two materials, one name",
       "Suppliers sell two quite different things as TB-500:",
       "- **Full-length thymosin beta-4 (Tβ4)**: 43 amino acids, N-terminally acetylated, about 4,963 Da.",
       "- **A short synthetic fragment** built around LKKTETQ, the actin-binding region of Tβ4, typically under 1,000 Da.",
@@ -355,7 +355,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
       "- Dosing instructions or recovery claims. TB-500 is not FDA approved and may not be sold for human use.",
       "Keep the COA with the vial and record the lot number with your results.",
       "## How EVLV handles TB-500",
-      "Our [TB-500](/shop/tb-500-10mg) listings link to a third-party COA for each lot, searchable by batch in the [COA library](/coas). If you also need BPC-157, see [where to buy BPC-157: a COA checklist](/journal/how-to-review-a-bpc-157-coa).",
+      "Our [TB-500](/shop/tb-500-10mg) listings link to a third-party COA for each lot, searchable by batch in the [COA library](/coas). If you also need BPC-157, see [where to buy BPC-157: a COA checklist](/journal/where-to-buy-bpc-157).",
       "EVLV sells TB-500 strictly for lawful laboratory and analytical research. It is not for human or veterinary use, and nothing here is dosing or medical guidance.",
     ],
     faq: [
@@ -389,11 +389,11 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     cta: { label: "Review BPC-157 products and COAs", href: "/bpc-157-research" },
   },
   {
-    slug: "how-to-review-a-bpc-157-coa",
+    slug: "where-to-buy-bpc-157",
     label: "Buying checklist",
     title: "Where to Buy BPC-157: How to Read a BPC-157 COA Before You Order",
     excerpt:
-      "Where to buy BPC-157 for research without guessing: how to read a BPC-157 COA, what mass and purity to expect, salt forms, and red flags in supplier listings.",
+      "Where to buy BPC-157 for research: how to read a BPC-157 COA, the mass and purity to expect, salt forms, and red flags in supplier listings.",
     image: "/images/science/standard.jpg",
     publishedDate: "2026-10-29",
     updatedDate: "2026-12-01",
@@ -406,7 +406,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     body: [
       "If you are comparing BPC-157 vs TB-500 for a research project, our main guide on [BPC-157 vs TB-500](/journal/bpc-157-vs-tb-500-research-documentation) explains how the two molecules differ. This post focuses on BPC-157 alone: what a good BPC-157 COA looks like, and what to check before buying from any supplier.",
       "It covers documentation and product identity for laboratory research. It is not dosing or use guidance.",
-      "## What a BPC-157 COA should show",
+      "## Where to buy BPC-157: what the COA should show",
       "### Product and lot",
       "The report should name BPC-157, state the labeled amount (for example 5 mg or 10 mg), and carry a lot or sample number that matches the vial. A report for a different size or lot is background, not evidence for your vial.",
       "### Laboratory and date",
@@ -444,7 +444,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     label: "Pillar guide",
     title: "BPC-157 vs TB-500: Structure, Sourcing and COA Differences Explained",
     excerpt:
-      "BPC-157 vs TB-500 compared for researchers: sequence, size, origin, the TB-500 naming problem, how each COA should look, storage and how to compare suppliers.",
+      "BPC-157 vs TB-500 compared for research: sequence, size, the TB-500 naming problem, what each COA should show, storage and suppliers.",
     image: "/images/science/purity.jpg",
     publishedDate: "2026-10-29",
     updatedDate: "2026-12-01",
@@ -474,7 +474,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
       "Both are sold as \"TB-500\". They are different molecules with very different masses. The only way to know which one is in a vial is a mass spectrometry identity result on the COA. An HPLC purity figure alone does not tell you.",
       "## The core difference for researchers",
       "For laboratory work, the most important BPC-157 vs TB-500 difference is not biological; it is definitional. BPC-157 means one sequence. TB-500 can mean two very different materials. That makes identity testing the first thing to check on any TB-500 COA, and it means comparisons between TB-500 products from different suppliers may not be comparing the same molecule.",
-      "Our follow-up [how to read a TB-500 COA](/journal/how-to-review-a-tb-500-coa) shows what to look for. For BPC-157, see [where to buy BPC-157: a COA checklist](/journal/how-to-review-a-bpc-157-coa).",
+      "Our follow-up [how to read a TB-500 COA](/journal/how-to-review-a-tb-500-coa) shows what to look for. For BPC-157, see [where to buy BPC-157: a COA checklist](/journal/where-to-buy-bpc-157).",
       "## Why size matters for purity",
       "BPC-157 vs TB-500 is also a comparison of two very different synthesis problems. Research peptides are made by solid-phase peptide synthesis, adding one amino acid at a time. Each coupling step is very efficient but not perfect, so the longer the chain, the more chances for deletion sequences and truncated by-products.",
       "A 15-residue peptide like BPC-157 is a routine synthesis. A 43-residue protein like full-length thymosin beta-4 is considerably harder, and its crude product contains more closely related impurities that purification has to remove. This is one reason full-length Tβ4 costs more than a short fragment, and why a purity figure for TB-500 only makes sense once the identity result tells you which molecule it refers to.",
@@ -526,7 +526,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     label: "Pillar guide",
     title: "Wolverine Peptide Stack: What Is in the BPC-157 + TB-500 Blend?",
     excerpt:
-      "What is the Wolverine peptide stack? A research guide to the BPC-157 and TB-500 blend: composition, the 10mg and 20mg labels, COA checks, storage and supplier comparison.",
+      "What is the Wolverine peptide stack? The BPC-157 + TB-500 blend explained: what's in it, what 20mg means, COA checks, storage and suppliers.",
     image: "/images/science/testing.jpg",
     publishedDate: "2026-10-29",
     updatedDate: "2026-12-01",
@@ -534,7 +534,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     relatedLinks: [
       { label: "WOLVERINE 20MG", href: "/shop/wolverine-20mg", description: "The current Wolverine listing, lot COAs and stock status." },
       { label: "Wolverine vs separate vials", href: "/journal/wolverine-blend-vs-standalone-bpc-157-tb-500", description: "Blend or BPC-157 and TB-500 bought separately." },
-      { label: "Where to buy Wolverine peptide", href: "/journal/how-to-review-a-wolverine-blend-coa", description: "A COA checklist for any supplier." },
+      { label: "Where to buy Wolverine peptide", href: "/journal/wolverine-peptide-for-sale", description: "A COA checklist for any supplier." },
       { label: "BPC-157 vs TB-500", href: "/journal/bpc-157-vs-tb-500-research-documentation", description: "The two molecules compared." },
     ],
     body: [
@@ -568,7 +568,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
       "- **Laboratory and date.** A named third-party lab and an analysis date.",
       "- **Methods.** HPLC for relative purity, mass spectrometry for identity, content testing for quantity, and endotoxin (LAL) testing where reported.",
       "- **Two sets of results.** One for BPC-157 and one for TB-500. A single number for a two-peptide blend, with no explanation, is incomplete.",
-      "Our supplier checklist, [where to buy Wolverine peptide](/journal/how-to-review-a-wolverine-blend-coa), turns this into a quick pre-purchase routine.",
+      "Our supplier checklist, [where to buy Wolverine peptide](/journal/wolverine-peptide-for-sale), turns this into a quick pre-purchase routine.",
       "## What an EVLV Wolverine report looks like",
       "As an example of the standard we publish, a recent EVLV WOLVERINE 10MG report from Horizon Analytical (batch DPS-4689027, tested November 6, 2026) lists two purity results, 99.26% and 99.49%, one for each component, rather than one combined figure. Every Wolverine lot has its own report in the [COA library](/coas), searchable by batch number, and you can match a vial to its record on [verify your vial](/verify-your-vial).",
       "That is the level of detail to expect from any Wolverine supplier: a named lab, a date, a batch number that matches the vial, and a result for each peptide.",
@@ -606,7 +606,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     cta: { label: "View WOLVERINE 20MG and its COA", href: "/shop/wolverine-20mg" },
   },
   {
-    slug: "how-to-review-a-wolverine-blend-coa",
+    slug: "wolverine-peptide-for-sale",
     label: "Buying checklist",
     title: "Wolverine Peptide for Sale: Where to Buy and What to Check on the COA",
     excerpt:
@@ -664,7 +664,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     label: "Blend comparison",
     title: "Wolverine Peptide Blend vs BPC-157 and TB-500 Bought Separately",
     excerpt:
-      "Wolverine peptide blend or two separate vials? How the BPC-157 + TB-500 blend compares with standalone BPC-157 and TB-500 on ratio, labeling, COAs and cost.",
+      "Wolverine peptide blend or two vials? The BPC-157 + TB-500 blend vs standalone BPC-157 and TB-500 on ratio, labels, COAs and cost.",
     image: "/images/science/purity.jpg",
     publishedDate: "2026-10-29",
     updatedDate: "2026-12-01",
@@ -678,7 +678,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     body: [
       "The Wolverine peptide blend and a pair of standalone vials contain the same two molecules, but they are not the same product. Our main guide to the [Wolverine peptide stack](/journal/wolverine-peptide-blend-research-guide) explains the blend itself; this post compares it directly with buying BPC-157 and TB-500 separately.",
       "Everything here is about composition, labeling and documentation for laboratory research. It is not dosing or use guidance.",
-      "## Side by side",
+      "## Wolverine peptide blend vs separate vials, side by side",
       "- **Products**: Wolverine is one product ([WOLVERINE 20MG](/shop/wolverine-20mg)). The standalone route is two products ([BPC-157](/shop/bpc-157-10mg) and [TB-500](/shop/tb-500-10mg)).",
       "- **Ratio**: fixed by the supplier in a blend; set by the research team with separate vials.",
       "- **Label**: one total across both peptides on a Wolverine vial; one compound and amount per standalone vial.",
@@ -714,7 +714,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     label: "Pillar guide",
     title: "GLOW Peptide: What Is the GLOW Blend? GHK-Cu, BPC-157 and TB-500 Explained",
     excerpt:
-      "What is GLOW peptide? A research guide to the GLOW blend of GHK-Cu, BPC-157 and TB-500: composition, the 70mg label, COA checks, storage and how to compare suppliers.",
+      "What is GLOW peptide? A research guide to the GHK-Cu, BPC-157 and TB-500 blend: what 70mg means, COA checks, storage and comparing suppliers.",
     image: "/images/science/testing.jpg",
     publishedDate: "2026-10-29",
     updatedDate: "2026-12-01",
@@ -722,7 +722,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     relatedLinks: [
       { label: "GLOW 70MG", href: "/shop/glow-70mg", description: "The current GLOW listing, lot COAs and stock status." },
       { label: "GLOW vs KLOW", href: "/journal/glow-vs-klow-peptide-blend-research", description: "What changes when KPV is added." },
-      { label: "Where to buy GLOW peptide", href: "/journal/how-to-review-a-glow-blend-coa", description: "A COA checklist for any supplier." },
+      { label: "Where to buy GLOW peptide", href: "/journal/where-to-buy-glow-peptide", description: "A COA checklist for any supplier." },
       { label: "COA library", href: "/coas", description: "Search every published GLOW report by batch." },
     ],
     body: [
@@ -760,7 +760,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
       "- **Laboratory and date.** A named third-party lab and an analysis date you can check.",
       "- **Methods.** HPLC for relative purity, mass spectrometry for identity, content testing for quantity, and endotoxin (LAL) testing as a separate question.",
       "- **Component results.** A result for GHK-Cu, BPC-157 and TB-500 separately, or a clear statement of what one figure covers.",
-      "For a supplier-by-supplier version of this checklist, read [where to buy GLOW peptide](/journal/how-to-review-a-glow-blend-coa).",
+      "For a supplier-by-supplier version of this checklist, read [where to buy GLOW peptide](/journal/where-to-buy-glow-peptide).",
       "## The TB-500 naming problem",
       "Some suppliers sell full-length thymosin beta-4 (43 amino acids, about 4.9 kDa) as TB-500. Others sell a short synthetic fragment built around the LKKTETQ actin-binding region under the same name. In a GLOW blend, the only way to know which one is in the vial is the mass spectrometry identity result on the COA. Our [BPC-157 vs TB-500 comparison](/journal/bpc-157-vs-tb-500-research-documentation) covers the two molecules in more depth.",
       "## Is GLOW peptide blue?",
@@ -800,7 +800,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     label: "Blend comparison",
     title: "GLOW Peptide vs GHK-Cu: Blend or Single Peptide?",
     excerpt:
-      "GLOW peptide vs GHK-Cu: how the three-component GLOW blend compares with standalone GHK-Cu on composition, labeling, COAs and storage, for research use.",
+      "GLOW peptide vs GHK-Cu: how the three-peptide GLOW blend compares with standalone GHK-Cu on composition, label, COA and storage.",
     image: "/images/science/purity.jpg",
     publishedDate: "2026-12-01",
     updatedDate: "2026-12-01",
@@ -813,7 +813,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     body: [
       "GLOW contains GHK-Cu, but it is not the same thing as GHK-Cu. If you need the full picture of the blend first, read [what is GLOW peptide](/journal/glow-peptide-blend-research-guide), which covers all three components and the 70 mg label.",
       "Here we compare GLOW with standalone GHK-Cu on the points that matter for documentation: composition, labeling, COAs and handling. This is for laboratory research use only.",
-      "## Composition",
+      "## GLOW peptide vs GHK-Cu: composition",
       "- **GHK-Cu**: one analyte. The tripeptide glycyl-L-histidyl-L-lysine complexed with copper(II). EVLV sells it as [GHK-Cu 100MG](/shop/ghk-cu-100mg).",
       "- **GLOW**: three analytes. GHK-Cu plus BPC-157 and TB-500, with a 70 mg total at EVLV ([GLOW 70MG](/shop/glow-70mg)).",
       "Both are blue, because both contain the copper complex. That shared color is one reason people treat them as similar. Chemically and analytically, they are different materials.",
@@ -831,7 +831,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
       "Both ship lyophilized and are best kept sealed, cold, dry and dark. Copper complexes can be sensitive to light and moisture over time, so the same handling applies to both: let a cold vial reach room temperature before opening.",
       "## Related reading",
       "- [GLOW vs KLOW peptide](/journal/glow-vs-klow-peptide-blend-research): what changes when KPV is added.",
-      "- [Where to buy GLOW peptide](/journal/how-to-review-a-glow-blend-coa): a supplier checklist.",
+      "- [Where to buy GLOW peptide](/journal/where-to-buy-glow-peptide): a supplier checklist.",
       "## Quick comparison checklist",
       "- Same components? GHK-Cu alone vs GHK-Cu, BPC-157 and TB-500.",
       "- Same label meaning? Amount of one peptide vs total of three.",
@@ -853,7 +853,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     label: "Blend comparison",
     title: "GLOW vs KLOW Peptide: Composition and COA Differences Side by Side",
     excerpt:
-      "GLOW vs KLOW peptide compared: the three-component GLOW blend against the four-component KLOW blend, what KPV changes, labeled totals, and what each COA should show.",
+      "GLOW vs KLOW peptide side by side: the three-component GLOW blend vs four-component KLOW, what KPV changes, labeled totals and COA checks.",
     image: "/images/science/purity.jpg",
     publishedDate: "2026-10-29",
     updatedDate: "2026-12-01",
@@ -899,7 +899,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     cta: { label: "Compare KLOW 80MG and GLOW 70MG", href: "/peptide-blends" },
   },
   {
-    slug: "how-to-review-a-glow-blend-coa",
+    slug: "where-to-buy-glow-peptide",
     label: "Buying checklist",
     title: "Where to Buy GLOW Peptide: A COA Checklist for Any Supplier",
     excerpt:
@@ -916,7 +916,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     body: [
       "Before deciding where to buy GLOW peptide, it helps to know exactly what the blend should contain. Our main guide answers [what is GLOW peptide](/journal/glow-peptide-blend-research-guide) in full: three components, GHK-Cu, BPC-157 and TB-500, in one lyophilized vial.",
       "This post is the practical part: a checklist you can run on any GLOW listing, ours included, before you order. It is about documentation and product identity for laboratory research, not dosing or use.",
-      "## The 7-point GLOW checklist",
+      "## Where to buy GLOW peptide: the 7-point checklist",
       "### 1. All three components are named",
       "The listing should state GHK-Cu, BPC-157 and TB-500. If a product called GLOW lists different components, or none, it is not comparable to other GLOW products.",
       "### 2. The total labeled quantity is clear",
@@ -955,7 +955,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     label: "Pillar guide",
     title: "KLOW Peptide: What Is in the KLOW Blend? A Complete Research Guide",
     excerpt:
-      "KLOW peptide explained: what is in the four-component KLOW blend (GHK-Cu, KPV, TB-500, BPC-157), what the 80mg label means, how to read a KLOW COA, price and storage.",
+      "KLOW peptide explained: what is in the KLOW blend (GHK-Cu, KPV, TB-500, BPC-157), what 80mg means, how to read a KLOW COA, price and storage.",
     image: "/images/science/testing.jpg",
     publishedDate: "2026-10-29",
     updatedDate: "2026-12-01",
@@ -1035,7 +1035,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     label: "Buying guide",
     title: "KLOW Peptide Price: What Drives the Cost of a KLOW Vial",
     excerpt:
-      "KLOW peptide price explained: why KLOW costs more than single peptides, how to compare pricing per milligram across suppliers, and what a fair listing must include.",
+      "KLOW peptide price explained: why KLOW costs more than single peptides, how to compare price per milligram, and what a fair listing must include.",
     image: "/images/science/purity.jpg",
     publishedDate: "2026-12-01",
     updatedDate: "2026-12-01",
@@ -1051,7 +1051,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
       "## Why KLOW costs more than a single peptide",
       "KLOW combines four peptides in one vial: GHK-Cu, KPV, TB-500 and BPC-157. Each has to be synthesized, purified and quality-checked before blending, and the finished blend then has to be tested as its own material. Four analytes means more analytical work per lot than a single-peptide vial. That testing is a real part of the cost.",
       "Total quantity matters too. At EVLV, [KLOW 80MG](/shop/klow-80mg) carries 80 mg of total peptide. A vial with a smaller total will usually cost less, which is why a headline price on its own tells you little.",
-      "## What drives KLOW pricing",
+      "## What drives KLOW peptide price",
       "- **Total labeled quantity.** 80 mg costs more to make than 50 mg. Always compare totals first.",
       "- **Component split.** GHK-Cu is often the largest share; the other three components are typically smaller. Different splits have different raw-material costs.",
       "- **Which TB-500.** Full-length thymosin beta-4 (43 amino acids) is far more expensive to synthesize than a short fragment. Two KLOW vials at different prices may contain different TB-500 materials.",
