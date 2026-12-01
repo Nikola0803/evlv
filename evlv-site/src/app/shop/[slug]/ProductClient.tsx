@@ -17,9 +17,10 @@ import { BogoPanel, bogoTotal } from "@/components/product/BogoPanel";
 import { isKitSaleLive, kitSalePercent } from "@/lib/kit-sale";
 import { currentDealKind, dealCopy, isMultiBuyLive } from "@/lib/promo-offer";
 import { AU_BF_SHOWN_PERCENT } from "@/lib/au-black-friday";
+import { UsDealOptions } from "@/components/product/UsDealOptions";
 
 const SITE_MARKET = process.env.NEXT_PUBLIC_SITE_MARKET ?? "US";
-export function ProductClient({ product, coa, coaPath, productForm, researchContext, identityContext, analyticalReview }: { product: Product; coa?: CoaEntry; coaPath?: string; productForm: string; researchContext: string; identityContext: string; analyticalReview: string }) {
+export function ProductClient({ product, siblings = [product], coa, coaPath, productForm, researchContext, identityContext, analyticalReview }: { product: Product; siblings?: Product[]; coa?: CoaEntry; coaPath?: string; productForm: string; researchContext: string; identityContext: string; analyticalReview: string }) {
   const { packIndex, setPackIndex, packs, selected } = usePackSelection(product);
   const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
@@ -54,6 +55,9 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
   const deal = dealCopy(dealKind);
   const bogoMode = SITE_MARKET === "US" && isMultiBuyLive() && (saleSwitch || dealKind === "b2g1") && vialIndex >= 0 && packIndex === vialIndex;
   const [vials, setVials] = useState(deal.minUnits);
+  // US while Buy 2 Get 1 (or BOGO) is live and the kit sale is over: one stacked
+  // buy box with single vial, deal packs, mix strengths and the 10-vial kit.
+  const usDealBox = SITE_MARKET === "US" && dealKind !== null && !saleSwitch && vialIndex >= 0;
   const kitPrice = kitMode ? (packs[kitIndex].totalPrice ?? packs[kitIndex].unitPrice * 10) : 0;
   const kitsInCart = useKitsInCart();
   const kitPercent = kitMode ? kitSalePercent(kitsInCart + kits) : 0;
@@ -68,6 +72,8 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
   // or the BOGO price per vial for the selected number of vials.
   const headline = kitMode
     ? { price: kitPrice * (1 - kitPercent / 100), was: kitPercent > 0 ? kitPrice : undefined, note: "per kit" }
+    : usDealBox
+      ? { price: bogoTotal(packs[vialIndex].unitPrice, deal.minUnits) / deal.minUnits, was: packs[vialIndex].unitPrice, note: `per vial with ${deal.tag}` }
     : bogoMode && vials >= deal.minUnits
       ? { price: bogoTotal(selected.unitPrice, vials) / vials, was: selected.unitPrice, note: `per vial with ${deal.tag}` }
       : null;
@@ -91,8 +97,8 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
             </div>
           </section>
         )}
-        {!saleSwitch && <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} />}
-        {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : kitMode ? <><KitSalePanel product={product} kitPrice={kitPrice} kits={kits} setKits={setKits} formatPrice={formatPrice} /><Link className="cp-kit-back" href={`/shop/${product.slug}`}>Buying individual vials? See {deal.tag} →</Link></> : bogoMode ? <BogoPanel product={product} unitPrice={selected.unitPrice} vials={vials} setVials={setVials} formatPrice={formatPrice} kitHref={kitIndex >= 0 ? `/shop/${product.slug}?kit=1` : undefined} /> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
+        {!saleSwitch && !usDealBox && <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} />}
+        {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : usDealBox && dealKind ? <UsDealOptions key={packIndex === kitIndex ? "kit" : "deal"} product={product} siblings={siblings} kind={dealKind} kitPack={kitIndex >= 0 ? packs[kitIndex] : undefined} startWithKit={packIndex === kitIndex} formatPrice={formatPrice} /> : kitMode ? <><KitSalePanel product={product} kitPrice={kitPrice} kits={kits} setKits={setKits} formatPrice={formatPrice} /><Link className="cp-kit-back" href={`/shop/${product.slug}`}>Buying individual vials? See {deal.tag} →</Link></> : bogoMode ? <BogoPanel product={product} unitPrice={selected.unitPrice} vials={vials} setVials={setVials} formatPrice={formatPrice} kitHref={kitIndex >= 0 ? `/shop/${product.slug}?kit=1` : undefined} /> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
         <ul className="cp-pdp-order-notes" aria-label="Order information">
           <li><i className="ri-time-line" />{SITE_MARKET === "US" ? "Order before 2 PM ET, ships same day (Mon–Fri)" : "Tracked dispatch on eligible orders"}</li>
           <li><i className="ri-truck-line" />{SITE_MARKET === "US" ? "Free priority shipping over $300" : "Shipping options shown at checkout"}</li>
@@ -149,6 +155,6 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
         </div>
       </div>
     </section>
-    {!locked && !kitMode && !bogoMode && <div className="cp-mobile-buy"><span><small>{product.name}</small><b>{formatPrice(total)}</b></span><button type="button" onClick={add}>Add to cart</button></div>}
+    {!locked && !kitMode && !bogoMode && !usDealBox && <div className="cp-mobile-buy"><span><small>{product.name}</small><b>{formatPrice(total)}</b></span><button type="button" onClick={add}>Add to cart</button></div>}
   </>;
 }
