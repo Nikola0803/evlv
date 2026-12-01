@@ -118,6 +118,9 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
     if (kits.length >= 3) break;
     if (isKit(p) && !kits.includes(p)) kits.push(p);
   }
+  // AU has no kits; it gets the same banner design as "Stacks & bundles",
+  // populated from the pre-combined research blends the AU catalogue carries.
+  const bundles = products.filter((p) => p.inStock && p.format === "blend").slice(0, 3);
 
   const proof = coas.find((c) => c.label === PROOF_LOT);
   const reportCount = new Set(coas.map((c) => c.url)).size;
@@ -155,6 +158,36 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
           <Image src="/images/certified/evlv-hero-lineup-official-mark-v2.png" alt="EVLV research vial lineup with black labels and green reflected light" fill priority fetchPriority="high" sizes="(min-width: 981px) 50vw, 100vw" />
         </div>
       </section>
+
+      {/* Stacks & bundles (AU: same design as the US kits banner, shown at the top) */}
+      {au && (<>
+      <section className="cro-kits-banner">
+        <div className="cro-wrap cro-kits-inner">
+          <div>
+            <small className="cro-eyebrow cro-eyebrow-light">Stacks &amp; bundles</small>
+            <h2>Complete stacks.</h2>
+            <p>Compounds ordered together, supplied as one set with batch documentation.</p>
+            <Link className="cro-btn cro-btn-light" href="/peptide-blends">Shop stacks</Link>
+          </div>
+          <div className="cro-kits-image"><Image src="/images/certified/evlv-kit-pyramid-wide-green-v1.png" alt="EVLV black-label research vials stacked together" fill sizes="(min-width: 981px) 1320px, 100vw" /></div>
+        </div>
+      </section>
+      {bundles.length > 0 && (
+        <section className="cro-wrap cro-kit-cards">
+          {bundles.map((b) => (
+            <Link key={b.id} href={`/shop/${b.slug}`} className="cro-kit-card">
+              <Image src={getProductImage(b)} alt={b.name} width={180} height={180} sizes="96px" />
+              <span>
+                <b>{b.name}</b>
+                <strong>${b.price.toFixed(2)}</strong>
+                <small>{b.shortDescription}</small>
+                <em>View stack</em>
+              </span>
+            </Link>
+          ))}
+        </section>
+      )}
+      </>)}
 
       {/* Best sellers + trust strip */}
       <section className="cro-sellers-band">
