@@ -1,7 +1,7 @@
 /**
  * Black Friday 2026 offer config shared by the popup, the countdown bar and
  * the cart. Every date here is a real cutoff that the CRM also enforces:
- *  - US BOGO + kit tiers end Mon Nov 30, 11:59:59 PM PT (promo-offer.ts, kit-sale.ts).
+ *  - US BOGO + kit tiers end Thu Dec 10, 11:59:59 PM PT (promo-offer.ts, kit-sale.ts).
  *  - AU 40% sale ends at the same instant (CRM au-black-friday-sale.ts, PR #70).
  *  - The free BAC water gift ends Fri Nov 27, 11:59:59 PM PT
  *    (CRM src/lib/free-bac-gift.ts gives one 10 ml vial at $0 on any order
@@ -10,8 +10,8 @@
 import { currentDealKind, dealCopy, dealEndsAt } from "./promo-offer";
 import { getMarketId, type MarketId } from "./market";
 
-// AU's standalone 40% Black Friday offer retains its original cutoff. It is
-// not extended by the US-only EVLV rebrand BOGO.
+// AU's 40% Black Friday sale keeps its own cutoff (Tue 1 Dec AEDT); the US
+// BOGO extension to Dec 10 does not extend it.
 export const BF_SALE_ENDS_AT = new Date("2026-12-01T07:59:59.000Z").getTime();
 export const AU_BF_SALE_STARTS_AT = new Date("2026-11-27T00:00:00.000Z").getTime();
 

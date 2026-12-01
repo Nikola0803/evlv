@@ -278,7 +278,7 @@ export function PartnerCommandCenter() {
   const canRequest = Boolean(data.payoutMethod) && available >= minPayout;
 
   return (
-    <main className="evlv-partner-portal min-h-screen bg-[#eef2ef] text-[#102d28]">
+    <main className="min-h-screen bg-[#eef2ef] text-[#102d28]">
       <div className="border-b border-white/10 bg-[#082a27] text-white">
         <div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-4 px-5 py-7 md:px-8">
           <div>

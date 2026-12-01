@@ -17,10 +17,17 @@ import { BogoPanel, bogoTotal } from "@/components/product/BogoPanel";
 import { isKitSaleLive, kitSalePercent } from "@/lib/kit-sale";
 import { currentDealKind, dealCopy, isMultiBuyLive } from "@/lib/promo-offer";
 import { AU_BF_SHOWN_PERCENT } from "@/lib/au-black-friday";
-import { UsDealOptions } from "@/components/product/UsDealOptions";
 
 const SITE_MARKET = process.env.NEXT_PUBLIC_SITE_MARKET ?? "US";
-export function ProductClient({ product, siblings = [product], coa, coaPath, productForm, researchContext, identityContext, analyticalReview }: { product: Product; siblings?: Product[]; coa?: CoaEntry; coaPath?: string; productForm: string; researchContext: string; identityContext: string; analyticalReview: string }) {
+const FULFILLMENT_TRUST = SITE_MARKET === "AU"
+  ? ["Australian Dispatch", "Order Processing", "Tracked Delivery", "Expert Support"]
+  : SITE_MARKET === "GB"
+  ? ["UK Dispatch", "Order Processing", "Tracked Delivery", "Expert Support"]
+  : SITE_MARKET === "EU"
+  ? ["EU Dispatch", "Order Processing", "Tracked Delivery", "Expert Support"]
+  : ["U.S. Dispatch", "Same-Day Processing", "Tracked Delivery", "Expert Support"];
+
+export function ProductClient({ product, coa, coaPath, hasEndotoxinReport = false }: { product: Product; coa?: CoaEntry; coaPath?: string; hasEndotoxinReport?: boolean }) {
   const { packIndex, setPackIndex, packs, selected } = usePackSelection(product);
   const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
@@ -50,14 +57,11 @@ export function ProductClient({ product, siblings = [product], coa, coaPath, pro
   const kitMode = saleSwitch && packIndex === kitIndex;
   const vialIndex = packs.findIndex((pack) => pack.qty === 1);
   // Deal view on single vials: BOGO during Black Friday (with the kit switch),
-  // then Buy 2 Get 1 on every US product page after Mon Nov 30 11:59 PM PT.
+  // then Buy 2 Get 1 if that tier is ever switched back on (promo-offer.ts).
   const dealKind = currentDealKind();
   const deal = dealCopy(dealKind);
   const bogoMode = SITE_MARKET === "US" && isMultiBuyLive() && (saleSwitch || dealKind === "b2g1") && vialIndex >= 0 && packIndex === vialIndex;
   const [vials, setVials] = useState(deal.minUnits);
-  // US while Buy 2 Get 1 (or BOGO) is live and the kit sale is over: one stacked
-  // buy box with single vial, deal packs, mix strengths and the 10-vial kit.
-  const usDealBox = SITE_MARKET === "US" && dealKind !== null && !saleSwitch && vialIndex >= 0;
   const kitPrice = kitMode ? (packs[kitIndex].totalPrice ?? packs[kitIndex].unitPrice * 10) : 0;
   const kitsInCart = useKitsInCart();
   const kitPercent = kitMode ? kitSalePercent(kitsInCart + kits) : 0;
@@ -72,8 +76,6 @@ export function ProductClient({ product, siblings = [product], coa, coaPath, pro
   // or the BOGO price per vial for the selected number of vials.
   const headline = kitMode
     ? { price: kitPrice * (1 - kitPercent / 100), was: kitPercent > 0 ? kitPrice : undefined, note: "per kit" }
-    : usDealBox
-      ? { price: bogoTotal(packs[vialIndex].unitPrice, deal.minUnits) / deal.minUnits, was: packs[vialIndex].unitPrice, note: `per vial with ${deal.tag}` }
     : bogoMode && vials >= deal.minUnits
       ? { price: bogoTotal(selected.unitPrice, vials) / vials, was: selected.unitPrice, note: `per vial with ${deal.tag}` }
       : null;
@@ -82,79 +84,37 @@ export function ProductClient({ product, siblings = [product], coa, coaPath, pro
     <section className="cp-pdp">
       <div className="cp-pdp-gallery"><Image src={getProductImage(product)} alt={`${product.name} EVLV research product`} width={1600} height={1600} sizes="(max-width: 1024px) 100vw, 52vw" priority /></div>
       <div className="cp-pdp-summary">
+        <small className="cp-pdp-kicker">Premium Research Peptide</small>
         <h1>{product.name}</h1>
-        <div className="cp-pdp-price"><div>{headline ? <><div className="cp-pdp-price-main"><strong>{formatPrice(headline.price)}</strong>{headline.was !== undefined && <del>{formatPrice(headline.was)}</del>}</div><span className="cp-pdp-price-note">{headline.note}</span></> : <><strong>{formatPrice(selected.unitPrice)}</strong>{product.compareAtPrice && selected.qty === 1 && <span className="ml-2 text-sm line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>}{auSale && selected.qty === 1 && <span className="cp-pdp-sale-chip">&minus;{AU_BF_SHOWN_PERCENT}% Black Friday</span>}</>}</div><span>● In stock · Ready to dispatch</span></div>
+        <div className="cp-pdp-price"><div>{headline ? <><strong className="whitespace-nowrap">{formatPrice(headline.price)}</strong><span className="whitespace-nowrap text-sm text-sage">{headline.was !== undefined && <span className="mr-2 line-through text-sage/60">{formatPrice(headline.was)}</span>}{headline.note}</span></> : <><strong>{formatPrice(selected.unitPrice)}</strong>{product.compareAtPrice && selected.qty === 1 && <span className="ml-2 text-sm line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>}{auSale && selected.qty === 1 && <span className="cp-pdp-sale-chip">&minus;{AU_BF_SHOWN_PERCENT}% Black Friday</span>}</>}</div><span>● In stock · Ready to dispatch</span></div>
         <p className="cp-pdp-description">{product.shortDescription}</p>
-        {product.variants && product.variants.length > 1 && (
-          <section className="cp-strength-picker" aria-label="Available strengths">
-            <span>Choose strength</span>
-            <div className="cp-size-row">
-              {product.variants.map((v) => (
-                <Link key={v.slug} href={`/shop/${v.slug}`} prefetch scroll={false} className={v.slug === product.slug ? "active" : ""} aria-current={v.slug === product.slug ? "page" : undefined}>
-                  {v.label}
-                </Link>
-              ))}
-            </div>
-          </section>
+        {product.variants && product.variants.length > 1 && <div className="cp-size-row">{product.variants.map(v => <Link key={v.slug} href={`/shop/${v.slug}`} className={v.slug === product.slug ? "active" : ""}>{v.label}</Link>)}</div>}
+        {!saleSwitch && <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} />}
+        {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : kitMode ? <><KitSalePanel product={product} kitPrice={kitPrice} kits={kits} setKits={setKits} formatPrice={formatPrice} /><button type="button" className="cp-kit-back" onClick={() => { setPackIndex(vialIndex >= 0 ? vialIndex : 0); window.history.replaceState(null, "", `/shop/${product.slug}`); }}>Buying individual vials? See {deal.tag} →</button></> : bogoMode ? <BogoPanel product={product} unitPrice={selected.unitPrice} vials={vials} setVials={setVials} formatPrice={formatPrice} kitHref={kitIndex >= 0 ? `/shop/${product.slug}?kit=1` : undefined} /> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
+        {!locked && (
+          <ul className="cp-buy-trust" aria-label="Why order from EVLV">
+            <li><i className="ri-file-shield-2-line" />{coa ? "Exact batch COA" : "Third-party COAs"}</li>
+            <li><i className="ri-map-pin-line" />{SITE_MARKET === "AU" ? "Ships within Australia" : SITE_MARKET === "GB" ? "Ships within the UK" : SITE_MARKET === "EU" ? "Ships within Europe" : "Ships from the U.S."}</li>
+            <li><i className="ri-send-plane-line" />Tracked delivery</li>
+          </ul>
         )}
-        {!saleSwitch && !usDealBox && <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} />}
-        {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : usDealBox && dealKind ? <UsDealOptions key={packIndex === kitIndex ? "kit" : "deal"} product={product} siblings={siblings} kind={dealKind} kitPack={kitIndex >= 0 ? packs[kitIndex] : undefined} startWithKit={packIndex === kitIndex} formatPrice={formatPrice} /> : kitMode ? <><KitSalePanel product={product} kitPrice={kitPrice} kits={kits} setKits={setKits} formatPrice={formatPrice} /><Link className="cp-kit-back" href={`/shop/${product.slug}`}>Buying individual vials? See {deal.tag} →</Link></> : bogoMode ? <BogoPanel product={product} unitPrice={selected.unitPrice} vials={vials} setVials={setVials} formatPrice={formatPrice} kitHref={kitIndex >= 0 ? `/shop/${product.slug}?kit=1` : undefined} /> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
-        <ul className="cp-pdp-order-notes" aria-label="Order information">
-          <li><i className="ri-time-line" />{SITE_MARKET === "US" ? "Order before 2 PM ET, ships same day (Mon–Fri)" : "Tracked dispatch on eligible orders"}</li>
-          <li><i className="ri-truck-line" />{SITE_MARKET === "US" ? "Free priority shipping over $300" : "Shipping options shown at checkout"}</li>
-          <li><i className="ri-wallet-3-line" />Pay by Cash App, Venmo, or Zelle</li>
-          <li><i className="ri-file-shield-2-line" />{coa?.purity ?? "Lot-specific"} reported purity · <Link href={coaPath ?? "/coas"}>View lab report</Link></li>
-        </ul>
-        <div className="cp-pdp-inline-accordions" aria-label="Product information">
-          <details>
-            <summary>Description <span aria-hidden="true">+</span></summary>
-            <div className="cp-pdp-long-description">
-              <h3>About {product.name}</h3>
-              <p>{product.description}</p>
-              <p>This EVLV listing identifies a {productForm.toLowerCase()} supplied as {product.name}. The displayed product name, labeled strength, SKU, current inventory status, and documentation path apply to this specific research listing rather than to a broader product family or a different strength.</p>
-              <h3>Scientific and research context</h3>
-              <p>{researchContext}</p>
-              <h3>Identity, strength, and traceability</h3>
-              <p>{identityContext}</p>
-              <p>{analyticalReview}</p>
-              <h3>Laboratory handling and research-use scope</h3>
-              <p>For unopened material, follow the product label and your institution&apos;s written material-handling procedures. Listed storage guidance for this product: {product.storage}</p>
-              <p><strong>{product.name} is supplied exclusively for in vitro laboratory and analytical research. It is not intended for human or veterinary use, consumption, food use, diagnostic use, or therapeutic use. EVLV does not provide dosing, administration, or personal-use guidance.</strong></p>
-            </div>
-          </details>
-          <details>
-            <summary>Research specifications <span aria-hidden="true">+</span></summary>
-            <div>
-              <dl>
-                <div><dt>Product</dt><dd>{product.name}</dd></div>
-                <div><dt>SKU</dt><dd>{product.sku}</dd></div>
-                <div><dt>Purity</dt><dd>{product.purity || "See current COA"}</dd></div>
-                <div><dt>Form</dt><dd>{productForm}</dd></div>
-                {product.casNumber && <div><dt>CAS number</dt><dd>{product.casNumber}</dd></div>}
-                {product.avgMass && <div><dt>Verified content</dt><dd>{product.avgMass}</dd></div>}
-              </dl>
-            </div>
-          </details>
-          <details>
-            <summary>Lab testing &amp; documentation <span aria-hidden="true">+</span></summary>
-            <div>
-              <p>{analyticalReview}</p>
-              <p>EVLV publishes product-specific batch documentation when a matching laboratory report is available. Analytical results apply only to the product and identified lot or sample shown on that report.</p>
-              <Link href={coaPath ?? "/coas"}>{coa ? `View the exact ${product.name} COA` : "Browse the COA library"} →</Link>
-            </div>
-          </details>
-          <details>
-            <summary>Shipping &amp; research-use information <span aria-hidden="true">+</span></summary>
-            <div>
-              <p>Eligible U.S. orders placed before 2 PM ET are processed the same day. Available delivery methods, shipping costs, and eligibility are confirmed at checkout.</p>
-              <p>For unopened material, follow the product label and your institution&apos;s material-handling procedures. Listed storage guidance: {product.storage}</p>
-              <p><strong>For in vitro laboratory research use only. Not for human or veterinary use, food use, or any diagnostic or therapeutic application.</strong></p>
-              <Link href="/shipping">Read shipping information →</Link><Link href="/contact">Questions about this listing? Contact our team →</Link>
-            </div>
-          </details>
+        <div className="cp-urgency"><i className="ri-time-line" /><span>{SITE_MARKET === "AU" ? <><b>Orders dispatch after payment confirmation.</b> Tracked Australian delivery on eligible catalogue items.</> : SITE_MARKET === "GB" ? <><b>Orders dispatch after payment confirmation.</b> Tracked UK delivery on eligible catalogue items.</> : SITE_MARKET === "EU" ? <><b>Orders dispatch after payment confirmation.</b> Tracked European delivery on eligible catalogue items.</> : <><b>Order before 2 PM ET for same-day processing.</b> Tracked U.S. delivery and free priority shipping over $300.</>}</span></div>
+        {coa ? <><Link className="cp-coa-cta" href={coaPath ?? "/coas"}>✓ View exact product COA</Link><Link href="/verify-your-vial" className="mt-3 inline-flex text-xs font-semibold text-sage-deep underline decoration-sage-deep/30 underline-offset-4">How to verify the vial and lot <i className="ri-arrow-right-line ml-1" /></Link></> : <Link className="cp-coa-cta" href="/coas">Search the COA library</Link>}
+        <p className="cp-pdp-mobile-description">{product.shortDescription}</p>
+        <div className="cp-pdp-trust">
+          {coa && <><div><i className="ri-checkbox-circle-line" />Third-Party Report</div><div><i className="ri-file-shield-2-line" />Exact Product COA</div>{hasEndotoxinReport && <div><i className="ri-test-tube-line" />Endotoxin Report</div>}</>}
+          {FULFILLMENT_TRUST.map((item, i) => <div key={item}><i className={i === 0 ? "ri-map-pin-line" : i === 1 ? "ri-time-line" : i === 2 ? "ri-send-plane-line" : "ri-customer-service-2-line"} />{item}</div>)}
         </div>
+        {SITE_MARKET === "GB" ? (
+          <div className="cp-ruo">
+            <b>For Research Use Only (RUO).</b> This product is supplied exclusively for in vitro laboratory research. It is not licensed for human or veterinary use, is not a medicine or medicinal product, and must not be administered to humans or animals. By purchasing, you confirm that you are a qualified researcher and will handle the material in accordance with applicable UK legislation and your institution&rsquo;s health and safety requirements. EVLV UK accepts no liability for misuse.
+          </div>
+        ) : (
+          <div className="cp-ruo"><b>Research use only.</b> Not for human or veterinary use. Purchasers must be qualified to handle research materials.</div>
+        )}
+        <Link className="cp-lab-support" href="/contact">Ask a Lab Specialist →</Link>
       </div>
     </section>
-    {!locked && !kitMode && !bogoMode && !usDealBox && <div className="cp-mobile-buy"><span><small>{product.name}</small><b>{formatPrice(total)}</b></span><button type="button" onClick={add}>Add to cart</button></div>}
+    {!locked && !kitMode && !bogoMode && <div className="cp-mobile-buy"><span><small>{product.name}</small><b>{formatPrice(total)}</b></span><button type="button" onClick={add}>Add to cart</button></div>}
   </>;
 }

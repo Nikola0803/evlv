@@ -5,7 +5,8 @@
  * counted across products. Kits never take BOGO or codes.
  */
 import { isAustralianMarket } from "./market";
-export const KIT_SALE_ENDS_AT = new Date("2026-12-01T07:59:59.000Z").getTime();
+// Extended with the BOGO through Thu Dec 10, 11:59:59 PM PT (CRM KIT_TIER_ENDS_AT).
+export const KIT_SALE_ENDS_AT = new Date("2026-12-11T07:59:59.000Z").getTime();
 
 export const KIT_SALE_TIERS = [
   { kits: 1, percent: 0, label: "1 kit" },

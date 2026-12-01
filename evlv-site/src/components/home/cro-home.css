@@ -1,12 +1,13 @@
-/* Black-label visual preview: monochrome only. */
-.cro-home{--cro-green:#050505;--cro-mineral:#202020;--cro-accent:#111;--cro-porcelain:#fff;--cro-mist:#f4f4f4;--cro-line:#dedede;--cro-muted:#666;background:#fff;color:#111;overflow:hidden}
+/* US homepage, conversion layout. EVLV palette only: deep green #0b2f2c,
+   mineral #234b48, accent #327657, porcelain #f3efe7, white. Never bronze. */
+.cro-home{--cro-green:#0b2f2c;--cro-mineral:#234b48;--cro-accent:#327657;--cro-porcelain:#f3efe7;--cro-mist:#eef3f0;--cro-line:#e1e8e3;--cro-muted:#697571;background:#fff;color:#152522;overflow:hidden}
 /* Content lines up with the text inside the hero card (card 1320 + 64px inner padding). */
 .cro-wrap{width:min(1192px,calc(100% - 128px));margin-inline:auto}
 .cro-home h1,.cro-home h2,.cro-home h3{font-family:var(--font-poppins);font-weight:600;letter-spacing:-.03em}
 .cro-home h2{font-size:clamp(26px,3vw,36px);line-height:1.1}
 .cro-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:var(--cro-accent);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 .cro-eyebrow:before{content:"";width:18px;height:1px;background:currentColor}
-.cro-eyebrow-light{color:#d7d7d7}
+.cro-eyebrow-light{color:#b9d6c8}
 .cro-link{color:var(--cro-accent);font-size:13px;font-weight:700}
 .cro-link:hover{text-decoration:underline}
 .cro-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;width:max-content;padding:0 26px;border-radius:24px;font-size:13px;font-weight:700;transition:.2s}
@@ -24,21 +25,21 @@
 /* Hero: the original EVLV rounded "pill" card, inside the page width. */
 .cro-hero{display:grid;grid-template-columns:45% 55%;width:min(1320px,calc(100% - 64px));min-height:540px;margin:30px auto 0;border-radius:22px;overflow:hidden;background:var(--cro-green);color:#fff;box-shadow:0 18px 48px rgba(11,47,44,.11)}
 .cro-hero-copy{display:flex;flex-direction:column;justify-content:center;padding:56px 40px 48px 64px}
-.cro-kicker{margin-bottom:16px;color:#d7d7d7;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
-.cro-hero h1{margin:0 0 24px;font-size:clamp(40px,4.6vw,60px);line-height:1;letter-spacing:-.045em}
-.cro-hero-copy>p{max-width:460px;margin:0 0 26px;color:#d7d7d7;font-size:16px;line-height:1.6}
-.cro-hero-proof{margin-top:14px;color:#d7d7d7;font-size:12px}
-.cro-rating{display:flex;align-items:center;gap:8px;margin-top:18px;color:#e8e8e8;font-size:13px}
-.cro-rating i{font-style:normal;color:#fff;letter-spacing:1px}
+.cro-kicker{margin-bottom:16px;color:#b9d6c8;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.cro-hero h1{font-size:clamp(40px,4.6vw,60px);line-height:1;letter-spacing:-.045em}
+.cro-hero-copy>p{max-width:460px;margin:20px 0 26px;color:#d3e0db;font-size:16px;line-height:1.6}
+.cro-hero-proof{margin-top:14px;color:#c7d8d1;font-size:12px}
+.cro-rating{display:flex;align-items:center;gap:8px;margin-top:18px;color:#e5eeea;font-size:13px}
+.cro-rating i{font-style:normal;color:#f2c94c;letter-spacing:1px}
 .cro-rating b{color:#fff}
-.cro-rating a{color:#fff;text-decoration:underline}
+.cro-rating a{color:#b9d6c8;text-decoration:underline}
 .cro-rating+.cro-hero-proof{margin-top:8px}
 .cro-hero-strip{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,.16)}
-.cro-hero-strip p{flex:1 1 260px;margin:0;color:#e8e8e8;font-size:13px;line-height:1.5}
+.cro-hero-strip p{flex:1 1 260px;margin:0;color:#e5eeea;font-size:13px;line-height:1.5}
 .cro-hero-strip p b{color:#fff}
-.cro-gift-note{display:block;color:#fff;font-weight:600}
+.cro-gift-note{display:block;color:#b9d6c8;font-weight:600}
 .cro-hero-image{position:relative;min-height:360px}
-.cro-hero-image:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#050505 0,rgba(5,5,5,.85) 7%,rgba(5,5,5,.35) 20%,rgba(5,5,5,0) 38%)}
+.cro-hero-image:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b2f2c 0,rgba(11,47,44,.85) 7%,rgba(11,47,44,.35) 20%,rgba(11,47,44,0) 38%)}
 .cro-hero-image img{object-fit:cover;object-position:60% center}
 .cro-clock{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
 .cro-clock small{margin-right:4px;font-size:11px;opacity:.75}
@@ -54,13 +55,7 @@
 .cro-seller{position:relative;display:flex;flex-direction:column;padding:10px 10px 12px;border:1px solid var(--cro-line);border-radius:12px;background:#fff;transition:.2s}
 .cro-seller:hover{box-shadow:0 14px 30px rgba(11,47,44,.09);transform:translateY(-3px)}
 .cro-seller-shot{display:block;aspect-ratio:1;overflow:hidden;border-radius:8px;background:#f3f4f1}
-.cro-seller-shot img{width:100%;height:100%;object-fit:cover;object-position:center 46%}
-.cro-seller-black-vial{position:relative;background:#f7f7f7}
-.cro-seller-black-vial img{object-fit:cover}
-.cro-vial-label{position:absolute;left:24%;right:24%;top:45%;bottom:24%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#090909;color:#fff;text-align:center;line-height:1}
-.cro-vial-logo{width:78%;height:auto;max-height:25%;object-fit:contain}
-.cro-vial-label strong{margin-top:13%;font-size:clamp(6px,.72vw,10px);font-weight:600;line-height:1.12;padding:0 6%;text-transform:uppercase}
-.cro-vial-label small{position:absolute;bottom:10%;font-size:clamp(4px,.44vw,7px);white-space:nowrap}
+.cro-seller-shot img{width:100%;height:100%;object-fit:cover}
 .cro-seller h3{margin-top:10px;font-size:13px;letter-spacing:-.01em}
 .cro-price{margin-top:4px;font-size:15px;color:var(--cro-green)}
 .cro-each{color:var(--cro-muted);font-size:11px}
@@ -69,29 +64,24 @@
 .cro-seller>:nth-last-child(2){margin-bottom:12px}
 .cro-add:hover{background:var(--cro-mineral)}
 .cro-add:disabled{opacity:.5;cursor:not-allowed}
-.cro-trust{display:grid;grid-template-columns:repeat(4,1fr);margin-top:30px;border-top:1px solid var(--cro-line);border-bottom:1px solid var(--cro-line)}
-.cro-trust>div{display:flex;min-width:0;gap:12px;align-items:flex-start;padding:20px 18px;border-left:1px solid var(--cro-line)}
-.cro-trust>div:first-child{padding-left:0;border-left:0}
-.cro-trust i{display:grid;width:30px;height:30px;flex:0 0 30px;place-items:center;border:1px solid #d9d9d9;border-radius:50%;color:#111;font-size:15px}
-.cro-trust span{min-width:0}
-.cro-trust b,.cro-trust small,.cro-trust a{display:block;font-size:11px}
-.cro-trust b{color:#111;line-height:1.25}
-.cro-trust small{margin-top:4px;color:var(--cro-muted);font-size:10px;line-height:1.45}
-.cro-trust a{margin-top:4px;color:#111;font-size:10px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.cro-trust{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:22px;padding:18px 22px;border:1px solid var(--cro-line);border-radius:12px;background:#fff;box-shadow:0 10px 30px rgba(11,47,44,.06)}
+.cro-trust>div{display:flex;gap:10px;align-items:flex-start}
+.cro-trust i{font-size:18px;color:var(--cro-green)}
+.cro-trust b,.cro-trust small,.cro-trust a{display:block;font-size:12px}
+.cro-trust small{margin-top:2px;color:var(--cro-muted);font-size:11px}
+.cro-trust a{margin-top:2px;color:var(--cro-accent);font-size:11px;font-weight:600}
 
 /* Kits */
-.cro-kits-banner{background:#050505;color:#fff}
+.cro-kits-banner{background:var(--cro-green);color:#fff}
 /* Same rounded card and width as the hero. */
 .cro-kits-banner{position:relative;overflow:hidden;width:min(1320px,calc(100% - 64px));margin:24px auto 0;border-radius:22px;box-shadow:0 18px 48px rgba(11,47,44,.11)}
 .cro-kits-banner>.cro-kits-inner{width:auto;margin:0;padding-left:64px}
-.cro-kits-inner{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;min-height:380px}
-.cro-kits-inner>div:first-child{position:relative;z-index:1}
-.cro-kits-inner p{max-width:470px;margin:12px 0 22px;color:#d7d7d7;font-size:14px;line-height:1.6}
-/* The artwork is deliberately wide: it carries its own emerald falloff and
-   negative space, so the transition into the offer copy has no hard edge. */
-.cro-kits-image{position:absolute;z-index:0;inset:0;width:100%}
-.cro-kits-image img{z-index:0;object-fit:contain;object-position:right center;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.08) 20%,rgba(0,0,0,.55) 39%,#000 62%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.08) 20%,rgba(0,0,0,.55) 39%,#000 62%)}
-.cro-kits-image:after{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,#050505 0%,rgba(5,5,5,.88) 20%,rgba(5,5,5,.38) 45%,transparent 72%)}
+.cro-kits-inner{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;min-height:380px}
+.cro-kits-inner p{max-width:470px;margin:12px 0 22px;color:#d3e0db;font-size:14px;line-height:1.6}
+/* Full bleed: the photo runs to the right edge of the screen. */
+.cro-kits-image{position:absolute;top:0;right:0;bottom:0;width:55%}
+.cro-kits-image:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b2f2c 0,rgba(11,47,44,.4) 18%,rgba(11,47,44,0) 40%)}
+.cro-kits-image img{object-fit:cover}
 .cro-kit-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:-32px;position:relative;z-index:1;padding-bottom:72px}
 .cro-kit-card{position:relative;display:flex;gap:14px;align-items:center;padding:14px;border:1px solid var(--cro-line);border-radius:12px;background:#fff;box-shadow:0 10px 26px rgba(11,47,44,.07);transition:.2s}
 .cro-kit-card:hover{transform:translateY(-3px)}
@@ -115,8 +105,8 @@
 /* COA proof */
 .cro-proof-band{background:linear-gradient(180deg,#fff 0,var(--cro-mist) 100%)}
 .cro-proof{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding-block:80px}
-.cro-proof-image{position:relative;height:clamp(420px,42vw,620px);margin-bottom:20px;border-radius:14px;overflow:hidden}
-.cro-proof-image img{object-fit:cover;object-position:center 60%}
+.cro-proof-image{position:relative;height:280px;margin-bottom:20px;border-radius:14px;overflow:hidden}
+.cro-proof-image img{object-fit:cover}
 .cro-proof p{max-width:480px;margin:12px 0 20px;color:var(--cro-muted);font-size:14px;line-height:1.65}
 .cro-coa-card{padding:22px;border:1px solid var(--cro-line);border-radius:14px;background:#fff;box-shadow:0 16px 40px rgba(11,47,44,.08)}
 .cro-coa-card header{display:flex;justify-content:space-between;align-items:center}
@@ -157,27 +147,25 @@
 
 /* Final offer */
 /* Same rounded card and width as the hero. */
-.cro-final{position:relative;overflow:hidden;width:min(1320px,calc(100% - 64px));margin:0 auto 80px;border-radius:22px;background:#eee5e3;box-shadow:0 18px 48px rgba(0,0,0,.08)}
+.cro-final{position:relative;overflow:hidden;width:min(1320px,calc(100% - 64px));margin:0 auto 80px;border-radius:22px;background:var(--cro-porcelain);box-shadow:0 18px 48px rgba(11,47,44,.08)}
 .cro-final>.cro-final-inner{width:auto;margin:0;padding-left:64px}
 .cro-final-inner{display:grid;grid-template-columns:1fr 44%;gap:40px;align-items:center;min-height:480px;padding-block:56px}
 .cro-final h2{font-size:clamp(28px,3.4vw,40px)}
 .cro-final p{max-width:500px;margin:12px 0 14px;color:#4f5c58;font-size:14px;line-height:1.65}
-/* Match the photo's studio sweep so the full portrait blends into the offer card. */
-.cro-final-image{position:absolute;top:0;right:0;bottom:0;width:42%;background:#eee5e3}
+/* Dark panel matching the photo's own background, photo shown whole (never cropped). */
+.cro-final-image{position:absolute;top:0;right:0;bottom:0;width:42%;background:#020806}
 .cro-final-image img{object-fit:contain;object-position:center}
 
 @media(max-width:1100px){
   .cro-sellers{grid-template-columns:repeat(3,1fr)}
   .cro-trust{grid-template-columns:repeat(2,1fr)}
 }
-/* Tablet is its own presentation: the spacious mobile composition avoids the
-   awkward half-desktop state that made the homepage feel crowded from 861-980px. */
-@media(max-width:980px){
+@media(max-width:860px){
   .cro-wrap{width:calc(100% - 40px)}
   .cro-hero{grid-template-columns:1fr;width:calc(100% - 26px);margin-top:14px;border-radius:16px}
   .cro-hero-copy{padding:32px 22px 28px}
   .cro-hero-image{min-height:230px}
-  .cro-hero-image:after{background:linear-gradient(180deg,#050505 0,rgba(5,5,5,0) 30%)}
+  .cro-hero-image:after{background:linear-gradient(180deg,#0b2f2c 0,rgba(11,47,44,0) 30%)}
   .cro-hero-strip{margin-top:26px}
   .cro-sellers-band{padding:44px 0 48px}
   .cro-sellers{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-inline:-16px;padding:0 16px 6px}
@@ -186,12 +174,12 @@
   .cro-kits-banner>.cro-kits-inner{padding:34px 22px 56px}
   .cro-kits-inner{grid-template-columns:1fr;gap:24px}
   .cro-kits-image{position:relative;width:auto;height:220px;margin-inline:-22px}
-  .cro-kits-image img{object-position:center center}
+  .cro-kits-image:after{background:linear-gradient(180deg,#0b2f2c 0,rgba(11,47,44,0) 30%)}
   .cro-kit-cards{grid-template-columns:1fr;gap:10px;padding-bottom:40px}
   .cro-steps{grid-template-columns:1fr}
   .cro-steps-band{padding:48px 0}
   .cro-proof{grid-template-columns:1fr;gap:28px;padding-block:48px}
-  .cro-proof-image{height:420px}
+  .cro-proof-image{height:200px}
   .cro-cats{display:flex;overflow-x:auto;gap:12px;margin-inline:-16px;padding:0 16px 6px}
   .cro-cat{flex:0 0 40%}
   .cro-faq{grid-template-columns:1fr;gap:12px;padding-block:24px 48px}
@@ -203,63 +191,11 @@
   .cro-final-image{position:relative;width:auto;height:360px;margin:28px -22px 0}
 }
 @media(max-width:520px){
-  /* On a phone the lineup is atmosphere behind the offer, not a second
-     content block. This keeps the next row of compounds in the first scroll. */
-  .cro-wrap{width:calc(100% - 20px)}
-  .cro-hero{position:relative;display:block;width:100%;min-height:425px;margin-top:0;border-radius:0;background:#050505}
-  .cro-hero-copy{position:relative;z-index:2;min-height:425px;padding:24px 22px 20px;justify-content:flex-start}
-  .cro-hero-image{position:absolute;inset:0;min-height:0;z-index:0;opacity:.82}
-  .cro-hero-image img{object-position:64% center}
-  .cro-hero-image:after{background:linear-gradient(180deg,rgba(5,5,5,.70) 0%,rgba(5,5,5,.38) 32%,rgba(5,5,5,.84) 100%),linear-gradient(90deg,rgba(5,5,5,.60),transparent 80%)}
-  .cro-kicker{margin-bottom:10px;font-size:9px}
-  .cro-hero h1{margin-bottom:16px;font-size:31px;line-height:1}
-  .cro-hero-copy>p{max-width:300px;font-size:13px;line-height:1.48;margin:12px 0 16px}
-  .cro-btn{min-height:40px;padding:0 20px;font-size:12px}
-  .cro-rating{margin-top:12px;font-size:11px}
-  .cro-hero-proof{max-width:280px;margin-top:7px;font-size:10px;line-height:1.45}
-  .cro-hero-strip{gap:7px 10px;margin-top:15px;padding-top:12px}
-  .cro-hero-strip p{flex-basis:100%;font-size:10px;line-height:1.4}
-  .cro-pill{padding:3px 7px;font-size:8px}
-  .cro-clock{margin-left:auto}
-  .cro-clock b{font-size:11px;padding:4px 5px}
-  .cro-clock small{display:none}
-  /* The first mobile view is deliberately product-led: the supporting hero
-     sentence and live timer are useful lower on the page, but not here. */
-  .cro-hero-copy>p{display:none}
-  .cro-hero-strip .cro-clock{display:none}
-  .cro-hero-strip{margin-top:12px}
-  /* Lift the rail into the hero's quiet lower area, immediately after the
-     BOGO message, instead of making it feel like a separate next section. */
-  .cro-sellers-band{position:relative;z-index:3;margin-top:-100px;padding:0 0 30px;background:linear-gradient(180deg,transparent 0,transparent 188px,#fff 188px,#fff 78%,var(--cro-mist) 78%)}
-  .cro-sellers-band .cro-head{display:none}
-  .cro-sellers{margin:0 -10px 0 0;padding:0 0 4px;scrollbar-width:none}
-  .cro-sellers::-webkit-scrollbar{display:none}
-  .cro-head{margin-bottom:15px}
-  .cro-head h2{font-size:25px}
-  /* Two complete cards plus roughly three quarters of a third invite the
-     horizontal browse without wasting the first viewport on a heading. */
-  .cro-seller{flex-basis:35%}
-  .cro-seller h3{margin-top:7px;font-size:11px;line-height:1.18}
-  .cro-price{margin-top:3px;font-size:13px}
-  .cro-each{font-size:9px}
-  .cro-seller>:nth-last-child(2){margin-bottom:0}
-  .cro-add{min-height:30px;margin-top:7px;border-radius:16px;font-size:10px}
-  .cro-trust{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:24px}
-  .cro-trust>div{gap:8px;padding:15px 10px;border-left:1px solid var(--cro-line)}
-  .cro-trust>div:first-child{padding-left:0;border-left:0}
-  .cro-trust>div:nth-child(3){padding-left:0;border-left:0;border-top:1px solid var(--cro-line)}
-  .cro-trust>div:nth-child(4){border-top:1px solid var(--cro-line)}
-  .cro-trust i{width:25px;height:25px;flex-basis:25px;font-size:12px}
-  .cro-trust b{font-size:10px;line-height:1.25}
-  .cro-trust small,.cro-trust a{font-size:9px;line-height:1.35}
-  .cro-kits-banner,.cro-final{width:calc(100% - 20px)}
-  /* Keep the kit promotion a compact image-led banner on phones. The photo
-     is a background layer, never an extra block that can make the offer tall. */
-  .cro-kits-banner>.cro-kits-inner{display:block;min-height:300px;padding:34px 22px 24px}
-  .cro-kits-inner>div:first-child{z-index:2;transform:translateY(34px)}
-  .cro-kits-image{position:absolute;inset:0;width:100%;height:100%;margin:0;overflow:hidden}
-  .cro-kits-image img{object-fit:cover;object-position:center 58%;-webkit-mask-image:none;mask-image:none}
-  .cro-kits-image:after{background:linear-gradient(180deg,#050505 0%,rgba(5,5,5,.88) 23%,rgba(5,5,5,.46) 50%,rgba(5,5,5,.08) 78%),linear-gradient(90deg,#050505 0%,rgba(5,5,5,.78) 31%,rgba(5,5,5,.16) 70%,transparent 100%)}
+  .cro-hero h1{font-size:38px}
+  .cro-hero-copy>p{font-size:14px;margin:14px 0 20px}
+  .cro-trust{grid-template-columns:1fr;gap:12px;padding:16px}
+  .cro-head{align-items:flex-end}
+  .cro-clock b{font-size:13px;padding:5px 6px}
 }
 @media(prefers-reduced-motion:reduce){.cro-seller,.cro-kit-card,.cro-cat img{transition:none}}
 
