@@ -28,7 +28,6 @@ import { getMarket, getAllMarkets, type MarketId } from "@/lib/market";
 const MARKET = getMarket();
 const SITE_URL = MARKET.siteUrl;
 const ALL_MARKETS = getAllMarkets();
-const CRM_PUBLIC_URL = process.env.NEXT_PUBLIC_CRM_URL || "https://crm.evlvpeptides.com";
 const CRM_TRACKING_KEY = process.env.NEXT_PUBLIC_CRM_TRACKING_KEY || "cmtzmexzs002qbeckbre23u9i";
 const CHECKOUT_ROUTES = ["/checkout", "/order-success", "/payment-return", "/payment-failed"];
 const ACCESS_ROUTES = ["/account", "/login", "/register"];
@@ -198,7 +197,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <ChunkErrorReload />
         <GoogleAnalytics />
         <OmnisendSnippet />
-        <Script src={`${CRM_PUBLIC_URL}/pixel.js`} data-key={CRM_TRACKING_KEY} strategy="lazyOnload" />
+        {/* Queues window.cc(...) goal calls made before the lazy pixel loads. */}
+        <Script id="cc-queue" strategy="afterInteractive">
+          {"window.cc=window.cc||function(){(window.cc.q=window.cc.q||[]).push(arguments)}"}
+        </Script>
+        {/* Analytics script and events go through this site's own domain
+            (/api/s/*) so ad blockers don't drop visits; see src/app/api/s. */}
+        <Script src="/api/s/j" data-key={CRM_TRACKING_KEY} data-api="/api/s/e" strategy="lazyOnload" />
         <ReferralCapture />
         <VerificationSync />
         <MembershipSync />
