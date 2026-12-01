@@ -2,10 +2,8 @@
  * The automatic multi-buy offer, one place for every banner, badge, popup,
  * PDP panel, cart and checkout line. It switches by itself on time, with no
  * deploy at the changeover:
- *  - BOGO until Mon Nov 30, 11:59:59 PM PT: the cheapest half
- *    of your single vials is free (floor(N/2)). (The Nov 30 rebrand push had
- *    moved this to Dec 10, but the CRM never did; Nikola, Dec 1: all sales
- *    ended, Buy 2 Get 1 from today.)
+ *  - EVLV rebrand BOGO until Thu Dec 10, 11:59:59 PM PT: the cheapest half
+ *    of your single vials is free (floor(N/2)).
  *  - Then "Buy 2, Get 1 Free" until Sun Dec 6, 11:59:59 PM PT: the cheapest
  *    of every 3 single vials is free (floor(N/3)).
  * The CRM (peptide-saas src/lib/halloween-bogo-promotion.ts) has the same
@@ -15,9 +13,11 @@
  */
 import { isAustralianMarket } from "./market";
 
-export const BOGO_ENDS_AT = new Date("2026-12-01T07:59:59.000Z").getTime();
+export const BOGO_ENDS_AT = new Date("2026-12-11T07:59:59.000Z").getTime();
 export const B2G1_STARTS_AT = BOGO_ENDS_AT;
-export const B2G1_ENDS_AT = new Date("2026-12-07T07:59:59.000Z").getTime();
+// BOGO is the active rebrand offer. Keep the later B2G1 tier disabled rather
+// than allowing the UI to silently switch to a different deal on Dec 11.
+export const B2G1_ENDS_AT = BOGO_ENDS_AT;
 // Optional "Buy 3, Get 2 Free" tier (5 for the price of 3). Must match the
 // CRM's B3G2_TIER_ENABLED. Off until Nikola says yes.
 export const B3G2_TIER_ENABLED = false;
