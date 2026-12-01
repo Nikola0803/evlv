@@ -55,6 +55,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   if (!product) notFound();
 
   const siblingSlugs = new Set(product.variants?.map((variant) => variant.slug) ?? [product.slug]);
+  // Every strength of this product sold in this store (in variant order), for the
+  // UK/AU "Mix strengths" option.
+  const siblings = (product.variants ?? [{ slug: product.slug }])
+    .map((variant) => catalog.find((item) => item.slug === variant.slug))
+    .filter((item): item is NonNullable<typeof item> => !!item);
   const relatedProducts = getShopListProducts(catalog)
     .filter((item) => item.category === product.category && !siblingSlugs.has(item.slug))
     .slice(0, 4);
@@ -177,7 +182,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </nav>
       </div>
       <div className="mx-auto max-w-[1400px] px-4 pb-5 md:px-8">
-        <ProductClient product={product} coa={coa} coaPath={coa ? getCoaLotPath(coa) : undefined} productForm={productForm} researchContext={researchContext} identityContext={identityContext} analyticalReview={analyticalReview} />
+        <ProductClient product={product} siblings={siblings} coa={coa} coaPath={coa ? getCoaLotPath(coa) : undefined} productForm={productForm} researchContext={researchContext} identityContext={identityContext} analyticalReview={analyticalReview} />
       </div>
       {compoundHub && <CompoundProductAuthority product={product} hub={compoundHub} />}
       {product.slug === "klow-80mg" && (

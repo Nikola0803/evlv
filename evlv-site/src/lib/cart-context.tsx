@@ -8,6 +8,7 @@ import { getQuantityUnitPrice } from "./quantity-pricing";
 import { useCurrency } from "./currency-context";
 import { getProducts } from "./products";
 import { isAustralianMarket } from "./market";
+import { MIX_SHARED_TIER } from "./mix-pricing";
 import { AU_BF_ENDS_AT, AU_BF_STARTS_AT } from "./au-black-friday";
 import { FREE_BAC_ENDS_AT, FREE_BAC_PACK_LABEL } from "./bf-offer";
 
@@ -71,9 +72,20 @@ function repriceAuLines(lines: CartLine[]): CartLine[] {
   });
 }
 
+// EVLV UK/AU: all retail vials in the cart share one 3/5/10 pack tier, the
+// same way the CRM charges (see mix-pricing.ts). Gifts and wholesale cases keep
+// their own price.
+function applySharedTier(lines: CartLine[]): CartLine[] {
+  if (!MIX_SHARED_TIER) return lines;
+  const retail = (l: CartLine) => !isGiftLine(l.packLabel) && l.packLabel !== "Wholesale · 10-vial case";
+  const vials = lines.filter(retail).reduce((sum, l) => sum + l.qty, 0);
+  return lines.map((l) => (retail(l) ? { ...l, unitPrice: getQuantityUnitPrice(l.product.price, vials) } : l));
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const { currency } = useCurrency();
-  const [lines, setLines] = useState<CartLine[]>([]);
+  const [rawLines, setLines] = useState<CartLine[]>([]);
+  const lines = useMemo(() => applySharedTier(rawLines), [rawLines]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const toastTimer = useRef<number | undefined>(undefined);
