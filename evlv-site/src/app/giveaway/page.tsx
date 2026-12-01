@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { getGiveawayStatus } from "@/lib/deal-and-giveaway";
 import Link from "next/link";
 import { isBogoLive } from "@/lib/promo-offer";
+import { loadLiveDealKind } from "@/lib/live-deal";
 import { GiveawayEntryForm } from "./GiveawayEntryForm";
 
 export const metadata: Metadata = {
@@ -24,7 +25,7 @@ function prizeHeadline(label: string): string {
 }
 
 export default async function GiveawayPage() {
-  const giveaway = await getGiveawayStatus();
+  const [giveaway] = await Promise.all([getGiveawayStatus(), loadLiveDealKind()]);
   const isLive = Boolean(giveaway && giveaway.enabled);
   const minOrder = typeof giveaway?.minOrderCents === "number" ? (giveaway.minOrderCents / 100).toFixed(0) : null;
   const bogoLive = isBogoLive();

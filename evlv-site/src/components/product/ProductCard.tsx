@@ -62,7 +62,7 @@ export function ProductCard({ product, coaVerified = false, catalogue = false }:
       : null;
     return (
       <article className="cp-product-card cp-product-card--catalogue">
-        {bogoLive && <span className="cp-catalogue-deal">1+1 FREE</span>}
+        {bogoLive && <span className="cp-catalogue-deal">{dealCopy().kind === "b2g1" ? "BUY 2 GET 1" : "1+1 FREE"}</span>}
         {!bogoLive && usLabel && <span className="cp-catalogue-deal">{US_LABEL_PERCENT}% OFF</span>}
         <Link href={`/shop/${product.slug}`} className="cp-product-shot">
           <Image src={getProductImage(product).replace("/vials/", "/vials-cutout/")} alt={`${product.name} EVLV research product`} width={640} height={640} sizes="(min-width: 1200px) 277px, (min-width: 621px) 42vw, 44vw" />
@@ -78,7 +78,7 @@ export function ProductCard({ product, coaVerified = false, catalogue = false }:
             )}
             <small>per vial</small>
           </div>
-          <p className="cp-catalogue-trust"><span><b aria-hidden="true">✓</b> Lab tested</span><span aria-hidden="true">·</span><span>{bogoLive ? "second one free" : "research use only"}</span></p>
+          <p className="cp-catalogue-trust"><span><b aria-hidden="true">✓</b> Lab tested</span><span aria-hidden="true">·</span><span>{bogoLive ? (dealCopy().kind === "b2g1" ? "third one free" : "second one free") : "research use only"}</span></p>
           {locked ? (
             <Link href="/account?tab=verification" className="cp-catalogue-add">Verify access</Link>
           ) : (

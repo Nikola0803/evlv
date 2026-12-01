@@ -5,6 +5,7 @@ import { getCatalogProducts } from "@/lib/catalog";
 import { ProductCard } from "@/components/product/ProductCard";
 import { getCoaEntries, getCoaMap } from "@/lib/coa-data";
 import { CroHome } from "@/components/home/CroHome";
+import { loadLiveDealKind } from "@/lib/live-deal";
 import { WelcomeOffer } from "@/components/home/WelcomeOffer";
 import { ResearchSetCampaignHomeHero } from "@/components/promotion/ResearchSetCampaign";
 import { DeferredBackgrounds } from "@/components/performance/DeferredBackgrounds";
@@ -68,7 +69,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const isAu = market.id === "AU";
   const { home } = await searchParams;
   if (homeLayout(home) === "high-cro") {
-    const [catalog, coas] = await Promise.all([getCatalogProducts(), getCoaEntries()]);
+    const [catalog, coas] = await Promise.all([getCatalogProducts(), getCoaEntries(), loadLiveDealKind()]);
     return <CroHome products={catalog} coas={coas} />;
   }
   const why = isAu ? [

@@ -27,6 +27,24 @@ export function usNormalPricing(now = Date.now()): boolean {
   return getMarketId() === "US" && now >= US_NORMAL_PRICING_FROM;
 }
 
+/**
+ * US deal switch (CRM Promotions page: Off / Buy 1 Get 1 / Buy 2 Get 1).
+ * The root layout loads it from the CRM (live-deal.ts, cached ~60s) and
+ * LiveDealProvider sets it before any client component renders, so every
+ * banner, popup, card, product page and cart line follows the CRM switch.
+ * undefined = not loaded (falls back to the dates below, which are all over).
+ */
+let liveDealKind: DealKind | null | undefined;
+
+export function setLiveDealKind(kind: DealKind | null | undefined) {
+  liveDealKind = kind;
+}
+
+/** True when the US deal comes from the CRM switch: it has no end date, so no countdowns or "ends ..." copy. */
+export function dealIsOpenEnded(): boolean {
+  return getMarketId() === "US" && liveDealKind !== undefined;
+}
+
 export const BOGO_ENDS_AT = new Date("2026-12-11T07:59:59.000Z").getTime();
 export const B2G1_STARTS_AT = BOGO_ENDS_AT;
 // BOGO is the active rebrand offer. Keep the later B2G1 tier disabled rather
@@ -45,6 +63,7 @@ function b2g1Disabled() {
 /** Which deal is live right now on this market, or null. */
 export function currentDealKind(now = Date.now()): DealKind | null {
   if (isAustralianMarket()) return null;
+  if (getMarketId() === "US" && liveDealKind !== undefined) return liveDealKind;
   if (usNormalPricing(now)) return null;
   if (now < BOGO_ENDS_AT) return "bogo";
   if (!b2g1Disabled() && now >= B2G1_STARTS_AT && now < B2G1_ENDS_AT) return "b2g1";
@@ -162,7 +181,10 @@ const COPY: Record<DealKind, DealCopy> = {
 };
 
 export function dealCopy(kind: DealKind | null = currentDealKind()): DealCopy {
-  return COPY[kind ?? "bogo"];
+  const copy = COPY[kind ?? "bogo"];
+  // CRM switch deals are not tied to the rebrand event or a date.
+  if (dealIsOpenEnded()) return { ...copy, event: "EVLV", applied: `${copy.name} applied`, rowLabel: copy.name, endLabel: "", endShort: "" };
+  return copy;
 }
 
 /** Offer printed on the shareable flyer and the wallet passes. */

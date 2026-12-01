@@ -12,7 +12,7 @@
  * Off switch: NEXT_PUBLIC_US_PERCENT_LABEL=0.
  */
 import { BF_WAS_PRICES_USD } from "./bf-was-prices";
-import { usNormalPricing } from "./promo-offer";
+import { currentDealKind, usNormalPricing } from "./promo-offer";
 
 export const US_LABEL_PERCENT = 30;
 
@@ -20,6 +20,8 @@ export const US_LABEL_PERCENT = 30;
 export function usLabelWasPrice(slug: string, currentUsd: number, now = Date.now()): number | undefined {
   if (process.env.NEXT_PUBLIC_US_PERCENT_LABEL === "0") return undefined;
   if (!usNormalPricing(now) || !(currentUsd > 0)) return undefined;
+  // A live BOGO / Buy 2 Get 1 (CRM switch) is the offer; never stack the label on it.
+  if (currentDealKind(now) !== null) return undefined;
   const former = BF_WAS_PRICES_USD[slug];
   if (!former) return undefined;
   const shown = Math.round((currentUsd / (1 - US_LABEL_PERCENT / 100)) * 100) / 100;

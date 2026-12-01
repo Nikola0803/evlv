@@ -4,7 +4,7 @@ import type { Product } from "@/lib/types";
 import type { CoaEntry } from "@/lib/coa-data";
 import { getCoaLotPath } from "@/lib/coa-lots";
 import { getProductImage } from "@/lib/product-images";
-import { currentDealKind, dealCopy } from "@/lib/promo-offer";
+import { currentDealKind, dealCopy, dealIsOpenEnded } from "@/lib/promo-offer";
 import { isKitSaleLive } from "@/lib/kit-sale";
 import { isAuBfSaleLive, saleEndLabel } from "@/lib/bf-offer";
 import { getMarket } from "@/lib/market";
@@ -98,7 +98,9 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
   const onSale = bogo || au40;
   const kitSale = isKitSaleLive();
   const campaign = au ? "bf_au40_2026" : bogo ? deal.utm : "site";
-  const faq = au ? AU_FAQ.slice(au40 ? 0 : 1) : b2g1 ? [B2G1_FAQ, ...FAQ.slice(1)] : bogo ? FAQ : FAQ.slice(1);
+  const openEnded = dealIsOpenEnded();
+  const stripEnd = (q: readonly [string, string]): readonly [string, string] => openEnded ? [q[0], q[1].replace(/ (It|The event) ends [^.]*PT\./, "")] : q;
+  const faq = (au ? AU_FAQ.slice(au40 ? 0 : 1) : b2g1 ? [B2G1_FAQ, ...FAQ.slice(1)] : bogo ? FAQ : FAQ.slice(1)).map(stripEnd);
   const categories = au ? CATEGORIES.filter((c) => c.href !== "/peptide-kits") : CATEGORIES;
   const bySlug = new Map(products.map((p) => [p.slug, p]));
 
@@ -145,14 +147,14 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
             <div className="cro-hero-strip">
               <span className="cro-pill">{b2g1 ? "3 FOR 2" : "BOGO FREE"}</span>
               <p><b>{b2g1 ? "Buy 2, get 1 free" : "Buy one, get one free"}</b> on single vials. Auto-applied at checkout, no code. <CroGiftNote /></p>
-              <CroCountdown />
+              {!openEnded && <CroCountdown />}
             </div>
           )}
           {au40 && (
             <div className="cro-hero-strip">
               <span className="cro-pill">40% OFF</span>
               <p><b>40% off sitewide</b>, already in the price. No code needed, and quantity savings still apply. <CroGiftNote /></p>
-              <CroCountdown />
+              {!openEnded && <CroCountdown />}
             </div>
           )}
         </div>
@@ -314,8 +316,8 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
             {bogo && <span className="cro-pill cro-pill-dark">{b2g1 ? "3 FOR 2" : "BOGO FREE"}</span>}
             {au40 && <span className="cro-pill cro-pill-dark">40% OFF</span>}
             <h2>{b2g1 ? "Buy 2, get 1 free." : bogo ? "Buy one, get one free." : au40 ? "40% off sitewide." : "Documented. Tested. Ready to ship."}</h2>
-            <p>{b2g1 ? `Add any 3 eligible single vials and the cheapest one is free, applied automatically at checkout. Stock-Up Week ends ${saleEndLabel()}. Free priority shipping over $300.` : bogo ? `Add any 2 eligible single vials and the cheaper one is free, applied automatically at checkout. The EVLV Rebranding BOGO ends ${saleEndLabel()}. Free priority shipping over $300.` : au40 ? `Every product is 40% off, already in the price, with no code needed. Quantity savings still apply. Black Friday ends ${saleEndLabel()}.` : "Browse the catalog with a published lab report behind every listed lot."}</p>
-            {onSale && <CroCountdown label="Sale ends in" />}
+            <p>{b2g1 ? `Add any 3 eligible single vials and the cheapest one is free, applied automatically at checkout. ${openEnded ? "No code needed." : `Stock-Up Week ends ${saleEndLabel()}.`} Free priority shipping over $300.` : bogo ? `Add any 2 eligible single vials and the cheaper one is free, applied automatically at checkout. ${openEnded ? "No code needed." : `The EVLV Rebranding BOGO ends ${saleEndLabel()}.`} Free priority shipping over $300.` : au40 ? `Every product is 40% off, already in the price, with no code needed. Quantity savings still apply. Black Friday ends ${saleEndLabel()}.` : "Browse the catalog with a published lab report behind every listed lot."}</p>
+            {onSale && !openEnded && <CroCountdown label="Sale ends in" />}
             <Link className="cro-btn cro-btn-dark cro-btn-wide" href={`/shop?utm_source=site&utm_medium=home_final&utm_campaign=${campaign}`}>Shop all compounds</Link>
           </div>
           <div className="cro-final-image"><Image src="/images/certified/evlv-bogo-floating-vials-official-design.png" alt="EVLV black-label research vials floating with green reflected light" fill sizes="(min-width: 981px) 40vw, 100vw" /></div>
