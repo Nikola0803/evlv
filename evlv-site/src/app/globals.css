@@ -1167,3 +1167,9 @@ body:has(.bfp-backdrop) [aria-label="Open live chat"]{display:none!important}
 .evlv-partner-portal .focus\:border-\[\#356f60\]:focus{border-color:#111!important}
 
 button.cp-kit-back{width:100%;border:0;background:none;cursor:pointer}
+
+/* Shop cards: transparent vial cutouts on the card, spaced trust line */
+.cp-product-card--catalogue .cp-product-shot{background:transparent}
+.cp-catalogue-trust{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:14px;margin-bottom:12px;line-height:1.4}
+.cp-catalogue-trust b{color:#327657;font-weight:700}
+@media(max-width:620px){.cp-catalogue-trust{gap:3px 6px;margin-top:10px;margin-bottom:9px}}
