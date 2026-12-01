@@ -4,21 +4,25 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { BOGO_ENDS_AT, isBogoLive } from "@/lib/promo-offer";
+import { currentDealKind, dealCopy, dealEndsAt, isMultiBuyLive } from "@/lib/promo-offer";
 import { getMarketId } from "@/lib/market";
 import { shortCountdown, useCountdown } from "./useCountdown";
 
 const HIDDEN_ROUTES = ["/checkout", "/order-success", "/payment", "/login", "/register", "/account", "/card", "/wholesale"];
-const SEEN_KEY = "evlv_rebrand_popup_seen_v1";
+const SEEN_KEY = "evlv_rebrand_popup_seen_v2_b2g1";
 
 export function RebrandPopup() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const countdown = useCountdown(BOGO_ENDS_AT);
+  // Offer box follows the live deal: Buy 2 Get 1 from Dec 1 (promo-offer.ts).
+  const kind = currentDealKind() ?? "b2g1";
+  const deal = dealCopy(kind);
+  const countdown = useCountdown(dealEndsAt(kind));
+  const endDay = kind === "b2g1" ? "December 6" : "November 30";
 
   useEffect(() => {
     const preview = new URLSearchParams(window.location.search).get("rebrand_popup") === "1";
-    if (!preview && (getMarketId() !== "US" || !isBogoLive() || HIDDEN_ROUTES.some((route) => pathname.startsWith(route)))) return;
+    if (!preview && (getMarketId() !== "US" || !isMultiBuyLive() || HIDDEN_ROUTES.some((route) => pathname.startsWith(route)))) return;
     try { if (!preview && sessionStorage.getItem(SEEN_KEY) === "1") return; } catch { /* storage unavailable */ }
 
     let timer = 0;
@@ -63,11 +67,11 @@ export function RebrandPopup() {
         <h2 id="evrb-title">A new look.<br /><em>Same standard.</em></h2>
         <p className="evrb-copy">New black-label packaging. The same research-first standards, third-party testing, and lot-level documentation.</p>
         <div className="evrb-offer">
-          <span>Rebrand event · through December 10</span>
-          <strong>Buy one, get one free</strong>
-          <small>{countdown && !countdown.done ? `BOGO ends in ${shortCountdown(countdown)} · December 10` : "BOGO ends December 10"}</small>
+          <span>{deal.event} · through {endDay}</span>
+          <strong>{kind === "b2g1" ? "Buy 2, get 1 free" : "Buy one, get one free"}</strong>
+          <small>{countdown && !countdown.done ? `${deal.tag} ends in ${shortCountdown(countdown)} · ${endDay}` : `${deal.tag} ends ${endDay}`}</small>
         </div>
-        <Link href="/shop?utm_source=popup&utm_medium=site&utm_campaign=evlv_rebrand_bogo_2026" className="evrb-cta" onClick={close}>Shop BOGO · ends Dec 10 <span>→</span></Link>
+        <Link href={`/shop?utm_source=popup&utm_medium=site&utm_campaign=${deal.utm}`} className="evrb-cta" onClick={close}>Shop {deal.tag} · ends {deal.endShort} <span>→</span></Link>
         <button type="button" className="evrb-dismiss" onClick={close}>Continue to EVLV</button>
       </section>
     </div>

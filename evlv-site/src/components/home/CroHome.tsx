@@ -89,7 +89,7 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
   const au = market.id === "AU";
   // AU and UK both show the "Stacks & bundles" band instead of the US kits banner.
   const useStacks = au || market.id === "GB";
-  // The EVLV rebrand BOGO runs through Thu Dec 10, 11:59 PM PT.
+  // BOGO through Mon Nov 30, then Buy 2 Get 1 through Sun Dec 6 (promo-offer.ts).
   const kind = au ? null : currentDealKind();
   const bogo = kind !== null;
   const deal = dealCopy(kind);
