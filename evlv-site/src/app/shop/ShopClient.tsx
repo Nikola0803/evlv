@@ -9,7 +9,7 @@ import { GlpCampaignShopCallout } from "@/components/promotion/GlpPairCampaign";
 
 type Filter = "all" | ProductCategory | ProductFormat;
 const FILTERS: { value: Filter; label: string }[] = [
-  { value: "all", label: "All products" },{ value: "peptides", label: "Peptides" },{ value: "ancillaries", label: "Bioregulators & Ancillaries" },{ value: "blend", label: "Blends" },{ value: "supplies", label: "Lab supplies" },{ value: "oral", label: "Capsules" },
+  { value: "all", label: "All products" },{ value: "peptides", label: "Peptides" },{ value: "ancillaries", label: "Bioregulators & Ancillaries" },{ value: "blend", label: "Blends" },{ value: "supplies", label: "Lab supplies" },
 ];
 
 const FEATURED_PRIORITY = new Map([["bacteriostatic-water-10ml", 0]]);
@@ -63,6 +63,19 @@ export function ShopClient({ products: initialProducts, verifiedCoaSlugs, isAu =
   },[products,filter,query,sort,params,groups]);
 
   const title = filter === "all" ? "Shop All Products" : FILTERS.find(f=>f.value===filter)?.label;
+  // Products with dose siblings are one compound family in the shop. The
+  // lowest-priced available strength is the entry point; its product page
+  // carries the full strength selector. This prevents a catalogue row from
+  // repeating the same vial four times.
+  const catalogueList = useMemo(() => {
+    const groups = new Map<string, Product>();
+    for (const product of list) {
+      const key = product.variants?.map((variant) => variant.slug).sort().join("|") || product.slug;
+      const current = groups.get(key);
+      if (!current || product.price < current.price) groups.set(key, product);
+    }
+    return Array.from(groups.values());
+  }, [list]);
 
   return <section className="cp-shop">
     <header className="cp-shop-hero">
@@ -89,7 +102,7 @@ export function ShopClient({ products: initialProducts, verifiedCoaSlugs, isAu =
         </div>
         <div className="cp-shop-search"><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search products" /><select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured</option><option value="az">Name</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div>
       </div>
-      <div className="cp-shop-status"><span>{list.length} products</span><span>COA badges appear only when a matching report is available</span></div><div className="cp-shop-grid">{list.map(product=><ProductCard key={product.id} product={product} coaVerified={verifiedCoas.has(product.slug)}/>)}</div>{list.length===0&&<p className="cp-shop-empty">No products match your search.</p>}
+      <div className="cp-shop-status"><span>{catalogueList.length} compounds</span><span>Open a compound for exact COA and offer details</span></div><div className="cp-shop-grid">{catalogueList.map(product=><ProductCard key={product.id} product={product} coaVerified={verifiedCoas.has(product.slug)} catalogue/>)}</div>{catalogueList.length===0&&<p className="cp-shop-empty">No products match your search.</p>}
     </div>
   </section>;
 }
