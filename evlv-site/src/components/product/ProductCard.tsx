@@ -50,7 +50,11 @@ export function ProductCard({ product, coaVerified = false, catalogue = false }:
     : product.name;
   if (catalogue) {
     const bogoLive = isMultiBuyLive() && product.inStock && !locked;
-    const dealPrice = bogoLive ? selected.unitPrice / 2 : selected.unitPrice;
+    // Single-vial price range across strengths: smallest to largest price.
+    const sizePrices = (product.variants ?? []).filter((variant) => Number.isFinite(variant.price)).sort((a, b) => a.price - b.price);
+    const priceRange = sizePrices.length > 1 && sizePrices[0].price !== sizePrices[sizePrices.length - 1].price
+      ? { low: sizePrices[0], high: sizePrices[sizePrices.length - 1] }
+      : null;
     return (
       <article className="cp-product-card cp-product-card--catalogue">
         {bogoLive && <span className="cp-catalogue-deal">1+1 FREE</span>}
@@ -61,8 +65,12 @@ export function ProductCard({ product, coaVerified = false, catalogue = false }:
           <span className="cp-catalogue-category">{product.categoryLabel}</span>
           <Link href={`/shop/${product.slug}`}><h3>{catalogueName}</h3></Link>
           <div className="cp-catalogue-price">
-            <span>{bogoLive ? "From 2 for" : "From"} <strong>{formatPrice(selected.unitPrice, cadOverride)}</strong></span>
-            <small>{bogoLive ? `${formatPrice(dealPrice, cadOverride ? cadOverride / 2 : undefined)} each` : "per vial"}</small>
+            {priceRange ? (
+              <span>From <strong>{formatPrice(priceRange.low.price, priceRange.low.cadPrice)}</strong> to <strong>{formatPrice(priceRange.high.price, priceRange.high.cadPrice)}</strong></span>
+            ) : (
+              <span><strong>{formatPrice(selected.unitPrice, cadOverride)}</strong></span>
+            )}
+            <small>per vial</small>
           </div>
           <p className="cp-catalogue-trust">✓ Lab tested · {bogoLive ? "second one free" : "research use only"}</p>
           {locked ? (
