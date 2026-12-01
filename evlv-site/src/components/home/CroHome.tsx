@@ -87,6 +87,8 @@ function numericPurity(purity?: string) {
 export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntry[] }) {
   const market = getMarket();
   const au = market.id === "AU";
+  // AU and UK both show the "Stacks & bundles" band instead of the US kits banner.
+  const useStacks = au || market.id === "GB";
   // The EVLV rebrand BOGO runs through Thu Dec 10, 11:59 PM PT.
   const kind = au ? null : currentDealKind();
   const bogo = kind !== null;
@@ -160,7 +162,7 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
       </section>
 
       {/* Stacks & bundles (AU: same design as the US kits banner, shown at the top) */}
-      {au && (<>
+      {useStacks && (<>
       <section className="cro-kits-banner">
         <div className="cro-wrap cro-kits-inner">
           <div>
@@ -211,7 +213,7 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
       </section>
 
       {/* Kits banner + cards (US only: AU has no kits) */}
-      {!au && <section className="cro-kits-banner">
+      {!useStacks && <section className="cro-kits-banner">
         <div className="cro-wrap cro-kits-inner">
           <div>
             <small className="cro-eyebrow cro-eyebrow-light">Peptide kits · 10 vials each</small>
@@ -222,7 +224,7 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
           <div className="cro-kits-image"><Image src="/images/certified/evlv-kit-pyramid-wide-green-v1.png" alt="Six EVLV black-label research vials stacked as a kit pyramid" fill sizes="(min-width: 981px) 1320px, 100vw" /></div>
         </div>
       </section>}
-      {!au && kits.length > 0 && (
+      {!useStacks && kits.length > 0 && (
         <section className="cro-wrap cro-kit-cards">
           {kits.map((kit) => (
             <Link key={kit.id} href={`/shop/${kit.slug}?kit=1`} className="cro-kit-card">
