@@ -2,8 +2,8 @@
  * Christmas look. Every rule is scoped to body.evlv-holiday, which the root
  * layout sets only while isHolidayThemeOn() (src/lib/holiday.ts). Turn the
  * whole look off with NEXT_PUBLIC_HOLIDAY_THEME=0; nothing else changes.
- * Visual only: CSS + three small static SVGs in /images/holiday, no JS,
- * no extra requests until the theme is on, no layout shift.
+ * Visual only: CSS + small static SVGs in /images/holiday, plus the lazy
+ * falling-snow canvas (components/promotion/HolidaySnowfall.tsx). No layout shift.
  */
 body.evlv-holiday{--xmas-red:#c8102e;--xmas-red-dark:#9e0c24;--xmas-pine:#0f3d2b;--xmas-gold:#d9b85c}
 
@@ -33,13 +33,8 @@ body.evlv-holiday .cp-site-header:before{content:"";position:absolute;left:0;rig
 body.evlv-holiday .cp-header-actions .cp-header-shop{background:var(--xmas-red);color:#fff}
 body.evlv-holiday .cp-header-actions .cp-header-shop:hover{background:var(--xmas-red-dark)}
 
-/* Falling snow over the dark hero areas and the footer */
+/* Dark hero areas and the footer hold a snow pile (below) */
 body.evlv-holiday :is(.cro-hero,.cp-shop-hero,.cp-footer){position:relative;overflow:hidden}
-body.evlv-holiday :is(.cro-hero,.cp-shop-hero,.cp-footer):before{content:"";position:absolute;z-index:2;left:0;right:0;top:-520px;height:calc(100% + 520px);pointer-events:none;
-  background:url(/images/holiday/snow-near.svg) 0 0/260px 260px repeat,url(/images/holiday/snow-far.svg) 70px 30px/173.33px 173.33px repeat;
-  opacity:.75;will-change:transform;animation:xmas-snow 30s linear infinite}
-body.evlv-holiday .cp-footer:before{opacity:.55}
-@keyframes xmas-snow{from{transform:translateY(0)}to{transform:translateY(520px)}}
 body.evlv-holiday :is(.cro-hero-copy,.cp-shop-hero-copy,.cp-footer>*){position:relative;z-index:3}
 
 /* Hanging baubles over the hero photos */
@@ -60,13 +55,29 @@ body.evlv-holiday .cp-bogo-badge{background:var(--xmas-red);box-shadow:0 0 0 2px
 body.evlv-holiday .cp-bogo-badge b{color:#fff}
 body.evlv-holiday .cp-bogo-badge i{color:#ffe9b0}
 
+/* Falling crystal snowflakes (canvas from HolidaySnowfall.tsx). Above the
+   page, under the header, cart drawer and popups; never catches clicks. */
+.xmas-snowfall{position:fixed;inset:0;z-index:58;width:100vw;height:100vh;pointer-events:none}
+
+/* Snow piled on edges: a lumpy drift with small icicle drips, sitting on
+   the top edge of the dark heroes, kit banner and footer, on top of every
+   vial photo and on the product page photo. */
+body.evlv-holiday :is(.cro-hero,.cp-shop-hero,.cro-kits-banner,.cp-footer):before,
+body.evlv-holiday :is(.cro-seller-shot,.cp-product-shot,.cp-pdp-gallery):before{content:"";position:absolute;z-index:4;left:0;right:0;top:-1px;height:40px;pointer-events:none;
+  background:url(/images/holiday/snow-cap.svg) 0 0/600px 100% repeat-x;filter:drop-shadow(0 2px 2px rgba(40,60,80,.3))}
+body.evlv-holiday :is(.cro-seller-shot,.cp-product-shot):before{height:22px;background:url(/images/holiday/snow-cap-small.svg) 0 0/220px 100% repeat-x;filter:drop-shadow(0 1px 2px rgba(40,70,100,.4))}
+body.evlv-holiday .cp-pdp-gallery:before{height:34px;filter:drop-shadow(0 1px 2px rgba(40,70,100,.4))}
+/* Snow on the ground along the bottom of the home hero photo */
+body.evlv-holiday .cro-hero:after{content:"";position:absolute;z-index:2;left:0;right:0;bottom:-6px;height:46px;pointer-events:none;
+  background:url(/images/holiday/snow-cap.svg) 220px 0/640px 100% repeat-x;filter:drop-shadow(0 -2px 3px rgba(0,0,0,.35))}
+
 @media(max-width:620px){
   body.evlv-holiday .cp-site-header:after,body.evlv-holiday .cp-site-header:before{bottom:-10px}
   body.evlv-holiday .cro-hero-image:before,body.evlv-holiday .cp-shop-hero-inner:after{width:120px;right:4%}
   body.evlv-holiday :is(.cro-seller-shot,.cp-product-shot):after{width:36%}
 }
 @media(prefers-reduced-motion:reduce){
-  body.evlv-holiday :is(.cro-hero,.cp-shop-hero,.cp-footer):before,
   body.evlv-holiday .cro-hero-image:before,body.evlv-holiday .cp-shop-hero-inner:after,
   body.evlv-holiday .cp-site-header:before{animation:none}
 }
+@media(max-width:620px){body.evlv-holiday :is(.cro-hero,.cp-shop-hero,.cro-kits-banner,.cp-footer):before{height:30px;background-size:420px 100%}body.evlv-holiday :is(.cro-seller-shot,.cp-product-shot):before{height:16px;background-size:160px 100%}body.evlv-holiday .cro-hero:after{height:32px;background-size:420px 100%}}
