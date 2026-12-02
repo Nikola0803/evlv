@@ -1181,11 +1181,11 @@ button.cp-kit-back{width:100%;border:0;background:none;cursor:pointer}
    under the tiles (Dec 2 2026). Same black / white / grey language. */
 .cp-vial-qty{margin-top:12px}
 .cp-pack-vial-qty{cursor:default}
-.cp-vial-stepper{display:inline-grid;grid-template-columns:30px 30px 30px;align-self:flex-start;align-items:center;height:32px;margin-top:4px;border:1px solid rgba(255,255,255,.4);border-radius:6px;overflow:hidden}
-.cp-vial-stepper button{display:flex;align-items:center;justify-content:center;height:100%;border:0;background:transparent;color:#fff;font-size:17px;font-weight:500;line-height:1;cursor:pointer;transition:background .18s}
-.cp-vial-stepper button:hover:not(:disabled){background:rgba(255,255,255,.14)}
-.cp-vial-stepper button:disabled{color:rgba(255,255,255,.3);cursor:default}
-.cp-vial-stepper output{text-align:center;color:#fff;font-size:14px;font-weight:800}
+.cp-vial-stepper{display:flex;align-items:center;justify-content:space-between;gap:4px;align-self:stretch;margin-top:6px;padding:4px;border-radius:999px;background:#fff}
+.cp-vial-stepper button{display:flex;flex:none;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:#111;color:#fff;font-size:18px;font-weight:500;line-height:1;cursor:pointer;transition:background .18s}
+.cp-vial-stepper button:hover:not(:disabled){background:#333}
+.cp-vial-stepper button:disabled{background:#e6e6e6;color:#aaa;cursor:default}
+.cp-vial-stepper output{flex:1;text-align:center;color:#111;font-size:15px;font-weight:700}
 .cp-vial-nudge{display:flex;align-items:center;gap:9px;margin:0;padding:9px 10px 9px 12px;border:1px solid #e3e3e3;border-radius:8px;background:#f7f7f5;color:#222;font-size:12px;font-weight:650;line-height:1.35}
 .cp-vial-nudge i{color:#111;font-size:15px}
 .cp-vial-nudge span{flex:1;min-width:0}
@@ -1194,4 +1194,4 @@ button.cp-kit-back{width:100%;border:0;background:none;cursor:pointer}
 .cp-pack-ship{flex-basis:100%;margin-top:3px;color:#111;font-size:10px;font-style:normal;font-weight:700}
 .cp-pack-ship i{font-size:11px;vertical-align:-1px}
 .cp-pack-option.active .cp-pack-ship{color:#fff}
-@media(max-width:620px){.cp-vial-qty{order:2}.cp-vial-nudge{font-size:11px}.cp-vial-stepper{grid-template-columns:28px 28px 28px;height:30px}}
+@media(max-width:620px){.cp-vial-qty{order:2}.cp-vial-nudge{font-size:11px}.cp-vial-stepper button{width:28px;height:28px}}
