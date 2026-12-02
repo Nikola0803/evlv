@@ -28,6 +28,7 @@ import { loadLiveDealKind } from "@/lib/live-deal";
 import { LiveDealProvider } from "@/components/promotion/LiveDealProvider";
 import { getMarket, getAllMarkets, type MarketId } from "@/lib/market";
 import { isHolidayThemeOn } from "@/lib/holiday";
+import { getChristmasDrops } from "@/lib/christmas-drops";
 
 const MARKET = getMarket();
 const SITE_URL = MARKET.siteUrl;
@@ -163,7 +164,9 @@ const WEBSITE_JSON_LD = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const liveDeal = await loadLiveDealKind();
+  const [liveDeal, xmasDrops] = await Promise.all([loadLiveDealKind(), getChristmasDrops()]);
+  // Gift days come from the CRM, so the cart only offers a free gift checkout really gives.
+  const xmasGiftDays = xmasDrops?.days.filter((d) => d.giftDay).map((d) => d.date).join(",") ?? "";
   const hdrs = await headers();
   const pathname = hdrs.get("x-pathname") ?? "";
   // Prefer x-market (set by proxy.ts from the actual request hostname) so currency
@@ -198,7 +201,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_JSON_LD).replace(/</g, "\\u003c") }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_JSON_LD).replace(/</g, "\\u003c") }} />
       </head>
-      <body className={`flex min-h-full flex-col bg-ivory text-charcoal${isHolidayThemeOn() ? " evlv-holiday" : ""}`}>
+      <body data-xmas-gift-days={xmasGiftDays || undefined} className={`flex min-h-full flex-col bg-ivory text-charcoal${isHolidayThemeOn() ? " evlv-holiday" : ""}`}>
         <ScrollToTop />
         <ChunkErrorReload />
         <GoogleAnalytics />

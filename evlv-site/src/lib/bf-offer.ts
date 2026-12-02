@@ -31,14 +31,15 @@ function marketId(): MarketId {
 
 /**
  * Christmas gift days (US only): the same free BAC water, for whole days
- * midnight to midnight US Eastern. Must match the CRM's CHRISTMAS_GIFT_DAYS
- * (src/lib/free-bac-gift.ts there); NEXT_PUBLIC_CHRISTMAS_GIFT_DAYS mirrors
- * a CRM override ("off" cancels).
+ * midnight to midnight US Eastern. The list comes from the CRM
+ * (/api/store/christmas-drops, written on <body data-xmas-gift-days> by the
+ * root layout), so the site never offers a gift before the CRM gives it.
+ * NEXT_PUBLIC_CHRISTMAS_GIFT_DAYS overrides ("off" cancels).
  */
-const DEFAULT_CHRISTMAS_GIFT_DAYS = "2026-12-04,2026-12-10";
-
 export function christmasGiftDays(): string[] {
-  const raw = (process.env.NEXT_PUBLIC_CHRISTMAS_GIFT_DAYS ?? DEFAULT_CHRISTMAS_GIFT_DAYS).trim();
+  const fromCrm = typeof document !== "undefined" ? document.body?.dataset.xmasGiftDays ?? "" : "";
+  const raw = (process.env.NEXT_PUBLIC_CHRISTMAS_GIFT_DAYS ?? fromCrm).trim();
+  if (!raw) return [];
   if (/^(off|0|none)$/i.test(raw)) return [];
   return raw.split(",").map((d) => d.trim()).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
 }
