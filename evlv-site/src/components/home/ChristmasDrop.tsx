@@ -91,7 +91,7 @@ export function ChristmasDrop({ drops, product, compact = false }: { drops: Chri
 
         <GiftNote />
 
-        {!compact && <ol className="xmas-drop-cal" aria-label="Drop calendar">
+        {!compact && <ol className="xmas-drop-cal" aria-label="Drop calendar" style={{ ["--xd-days" as string]: drops.days.length } as React.CSSProperties}>
           {drops.days.map((d) => (
             <li key={d.date} className={`is-${d.state}${d.giftDay ? " is-gift" : ""}`}>
               <span className="xmas-drop-cal-day"><i>{WEEKDAY(d.date)}</i>{MONTH_DAY(d.date)}</span>
