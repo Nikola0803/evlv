@@ -5,6 +5,7 @@ import Script from "next/script";
 import Link from "next/link";
 import Image from "next/image";
 import "./globals.css";
+import "./holiday.css";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Header } from "@/components/layout/Header";
 import { getCatalogProducts } from "@/lib/catalog";
@@ -26,6 +27,7 @@ import { currentDealKind } from "@/lib/promo-offer";
 import { loadLiveDealKind } from "@/lib/live-deal";
 import { LiveDealProvider } from "@/components/promotion/LiveDealProvider";
 import { getMarket, getAllMarkets, type MarketId } from "@/lib/market";
+import { isHolidayThemeOn } from "@/lib/holiday";
 
 const MARKET = getMarket();
 const SITE_URL = MARKET.siteUrl;
@@ -196,7 +198,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_JSON_LD).replace(/</g, "\\u003c") }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_JSON_LD).replace(/</g, "\\u003c") }} />
       </head>
-      <body className="flex min-h-full flex-col bg-ivory text-charcoal">
+      <body className={`flex min-h-full flex-col bg-ivory text-charcoal${isHolidayThemeOn() ? " evlv-holiday" : ""}`}>
         <ScrollToTop />
         <ChunkErrorReload />
         <GoogleAnalytics />
