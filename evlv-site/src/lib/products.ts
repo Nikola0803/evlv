@@ -1,10 +1,10 @@
 import { Product, ProductVariant } from "./types";
 import { applyInventorySnapshot } from "./inventory-snapshot";
-import { getQuantityUnitPrice } from "./quantity-pricing";
+import { getQuantityDiscountPercent, getQuantityUnitPrice, getTenPackTotal } from "./quantity-pricing";
 import { applyCadPricing } from "./cad-pricing";
 import { WARRIOR_RETAIL_PRICES } from "./warrior-pricing";
 import { applyAuFallbackPrice } from "./au-pricing";
-import { isAustralianMarket } from "./market";
+import { getMarketId, isAustralianMarket } from "./market";
 import { applyAuBlackFridaySale } from "./au-black-friday";
 
 /**
@@ -97,6 +97,26 @@ const TESAMORELIN_VARIANTS: ProductVariant[] = [
 
 // Warrior retail list (2026-11-25) wins over the prices written in the
 // product/variant objects above. A listed product also gets a fixed 10-vial
+// kit, matching the CRM's retailCasePriceCents. On the US site the 10 Pack
+// is that kit minus 15% (Dec 2 2026), charged the same way by the CRM.
+function tenPackOption(listed: { price: number; kit: number }) {
+  if (getMarketId() !== "US") {
+    return {
+      qty: 10,
+      price: listed.kit,
+      savePercent: Math.max(0, Math.round((1 - listed.kit / (listed.price * 10)) * 100)),
+    };
+  }
+  const price = getTenPackTotal(listed.kit);
+  return {
+    qty: 10,
+    price,
+    savePercent: Math.max(0, Math.round((1 - price / (listed.price * 10)) * 100)),
+  };
+}
+
+// Warrior retail list (2026-11-25) wins over the prices written in the
+// product/variant objects above. A listed product also gets a fixed 10-vial
 // kit at full retail, matching the CRM's retailCasePriceCents.
 function applyStorefrontPrice(product: Product): Product {
   const listed = WARRIOR_RETAIL_PRICES[product.slug];
@@ -105,11 +125,7 @@ function applyStorefrontPrice(product: Product): Product {
     ...(listed
       ? {
           price: listed.price,
-          bulkOption: {
-            qty: 10,
-            price: listed.kit,
-            savePercent: Math.max(0, Math.round((1 - listed.kit / (listed.price * 10)) * 100)),
-          },
+          bulkOption: tenPackOption(listed),
           fixedBulkPricing: true,
         }
       : {}),
@@ -1847,8 +1863,8 @@ export function getProducts() {
  * inventory can change a vial price without leaving an old case total behind. */
 export function withQuantityPricing(product: Product): Product {
   if (product.fixedBulkPricing && product.bulkOption) return product;
-  const savePercent = 10;
   const qty = 10;
+  const savePercent = getQuantityDiscountPercent(qty);
   return {
     ...product,
     bulkOption: {

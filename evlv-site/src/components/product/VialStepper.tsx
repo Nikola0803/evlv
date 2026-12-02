@@ -1,10 +1,10 @@
 "use client";
 
-import { getQuantityUnitPrice, QUANTITY_DISCOUNT_TIERS } from "@/lib/quantity-pricing";
+import { getQuantityUnitPrice, getTenPackPercent, QUANTITY_DISCOUNT_TIERS } from "@/lib/quantity-pricing";
 import { FREE_SHIPPING_THRESHOLD } from "@/components/layout/CartUpsellOffers";
 
 /** Single-vial lines stay under 10: at 10+ the CRM switches to the 10 Pack
- * (kit) price, so bigger orders go through the 10 Pack tile instead. */
+ * price (15% off on US), so bigger orders go through the 10 Pack tile instead. */
 export const MAX_SINGLE_VIALS = 9;
 
 /** Same per-line quantity ladder the CRM charges (quantity-pricing.ts in both repos). */
@@ -63,7 +63,7 @@ export function VialNudge({
     <div className="cp-vial-qty">
       {atMax ? (
         <p className="cp-vial-nudge">
-          <span>9 vials is the most for single vials. For 10 or more, choose {hasTenPack ? "the 10 Pack or " : ""}Wholesale.</span>
+          <span>9 vials is the most for single vials. For 10 or more, choose {hasTenPack ? `the 10 Pack (save ${getTenPackPercent()}%) or ` : ""}Wholesale.</span>
         </p>
       ) : (
         <p className="cp-vial-nudge">
