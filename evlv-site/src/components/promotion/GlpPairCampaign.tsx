@@ -83,7 +83,7 @@ export function GlpCampaignHomeHero() {
         <Link className="cp-primary" href="/shop?focus=metabolic&utm_source=site&utm_medium=hero&utm_campaign=glp_pair_oct_6_12">
           {phase === "before" ? "Preview the GLP Series" : "Build Your Matching Pair"}
         </Link>
-        <small className="cp-campaign-terms">Same eligible product and strength. One discounted pair per customer. Cannot be combined. $15 shipping below $300.</small>
+        <small className="cp-campaign-terms">Same eligible product and strength. One discounted pair per customer. Cannot be combined. $17.90 shipping below $300.</small>
       </div>
       <div className="cp-hero-image cp-campaign-hero-image" aria-label="EVLV GLP research series" />
       {!ready && <span className="sr-only">Loading campaign countdown</span>}

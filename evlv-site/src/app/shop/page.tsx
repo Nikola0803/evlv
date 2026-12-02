@@ -7,6 +7,9 @@ import { getCoaMap } from "@/lib/coa-data";
 import { ShopClient } from "./ShopClient";
 import { TrustIconRow } from "@/components/ui/TrustIconRow";
 import { getMarket } from "@/lib/market";
+import { dropsScheduled, getChristmasDrops } from "@/lib/christmas-drops";
+import { isHolidayThemeOn } from "@/lib/holiday";
+import { ChristmasDrop } from "@/components/home/ChristmasDrop";
 
 const SHOP_PAGE_TITLES: Record<string, string> = {
   AU: "Research Peptides Australia",
@@ -30,13 +33,17 @@ export default async function ShopPage() {
   const market = getMarket();
   const isUS = market.id === "US";
   const isAu = market.id === "AU";
-  const products = getShopListProducts(await getCatalogProducts());
+  const [catalog, dropData] = await Promise.all([getCatalogProducts(), getChristmasDrops()]);
+  const products = getShopListProducts(catalog);
+  // Today's Christmas drop sits above the product grid (US, CRM calendar only).
+  const drops = isUS && isHolidayThemeOn() && dropsScheduled(dropData) ? dropData : null;
+  const dropProduct = drops?.today ? catalog.find((p) => p.slug === drops.today!.slug && p.dropPercent != null) : undefined;
   const verifiedCoaSlugs = Object.keys(await getCoaMap());
 
   return (
     <>
       <Suspense fallback={null}>
-        <ShopClient products={products} verifiedCoaSlugs={verifiedCoaSlugs} isAu={isAu} />
+        <ShopClient products={products} verifiedCoaSlugs={verifiedCoaSlugs} isAu={isAu} drop={drops ? <ChristmasDrop drops={drops} product={dropProduct} compact /> : null} />
       </Suspense>
       <section className="border-t border-stone bg-ivory-soft py-14 md:py-20" aria-labelledby="shop-research-heading">
         <div className="mx-auto grid max-w-[1180px] gap-8 px-4 md:grid-cols-[1.1fr_0.9fr] md:px-8">
