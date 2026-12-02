@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { getMarket } from "@/lib/market";
 import { BfCountdownStrip } from "@/components/promotion/BfCountdownStrip";
-import { holidayDropsOn, isHolidayThemeOn } from "@/lib/holiday";
+import { isHolidayThemeOn } from "@/lib/holiday";
+import { dropsScheduled, getChristmasDrops } from "@/lib/christmas-drops";
 import { usPercentLabelLive } from "@/lib/us-price-label";
 
 const SALE_ENDS = new Date("2026-10-27T04:59:59Z");
 
-export function AnnouncementBar() {
+export async function AnnouncementBar() {
   const market = getMarket();
   const isUS = market.id === "US";
   const saleActive = Date.now() < SALE_ENDS.getTime();
@@ -18,6 +19,8 @@ export function AnnouncementBar() {
     : market.id === "EU"
     ? "European delivery | Customer support"
     : "Free priority shipping over $300 | Same-day support";
+
+  const dropsLive = isUS && isHolidayThemeOn() && dropsScheduled(await getChristmasDrops());
 
   if (saleActive) {
     return (
@@ -33,7 +36,7 @@ export function AnnouncementBar() {
     <div className="cp-announcement">
       <BfCountdownStrip fallback={isHolidayThemeOn()
         ? <span className="xmas-bar-greeting">{isUS && usPercentLabelLive()
-            ? <><b>Christmas sale is on: up to 30% off</b>{holidayDropsOn() ? " · Daily drops & surprise free gifts" : " · Research use only"}</>
+            ? <><b>Christmas sale is on: up to 30% off</b>{dropsLive ? <> · <Link href="/#xmas-drop-title">A new daily drop until Dec 24</Link></> : " · Research use only"}</>
             : <><b>Happy holidays from EVLV</b> · Research use only</>}</span>
         : <span><b>RESEARCH USE ONLY</b> · Not for human or veterinary use</span>} />
       <span>{shippingText}</span>

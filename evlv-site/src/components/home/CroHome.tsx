@@ -8,7 +8,9 @@ import { currentDealKind, dealCopy, dealIsOpenEnded } from "@/lib/promo-offer";
 import { isKitSaleLive } from "@/lib/kit-sale";
 import { isAuBfSaleLive, saleEndLabel } from "@/lib/bf-offer";
 import { getMarket } from "@/lib/market";
-import { holidayDropsOn, isHolidayThemeOn } from "@/lib/holiday";
+import { isHolidayThemeOn } from "@/lib/holiday";
+import { dropsScheduled, type ChristmasDrops } from "@/lib/christmas-drops";
+import { ChristmasDrop } from "./ChristmasDrop";
 import { usPercentLabelLive } from "@/lib/us-price-label";
 import { CroCountdown, CroGiftNote, CroSellerCard } from "./CroHomeClient";
 import "./cro-home.css";
@@ -86,7 +88,7 @@ function numericPurity(purity?: string) {
   return purity && /^\d+(\.\d+)?%$/.test(purity.trim()) ? purity.trim() : undefined;
 }
 
-export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntry[] }) {
+export function CroHome({ products, coas, drops: dropData = null }: { products: Product[]; coas: CoaEntry[]; drops?: ChristmasDrops | null }) {
   const market = getMarket();
   const au = market.id === "AU";
   // AU and UK both show the "Stacks & bundles" band instead of the US kits banner.
@@ -102,7 +104,9 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
   const holiday = isHolidayThemeOn();
   // Christmas sale line only where the 30% labels really show (US, no BOGO).
   const xmasSale = holiday && market.id === "US" && usPercentLabelLive();
-  const drops = holidayDropsOn();
+  // Drops copy only when the CRM really has drops scheduled (christmas-drops.ts).
+  const drops = holiday && market.id === "US" && dropsScheduled(dropData);
+  const dropProduct = drops && dropData?.today ? products.find((p) => p.slug === dropData.today!.slug && p.dropPercent != null) : undefined;
   const campaign = au ? "bf_au40_2026" : bogo ? deal.utm : "site";
   const openEnded = dealIsOpenEnded();
   const stripEnd = (q: readonly [string, string]): readonly [string, string] => openEnded ? [q[0], q[1].replace(/ (It|The event) ends [^.]*PT\./, "")] : q;
@@ -160,7 +164,7 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
           {xmasSale && (
             <div className="cro-hero-strip xmas-hero-strip">
               <span className="cro-pill">CHRISTMAS SALE</span>
-              <p><b>Up to 30% off</b> across the catalogue, already in the price. No code needed.{drops && <> Plus <b>daily drops</b>, surprise <b>free gifts</b> and random <b>free carts</b> until Christmas Eve.</>}</p>
+              <p><b>Up to 30% off</b> across the catalogue, already in the price. No code needed.{drops && <> Plus a new <b>daily drop</b> until Christmas Eve and <b>free BAC water</b> on gift days.</>}</p>
             </div>
           )}
           {au40 && (
@@ -176,6 +180,8 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
         </div>
       </section>
       </div>
+
+      {drops && dropData && <ChristmasDrop drops={dropData} product={dropProduct} />}
 
       {/* Best sellers + trust strip */}
       <section className="cro-sellers-band">

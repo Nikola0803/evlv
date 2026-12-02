@@ -91,3 +91,62 @@ body.evlv-holiday .cp-pdp-gallery:before{height:34px;filter:drop-shadow(0 1px 2p
 @media(max-width:620px){body.evlv-holiday :is(.cp-shop-hero,.cro-kits-banner,.cp-footer):before{height:30px;background-size:420px 100%}body.evlv-holiday :is(.cro-seller-shot,.cp-product-shot):before{height:16px;background-size:160px 100%}}
 /* Christmas sale strip in the home hero */
 .xmas-hero-strip .cro-pill{background:var(--xmas-red,#c8102e);color:#fff}
+
+/* Christmas drops: home "Today's drop" card + Dec 3-24 calendar
+   (components/home/ChristmasDrop.tsx). Renders only while drops exist. */
+.xmas-drop{--xd-pine:#0f3d2b;--xd-pine-2:#0b2f21;--xd-red:#c8102e;--xd-gold:#d9b85c;position:relative;margin:64px 0 0;padding:58px 0 46px;background:radial-gradient(120% 90% at 85% 0,#16543b 0,var(--xd-pine) 45%,var(--xd-pine-2) 100%);color:#fff;overflow:hidden}
+.xmas-drop:before{content:"";position:absolute;left:0;right:0;top:-1px;height:40px;z-index:2;pointer-events:none;background:url(/images/holiday/snow-cap.svg) 0 0/600px 100% repeat-x;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.xmas-drop-inner{position:relative;z-index:1;width:min(1192px,calc(100% - 128px));margin-inline:auto}
+.xmas-drop-head{max-width:640px;margin-bottom:26px}
+.xmas-drop-head small{display:block;margin-bottom:8px;color:var(--xd-gold);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.xmas-drop-head h2{font-size:clamp(26px,3.2vw,38px);line-height:1.1;font-weight:600;letter-spacing:-.01em}
+.xmas-drop-head p{margin-top:10px;color:rgba(255,255,255,.75);font-size:15px;line-height:1.55}
+.xmas-drop-card{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:34px;align-items:center;padding:22px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);box-shadow:0 22px 50px rgba(0,0,0,.25)}
+.xmas-drop-card--wait{display:block;padding:22px 24px;color:rgba(255,255,255,.85)}
+.xmas-drop-shot{position:relative;display:block;aspect-ratio:1;border-radius:10px;background:#fff;overflow:hidden}
+.xmas-drop-shot img{width:100%;height:100%;object-fit:contain}
+.xmas-drop-tag{position:absolute;top:12px;left:12px;padding:6px 10px;border-radius:6px;background:var(--xd-red);color:#fff;font-size:15px;font-weight:700;box-shadow:0 0 0 2px var(--xd-gold)}
+.xmas-drop-copy>small{color:var(--xd-gold);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.xmas-drop-copy h3{margin-top:6px;font-size:clamp(24px,2.6vw,32px);font-weight:600;line-height:1.15}
+.xmas-drop-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin-top:12px}
+.xmas-drop-price strong{font-size:30px;font-weight:600}
+.xmas-drop-price del{color:rgba(255,255,255,.55);font-size:17px}
+.xmas-drop-price span{color:rgba(255,255,255,.6);font-size:13px}
+.xmas-drop-clock{display:inline-flex;align-items:center;gap:6px;margin-top:14px}
+.xmas-drop-clock small{margin-right:4px;color:rgba(255,255,255,.7);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.1em}
+.xmas-drop-clock b{min-width:46px;padding:7px 6px;border-radius:6px;background:rgba(0,0,0,.28);text-align:center;font-size:19px;font-variant-numeric:tabular-nums}
+.xmas-drop-clock i{margin-left:1px;font-style:normal;font-size:11px;color:rgba(255,255,255,.6)}
+.xmas-drop-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.xmas-drop-actions button,.xmas-drop-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 24px;border-radius:24px;font-size:13px;font-weight:700}
+.xmas-drop-actions button{background:var(--xd-red);color:#fff}
+.xmas-drop-actions button:hover{background:#9e0c24}
+.xmas-drop-actions button:disabled{opacity:.5}
+.xmas-drop-actions a{border:1px solid rgba(255,255,255,.5);color:#fff}
+.xmas-drop-actions a:hover{background:rgba(255,255,255,.1)}
+.xmas-drop-fine{margin-top:12px;color:rgba(255,255,255,.55);font-size:12px}
+.xmas-drop-gift{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 16px;border-radius:10px;background:rgba(217,184,92,.14);border:1px solid rgba(217,184,92,.45);font-size:14px}
+.xmas-drop-gift p{flex:1}
+.xmas-drop-gift button,.xmas-drop-gift-on{flex:none;padding:8px 14px;border-radius:6px;background:var(--xd-gold);color:#1b1407;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.xmas-drop-cal{display:grid;grid-template-columns:repeat(11,1fr);gap:8px;margin-top:26px;list-style:none;padding:0}
+.xmas-drop-cal li{position:relative;display:flex;flex-direction:column;gap:6px;min-height:78px;padding:9px 8px;border-radius:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);font-size:11px;line-height:1.25}
+.xmas-drop-cal-day{font-size:20px;font-weight:600;line-height:1}
+.xmas-drop-cal-day i{display:block;margin-bottom:3px;font-style:normal;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.xmas-drop-cal-what{color:rgba(255,255,255,.75);overflow:hidden;text-overflow:ellipsis}
+.xmas-drop-cal li.is-past{opacity:.5}
+.xmas-drop-cal li.is-today{background:var(--xd-red);border-color:var(--xd-gold);box-shadow:0 0 0 2px var(--xd-gold)}
+.xmas-drop-cal li.is-today .xmas-drop-cal-what,.xmas-drop-cal li.is-today i{color:#fff}
+.xmas-drop-cal li.is-gift:after,.xmas-drop-key.is-gift{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--xd-gold);box-shadow:0 0 8px rgba(217,184,92,.8)}
+.xmas-drop-key.is-gift{position:relative;display:inline-block;top:0;right:0;margin-right:6px}
+.xmas-drop-legend{margin-top:12px;color:rgba(255,255,255,.6);font-size:12px}
+@media(max-width:980px){.xmas-drop-inner{width:calc(100% - 48px)}.xmas-drop-cal{grid-template-columns:repeat(7,1fr)}}
+@media(max-width:700px){
+  .xmas-drop{margin-top:48px;padding:44px 0 34px}
+  .xmas-drop-inner{width:calc(100% - 32px)}
+  .xmas-drop-card{grid-template-columns:1fr;gap:18px;padding:16px}
+  .xmas-drop-shot{max-width:260px;width:100%;margin-inline:auto}
+  .xmas-drop-cal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-inline:-16px;padding-inline:16px}
+  .xmas-drop-cal li{flex:0 0 76px;scroll-snap-align:start}
+  .xmas-drop-gift{flex-wrap:wrap}
+}
+/* The sellers band normally tucks up under the hero; after the drop section it sits below it. */
+.xmas-drop+.cro-sellers-band{margin-top:0;padding-top:56px;background:linear-gradient(180deg,#fff 0,#fff 68%,var(--cro-mist) 68%)}

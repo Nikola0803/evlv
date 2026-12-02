@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useCart } from "@/lib/cart-context";
 import { getProductBySlug } from "@/lib/products";
 import { getProductImage } from "@/lib/product-images";
-import { FREE_BAC_ENDS_AT, FREE_BAC_PACK_LABEL, FREE_BAC_SLUG, freeBacEndLabel, isFreeBacLive } from "@/lib/bf-offer";
+import { freeBacEndsAt, FREE_BAC_PACK_LABEL, FREE_BAC_SLUG, freeBacEndLabel, isFreeBacLive } from "@/lib/bf-offer";
 import { shortCountdown, useCountdown } from "./useCountdown";
 
 /** Today-only free BAC water: one $0 line, priced at $0 by the CRM too. */
@@ -27,7 +27,7 @@ export function useFreeBacGift() {
 /** Card for the cart drawer / checkout summary. */
 export function FreeBacGiftCard() {
   const gift = useFreeBacGift();
-  const countdown = useCountdown(FREE_BAC_ENDS_AT);
+  const countdown = useCountdown(freeBacEndsAt());
   if (!gift.live || !gift.product || countdown?.done) return null;
 
   return (

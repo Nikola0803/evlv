@@ -6,7 +6,7 @@ import type { Product } from "@/lib/types";
 import { useCart } from "@/lib/cart-context";
 import { useCurrency } from "@/lib/currency-context";
 import { currentDealKind } from "@/lib/promo-offer";
-import { FREE_BAC_ENDS_AT, isFreeBacLive, saleEndsAt } from "@/lib/bf-offer";
+import { freeBacEndsAt, isFreeBacLive, saleEndsAt } from "@/lib/bf-offer";
 import { pad, useCountdown } from "@/components/promotion/useCountdown";
 import { getProductImage } from "@/lib/product-images";
 
@@ -25,7 +25,7 @@ export function CroCountdown({ label = "Ends in" }: { label?: string }) {
 
 /** "Free BAC water today only" note. Hides itself at the gift cutoff. */
 export function CroGiftNote() {
-  const gift = useCountdown(FREE_BAC_ENDS_AT);
+  const gift = useCountdown(freeBacEndsAt());
   if (!gift || gift.done || !isFreeBacLive()) return null;
   return <span className="cro-gift-note">+ Free BAC water with any order, today only</span>;
 }

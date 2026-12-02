@@ -29,11 +29,62 @@ function marketId(): MarketId {
   return getMarketId();
 }
 
+/**
+ * Christmas gift days (US only): the same free BAC water, for whole days
+ * midnight to midnight US Eastern. Must match the CRM's CHRISTMAS_GIFT_DAYS
+ * (src/lib/free-bac-gift.ts there); NEXT_PUBLIC_CHRISTMAS_GIFT_DAYS mirrors
+ * a CRM override ("off" cancels).
+ */
+const DEFAULT_CHRISTMAS_GIFT_DAYS = "2026-12-04,2026-12-11,2026-12-18,2026-12-24";
+
+export function christmasGiftDays(): string[] {
+  const raw = (process.env.NEXT_PUBLIC_CHRISTMAS_GIFT_DAYS ?? DEFAULT_CHRISTMAS_GIFT_DAYS).trim();
+  if (/^(off|0|none)$/i.test(raw)) return [];
+  return raw.split(",").map((d) => d.trim()).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+}
+
+const ET_PARTS = () =>
+  new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York", hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit",
+  });
+
+/** "YYYY-MM-DD" in US Eastern for an instant. */
+export function easternDay(now = Date.now()): string {
+  const p = ET_PARTS().formatToParts(new Date(now));
+  const g = (t: string) => p.find((x) => x.type === t)?.value ?? "";
+  return `${g("year")}-${g("month")}-${g("day")}`;
+}
+
+/** The instant the US Eastern day containing `now` ends (next midnight ET). */
+export function easternDayEnd(now = Date.now()): number {
+  const p = ET_PARTS().formatToParts(new Date(now));
+  const n = (t: string) => Number(p.find((x) => x.type === t)?.value ?? 0);
+  const wall = Date.UTC(n("year"), n("month") - 1, n("day"), n("hour"), n("minute"), n("second"));
+  const offset = wall - Math.floor(now / 1000) * 1000; // ET minus UTC, in ms
+  const nextMidnightWall = Date.UTC(n("year"), n("month") - 1, n("day") + 1);
+  const guess = nextMidnightWall - offset;
+  // Correct across a DST change during the night.
+  const p2 = ET_PARTS().formatToParts(new Date(guess));
+  const h = Number(p2.find((x) => x.type === "hour")?.value ?? 0);
+  return h === 0 ? guess : h === 23 ? guess + 3600_000 : guess - 3600_000;
+}
+
+function christmasGiftLive(now: number): boolean {
+  return marketId() === "US" && christmasGiftDays().includes(easternDay(now));
+}
+
 export function isFreeBacLive(now = Date.now()): boolean {
   if (process.env.NEXT_PUBLIC_FREE_BAC_DISABLED === "1") return false;
   const market = marketId();
   if (market !== "US" && market !== "AU") return false;
-  return now < FREE_BAC_ENDS_AT;
+  return now < FREE_BAC_ENDS_AT || christmasGiftLive(now);
+}
+
+/** When the free BAC water gift that is live now ends (in the past when none is). */
+export function freeBacEndsAt(now = Date.now()): number {
+  if (now < FREE_BAC_ENDS_AT) return FREE_BAC_ENDS_AT;
+  return christmasGiftLive(now) ? easternDayEnd(now) : FREE_BAC_ENDS_AT;
 }
 
 /**
@@ -73,5 +124,6 @@ export function saleEndLabel(): string {
 }
 
 export function freeBacEndLabel(): string {
+  if (Date.now() >= FREE_BAC_ENDS_AT) return "tonight, 11:59 PM ET";
   return marketId() === "AU" ? "Sat 28 Nov, 6:59 PM AEDT" : "tonight, 11:59 PM PT";
 }

@@ -20,13 +20,8 @@ export function isHolidayThemeOn(now: number = Date.now()): boolean {
   return now < HOLIDAY_THEME_ENDS_AT.getTime();
 }
 
-/**
- * Christmas drops copy ("daily drops, surprise free gifts, random free carts").
- * OFF until the mechanic really exists at checkout/CRM: advertising gifts or
- * free carts that are never handed out is false advertising, and random free
- * carts tied to a purchase need sweepstakes rules (free way to enter) in the US.
- * Turn on with NEXT_PUBLIC_HOLIDAY_DROPS=1 once it is live.
- */
-export function holidayDropsOn(): boolean {
-  return isHolidayThemeOn() && process.env.NEXT_PUBLIC_HOLIDAY_DROPS === "1";
-}
+// Christmas drops: see christmas-drops.ts. Drops copy shows only while the
+// CRM has drops scheduled (so the site never promises a drop checkout won't
+// charge); NEXT_PUBLIC_HOLIDAY_DROPS=0 hides it all. Random free carts are
+// NOT built: tied to a purchase they are a US sweepstakes (free way to
+// enter + official rules), so never advertise them.

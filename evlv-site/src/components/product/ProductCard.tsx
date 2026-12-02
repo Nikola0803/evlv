@@ -35,14 +35,19 @@ export function ProductCard({ product, coaVerified = false, catalogue = false }:
   // bf-was-prices.ts), single vial, USD shoppers, while the sale runs.
   // AU Black Friday: the catalog already carries the sale price and its
   // 40%-off "was" price (au-black-friday.ts).
-  const auSale = product.saleRegularPrice != null && product.compareAtPrice != null;
-  const wasPrice = auSale
+  // Christmas drop (christmas-drops.ts): price is today's drop price,
+  // compareAtPrice the normal price. Charged by the CRM on that day only.
+  const drop = product.dropPercent != null && product.compareAtPrice != null && currency === "USD";
+  const auSale = !drop && product.saleRegularPrice != null && product.compareAtPrice != null;
+  const wasPrice = drop
+    ? (selected.qty === 1 ? product.compareAtPrice : undefined)
+    : auSale
     ? (selected.qty === 1 ? product.compareAtPrice : undefined)
     : !product.compareAtPrice && selected.qty === 1 && currency === "USD"
       ? bfWasPrice(product.slug, selected.unitPrice) ?? usLabelWasPrice(product.slug, selected.unitPrice)
       : undefined;
   // US "30% off" label (us-price-label.ts): same charged price, single vial.
-  const usLabel = !auSale && currency === "USD" && product.inStock && !locked ? usLabelWasPrice(product.slug, product.price) : undefined;
+  const usLabel = !auSale && product.dropPercent == null && currency === "USD" && product.inStock && !locked ? usLabelWasPrice(product.slug, product.price) : undefined;
 
   // The shop is a catalogue, not the place to explain every promotion and
   // documentation detail. Keep that detail on the PDP and let the grid scan
@@ -63,6 +68,7 @@ export function ProductCard({ product, coaVerified = false, catalogue = false }:
     return (
       <article className="cp-product-card cp-product-card--catalogue">
         {bogoLive && <span className="cp-catalogue-deal">{dealCopy().kind === "b2g1" ? "BUY 2 GET 1" : "1+1 FREE"}</span>}
+        {!bogoLive && drop && product.inStock && !locked && <span className="cp-catalogue-deal">TODAY&rsquo;S DROP &minus;{product.dropPercent}%</span>}
         {!bogoLive && usLabel && <span className="cp-catalogue-deal">{US_LABEL_PERCENT}% OFF</span>}
         <Link href={`/shop/${product.slug}`} className="cp-product-shot">
           <Image src={getProductImage(product).replace("/vials/", "/vials-cutout/")} alt={`${product.name} EVLV research product`} width={640} height={640} sizes="(min-width: 1200px) 277px, (min-width: 621px) 42vw, 44vw" />
@@ -74,7 +80,7 @@ export function ProductCard({ product, coaVerified = false, catalogue = false }:
             {priceRange ? (
               <span>From <strong>{formatPrice(priceRange.low.price, priceRange.low.cadPrice)}</strong> to <strong>{formatPrice(priceRange.high.price, priceRange.high.cadPrice)}</strong></span>
             ) : (
-              <span>{usLabel && <s className="cp-was-price">{formatPrice(usLabel)}</s>} <strong>{formatPrice(selected.unitPrice, cadOverride)}</strong></span>
+              <span>{usLabel && <s className="cp-was-price">{formatPrice(usLabel)}</s>}{drop && wasPrice && <s className="cp-was-price">{formatPrice(wasPrice)}</s>} <strong>{formatPrice(selected.unitPrice, cadOverride)}</strong></span>
             )}
             <small>per vial</small>
           </div>
@@ -108,6 +114,11 @@ export function ProductCard({ product, coaVerified = false, catalogue = false }:
           <b>&minus;{US_LABEL_PERCENT}%</b><i>Off</i>
         </span>
       )}
+      {drop && product.inStock && !locked && (
+        <span className="cp-bogo-badge" title="Today's Christmas drop, already in the price until midnight Eastern. No code needed.">
+          <b>&minus;{product.dropPercent}%</b><i>Today&rsquo;s drop</i>
+        </span>
+      )}
       {auSale && product.inStock && !locked && (
         <span className="cp-bogo-badge" title="Black Friday to Cyber Monday: 40% off, already in the price. No code needed.">
           <b>&minus;{AU_BF_SHOWN_PERCENT}%</b><i>Black Friday</i>
@@ -124,7 +135,7 @@ export function ProductCard({ product, coaVerified = false, catalogue = false }:
             {wasPrice && <s className="cp-was-price">{formatPrice(wasPrice)}</s>}
             <span className="flex items-baseline gap-1.5">
               <strong>{formatPrice(selected.unitPrice, cadOverride)}</strong>
-              {product.compareAtPrice && !auSale && selected.qty === 1 && (
+              {product.compareAtPrice && !auSale && !drop && selected.qty === 1 && (
                 <span className="text-xs line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>
               )}
             </span>
