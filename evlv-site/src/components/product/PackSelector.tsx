@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Product } from "@/lib/types";
 import { getQuantityUnitPrice, QUANTITY_DISCOUNT_TIERS } from "@/lib/quantity-pricing";
 
@@ -78,6 +78,9 @@ export function PackSelector({
   onSelect,
   formatPrice,
   wholesaleHref,
+  retailPrice,
+  freeShippingFrom,
+  vialQty,
 }: {
   packs: Pack[];
   packIndex: number;
@@ -85,6 +88,12 @@ export function PackSelector({
   formatPrice: (n: number) => string;
   /** When set, a third "Buying wholesale?" tile is shown next to the packs. */
   wholesaleHref?: string;
+  /** Single-vial price: when set, multi-vial tiles also show the dollar saving. */
+  retailPrice?: number;
+  /** Free shipping threshold: when set, tiles at or above it say so. */
+  freeShippingFrom?: number;
+  /** US: − / + shown inside the "1 Vial" tile while it is selected. */
+  vialQty?: { control: ReactNode; qty: number; unitPrice: number; percent: number };
 }) {
   if (packs.length < 2 && !wholesaleHref) return null;
 
@@ -105,6 +114,27 @@ export function PackSelector({
           const active = packIndex === i;
           const multi = pack.qty > 1;
           const total = pack.totalPrice ?? pack.unitPrice * pack.qty;
+          const saveAmount = retailPrice && multi ? Math.round((retailPrice * pack.qty - total) * 100) / 100 : 0;
+          const shipsFree = freeShippingFrom !== undefined && multi && total >= freeShippingFrom;
+          if (active && !multi && vialQty) {
+            // Already selected, so it is a plain box (a button can't hold the − / + buttons).
+            return (
+              <div key={pack.label} className="cp-pack-option active cp-pack-vial-qty">
+                <div className="cp-pack-heading">
+                  <span>1 Vial</span>
+                  <i aria-hidden="true" className="ri-checkbox-circle-fill" />
+                </div>
+                {vialQty.control}
+                <span className="cp-pack-price">
+                  {formatPrice(vialQty.unitPrice)}
+                  <small>/vial</small>
+                  <em className="cp-pack-unit">
+                    {vialQty.qty > 1 ? `${vialQty.qty} vials${vialQty.percent ? ` · ${vialQty.percent}% off` : ""}` : "Single vial"}
+                  </em>
+                </span>
+              </div>
+            );
+          }
           return (
             <button
               key={pack.label}
@@ -118,7 +148,7 @@ export function PackSelector({
                 <i aria-hidden="true" className={active ? "ri-checkbox-circle-fill" : "ri-checkbox-blank-circle-line"} />
               </div>
               {pack.savePercent ? (
-                <span className="cp-pack-saving">Save {pack.savePercent}%</span>
+                <span className="cp-pack-saving">Save {pack.savePercent}%{saveAmount >= 1 ? ` · ${formatPrice(saveAmount)}` : ""}</span>
               ) : (
                 <span className="cp-pack-saving">{multi ? `${pack.qty} vials` : "Single vial"}</span>
               )}
@@ -127,6 +157,7 @@ export function PackSelector({
                   {formatPrice(total)}
                   <small>total</small>
                   <em className="cp-pack-unit">{formatPrice(pack.unitPrice)}/vial</em>
+                  {shipsFree && <em className="cp-pack-ship"><i aria-hidden="true" className="ri-truck-line" /> Free shipping</em>}
                 </span>
               ) : (
                 <span className="cp-pack-price">
