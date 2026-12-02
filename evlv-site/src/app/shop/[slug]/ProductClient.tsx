@@ -6,6 +6,9 @@ import Link from "next/link";
 import type { Product } from "@/lib/types";
 import type { CoaEntry } from "@/lib/coa-data";
 import { PackSelector, usePackSelection } from "@/components/product/PackSelector";
+import { VialNudge, VialQtyControl, singleVialUnitPrice } from "@/components/product/VialStepper";
+import { getQuantityDiscountPercent } from "@/lib/quantity-pricing";
+import { FREE_SHIPPING_THRESHOLD } from "@/components/layout/CartUpsellOffers";
 import { useCart } from "@/lib/cart-context";
 import { useCurrency } from "@/lib/currency-context";
 import { getStoredUser } from "@/lib/auth";
@@ -68,10 +71,21 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
   // real higher former price exists (us-price-label.ts). Single vial only.
   const usWas = SITE_MARKET === "US" && selected.qty === 1 && !product.compareAtPrice ? usLabelWasPrice(product.slug, selected.unitPrice) : undefined;
   const locked = (!!product.memberOnly || !!product.restricted) && !authorized;
-  const total = kitMode ? kitPrice * kits : selected.unitPrice * selected.qty;
+  // US "1 Vial": − / + quantity (Dec 2 2026). The CRM prices each line by its
+  // quantity (3+ = 3%, 5+ = 7%), so the shown total uses the same ladder.
+  const [vialQty, setVialQty] = useState(1);
+  useEffect(() => {
+    // A strength switch reuses this component, so start each product at 1 vial.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setVialQty(1);
+  }, [product.slug]);
+  const stepperOn = SITE_MARKET === "US" && selected.qty === 1 && !kitMode && !bogoMode && !locked && product.inStock;
+  const lineQty = stepperOn ? vialQty : selected.qty;
+  const lineUnit = stepperOn ? singleVialUnitPrice(selected.unitPrice, vialQty) : selected.unitPrice;
+  const total = kitMode ? kitPrice * kits : lineUnit * lineQty;
   const add = () => kitMode
     ? addToCart(product, kits * 10, kitPrice / 10, "10 Pack")
-    : addToCart(product, selected.qty, selected.unitPrice, selected.label);
+    : addToCart(product, lineQty, lineUnit, selected.label);
   // Headline price follows the sale view: per-kit price at the current tier,
   // or the BOGO price per vial for the selected number of vials.
   const headline = kitMode
@@ -99,12 +113,13 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
             </div>
           </section>
         )}
-        {!saleSwitch && <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} />}
+        {!saleSwitch && <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} retailPrice={SITE_MARKET === "US" ? product.price : undefined} freeShippingFrom={SITE_MARKET === "US" ? FREE_SHIPPING_THRESHOLD : undefined} vialQty={stepperOn ? { control: <VialQtyControl qty={vialQty} setQty={setVialQty} />, qty: vialQty, unitPrice: lineUnit, percent: getQuantityDiscountPercent(vialQty) } : undefined} />}
+        {stepperOn && <VialNudge qty={vialQty} setQty={setVialQty} retailPrice={selected.unitPrice} formatPrice={formatPrice} hasTenPack={kitIndex >= 0} />}
         {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : kitMode ? <><KitSalePanel product={product} kitPrice={kitPrice} kits={kits} setKits={setKits} formatPrice={formatPrice} /><button type="button" className="cp-kit-back" onClick={() => { setPackIndex(vialIndex >= 0 ? vialIndex : 0); window.history.replaceState(null, "", `/shop/${product.slug}`); }}>Buying individual vials? See {deal.tag} →</button></> : bogoMode ? <BogoPanel product={product} unitPrice={selected.unitPrice} vials={vials} setVials={setVials} formatPrice={formatPrice} kitHref={kitIndex >= 0 ? `/shop/${product.slug}?kit=1` : undefined} /> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
         {dealNote && !locked && <p className="cp-pdp-deal-note" role="note"><b>{dealNote.name}</b> · {dealNote.ruleLong} Applied automatically at checkout, kits excluded.</p>}
         <ul className="cp-pdp-order-notes" aria-label="Order information">
           <li><i className="ri-time-line" />{SITE_MARKET === "US" ? "Order before 2 PM ET, ships same day (Mon–Fri)" : "Tracked dispatch on eligible orders"}</li>
-          <li><i className="ri-truck-line" />{SITE_MARKET === "US" ? "Free priority shipping over $300" : "Shipping options shown at checkout"}</li>
+          <li><i className="ri-truck-line" />{SITE_MARKET === "US" ? (total >= FREE_SHIPPING_THRESHOLD && !locked ? "Free priority shipping on this order" : "Free priority shipping over $300") : "Shipping options shown at checkout"}</li>
           <li><i className="ri-wallet-3-line" />Pay by Cash App, Venmo, or Zelle</li>
           <li><i className="ri-file-shield-2-line" />{coa?.purity ?? "Lot-specific"} reported purity · <Link href={coaPath ?? "/coas"}>View lab report</Link></li>
         </ul>

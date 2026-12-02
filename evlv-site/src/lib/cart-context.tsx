@@ -122,7 +122,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
       if (existingIndex >= 0) {
         const next = [...prev];
-        next[existingIndex] = { ...next[existingIndex], qty: next[existingIndex].qty + qty };
+        const line = next[existingIndex];
+        const mergedQty = line.qty + qty;
+        // Re-price by the merged quantity, same as setLineQty and the CRM
+        // (3+ / 5+ vials on one line). Kits and wholesale cases keep their price.
+        const fixedPrice = packLabel === "10 Pack" || packLabel === "Wholesale · 10-vial case";
+        next[existingIndex] = { ...line, qty: mergedQty, unitPrice: fixedPrice ? line.unitPrice : getQuantityUnitPrice(line.product.price, mergedQty) };
         return next;
       }
       return [...prev, { product, qty, unitPrice, packLabel }];
