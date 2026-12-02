@@ -62,14 +62,20 @@ body.evlv-holiday .cp-bogo-badge i{color:#ffe9b0}
 /* Snow piled on edges: a lumpy drift with small icicle drips, sitting on
    the top edge of the dark heroes, kit banner and footer, on top of every
    vial photo and on the product page photo. */
-body.evlv-holiday :is(.cro-hero,.cp-shop-hero,.cro-kits-banner,.cp-footer):before,
+body.evlv-holiday :is(.cp-shop-hero,.cro-kits-banner,.cp-footer):before,
 body.evlv-holiday :is(.cro-seller-shot,.cp-product-shot,.cp-pdp-gallery):before{content:"";position:absolute;z-index:4;left:0;right:0;top:-1px;height:40px;pointer-events:none;
   background:url(/images/holiday/snow-cap.svg) 0 0/600px 100% repeat-x;filter:drop-shadow(0 2px 2px rgba(40,60,80,.3))}
 body.evlv-holiday :is(.cro-seller-shot,.cp-product-shot):before{height:22px;background:url(/images/holiday/snow-cap-small.svg) 0 0/220px 100% repeat-x;filter:drop-shadow(0 1px 2px rgba(40,70,100,.4))}
 body.evlv-holiday .cp-pdp-gallery:before{height:34px;filter:drop-shadow(0 1px 2px rgba(40,70,100,.4))}
-/* Snow on the ground along the bottom of the home hero photo */
-body.evlv-holiday .cro-hero:after{content:"";position:absolute;z-index:2;left:0;right:0;bottom:-6px;height:46px;pointer-events:none;
-  background:url(/images/holiday/snow-cap.svg) 220px 0/640px 100% repeat-x;filter:drop-shadow(0 -2px 3px rgba(0,0,0,.35))}
+/* Home hero: snow heaped on top of the box (spilling over the edge with
+   icicles) and drifted against its bottom edge on the page. The frame wraps
+   the hero only while the theme is on (CroHome.tsx), because the hero itself
+   clips its children. */
+.xmas-hero-frame{position:relative;width:min(1320px,calc(100% - 64px));margin:54px auto 0}
+.xmas-hero-frame>.cro-hero{width:100%;margin:0}
+.xmas-hero-frame:before,.xmas-hero-frame:after{content:"";position:absolute;z-index:5;pointer-events:none;background-repeat:repeat-x}
+.xmas-hero-frame:before{left:-10px;right:-10px;top:-40px;height:60px;background-image:url(/images/holiday/snow-top.svg);background-size:900px 100%;filter:drop-shadow(0 3px 3px rgba(30,50,70,.25))}
+.xmas-hero-frame:after{left:-18px;right:-18px;bottom:-26px;height:46px;background-image:url(/images/holiday/snow-ground.svg);background-size:900px 100%;background-position:300px 0;filter:drop-shadow(0 -1px 2px rgba(30,50,70,.18))}
 
 @media(max-width:620px){
   body.evlv-holiday .cp-site-header:after,body.evlv-holiday .cp-site-header:before{bottom:-10px}
@@ -80,4 +86,8 @@ body.evlv-holiday .cro-hero:after{content:"";position:absolute;z-index:2;left:0;
   body.evlv-holiday .cro-hero-image:before,body.evlv-holiday .cp-shop-hero-inner:after,
   body.evlv-holiday .cp-site-header:before{animation:none}
 }
-@media(max-width:620px){body.evlv-holiday :is(.cro-hero,.cp-shop-hero,.cro-kits-banner,.cp-footer):before{height:30px;background-size:420px 100%}body.evlv-holiday :is(.cro-seller-shot,.cp-product-shot):before{height:16px;background-size:160px 100%}body.evlv-holiday .cro-hero:after{height:32px;background-size:420px 100%}}
+@media(max-width:980px){.xmas-hero-frame{width:calc(100% - 26px);margin-top:34px}}
+@media(max-width:520px){.xmas-hero-frame{width:100%;margin-top:38px}.xmas-hero-frame:before{left:0;right:0;top:-24px;height:38px;background-size:560px 100%}.xmas-hero-frame:after{display:none}}
+@media(max-width:620px){body.evlv-holiday :is(.cp-shop-hero,.cro-kits-banner,.cp-footer):before{height:30px;background-size:420px 100%}body.evlv-holiday :is(.cro-seller-shot,.cp-product-shot):before{height:16px;background-size:160px 100%}}
+/* Christmas sale strip in the home hero */
+.xmas-hero-strip .cro-pill{background:var(--xmas-red,#c8102e);color:#fff}

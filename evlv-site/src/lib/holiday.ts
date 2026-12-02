@@ -19,3 +19,14 @@ export function isHolidayThemeOn(now: number = Date.now()): boolean {
   if (flag === "1" || flag === "on" || flag === "true") return true;
   return now < HOLIDAY_THEME_ENDS_AT.getTime();
 }
+
+/**
+ * Christmas drops copy ("daily drops, surprise free gifts, random free carts").
+ * OFF until the mechanic really exists at checkout/CRM: advertising gifts or
+ * free carts that are never handed out is false advertising, and random free
+ * carts tied to a purchase need sweepstakes rules (free way to enter) in the US.
+ * Turn on with NEXT_PUBLIC_HOLIDAY_DROPS=1 once it is live.
+ */
+export function holidayDropsOn(): boolean {
+  return isHolidayThemeOn() && process.env.NEXT_PUBLIC_HOLIDAY_DROPS === "1";
+}

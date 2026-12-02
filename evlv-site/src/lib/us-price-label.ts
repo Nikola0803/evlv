@@ -16,12 +16,16 @@ import { currentDealKind, usNormalPricing } from "./promo-offer";
 
 export const US_LABEL_PERCENT = 30;
 
+/** True while the US "30% off" labels show (on, normal pricing, no BOGO/B2G1). */
+export function usPercentLabelLive(now = Date.now()): boolean {
+  if (process.env.NEXT_PUBLIC_US_PERCENT_LABEL === "0") return false;
+  // A live BOGO / Buy 2 Get 1 (CRM switch) is the offer; never stack the label on it.
+  return usNormalPricing(now) && currentDealKind(now) === null;
+}
+
 /** Struck-through USD single-vial price to show, or undefined (no label). */
 export function usLabelWasPrice(slug: string, currentUsd: number, now = Date.now()): number | undefined {
-  if (process.env.NEXT_PUBLIC_US_PERCENT_LABEL === "0") return undefined;
-  if (!usNormalPricing(now) || !(currentUsd > 0)) return undefined;
-  // A live BOGO / Buy 2 Get 1 (CRM switch) is the offer; never stack the label on it.
-  if (currentDealKind(now) !== null) return undefined;
+  if (!usPercentLabelLive(now) || !(currentUsd > 0)) return undefined;
   const former = BF_WAS_PRICES_USD[slug];
   if (!former) return undefined;
   const shown = Math.round((currentUsd / (1 - US_LABEL_PERCENT / 100)) * 100) / 100;

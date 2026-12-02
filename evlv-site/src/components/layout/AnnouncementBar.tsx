@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getMarket } from "@/lib/market";
 import { BfCountdownStrip } from "@/components/promotion/BfCountdownStrip";
-import { isHolidayThemeOn } from "@/lib/holiday";
+import { holidayDropsOn, isHolidayThemeOn } from "@/lib/holiday";
+import { usPercentLabelLive } from "@/lib/us-price-label";
 
 const SALE_ENDS = new Date("2026-10-27T04:59:59Z");
 
@@ -31,7 +32,9 @@ export function AnnouncementBar() {
   return (
     <div className="cp-announcement">
       <BfCountdownStrip fallback={isHolidayThemeOn()
-        ? <span className="xmas-bar-greeting"><b>Happy holidays from EVLV</b> · Research use only</span>
+        ? <span className="xmas-bar-greeting">{isUS && usPercentLabelLive()
+            ? <><b>Christmas sale is on: up to 30% off</b>{holidayDropsOn() ? " · Daily drops & surprise free gifts" : " · Research use only"}</>
+            : <><b>Happy holidays from EVLV</b> · Research use only</>}</span>
         : <span><b>RESEARCH USE ONLY</b> · Not for human or veterinary use</span>} />
       <span>{shippingText}</span>
       {isUS && <span><Link href="/heroes-discount" className="cp-announcement-heroes">Military &amp; Veterans — 25% for life →</Link></span>}
