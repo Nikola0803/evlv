@@ -16,6 +16,8 @@ import { identifyOmnisendContact, trackOmnisendStartedCheckout } from "@/lib/omn
 import { getProductImage } from "@/lib/product-images";
 import { formatAttributionNote, getStoredAttribution } from "@/lib/campaign-attribution";
 import { getMarket } from "@/lib/market";
+import { SantaGiftCard } from "@/components/promotion/SantaGift";
+import { activeSantaClaim, SANTA_CHECKOUT_GRACE_MS, SANTA_PACK_LABEL, writeSantaState } from "@/lib/santa-gift";
 import { currentDealKind, dealCopy } from "@/lib/promo-offer";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -41,7 +43,7 @@ function generateMemo() {
 }
 
 export default function CheckoutPage() {
-  const { lines, subtotal, clearCart } = useCart();
+  const { lines, subtotal, clearCart, removeLine } = useCart();
   const { formatPrice, currency } = useCurrency();
   const router = useRouter();
 
@@ -175,6 +177,9 @@ export default function CheckoutPage() {
           couponCode: exclusiveAutomaticPromotion ? undefined : couponCode.trim() || undefined,
           affiliateRef: exclusiveAutomaticPromotion ? undefined : couponCode.trim() || undefined,
           discountCode: exclusiveAutomaticPromotion ? undefined : couponCode.trim() || undefined,
+          santaGiftToken: lines.some((l) => l.packLabel === SANTA_PACK_LABEL)
+            ? activeSantaClaim(Date.now(), SANTA_CHECKOUT_GRACE_MS)?.token
+            : undefined,
           customerNote: [
             `RUO attestation: purchaser confirmed laboratory/research use only at ${new Date().toISOString()}.`,
             selectedGateway === "niftipay" ? `${isAu ? "AU" : "US"} card payment initiated through Niftipay.` : `P2P payment discount (5%): customer pays ${payTotal.toFixed(2)} via ${selectedGateway} (original total: ${total.toFixed(2)}).`,
@@ -200,7 +205,13 @@ export default function CheckoutPage() {
           },
         }),
       });
-      const data = (await res.json().catch(() => ({}))) as { number?: string; id?: string; payUrl?: string; error?: string; message?: string };
+      const data = (await res.json().catch(() => ({}))) as { number?: string; id?: string; payUrl?: string; error?: string; message?: string; code?: string };
+      // Santa's gift ran out: take it out of the cart so the next try goes through.
+      if (data.code === "SANTA_GIFT_EXPIRED") {
+        const santaLine = lines.find((l) => l.packLabel === SANTA_PACK_LABEL);
+        if (santaLine) removeLine(santaLine.product.id, SANTA_PACK_LABEL);
+        writeSantaState({ status: "done", at: Date.now() });
+      }
       if (!res.ok) throw new Error(data.error || data.message || "We could not submit your order. Please try again.");
       orderId = data.number || data.id || "";
       if (!orderId) throw new Error("The order system did not return a confirmation number. Your cart has not been cleared.");
@@ -547,6 +558,7 @@ export default function CheckoutPage() {
             <div className="h-fit rounded-lg border border-stone bg-white p-6 shadow-sm lg:sticky lg:top-6">
               <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-charcoal/50">Order Summary</h2>
               <ShippingProgressBar qualifyingSubtotal={discountedSubtotal} />
+              <SantaGiftCard compact />
               <div className="space-y-4">
                 {lines.map((line) => (
                   <div key={`${line.product.id}-${line.packLabel}`} className="flex gap-3">

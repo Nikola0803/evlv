@@ -7,6 +7,7 @@ const CartDrawer = dynamic(() => import("./CartDrawer").then((mod) => mod.CartDr
 const RebrandPopup = dynamic(() => import("@/components/promotion/RebrandPopup").then((mod) => mod.RebrandPopup), { ssr: false });
 const LiveChat = dynamic(() => import("./LiveChat").then((mod) => mod.LiveChat), { ssr: false });
 const HolidaySnowfall = dynamic(() => import("@/components/promotion/HolidaySnowfall").then((mod) => mod.HolidaySnowfall), { ssr: false });
+const SantaGiftDrop = dynamic(() => import("@/components/promotion/SantaGift").then((mod) => mod.SantaGiftDrop), { ssr: false });
 const QuizWidget = dynamic(() => import("./QuizWidget").then((mod) => mod.QuizWidget), { ssr: false });
 
 export function DeferredWidgets({ showQuiz = false }: { showQuiz?: boolean }) {
@@ -22,5 +23,5 @@ export function DeferredWidgets({ showQuiz = false }: { showQuiz?: boolean }) {
   }, []);
 
   if (!ready) return null;
-  return <><CartDrawer /><RebrandPopup /><LiveChat />{showQuiz ? <QuizWidget /> : null}{holiday ? <HolidaySnowfall /> : null}</>;
+  return <><CartDrawer /><RebrandPopup /><LiveChat />{showQuiz ? <QuizWidget /> : null}{holiday ? <><HolidaySnowfall /><SantaGiftDrop /></> : null}</>;
 }

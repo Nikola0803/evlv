@@ -43,7 +43,9 @@ export async function POST(req: Request) {
   // first. A qualifying automatic event owns the discount slot for this order;
   // coupon and affiliate discount fields are stripped before the authoritative
   // checkout call so the event cannot stack with another percentage reduction.
-  const automaticPreview = await crmFetch("/api/store/coupons/validate", { items, customerEmail, wholesaleCheckout });
+  // Santa's gift drop claim: the CRM prices its BAC vial at $0 (santa-gift.ts).
+  const santaGiftToken = typeof body.santaGiftToken === "string" ? body.santaGiftToken : undefined;
+  const automaticPreview = await crmFetch("/api/store/coupons/validate", { items, customerEmail, wholesaleCheckout, santaGiftToken });
   const automaticData = automaticPreview.ok ? automaticPreview.data as Record<string, unknown> : {};
   const automaticPromoId = typeof automaticData.automaticPromotion === "string" ? automaticData.automaticPromotion : null;
   const automaticPromotion = automaticPromoId === "GLP_PAIR_OCT_2026" || automaticPromoId === "RESEARCH_SET_OCT_2026" || automaticPromoId === "HALLOWEEN_BOGO_2026" || automaticPromoId === "BF_KIT_TIERS_2026" || automaticPromoId === "AU_BF40_2026";
@@ -55,7 +57,7 @@ export async function POST(req: Request) {
   // Set and wholesale coupons respect the CRM's own maximumDiscountPercent.
   const preview = automaticPromotion
     ? automaticPreview
-    : await crmFetch("/api/store/coupons/validate", { items, code: discountCode, customerEmail });
+    : await crmFetch("/api/store/coupons/validate", { items, code: discountCode, customerEmail, santaGiftToken });
   if (preview.ok) {
     const result = preview.data as Record<string, unknown>;
     const subtotalCents = typeof result.subtotalCents === "number" ? result.subtotalCents : 0;
