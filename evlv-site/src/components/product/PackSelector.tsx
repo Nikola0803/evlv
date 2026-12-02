@@ -78,6 +78,8 @@ export function PackSelector({
   onSelect,
   formatPrice,
   wholesaleHref,
+  retailPrice,
+  freeShippingFrom,
 }: {
   packs: Pack[];
   packIndex: number;
@@ -85,6 +87,10 @@ export function PackSelector({
   formatPrice: (n: number) => string;
   /** When set, a third "Buying wholesale?" tile is shown next to the packs. */
   wholesaleHref?: string;
+  /** Single-vial price: when set, multi-vial tiles also show the dollar saving. */
+  retailPrice?: number;
+  /** Free shipping threshold: when set, tiles at or above it say so. */
+  freeShippingFrom?: number;
 }) {
   if (packs.length < 2 && !wholesaleHref) return null;
 
@@ -105,6 +111,8 @@ export function PackSelector({
           const active = packIndex === i;
           const multi = pack.qty > 1;
           const total = pack.totalPrice ?? pack.unitPrice * pack.qty;
+          const saveAmount = retailPrice && multi ? Math.round((retailPrice * pack.qty - total) * 100) / 100 : 0;
+          const shipsFree = freeShippingFrom !== undefined && multi && total >= freeShippingFrom;
           return (
             <button
               key={pack.label}
@@ -118,7 +126,7 @@ export function PackSelector({
                 <i aria-hidden="true" className={active ? "ri-checkbox-circle-fill" : "ri-checkbox-blank-circle-line"} />
               </div>
               {pack.savePercent ? (
-                <span className="cp-pack-saving">Save {pack.savePercent}%</span>
+                <span className="cp-pack-saving">Save {pack.savePercent}%{saveAmount >= 1 ? ` · ${formatPrice(saveAmount)}` : ""}</span>
               ) : (
                 <span className="cp-pack-saving">{multi ? `${pack.qty} vials` : "Single vial"}</span>
               )}
@@ -127,6 +135,7 @@ export function PackSelector({
                   {formatPrice(total)}
                   <small>total</small>
                   <em className="cp-pack-unit">{formatPrice(pack.unitPrice)}/vial</em>
+                  {shipsFree && <em className="cp-pack-ship"><i aria-hidden="true" className="ri-truck-line" /> Free shipping</em>}
                 </span>
               ) : (
                 <span className="cp-pack-price">
