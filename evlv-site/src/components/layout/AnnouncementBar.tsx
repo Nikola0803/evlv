@@ -36,7 +36,7 @@ export async function AnnouncementBar() {
     <div className="cp-announcement">
       <BfCountdownStrip fallback={isHolidayThemeOn()
         ? <span className="xmas-bar-greeting">{isUS && usPercentLabelLive()
-            ? <><b>Christmas sale is on: up to 30% off</b>{dropsLive ? <> · <Link href="/#xmas-drop-title">A new daily drop until Dec 24</Link></> : " · Research use only"}</>
+            ? <><b>Christmas sale is on: up to 30% off</b>{dropsLive ? <> · <Link href="/#xmas-drop-title">A new daily drop until Dec 10</Link></> : " · Research use only"}</>
             : <><b>Happy holidays from EVLV</b> · Research use only</>}</span>
         : <span><b>RESEARCH USE ONLY</b> · Not for human or veterinary use</span>} />
       <span>{shippingText}</span>

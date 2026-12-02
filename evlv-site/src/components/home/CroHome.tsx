@@ -164,7 +164,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
           {xmasSale && (
             <div className="cro-hero-strip xmas-hero-strip">
               <span className="cro-pill">CHRISTMAS SALE</span>
-              <p><b>Up to 30% off</b> across the catalogue, already in the price. No code needed.{drops && <> Plus a new <b>daily drop</b> until Christmas Eve and <b>free BAC water</b> on gift days.</>}</p>
+              <p><b>Up to 30% off</b> across the catalogue, already in the price. No code needed.{drops && <> Plus a new <b>daily drop</b> until Dec 10 and <b>free BAC water</b> on gift days.</>}</p>
             </div>
           )}
           {au40 && (

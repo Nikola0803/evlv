@@ -35,7 +35,7 @@ function marketId(): MarketId {
  * (src/lib/free-bac-gift.ts there); NEXT_PUBLIC_CHRISTMAS_GIFT_DAYS mirrors
  * a CRM override ("off" cancels).
  */
-const DEFAULT_CHRISTMAS_GIFT_DAYS = "2026-12-04,2026-12-11,2026-12-18,2026-12-24";
+const DEFAULT_CHRISTMAS_GIFT_DAYS = "2026-12-04,2026-12-10";
 
 export function christmasGiftDays(): string[] {
   const raw = (process.env.NEXT_PUBLIC_CHRISTMAS_GIFT_DAYS ?? DEFAULT_CHRISTMAS_GIFT_DAYS).trim();

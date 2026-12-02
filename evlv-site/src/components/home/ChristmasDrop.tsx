@@ -54,8 +54,8 @@ export function ChristmasDrop({ drops, product }: { drops: ChristmasDrops; produ
     <section className="xmas-drop" aria-labelledby="xmas-drop-title">
       <div className="xmas-drop-inner">
         <header className="xmas-drop-head">
-          <small>Christmas drops · Dec 3 to 24</small>
-          <h2 id="xmas-drop-title">A new drop every day until Christmas Eve</h2>
+          <small>Christmas drops · Dec 3 to 10</small>
+          <h2 id="xmas-drop-title">A new drop every day until Dec 10</h2>
           <p>One compound a day at a lower price, already in the price at checkout. No code needed. It changes at midnight Eastern, and the next one stays a surprise.</p>
         </header>
 
