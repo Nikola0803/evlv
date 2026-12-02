@@ -51,7 +51,7 @@ export function getQuantityUnitPrice(retailPrice: number, quantity: number): num
  * 10-vial price, rounded per vial the same way the CRM charges it.
  */
 export function usTenPackTotal(vialPrice: number, fullKitPrice: number): number {
-  const unit = Math.min(fullKitPrice / 10, vialPrice);
-  const discountedUnitCents = Math.round(unit * 100 * (100 - US_TEN_PACK_PERCENT) / 100);
+  const unitCents = Math.min(Math.round(fullKitPrice * 100) / 10, Math.round(vialPrice * 100));
+  const discountedUnitCents = Math.round((unitCents * (100 - US_TEN_PACK_PERCENT)) / 100);
   return (discountedUnitCents * 10) / 100;
 }
