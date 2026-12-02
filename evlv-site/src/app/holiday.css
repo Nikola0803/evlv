@@ -5,7 +5,7 @@
  * Visual only: red badges, pine sprigs (/images/holiday/sprig.svg) and the lazy
  * falling-snow canvas (components/promotion/HolidaySnowfall.tsx). No layout shift.
  */
-body.evlv-holiday{--xmas-red:#c8102e;--xmas-red-dark:#9e0c24;--xmas-pine:#0f3d2b;--xmas-gold:#d9b85c}
+body.evlv-holiday{--xmas-red:#c8102e;--xmas-red-dark:#9e0c24;--xmas-pine:#111111;--xmas-gold:#d9b85c}
 
 /* Announcement bar: pine green with a snowflake */
 body.evlv-holiday .cp-announcement{background:var(--xmas-pine)}
@@ -40,7 +40,7 @@ body.evlv-holiday .cp-bogo-badge i{color:#ffe9b0}
 
 /* Christmas drops: home "Today's drop" card + Dec 2-10 calendar
    (components/home/ChristmasDrop.tsx). Renders only while drops exist. */
-.xmas-drop{--xd-pine:#0f3d2b;--xd-pine-2:#0b2f21;--xd-red:#c8102e;--xd-gold:#d9b85c;position:relative;margin:64px 0 0;padding:58px 0 46px;background:radial-gradient(120% 90% at 85% 0,#16543b 0,var(--xd-pine) 45%,var(--xd-pine-2) 100%);color:#fff;overflow:hidden}
+.xmas-drop{--xd-pine:#141414;--xd-pine-2:#0a0a0a;--xd-red:#c8102e;--xd-gold:#d9b85c;position:relative;margin:64px 0 0;padding:58px 0 46px;background:radial-gradient(120% 90% at 85% 0,#3a0d14 0,var(--xd-pine) 45%,var(--xd-pine-2) 100%);color:#fff;overflow:hidden}
 .xmas-drop-inner{position:relative;z-index:1;width:min(1192px,calc(100% - 128px));margin-inline:auto}
 .xmas-drop-head{max-width:640px;margin-bottom:26px}
 .xmas-drop-head small{display:block;margin-bottom:8px;color:var(--xd-gold);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
