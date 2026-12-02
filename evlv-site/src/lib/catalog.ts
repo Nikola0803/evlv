@@ -4,6 +4,7 @@ import { crmConfigured } from "./crm-proxy";
 import { getLiveProducts, mergeProducts } from "./product-feed";
 import { getRegularProducts, withQuantityPricing } from "./products";
 import { applyAuBlackFridaySale } from "./au-black-friday";
+import { applyChristmasDrop, getChristmasDrops } from "./christmas-drops";
 import { WARRIOR_RETAIL_PRICES } from "./warrior-pricing";
 import { getMarketId, isAustralianMarket } from "./market";
 import { applyAuDisplayName, applyAuFallbackPrice, AU_PRICE_SCHEDULE } from "./au-pricing";
@@ -195,6 +196,7 @@ const getCachedCatalogProducts = unstable_cache(
 );
 
 export async function getCatalogProducts() {
-  // The sale is applied outside the 120s cache so it starts and ends on time.
-  return (await getCachedCatalogProducts()).map((product) => applyAuBlackFridaySale(product));
+  // Sales are applied outside the 120s cache so they start and end on time.
+  const [products, drops] = await Promise.all([getCachedCatalogProducts(), getChristmasDrops()]);
+  return products.map((product) => applyChristmasDrop(applyAuBlackFridaySale(product), drops));
 }

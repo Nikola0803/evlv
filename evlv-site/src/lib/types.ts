@@ -33,6 +33,8 @@ export interface Product {
   /** Set while a sale lowers `price`: the regular price before the sale.
    * Marks the product as already on sale (see au-black-friday.ts). */
   saleRegularPrice?: number;
+  /** Set on today's Christmas drop (christmas-drops.ts): percent off shown. */
+  dropPercent?: number;
   /** Hardcoded CAD retail price. Overrides the USD→CAD conversion rate when
    * the visitor's currency is CAD. Set by applyCadPricing() in the pipeline. */
   cadPrice?: number;

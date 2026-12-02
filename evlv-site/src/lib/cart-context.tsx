@@ -9,7 +9,7 @@ import { useCurrency } from "./currency-context";
 import { getProducts } from "./products";
 import { isAustralianMarket } from "./market";
 import { AU_BF_ENDS_AT, AU_BF_STARTS_AT } from "./au-black-friday";
-import { FREE_BAC_ENDS_AT, FREE_BAC_PACK_LABEL } from "./bf-offer";
+import { FREE_BAC_PACK_LABEL, isFreeBacLive } from "./bf-offer";
 
 const isGiftLine = (packLabel: string) => packLabel === FREE_BAC_PACK_LABEL;
 
@@ -48,8 +48,8 @@ function loadStoredLines(): CartLine[] {
     return parsed.filter(
       (l): l is CartLine =>
         l && typeof l === "object" && l.product && typeof l.qty === "number" && typeof l.unitPrice === "number"
-        // The today-only free BAC water line disappears once the gift ends.
-        && !(isGiftLine(l.packLabel) && Date.now() >= FREE_BAC_ENDS_AT)
+        // The free BAC water line disappears once the gift day ends.
+        && !(isGiftLine(l.packLabel) && !isFreeBacLive())
     );
   } catch {
     return [];

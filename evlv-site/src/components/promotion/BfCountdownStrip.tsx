@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FREE_BAC_ENDS_AT, isAuBfSaleLive, isFreeBacLive, isUsDealLive, saleEndsAt } from "@/lib/bf-offer";
+import { freeBacEndsAt, isAuBfSaleLive, isFreeBacLive, isUsDealLive, saleEndsAt } from "@/lib/bf-offer";
 import { dealCopy, dealIsOpenEnded } from "@/lib/promo-offer";
 import { shortCountdown, useCountdown } from "./useCountdown";
 
@@ -9,7 +9,7 @@ import { shortCountdown, useCountdown } from "./useCountdown";
 export function BfCountdownStrip({ fallback }: { fallback: React.ReactNode }) {
   // Re-read every tick: at the BOGO cutoff the bar moves on to Buy 2 Get 1.
   const sale = useCountdown(saleEndsAt());
-  const gift = useCountdown(FREE_BAC_ENDS_AT);
+  const gift = useCountdown(freeBacEndsAt());
   const us = isUsDealLive();
   const deal = dealCopy();
   const au = isAuBfSaleLive();

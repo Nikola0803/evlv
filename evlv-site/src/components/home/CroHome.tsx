@@ -8,6 +8,10 @@ import { currentDealKind, dealCopy, dealIsOpenEnded } from "@/lib/promo-offer";
 import { isKitSaleLive } from "@/lib/kit-sale";
 import { isAuBfSaleLive, saleEndLabel } from "@/lib/bf-offer";
 import { getMarket } from "@/lib/market";
+import { isHolidayThemeOn } from "@/lib/holiday";
+import { dropsScheduled, type ChristmasDrops } from "@/lib/christmas-drops";
+import { ChristmasDrop } from "./ChristmasDrop";
+import { usPercentLabelLive } from "@/lib/us-price-label";
 import { CroCountdown, CroGiftNote, CroSellerCard } from "./CroHomeClient";
 import "./cro-home.css";
 
@@ -84,7 +88,7 @@ function numericPurity(purity?: string) {
   return purity && /^\d+(\.\d+)?%$/.test(purity.trim()) ? purity.trim() : undefined;
 }
 
-export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntry[] }) {
+export function CroHome({ products, coas, drops: dropData = null }: { products: Product[]; coas: CoaEntry[]; drops?: ChristmasDrops | null }) {
   const market = getMarket();
   const au = market.id === "AU";
   // AU and UK both show the "Stacks & bundles" band instead of the US kits banner.
@@ -97,6 +101,12 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
   const au40 = au && isAuBfSaleLive();
   const onSale = bogo || au40;
   const kitSale = isKitSaleLive();
+  const holiday = isHolidayThemeOn();
+  // Christmas sale line only where the 30% labels really show (US, no BOGO).
+  const xmasSale = holiday && market.id === "US" && usPercentLabelLive();
+  // Drops copy only when the CRM really has drops scheduled (christmas-drops.ts).
+  const drops = holiday && market.id === "US" && dropsScheduled(dropData);
+  const dropProduct = drops && dropData?.today ? products.find((p) => p.slug === dropData.today!.slug && p.dropPercent != null) : undefined;
   const campaign = au ? "bf_au40_2026" : bogo ? deal.utm : "site";
   const openEnded = dealIsOpenEnded();
   const stripEnd = (q: readonly [string, string]): readonly [string, string] => openEnded ? [q[0], q[1].replace(/ (It|The event) ends [^.]*PT\./, "")] : q;
@@ -133,9 +143,10 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
   return (
     <div className="cro-home">
       {/* Hero */}
+      <div className={holiday ? "xmas-hero-frame" : undefined}>
       <section className="cro-hero">
         <div className="cro-hero-copy">
-          <small className="cro-kicker">{b2g1 ? "Stock-Up Week · Buy 2, get 1 free" : bogo ? "EVLV Rebranding · Buy one, get one free" : au40 ? "Black Friday · 40% off sitewide" : "Documentation first"}</small>
+          <small className="cro-kicker">{b2g1 ? "Stock-Up Week · Buy 2, get 1 free" : bogo ? "EVLV Rebranding · Buy one, get one free" : au40 ? "Black Friday · 40% off sitewide" : xmasSale ? "Christmas sale · Up to 30% off" : holiday ? "Happy holidays · Documentation first" : "Documentation first"}</small>
           <h1>Precision.<br />Proven by lot.</h1>
           <p>Independent third-party testing with published Certificates of Analysis you can check before you buy.</p>
           <Link className="cro-btn cro-btn-light" href={`/shop?utm_source=site&utm_medium=hero&utm_campaign=${campaign}`}>Shop all compounds</Link>
@@ -150,6 +161,12 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
               {!openEnded && <CroCountdown />}
             </div>
           )}
+          {xmasSale && (
+            <div className="cro-hero-strip xmas-hero-strip">
+              <span className="cro-pill">CHRISTMAS SALE</span>
+              <p><b>Up to 30% off</b> across the catalogue, already in the price. No code needed.{drops && <> Plus a new <b>daily drop</b> until Dec 10 and <b>free BAC water</b> on gift days.</>}</p>
+            </div>
+          )}
           {au40 && (
             <div className="cro-hero-strip">
               <span className="cro-pill">40% OFF</span>
@@ -162,6 +179,9 @@ export function CroHome({ products, coas }: { products: Product[]; coas: CoaEntr
           <Image src="/images/certified/evlv-hero-lineup-official-mark-v2.png" alt="EVLV research vial lineup with black labels and green reflected light" fill priority fetchPriority="high" sizes="(min-width: 981px) 50vw, 100vw" />
         </div>
       </section>
+      </div>
+
+      {drops && dropData && <ChristmasDrop drops={dropData} product={dropProduct} />}
 
       {/* Best sellers + trust strip */}
       <section className="cro-sellers-band">

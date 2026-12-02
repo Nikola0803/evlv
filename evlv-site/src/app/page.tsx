@@ -5,6 +5,7 @@ import { getCatalogProducts } from "@/lib/catalog";
 import { ProductCard } from "@/components/product/ProductCard";
 import { getCoaEntries, getCoaMap } from "@/lib/coa-data";
 import { CroHome } from "@/components/home/CroHome";
+import { getChristmasDrops } from "@/lib/christmas-drops";
 import { loadLiveDealKind } from "@/lib/live-deal";
 import { WelcomeOffer } from "@/components/home/WelcomeOffer";
 import { ResearchSetCampaignHomeHero } from "@/components/promotion/ResearchSetCampaign";
@@ -69,8 +70,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const isAu = market.id === "AU";
   const { home } = await searchParams;
   if (homeLayout(home) === "high-cro") {
-    const [catalog, coas] = await Promise.all([getCatalogProducts(), getCoaEntries(), loadLiveDealKind()]);
-    return <CroHome products={catalog} coas={coas} />;
+    const [catalog, coas, , drops] = await Promise.all([getCatalogProducts(), getCoaEntries(), loadLiveDealKind(), getChristmasDrops()]);
+    return <CroHome products={catalog} coas={coas} drops={drops} />;
   }
   const why = isAu ? [
     ["Australian Fulfillment", "Reviewed AU catalogue items are dispatched with tracked delivery.", "why-manufacturing.webp"],
