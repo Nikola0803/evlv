@@ -1,6 +1,6 @@
 "use client";
 
-import { getQuantityDiscountPercent, getQuantityUnitPrice, QUANTITY_DISCOUNT_TIERS } from "@/lib/quantity-pricing";
+import { getQuantityUnitPrice, QUANTITY_DISCOUNT_TIERS } from "@/lib/quantity-pricing";
 import { FREE_SHIPPING_THRESHOLD } from "@/components/layout/CartUpsellOffers";
 
 /** Single-vial lines stay under 10: at 10+ the CRM switches to the 10 Pack
@@ -13,11 +13,10 @@ export function singleVialUnitPrice(retailPrice: number, qty: number) {
 }
 
 /**
- * − / + quantity for the "1 Vial" option on the US product page, plus one
- * small nudge line built only from real rules: the 3 / 5 vial quantity
+ * One small nudge line under the pack tiles (US, 1 Vial selected), built only from real rules: the 3 / 5 vial quantity
  * saving and free priority shipping over $300.
  */
-export function VialStepper({
+export function VialNudge({
   qty,
   setQty,
   retailPrice,
@@ -32,7 +31,6 @@ export function VialStepper({
 }) {
   const unit = singleVialUnitPrice(retailPrice, qty);
   const total = unit * qty;
-  const percent = getQuantityDiscountPercent(qty);
   const next = QUANTITY_DISCOUNT_TIERS.find((tier) => tier.qty > qty && tier.qty <= MAX_SINGLE_VIALS);
   const nextTotal = next ? singleVialUnitPrice(retailPrice, next.qty) * next.qty : 0;
   const shipsFree = total >= FREE_SHIPPING_THRESHOLD;
@@ -63,23 +61,6 @@ export function VialStepper({
 
   return (
     <div className="cp-vial-qty">
-      <div className="cp-vial-qty-row">
-        <span>Quantity</span>
-        <div className="cp-vial-stepper" role="group" aria-label="Number of vials">
-          <button type="button" aria-label="One fewer vial" disabled={qty <= 1} onClick={() => setQty(Math.max(1, qty - 1))}>
-            <span aria-hidden="true">−</span>
-          </button>
-          <output aria-live="polite">{qty}</output>
-          <button type="button" aria-label="One more vial" disabled={atMax} onClick={() => setQty(Math.min(MAX_SINGLE_VIALS, qty + 1))}>
-            <span aria-hidden="true">+</span>
-          </button>
-        </div>
-      </div>
-      <p className="cp-vial-qty-note">
-        <span>
-          {qty} {qty === 1 ? "vial" : "vials"} · {formatPrice(unit)}/vial{percent > 0 ? ` · ${percent}% off applied` : ""}
-        </span>
-      </p>
       {atMax ? (
         <p className="cp-vial-nudge">
           <span>9 vials is the most for single vials. For 10 or more, choose {hasTenPack ? "the 10 Pack or " : ""}Wholesale.</span>
@@ -91,6 +72,21 @@ export function VialStepper({
           {nudge.action && <button type="button" onClick={nudge.action.run}>{nudge.action.label}</button>}
         </p>
       )}
+    </div>
+  );
+}
+
+/** Compact − / + that sits inside the active "1 Vial" tile. */
+export function VialQtyControl({ qty, setQty }: { qty: number; setQty: (n: number) => void }) {
+  return (
+    <div className="cp-vial-stepper" role="group" aria-label="Number of vials">
+      <button type="button" aria-label="One fewer vial" disabled={qty <= 1} onClick={() => setQty(Math.max(1, qty - 1))}>
+        <span aria-hidden="true">−</span>
+      </button>
+      <output aria-live="polite">{qty}</output>
+      <button type="button" aria-label="One more vial" disabled={qty >= MAX_SINGLE_VIALS} onClick={() => setQty(Math.min(MAX_SINGLE_VIALS, qty + 1))}>
+        <span aria-hidden="true">+</span>
+      </button>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Product } from "@/lib/types";
 import { getQuantityUnitPrice, QUANTITY_DISCOUNT_TIERS } from "@/lib/quantity-pricing";
 
@@ -80,6 +80,7 @@ export function PackSelector({
   wholesaleHref,
   retailPrice,
   freeShippingFrom,
+  vialQty,
 }: {
   packs: Pack[];
   packIndex: number;
@@ -91,6 +92,8 @@ export function PackSelector({
   retailPrice?: number;
   /** Free shipping threshold: when set, tiles at or above it say so. */
   freeShippingFrom?: number;
+  /** US: − / + shown inside the "1 Vial" tile while it is selected. */
+  vialQty?: { control: ReactNode; qty: number; unitPrice: number; percent: number };
 }) {
   if (packs.length < 2 && !wholesaleHref) return null;
 
@@ -113,6 +116,25 @@ export function PackSelector({
           const total = pack.totalPrice ?? pack.unitPrice * pack.qty;
           const saveAmount = retailPrice && multi ? Math.round((retailPrice * pack.qty - total) * 100) / 100 : 0;
           const shipsFree = freeShippingFrom !== undefined && multi && total >= freeShippingFrom;
+          if (active && !multi && vialQty) {
+            // Already selected, so it is a plain box (a button can't hold the − / + buttons).
+            return (
+              <div key={pack.label} className="cp-pack-option active cp-pack-vial-qty">
+                <div className="cp-pack-heading">
+                  <span>1 Vial</span>
+                  <i aria-hidden="true" className="ri-checkbox-circle-fill" />
+                </div>
+                {vialQty.control}
+                <span className="cp-pack-price">
+                  {formatPrice(vialQty.unitPrice)}
+                  <small>/vial</small>
+                  <em className="cp-pack-unit">
+                    {vialQty.qty > 1 ? `${vialQty.qty} vials${vialQty.percent ? ` · ${vialQty.percent}% off` : ""}` : "Single vial"}
+                  </em>
+                </span>
+              </div>
+            );
+          }
           return (
             <button
               key={pack.label}

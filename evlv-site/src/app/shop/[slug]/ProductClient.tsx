@@ -6,7 +6,8 @@ import Link from "next/link";
 import type { Product } from "@/lib/types";
 import type { CoaEntry } from "@/lib/coa-data";
 import { PackSelector, usePackSelection } from "@/components/product/PackSelector";
-import { VialStepper, singleVialUnitPrice } from "@/components/product/VialStepper";
+import { VialNudge, VialQtyControl, singleVialUnitPrice } from "@/components/product/VialStepper";
+import { getQuantityDiscountPercent } from "@/lib/quantity-pricing";
 import { FREE_SHIPPING_THRESHOLD } from "@/components/layout/CartUpsellOffers";
 import { useCart } from "@/lib/cart-context";
 import { useCurrency } from "@/lib/currency-context";
@@ -111,8 +112,8 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
             </div>
           </section>
         )}
-        {!saleSwitch && <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} retailPrice={SITE_MARKET === "US" ? product.price : undefined} freeShippingFrom={SITE_MARKET === "US" ? FREE_SHIPPING_THRESHOLD : undefined} />}
-        {stepperOn && <VialStepper qty={vialQty} setQty={setVialQty} retailPrice={selected.unitPrice} formatPrice={formatPrice} hasTenPack={kitIndex >= 0} />}
+        {!saleSwitch && <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} retailPrice={SITE_MARKET === "US" ? product.price : undefined} freeShippingFrom={SITE_MARKET === "US" ? FREE_SHIPPING_THRESHOLD : undefined} vialQty={stepperOn ? { control: <VialQtyControl qty={vialQty} setQty={setVialQty} />, qty: vialQty, unitPrice: lineUnit, percent: getQuantityDiscountPercent(vialQty) } : undefined} />}
+        {stepperOn && <VialNudge qty={vialQty} setQty={setVialQty} retailPrice={selected.unitPrice} formatPrice={formatPrice} hasTenPack={kitIndex >= 0} />}
         {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : kitMode ? <><KitSalePanel product={product} kitPrice={kitPrice} kits={kits} setKits={setKits} formatPrice={formatPrice} /><button type="button" className="cp-kit-back" onClick={() => { setPackIndex(vialIndex >= 0 ? vialIndex : 0); window.history.replaceState(null, "", `/shop/${product.slug}`); }}>Buying individual vials? See {deal.tag} →</button></> : bogoMode ? <BogoPanel product={product} unitPrice={selected.unitPrice} vials={vials} setVials={setVials} formatPrice={formatPrice} kitHref={kitIndex >= 0 ? `/shop/${product.slug}?kit=1` : undefined} /> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
         {dealNote && !locked && <p className="cp-pdp-deal-note" role="note"><b>{dealNote.name}</b> · {dealNote.ruleLong} Applied automatically at checkout, kits excluded.</p>}
         <ul className="cp-pdp-order-notes" aria-label="Order information">

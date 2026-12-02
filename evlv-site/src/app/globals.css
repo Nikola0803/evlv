@@ -1177,18 +1177,16 @@ button.cp-kit-back{width:100%;border:0;background:none;cursor:pointer}
 /* PDP note for the CRM deal switch (BOGO / Buy 2 Get 1) under the pack tiles. */
 .cp-pdp-deal-note{margin-top:12px;padding:11px 13px;border-radius:8px;background:#07090f;color:#fff;font-size:12px;line-height:1.45}.cp-pdp-deal-note b{color:#c6ff3d}
 
-/* US PDP: − / + quantity for "1 Vial" + one nudge line (Dec 2 2026). Same
-   black / white / grey language as the strength row and pack tiles. */
-.cp-vial-qty{margin-top:14px}
-.cp-vial-qty-row{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:12px}
-.cp-vial-qty-row>span{color:#4c4c4c;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
-.cp-vial-stepper{display:inline-grid;grid-template-columns:42px 52px 42px;justify-self:start;align-items:center;height:42px;border:1px solid #d7d7d7;border-radius:7px;background:#fff;overflow:hidden}
-.cp-vial-stepper button{display:flex;align-items:center;justify-content:center;height:100%;border:0;background:transparent;color:#111;font-size:19px;font-weight:500;line-height:1;cursor:pointer;transition:background .18s}
-.cp-vial-stepper button:hover:not(:disabled){background:#f3f3f3}
-.cp-vial-stepper button:disabled{color:#c4c4c4;cursor:default}
-.cp-vial-stepper output{text-align:center;font-size:14px;font-weight:800;color:#111}
-.cp-vial-qty-note{margin:7px 0 0 108px;color:#666;font-size:11px;font-weight:600}
-.cp-vial-nudge{display:flex;align-items:center;gap:9px;margin-top:10px;padding:9px 10px 9px 12px;border:1px solid #e3e3e3;border-radius:8px;background:#f7f7f5;color:#222;font-size:12px;font-weight:650;line-height:1.35}
+/* US PDP: − / + quantity inside the selected "1 Vial" tile + one nudge line
+   under the tiles (Dec 2 2026). Same black / white / grey language. */
+.cp-vial-qty{margin-top:12px}
+.cp-pack-vial-qty{cursor:default}
+.cp-vial-stepper{display:inline-grid;grid-template-columns:30px 30px 30px;align-self:flex-start;align-items:center;height:32px;margin-top:4px;border:1px solid rgba(255,255,255,.4);border-radius:6px;overflow:hidden}
+.cp-vial-stepper button{display:flex;align-items:center;justify-content:center;height:100%;border:0;background:transparent;color:#fff;font-size:17px;font-weight:500;line-height:1;cursor:pointer;transition:background .18s}
+.cp-vial-stepper button:hover:not(:disabled){background:rgba(255,255,255,.14)}
+.cp-vial-stepper button:disabled{color:rgba(255,255,255,.3);cursor:default}
+.cp-vial-stepper output{text-align:center;color:#fff;font-size:14px;font-weight:800}
+.cp-vial-nudge{display:flex;align-items:center;gap:9px;margin:0;padding:9px 10px 9px 12px;border:1px solid #e3e3e3;border-radius:8px;background:#f7f7f5;color:#222;font-size:12px;font-weight:650;line-height:1.35}
 .cp-vial-nudge i{color:#111;font-size:15px}
 .cp-vial-nudge span{flex:1;min-width:0}
 .cp-vial-nudge button{flex:none;padding:7px 12px;border:1px solid #111;border-radius:6px;background:#111;color:#fff;font-size:11px;font-weight:700;cursor:pointer;transition:background .18s,color .18s}
@@ -1196,5 +1194,4 @@ button.cp-kit-back{width:100%;border:0;background:none;cursor:pointer}
 .cp-pack-ship{flex-basis:100%;margin-top:3px;color:#111;font-size:10px;font-style:normal;font-weight:700}
 .cp-pack-ship i{font-size:11px;vertical-align:-1px}
 .cp-pack-option.active .cp-pack-ship{color:#fff}
-@media(max-width:700px){.cp-vial-qty-row{grid-template-columns:auto minmax(0,1fr);gap:14px}.cp-vial-qty-note{margin-left:0}}
-@media(max-width:620px){.cp-vial-qty{order:2}.cp-vial-nudge{font-size:11px}}
+@media(max-width:620px){.cp-vial-qty{order:2}.cp-vial-nudge{font-size:11px}.cp-vial-stepper{grid-template-columns:28px 28px 28px;height:30px}}
