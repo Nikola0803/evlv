@@ -44,19 +44,19 @@ function GiftNote() {
  * Home "Today's Drop" (Christmas, US). The price shown is the CRM's Deal of
  * the Day for today, the same price checkout charges until midnight ET.
  */
-export function ChristmasDrop({ drops, product }: { drops: ChristmasDrops; product?: Product }) {
+export function ChristmasDrop({ drops, product, compact = false }: { drops: ChristmasDrops; product?: Product; compact?: boolean }) {
   const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
   const today = drops.today;
   const nextGift = drops.gift.nextDay;
 
   return (
-    <section className="xmas-drop" aria-labelledby="xmas-drop-title">
+    <section className={`xmas-drop${compact ? " xmas-drop--compact" : ""}`} aria-labelledby="xmas-drop-title">
       <div className="xmas-drop-inner">
         <header className="xmas-drop-head">
-          <small>Christmas drops · Dec 3 to 10</small>
-          <h2 id="xmas-drop-title">A new drop every day until Dec 10</h2>
-          <p>One compound a day at a lower price, already in the price at checkout. No code needed. It changes at midnight Eastern, and the next one stays a surprise.</p>
+          <small>Christmas drops · Dec 2 to 10</small>
+          <h2 id="xmas-drop-title">{compact ? "Today\u2019s drop" : "A new drop every day until Dec 10"}</h2>
+          {!compact && <p>One compound a day at a lower price, already in the price at checkout. No code needed. It changes at midnight Eastern, and the next one stays a surprise.</p>}
         </header>
 
         {today && product ? (
@@ -85,13 +85,13 @@ export function ChristmasDrop({ drops, product }: { drops: ChristmasDrops; produ
           </article>
         ) : (
           <div className="xmas-drop-card xmas-drop-card--wait">
-            <p><b>The first drop opens Thursday, Dec 3 at midnight Eastern.</b> Check back each day for a new compound.</p>
+            <p><b>The next drop opens at midnight Eastern.</b> Check back each day for a new compound.</p>
           </div>
         )}
 
         <GiftNote />
 
-        <ol className="xmas-drop-cal" aria-label="Drop calendar">
+        {!compact && <ol className="xmas-drop-cal" aria-label="Drop calendar">
           {drops.days.map((d) => (
             <li key={d.date} className={`is-${d.state}${d.giftDay ? " is-gift" : ""}`}>
               <span className="xmas-drop-cal-day"><i>{WEEKDAY(d.date)}</i>{MONTH_DAY(d.date)}</span>
@@ -102,11 +102,11 @@ export function ChristmasDrop({ drops, product }: { drops: ChristmasDrops; produ
                   : <span className="xmas-drop-cal-what">{d.state === "today" ? "Today" : "Ended"}</span>}
             </li>
           ))}
-        </ol>
-        <p className="xmas-drop-legend">
+        </ol>}
+        {!compact && <p className="xmas-drop-legend">
           <span className="xmas-drop-key is-gift" aria-hidden="true" /> Free gift days: one BAC water 10ml free with any order.
           {nextGift && !drops.gift.live && <> Next one: {new Date(`${nextGift}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" })}.</>}
-        </p>
+        </p>}
       </div>
     </section>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import type { Product, ProductCategory, ProductFormat } from "@/lib/types";
 import { ProductCard } from "@/components/product/ProductCard";
@@ -14,7 +14,7 @@ const FILTERS: { value: Filter; label: string }[] = [
 
 const FEATURED_PRIORITY = new Map([["bacteriostatic-water-10ml", 0]]);
 
-export function ShopClient({ products: initialProducts, verifiedCoaSlugs, isAu = false }: { products: Product[]; verifiedCoaSlugs: string[]; isAu?: boolean }) {
+export function ShopClient({ products: initialProducts, verifiedCoaSlugs, isAu = false, drop = null }: { products: Product[]; verifiedCoaSlugs: string[]; isAu?: boolean; drop?: ReactNode }) {
   const params = useSearchParams();
   const [products, setProducts] = useState(initialProducts);
   const [filter,setFilter] = useState<Filter>(() => {
@@ -93,6 +93,7 @@ export function ShopClient({ products: initialProducts, verifiedCoaSlugs, isAu =
         <div className="cp-shop-hero-media" aria-hidden="true" />
       </div>
     </header>
+    {drop}
     <div className="cp-shop-inner" id="catalogue">
       <div className="cp-shop-tools">
         <div className="cp-shop-filter-buttons">{FILTERS.map(item=><button key={item.value} className={filter===item.value?"active":""} onClick={()=>setFilter(item.value)}>{item.label}</button>)}</div>

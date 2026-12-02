@@ -4,7 +4,7 @@ import { getMarketId } from "./market";
 import type { Product } from "./types";
 
 /**
- * Christmas daily drops (Dec 3-10 2026, US). Each drop is the CRM's Deal of
+ * Christmas daily drops (Dec 2-10 2026, US). Each drop is the CRM's Deal of
  * the Day, so checkout charges it; this file only reads the calendar from
  * the CRM (/api/store/christmas-drops) and shows the same price on the site.
  *
@@ -44,7 +44,7 @@ function previewDrops(): ChristmasDrops {
   const now = new Date();
   const fmt = (d: Date) =>
     new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
-  const today = fmt(now) < "2026-12-03" ? "2026-12-03" : fmt(now);
+  const today = fmt(now) < "2026-12-02" ? "2026-12-02" : fmt(now);
   const end = new Date(now);
   end.setUTCHours(29, 0, 0, 0); // ~midnight ET, preview only
   const sample: DropProduct = {
@@ -55,7 +55,7 @@ function previewDrops(): ChristmasDrops {
     percentOff: 25,
   };
   const days: DropDay[] = [];
-  for (let d = 3; d <= 10; d++) {
+  for (let d = 2; d <= 10; d++) {
     const date = `2026-12-${String(d).padStart(2, "0")}`;
     const state = date < today ? "past" : date === today ? "today" : "upcoming";
     days.push({ date, state, hasDrop: true, giftDay: [4, 10].includes(d), drop: state === "upcoming" ? null : sample });

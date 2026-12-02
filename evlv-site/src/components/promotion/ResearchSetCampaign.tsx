@@ -87,7 +87,7 @@ export function ResearchSetCampaignHomeHero() {
         <Link className="cp-primary" href="/shop?utm_source=site&utm_medium=hero&utm_campaign=research_set_oct_13_19">
           {phase === "before" ? "Browse the Catalog" : "Build Your Set"}
         </Link>
-        <small className="cp-campaign-terms">Any 3 or more eligible catalog items. Automatic — no code required. Cannot be combined with other offers. $15 shipping below $300.</small>
+        <small className="cp-campaign-terms">Any 3 or more eligible catalog items. Automatic — no code required. Cannot be combined with other offers. $17.90 shipping below $300.</small>
       </div>
       <div className="cp-hero-image cp-campaign-hero-image"><Image src="/images/certified/evlv-hero-multi-vials.webp" alt="EVLV research peptide collection" fill priority fetchPriority="high" sizes="(min-width: 981px) 55vw, 100vw" /></div>
       {!ready && <span className="sr-only">Loading campaign countdown</span>}
