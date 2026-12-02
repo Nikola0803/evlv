@@ -6,6 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import "./globals.css";
 import "./holiday.css";
+import "./santa-gift.css";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Header } from "@/components/layout/Header";
 import { getCatalogProducts } from "@/lib/catalog";

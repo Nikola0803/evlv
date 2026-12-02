@@ -10,8 +10,10 @@ import { getProducts } from "./products";
 import { isAustralianMarket } from "./market";
 import { AU_BF_ENDS_AT, AU_BF_STARTS_AT } from "./au-black-friday";
 import { FREE_BAC_PACK_LABEL, isFreeBacLive } from "./bf-offer";
+import { activeSantaClaim, SANTA_CHECKOUT_GRACE_MS, SANTA_PACK_LABEL, writeSantaState } from "./santa-gift";
 
-const isGiftLine = (packLabel: string) => packLabel === FREE_BAC_PACK_LABEL;
+// $0 gift lines: the gift-day BAC water and Santa's gift (santa-gift.ts).
+const isGiftLine = (packLabel: string) => packLabel === FREE_BAC_PACK_LABEL || packLabel === SANTA_PACK_LABEL;
 
 interface CartLine {
   product: Product;
@@ -49,7 +51,9 @@ function loadStoredLines(): CartLine[] {
       (l): l is CartLine =>
         l && typeof l === "object" && l.product && typeof l.qty === "number" && typeof l.unitPrice === "number"
         // The free BAC water line disappears once the gift day ends.
-        && !(isGiftLine(l.packLabel) && !isFreeBacLive())
+        && !(l.packLabel === FREE_BAC_PACK_LABEL && !isFreeBacLive())
+        // Santa's gift leaves once its claim clock (plus checkout grace) is over.
+        && !(l.packLabel === SANTA_PACK_LABEL && !activeSantaClaim(Date.now(), SANTA_CHECKOUT_GRACE_MS))
     );
   } catch {
     return [];
@@ -152,6 +156,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [currency]);
 
   const removeLine = useCallback((productId: string, packLabel: string) => {
+    // Removing Santa's gift ends the claim (no new drop for a while).
+    if (packLabel === SANTA_PACK_LABEL) writeSantaState({ status: "done", at: Date.now() });
     setLines((prev) => {
       const removed = prev.find((l) => l.product.id === productId && l.packLabel === packLabel);
       if (removed) {
