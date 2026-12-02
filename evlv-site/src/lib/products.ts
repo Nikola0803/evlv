@@ -1,6 +1,6 @@
 import { Product, ProductVariant } from "./types";
 import { applyInventorySnapshot } from "./inventory-snapshot";
-import { getQuantityUnitPrice } from "./quantity-pricing";
+import { getQuantityDiscountPercent, getQuantityUnitPrice, usTenPackTotal, US_TEN_PACK_PERCENT } from "./quantity-pricing";
 import { applyCadPricing } from "./cad-pricing";
 import { WARRIOR_RETAIL_PRICES } from "./warrior-pricing";
 import { applyAuFallbackPrice } from "./au-pricing";
@@ -97,9 +97,11 @@ const TESAMORELIN_VARIANTS: ProductVariant[] = [
 
 // Warrior retail list (2026-11-25) wins over the prices written in the
 // product/variant objects above. A listed product also gets a fixed 10-vial
-// kit at full retail, matching the CRM's retailCasePriceCents.
+// kit, matching the CRM's retailCasePriceCents. On the US site the 10 Pack
+// is US_TEN_PACK_PERCENT (15%) off that, the same discount the CRM charges.
 function applyStorefrontPrice(product: Product): Product {
   const listed = WARRIOR_RETAIL_PRICES[product.slug];
+  const kitPrice = listed ? (US_TEN_PACK_PERCENT > 0 ? usTenPackTotal(listed.price, listed.kit) : listed.kit) : 0;
   return {
     ...product,
     ...(listed
@@ -107,8 +109,8 @@ function applyStorefrontPrice(product: Product): Product {
           price: listed.price,
           bulkOption: {
             qty: 10,
-            price: listed.kit,
-            savePercent: Math.max(0, Math.round((1 - listed.kit / (listed.price * 10)) * 100)),
+            price: kitPrice,
+            savePercent: Math.max(0, Math.round((1 - kitPrice / (listed.price * 10)) * 100)),
           },
           fixedBulkPricing: true,
         }
@@ -1847,7 +1849,7 @@ export function getProducts() {
  * inventory can change a vial price without leaving an old case total behind. */
 export function withQuantityPricing(product: Product): Product {
   if (product.fixedBulkPricing && product.bulkOption) return product;
-  const savePercent = 10;
+  const savePercent = getQuantityDiscountPercent(10);
   const qty = 10;
   return {
     ...product,

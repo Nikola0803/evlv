@@ -1,6 +1,6 @@
 "use client";
 
-import { getQuantityUnitPrice, QUANTITY_DISCOUNT_TIERS } from "@/lib/quantity-pricing";
+import { getQuantityUnitPrice, QUANTITY_DISCOUNT_TIERS, US_TEN_PACK_PERCENT } from "@/lib/quantity-pricing";
 import { FREE_SHIPPING_THRESHOLD } from "@/components/layout/CartUpsellOffers";
 
 /** Single-vial lines stay under 10: at 10+ the CRM switches to the 10 Pack
@@ -22,12 +22,17 @@ export function VialNudge({
   retailPrice,
   formatPrice,
   hasTenPack,
+  tenPackTotal,
+  onTenPack,
 }: {
   qty: number;
   setQty: (n: number) => void;
   retailPrice: number;
   formatPrice: (n: number) => string;
   hasTenPack: boolean;
+  /** US 10 Pack total; with onTenPack, 5+ vials point at the 10 Pack (15% off beats 7%). */
+  tenPackTotal?: number;
+  onTenPack?: () => void;
 }) {
   const unit = singleVialUnitPrice(retailPrice, qty);
   const total = unit * qty;
@@ -36,7 +41,13 @@ export function VialNudge({
   const shipsFree = total >= FREE_SHIPPING_THRESHOLD;
 
   let nudge: { text: string; action?: { label: string; run: () => void } };
-  if (next && !shipsFree) {
+  if (!next && onTenPack && US_TEN_PACK_PERCENT > 0) {
+    const packFree = tenPackTotal != null && tenPackTotal >= FREE_SHIPPING_THRESHOLD;
+    nudge = {
+      text: `10 Pack: save ${US_TEN_PACK_PERCENT}% per vial${packFree && !shipsFree ? " + free shipping" : ""}`,
+      action: { label: "See 10 Pack", run: onTenPack },
+    };
+  } else if (next && !shipsFree) {
     const freeToo = nextTotal >= FREE_SHIPPING_THRESHOLD;
     nudge = {
       text: `${next.qty} vials: save ${next.savePercent}% per vial${freeToo ? " + free shipping" : ""}`,
@@ -63,7 +74,8 @@ export function VialNudge({
     <div className="cp-vial-qty">
       {atMax ? (
         <p className="cp-vial-nudge">
-          <span>9 vials is the most for single vials. For 10 or more, choose {hasTenPack ? "the 10 Pack or " : ""}Wholesale.</span>
+          <span>9 vials is the most for single vials. For 10 or more, choose {hasTenPack ? `the 10 Pack${US_TEN_PACK_PERCENT > 0 ? ` (${US_TEN_PACK_PERCENT}% off)` : ""} or ` : ""}Wholesale.</span>
+          {onTenPack && <button type="button" onClick={onTenPack}>See 10 Pack</button>}
         </p>
       ) : (
         <p className="cp-vial-nudge">
