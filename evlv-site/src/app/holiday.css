@@ -2,7 +2,7 @@
  * Christmas look. Every rule is scoped to body.evlv-holiday, which the root
  * layout sets only while isHolidayThemeOn() (src/lib/holiday.ts). Turn the
  * whole look off with NEXT_PUBLIC_HOLIDAY_THEME=0; nothing else changes.
- * Visual only: CSS + small static SVGs in /images/holiday, plus the lazy
+ * Visual only: red badges, pine sprigs (/images/holiday/sprig.svg) and the lazy
  * falling-snow canvas (components/promotion/HolidaySnowfall.tsx). No layout shift.
  */
 body.evlv-holiday{--xmas-red:#c8102e;--xmas-red-dark:#9e0c24;--xmas-pine:#0f3d2b;--xmas-gold:#d9b85c}
@@ -11,36 +11,9 @@ body.evlv-holiday{--xmas-red:#c8102e;--xmas-red-dark:#9e0c24;--xmas-pine:#0f3d2b
 body.evlv-holiday .cp-announcement{background:var(--xmas-pine)}
 body.evlv-holiday .xmas-bar-greeting:before{content:"\2744\FE0E";margin-right:7px;color:#fff;opacity:.85}
 
-/* String lights hanging under the fixed header */
-body.evlv-holiday .cp-site-header:after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:14px;pointer-events:none;
-  background:
-    radial-gradient(ellipse 4px 6px at 22px 8px,#e8324a 92%,transparent),
-    radial-gradient(ellipse 4px 6px at 66px 9px,#f2c14e 92%,transparent),
-    radial-gradient(ellipse 4px 6px at 110px 8px,#2fae62 92%,transparent),
-    radial-gradient(ellipse 4px 6px at 154px 9px,#5aa9e6 92%,transparent),
-    radial-gradient(ellipse 40px 4px at 44px 0,transparent 70%,rgba(30,40,35,.45) 72% 82%,transparent 84%);
-  background-size:176px 14px,176px 14px,176px 14px,176px 14px,44px 14px;background-repeat:repeat-x}
-body.evlv-holiday .cp-site-header:before{content:"";position:absolute;left:0;right:0;bottom:-15px;height:22px;pointer-events:none;
-  background:
-    radial-gradient(circle 9px at 22px 12px,rgba(232,50,74,.45),transparent),
-    radial-gradient(circle 9px at 66px 13px,rgba(242,193,78,.5),transparent),
-    radial-gradient(circle 9px at 110px 12px,rgba(47,174,98,.45),transparent),
-    radial-gradient(circle 9px at 154px 13px,rgba(90,169,230,.45),transparent);
-  background-size:176px 22px;background-repeat:repeat-x;animation:xmas-twinkle 3.2s ease-in-out infinite alternate}
-@keyframes xmas-twinkle{from{opacity:.25}to{opacity:1}}
-
 /* Header "Shop now" button in holiday red */
 body.evlv-holiday .cp-header-actions .cp-header-shop{background:var(--xmas-red);color:#fff}
 body.evlv-holiday .cp-header-actions .cp-header-shop:hover{background:var(--xmas-red-dark)}
-
-/* Dark hero areas and the footer hold a snow pile (below) */
-body.evlv-holiday :is(.cro-hero,.cp-shop-hero,.cp-footer){position:relative;overflow:hidden}
-body.evlv-holiday :is(.cro-hero-copy,.cp-shop-hero-copy,.cp-footer>*){position:relative;z-index:3}
-
-/* Hanging baubles over the hero photos */
-body.evlv-holiday .cro-hero-image:before,body.evlv-holiday .cp-shop-hero-inner:after{content:"";position:absolute;z-index:3;top:0;right:7%;width:min(220px,30%);aspect-ratio:240/230;pointer-events:none;
-  background:url(/images/holiday/baubles.svg) top center/contain no-repeat;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35));transform-origin:top center;animation:xmas-sway 6s ease-in-out infinite alternate}
-@keyframes xmas-sway{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}
 
 /* Pine sprig with berries next to every vial photo */
 body.evlv-holiday :is(.cro-seller-shot,.cp-product-shot,.cp-pdp-gallery){position:relative}
@@ -59,43 +32,15 @@ body.evlv-holiday .cp-bogo-badge i{color:#ffe9b0}
    page, under the header, cart drawer and popups; never catches clicks. */
 .xmas-snowfall{position:fixed;inset:0;z-index:58;width:100vw;height:100vh;pointer-events:none}
 
-/* Snow piled on edges: a lumpy drift with small icicle drips, sitting on
-   the top edge of the dark heroes, kit banner and footer, on top of every
-   vial photo and on the product page photo. */
-body.evlv-holiday :is(.cp-shop-hero,.cro-kits-banner,.cp-footer):before,
-body.evlv-holiday :is(.cro-seller-shot,.cp-product-shot,.cp-pdp-gallery):before{content:"";position:absolute;z-index:4;left:0;right:0;top:-1px;height:40px;pointer-events:none;
-  background:url(/images/holiday/snow-cap.svg) 0 0/600px 100% repeat-x;filter:drop-shadow(0 2px 2px rgba(40,60,80,.3))}
-body.evlv-holiday :is(.cro-seller-shot,.cp-product-shot):before{height:22px;background:url(/images/holiday/snow-cap-small.svg) 0 0/220px 100% repeat-x;filter:drop-shadow(0 1px 2px rgba(40,70,100,.4))}
-body.evlv-holiday .cp-pdp-gallery:before{height:34px;filter:drop-shadow(0 1px 2px rgba(40,70,100,.4))}
-/* Home hero: snow heaped on top of the box (spilling over the edge with
-   icicles) and drifted against its bottom edge on the page. The frame wraps
-   the hero only while the theme is on (CroHome.tsx), because the hero itself
-   clips its children. */
-.xmas-hero-frame{position:relative;width:min(1320px,calc(100% - 64px));margin:54px auto 0}
-.xmas-hero-frame>.cro-hero{width:100%;margin:0}
-.xmas-hero-frame:before,.xmas-hero-frame:after{content:"";position:absolute;z-index:5;pointer-events:none;background-repeat:repeat-x}
-.xmas-hero-frame:before{left:-10px;right:-10px;top:-40px;height:60px;background-image:url(/images/holiday/snow-top.svg);background-size:900px 100%;filter:drop-shadow(0 3px 3px rgba(30,50,70,.25))}
-.xmas-hero-frame:after{left:-18px;right:-18px;bottom:-26px;height:46px;background-image:url(/images/holiday/snow-ground.svg);background-size:900px 100%;background-position:300px 0;filter:drop-shadow(0 -1px 2px rgba(30,50,70,.18))}
+@media(max-width:620px){body.evlv-holiday :is(.cro-seller-shot,.cp-product-shot):after{width:36%}}
+/* Nikola Dec 2: no string lights, baubles or snow piles; falling snow only. */
 
-@media(max-width:620px){
-  body.evlv-holiday .cp-site-header:after,body.evlv-holiday .cp-site-header:before{bottom:-10px}
-  body.evlv-holiday .cro-hero-image:before,body.evlv-holiday .cp-shop-hero-inner:after{width:120px;right:4%}
-  body.evlv-holiday :is(.cro-seller-shot,.cp-product-shot):after{width:36%}
-}
-@media(prefers-reduced-motion:reduce){
-  body.evlv-holiday .cro-hero-image:before,body.evlv-holiday .cp-shop-hero-inner:after,
-  body.evlv-holiday .cp-site-header:before{animation:none}
-}
-@media(max-width:980px){.xmas-hero-frame{width:calc(100% - 26px);margin-top:34px}}
-@media(max-width:520px){.xmas-hero-frame{width:100%;margin-top:38px}.xmas-hero-frame:before{left:0;right:0;top:-24px;height:38px;background-size:560px 100%}.xmas-hero-frame:after{display:none}}
-@media(max-width:620px){body.evlv-holiday :is(.cp-shop-hero,.cro-kits-banner,.cp-footer):before{height:30px;background-size:420px 100%}body.evlv-holiday :is(.cro-seller-shot,.cp-product-shot):before{height:16px;background-size:160px 100%}}
 /* Christmas sale strip in the home hero */
 .xmas-hero-strip .cro-pill{background:var(--xmas-red,#c8102e);color:#fff}
 
 /* Christmas drops: home "Today's drop" card + Dec 3-10 calendar
    (components/home/ChristmasDrop.tsx). Renders only while drops exist. */
 .xmas-drop{--xd-pine:#0f3d2b;--xd-pine-2:#0b2f21;--xd-red:#c8102e;--xd-gold:#d9b85c;position:relative;margin:64px 0 0;padding:58px 0 46px;background:radial-gradient(120% 90% at 85% 0,#16543b 0,var(--xd-pine) 45%,var(--xd-pine-2) 100%);color:#fff;overflow:hidden}
-.xmas-drop:before{content:"";position:absolute;left:0;right:0;top:-1px;height:40px;z-index:2;pointer-events:none;background:url(/images/holiday/snow-cap.svg) 0 0/600px 100% repeat-x;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 .xmas-drop-inner{position:relative;z-index:1;width:min(1192px,calc(100% - 128px));margin-inline:auto}
 .xmas-drop-head{max-width:640px;margin-bottom:26px}
 .xmas-drop-head small{display:block;margin-bottom:8px;color:var(--xd-gold);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}

@@ -143,7 +143,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
   return (
     <div className="cro-home">
       {/* Hero */}
-      <div className={holiday ? "xmas-hero-frame" : undefined}>
+      <div>
       <section className="cro-hero">
         <div className="cro-hero-copy">
           <small className="cro-kicker">{b2g1 ? "Stock-Up Week · Buy 2, get 1 free" : bogo ? "EVLV Rebranding · Buy one, get one free" : au40 ? "Black Friday · 40% off sitewide" : xmasSale ? "Christmas sale · Up to 30% off" : holiday ? "Happy holidays · Documentation first" : "Documentation first"}</small>

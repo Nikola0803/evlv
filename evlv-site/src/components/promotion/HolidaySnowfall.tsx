@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
  * One fixed, click-through canvas. Six-armed crystal flakes are drawn once
  * into small sprites, then each frame only copies sprites, so it stays
  * cheap on phones. Runs only while body has .evlv-holiday, stops when the
- * tab is hidden, and never runs for visitors who prefer reduced motion.
+ * tab is hidden, and is fewer and slower for visitors who prefer reduced motion.
  */
 
 type Flake = { x: number; y: number; r: number; vy: number; sway: number; phase: number; spin: number; rot: number; sprite: number; alpha: number };
@@ -20,12 +20,13 @@ function drawCrystal(size: number, variant: number): HTMLCanvasElement {
   g.scale(dpr, dpr);
   const R = size / 2 - 2;
   g.translate(size / 2, size / 2);
-  // Cool shadow so white flakes still read on white sections.
-  g.shadowColor = "rgba(70,100,130,.55)";
-  g.shadowBlur = 2;
-  g.strokeStyle = "#fff";
   g.lineCap = "round";
-  g.lineWidth = Math.max(1, size / 16);
+  const width = Math.max(1.2, size / 14);
+  // Two passes: an ice-blue outline, then white on top, so the flakes read
+  // on the white sections of the site as well as on the dark ones.
+  for (const [color, w] of [["rgba(84,130,176,.75)", width + 1.6], ["#fff", width]] as const) {
+  g.strokeStyle = color;
+  g.lineWidth = w;
   for (let k = 0; k < 6; k++) {
     g.save();
     g.rotate((k * Math.PI) / 3);
@@ -44,6 +45,7 @@ function drawCrystal(size: number, variant: number): HTMLCanvasElement {
     g.stroke();
     g.restore();
   }
+  }
   if (variant === 2) {
     g.beginPath();
     g.arc(0, 0, R * 0.18, 0, Math.PI * 2);
@@ -61,8 +63,9 @@ function drawDot(size: number): HTMLCanvasElement {
   g.scale(dpr, dpr);
   const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
   grad.addColorStop(0, "rgba(255,255,255,1)");
-  grad.addColorStop(0.55, "rgba(240,246,250,.9)");
-  grad.addColorStop(1, "rgba(150,175,200,0)");
+  grad.addColorStop(0.5, "rgba(236,244,251,.95)");
+  grad.addColorStop(0.78, "rgba(120,160,200,.55)");
+  grad.addColorStop(1, "rgba(120,160,200,0)");
   g.fillStyle = grad;
   g.fillRect(0, 0, size, size);
   return c;
@@ -73,22 +76,23 @@ export function HolidaySnowfall() {
 
   useEffect(() => {
     if (!document.body.classList.contains("evlv-holiday")) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Visitors who ask for reduced motion get fewer, slower flakes.
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
 
-    const sprites = [drawCrystal(30, 0), drawCrystal(30, 1), drawCrystal(30, 2), drawDot(12)];
+    const sprites = [drawCrystal(40, 0), drawCrystal(40, 1), drawCrystal(40, 2), drawDot(14)];
     let w = 0, h = 0, dpr = 1;
     let flakes: Flake[] = [];
     const make = (anyY: boolean): Flake => {
       const crystal = Math.random() < 0.55;
-      const r = crystal ? 7 + Math.random() * 10 : 3 + Math.random() * 4;
+      const r = crystal ? 8 + Math.random() * 11 : 3.5 + Math.random() * 4;
       return {
         x: Math.random() * w,
         y: anyY ? Math.random() * h : -r * 2,
         r,
-        vy: 0.35 + r * 0.045 + Math.random() * 0.3,
+        vy: (0.35 + r * 0.045 + Math.random() * 0.3) * (calm ? 0.45 : 1),
         sway: 0.4 + Math.random() * 0.9,
         phase: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 0.012,
@@ -103,7 +107,7 @@ export function HolidaySnowfall() {
       h = window.innerHeight;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
-      const target = w < 640 ? 22 : 46;
+      const target = calm ? (w < 640 ? 16 : 30) : w < 640 ? 34 : 70;
       flakes = flakes.slice(0, target);
       while (flakes.length < target) flakes.push(make(true));
     };
