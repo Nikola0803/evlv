@@ -37,10 +37,19 @@ export async function AnnouncementBar() {
       <BfCountdownStrip fallback={isHolidayThemeOn()
         ? <span className="xmas-bar-greeting">{isUS && usPercentLabelLive()
             ? <><b>Christmas sale is on: up to 30% off</b>{dropsLive ? <> · <Link href="/#xmas-drop-title">A new daily drop until Dec 10</Link></> : " · Research use only"}</>
-            : <><b>Happy holidays from EVLV</b> · Research use only</>}</span>
-        : <span><b>RESEARCH USE ONLY</b> · Not for human or veterinary use</span>} />
+            : market.id === "AU"
+              ? <><b>Happy holidays from EVLV</b> · {AU_DOMESTIC}</>
+              : <><b>Happy holidays from EVLV</b> · Research use only</>}</span>
+        : market.id === "AU"
+          ? <span><b>{AU_DOMESTIC}</b> · Research use only</span>
+          : <span><b>RESEARCH USE ONLY</b> · Not for human or veterinary use</span>} />
       <span>{shippingText}</span>
       {isUS && <span><Link href="/heroes-discount" className="cp-announcement-heroes">Military &amp; Veterans — 25% for life →</Link></span>}
+      {market.id === "AU" && <span><b>Research use only</b> · <Link href="/shipping">Shipping policy →</Link></span>}
     </div>
   );
 }
+
+// Dec 3 2026 (Nikola): AU visitors should see orders ship domestically, not from overseas.
+// First bar slot so it also shows on phones (only the first slot shows there).
+const AU_DOMESTIC = "Ships domestically from within Australia";
