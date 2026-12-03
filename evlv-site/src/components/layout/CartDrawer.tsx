@@ -15,7 +15,7 @@ import { trackEvent } from "@/lib/pixel";
 import { FreeBacGiftCard } from "@/components/promotion/FreeBacGift";
 import { SantaGiftCard } from "@/components/promotion/SantaGift";
 import { SANTA_PACK_LABEL } from "@/lib/santa-gift";
-import { FREE_BAC_PACK_LABEL } from "@/lib/bf-offer";
+import { FREE_BAC_PACK_LABEL, isWelcomeKitLive } from "@/lib/bf-offer";
 import { currentDealKind, dealCopy } from "@/lib/promo-offer";
 
 export function CartDrawer() {
@@ -128,7 +128,7 @@ export function CartDrawer() {
                           <i className="ri-close-line text-sm" />
                         </button>
                       </div>
-                      <p className="text-xs text-charcoal/50">{line.packLabel === SANTA_PACK_LABEL ? "Santa's gift · free at $75+" : line.packLabel === FREE_BAC_PACK_LABEL ? "Free gift · today only" : line.packLabel === "10 Pack" && line.qty % 10 === 0 ? `${line.qty / 10} kit${line.qty === 10 ? "" : "s"} · ${line.qty} vials` : line.qty === 1 ? "1 Vial" : `${line.qty} Pack`}</p>
+                      <p className="text-xs text-charcoal/50">{line.packLabel === SANTA_PACK_LABEL ? "Santa's gift · free at $75+" : line.packLabel === FREE_BAC_PACK_LABEL ? (isWelcomeKitLive() ? "Free welcome kit" : "Free gift · today only") : line.packLabel === "10 Pack" && line.qty % 10 === 0 ? `${line.qty / 10} kit${line.qty === 10 ? "" : "s"} · ${line.qty} vials` : line.qty === 1 ? "1 Vial" : `${line.qty} Pack`}</p>
                       {line.packLabel === FREE_BAC_PACK_LABEL || line.packLabel === SANTA_PACK_LABEL ? (
                         <div className="mt-2 flex items-center justify-between">
                           <span className="text-xs text-charcoal/50">Qty 1</span>

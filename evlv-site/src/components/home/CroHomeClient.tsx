@@ -6,7 +6,7 @@ import type { Product } from "@/lib/types";
 import { useCart } from "@/lib/cart-context";
 import { useCurrency } from "@/lib/currency-context";
 import { currentDealKind } from "@/lib/promo-offer";
-import { freeBacEndsAt, isFreeBacLive, saleEndsAt } from "@/lib/bf-offer";
+import { freeBacEndsAt, isFreeBacLive, isWelcomeKitLive, saleEndsAt } from "@/lib/bf-offer";
 import { pad, useCountdown } from "@/components/promotion/useCountdown";
 import { getProductImage } from "@/lib/product-images";
 
@@ -27,6 +27,7 @@ export function CroCountdown({ label = "Ends in" }: { label?: string }) {
 export function CroGiftNote() {
   const gift = useCountdown(freeBacEndsAt());
   if (!gift || gift.done || !isFreeBacLive()) return null;
+  if (isWelcomeKitLive()) return <span className="cro-gift-note">+ Free welcome kit (BAC water 10ml) with every order</span>;
   return <span className="cro-gift-note">+ Free BAC water with any order, today only</span>;
 }
 
