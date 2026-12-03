@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { freeBacEndsAt, isAuBfSaleLive, isFreeBacLive, isUsDealLive, saleEndsAt } from "@/lib/bf-offer";
+import { freeBacEndsAt, isAuBfSaleLive, isFreeBacLive, isUsDealLive, isWelcomeKitLive, saleEndsAt } from "@/lib/bf-offer";
+import { isAuStockupLive } from "@/lib/au-stockup-offer";
 import { dealCopy, dealIsOpenEnded } from "@/lib/promo-offer";
 import { shortCountdown, useCountdown } from "./useCountdown";
 
@@ -10,6 +11,17 @@ export function BfCountdownStrip({ fallback }: { fallback: React.ReactNode }) {
   // Re-read every tick: at the BOGO cutoff the bar moves on to Buy 2 Get 1.
   const sale = useCountdown(saleEndsAt());
   const gift = useCountdown(freeBacEndsAt());
+  // AU standing offer: no clock, no "today only".
+  if (isAuStockupLive()) {
+    return (
+      <Link href="/shop?utm_source=bar&utm_medium=site&utm_campaign=au_b2g1_welcome_kit" className="bf-strip">
+        <b className="bf-strip-long">Buy 2, get 1 free</b>
+        <b className="bf-strip-short">Buy 2 get 1 free</b>
+        <span className="bf-strip-clock">applied at checkout</span>
+        {isWelcomeKitLive() && <span className="bf-strip-gift">+ Free welcome kit</span>}
+      </Link>
+    );
+  }
   const us = isUsDealLive();
   const deal = dealCopy();
   const au = isAuBfSaleLive();

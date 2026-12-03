@@ -96,7 +96,8 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
   // AU and UK both show the "Stacks & bundles" band instead of the US kits banner.
   const useStacks = au || market.id === "GB";
   // The EVLV rebrand BOGO runs through Thu Dec 10, 11:59 PM PT.
-  const kind = au ? null : currentDealKind();
+  // AU: standing Buy 2 Get 1 + free welcome kit (au-stockup-offer.ts).
+  const kind = currentDealKind();
   const bogo = kind !== null;
   const deal = dealCopy(kind);
   const b2g1 = kind === "b2g1";
@@ -109,7 +110,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
   // Drops copy only when the CRM really has drops scheduled (christmas-drops.ts).
   const drops = holiday && market.id === "US" && dropsScheduled(dropData);
   const dropProduct = drops && dropData?.today ? products.find((p) => p.slug === dropData.today!.slug && p.dropPercent != null) : undefined;
-  const campaign = au ? "bf_au40_2026" : bogo ? deal.utm : "site";
+  const campaign = au40 ? "bf_au40_2026" : bogo ? deal.utm : "site";
   const openEnded = dealIsOpenEnded();
   const stripEnd = (q: readonly [string, string]): readonly [string, string] => openEnded ? [q[0], q[1].replace(/ (It|The event) ends [^.]*PT\./, "")] : q;
   const faq = (au ? AU_FAQ.slice(au40 ? 0 : 1) : b2g1 ? [B2G1_FAQ, ...FAQ.slice(1)] : bogo ? FAQ : FAQ.slice(1)).map(stripEnd);
@@ -148,7 +149,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
       <div>
       <section className="cro-hero">
         <div className="cro-hero-copy">
-          <small className="cro-kicker">{b2g1 ? "Stock-Up Week · Buy 2, get 1 free" : bogo ? "EVLV Rebranding · Buy one, get one free" : au40 ? "Black Friday · 40% off sitewide" : xmasSale ? "Christmas sale · Up to 30% off" : holiday ? "Happy holidays · Documentation first" : "Documentation first"}</small>
+          <small className="cro-kicker">{au && b2g1 ? "Buy 2, get 1 free · Free welcome kit" : b2g1 ? "Stock-Up Week · Buy 2, get 1 free" : bogo ? "EVLV Rebranding · Buy one, get one free" : au40 ? "Black Friday · 40% off sitewide" : xmasSale ? "Christmas sale · Up to 30% off" : holiday ? "Happy holidays · Documentation first" : "Documentation first"}</small>
           <h1>Precision.<br />Proven by lot.</h1>
           <p>Independent third-party testing with published Certificates of Analysis you can check before you buy.</p>
           <Link className="cro-btn cro-btn-light" href={`/shop?utm_source=site&utm_medium=hero&utm_campaign=${campaign}`}>Shop all compounds</Link>
@@ -159,7 +160,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
           {bogo && (
             <div className="cro-hero-strip">
               <span className="cro-pill">{b2g1 ? "3 FOR 2" : "BOGO FREE"}</span>
-              <p><b>{b2g1 ? "Buy 2, get 1 free" : "Buy one, get one free"}</b> on single vials. Auto-applied at checkout, no code. <CroGiftNote /></p>
+              <p><b>{b2g1 ? "Buy 2, get 1 free" : "Buy one, get one free"}</b> {au ? "on every vial, mix any products" : "on single vials"}. Auto-applied at checkout, no code. <CroGiftNote /></p>
               {!openEnded && <CroCountdown />}
             </div>
           )}
@@ -338,7 +339,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
             {bogo && <span className="cro-pill cro-pill-dark">{b2g1 ? "3 FOR 2" : "BOGO FREE"}</span>}
             {au40 && <span className="cro-pill cro-pill-dark">40% OFF</span>}
             <h2>{b2g1 ? "Buy 2, get 1 free." : bogo ? "Buy one, get one free." : au40 ? "40% off sitewide." : "Documented. Tested. Ready to ship."}</h2>
-            <p>{b2g1 ? `Add any 3 eligible single vials and the cheapest one is free, applied automatically at checkout. ${openEnded ? "No code needed." : `Stock-Up Week ends ${saleEndLabel()}.`} Free priority shipping over $300.` : bogo ? `Add any 2 eligible single vials and the cheaper one is free, applied automatically at checkout. ${openEnded ? "No code needed." : `The EVLV Rebranding BOGO ends ${saleEndLabel()}.`} Free priority shipping over $300.` : au40 ? `Every product is 40% off, already in the price, with no code needed. Quantity savings still apply. Black Friday ends ${saleEndLabel()}.` : "Browse the catalog with a published lab report behind every listed lot."}</p>
+            <p>{b2g1 ? `Add any 3 eligible single vials and the cheapest one is free, applied automatically at checkout. ${openEnded ? "No code needed." : `Stock-Up Week ends ${saleEndLabel()}.`}${au ? " Plus a free welcome kit with every order. Free tracked shipping over $300 AUD." : " Free priority shipping over $300."}` : bogo ? `Add any 2 eligible single vials and the cheaper one is free, applied automatically at checkout. ${openEnded ? "No code needed." : `The EVLV Rebranding BOGO ends ${saleEndLabel()}.`} Free priority shipping over $300.` : au40 ? `Every product is 40% off, already in the price, with no code needed. Quantity savings still apply. Black Friday ends ${saleEndLabel()}.` : "Browse the catalog with a published lab report behind every listed lot."}</p>
             {onSale && !openEnded && <CroCountdown label="Sale ends in" />}
             <Link className="cro-btn cro-btn-dark cro-btn-wide" href={`/shop?utm_source=site&utm_medium=home_final&utm_campaign=${campaign}`}>Shop all compounds</Link>
           </div>
