@@ -29,7 +29,8 @@ import "./cro-home.css";
  * (the CRM gives AU neither), the 40% Black Friday sale only while
  * isAuBfSaleLive() (on during the AU sale unless NEXT_PUBLIC_AU_BF_POPUP=0), card
  * payment through Niftipay, tracked Australian delivery, AU support email,
- * and no lot-specific COA card (AU names differ from the US labels).
+ * and (since Dec 3 2026) the same lot COA card as US: the AU COA library
+ * publishes the same certificate, shown exactly as printed.
  */
 
 // Featured vials, in this order when in stock. Curated, not sales-ranked.
@@ -284,7 +285,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
       </section>
 
       {/* COA proof */}
-      {!au && proof && (
+      {proof && (
         <div className="cro-proof-band"><section className="cro-wrap cro-proof">
           <div className="cro-proof-image"><Image src="/images/certified/evlv-coa-lab-black-label.png" alt="EVLV GLP3-R black-label research vial in a laboratory" fill sizes="(min-width: 981px) 45vw, 100vw" /></div>
           <div className="cro-proof-copy">

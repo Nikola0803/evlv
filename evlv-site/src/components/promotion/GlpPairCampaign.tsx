@@ -28,7 +28,9 @@ function useCampaignClock() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const effectiveNow = now ?? STARTS_AT - 1;
+  // Before hydration assume the campaign is over (it ended Oct 13 2026), so the
+  // server HTML never flashes an old "Starts October" countdown.
+  const effectiveNow = now ?? ENDS_AT;
   const phase: CampaignPhase = effectiveNow < STARTS_AT ? "before" : effectiveNow < ENDS_AT ? "live" : "ended";
   const target = phase === "before" ? STARTS_AT : ENDS_AT;
   return { phase, remaining: Math.max(0, target - effectiveNow), ready: now !== null };

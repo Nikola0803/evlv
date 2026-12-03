@@ -13,7 +13,7 @@ export async function AnnouncementBar() {
   const saleActive = Date.now() < SALE_ENDS.getTime();
 
   const shippingText = market.id === "AU"
-    ? "Tracked Australian delivery | Customer support"
+    ? "Free tracked shipping over $300 AUD | Customer support"
     : market.id === "GB"
     ? "Tracked UK delivery | Customer support"
     : market.id === "EU"
