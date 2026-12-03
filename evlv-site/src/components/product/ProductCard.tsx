@@ -8,7 +8,8 @@ import { usePackSelection } from "./PackSelector";
 import { useCart } from "@/lib/cart-context";
 import { useCurrency } from "@/lib/currency-context";
 import { getStoredUser } from "@/lib/auth";
-import { dealCopy, isMultiBuyLive } from "@/lib/promo-offer";
+import { dealCopy, isMultiBuyLive as multiBuyLive } from "@/lib/promo-offer";
+import { auDropSkipsDeal } from "@/lib/au-stockup-offer";
 import { bfWasPrice } from "@/lib/bf-was-prices";
 import { US_LABEL_PERCENT, usLabelWasPrice } from "@/lib/us-price-label";
 import { AU_BF_SHOWN_PERCENT } from "@/lib/au-black-friday";
@@ -37,7 +38,9 @@ export function ProductCard({ product, coaVerified = false, catalogue = false }:
   // 40%-off "was" price (au-black-friday.ts).
   // Christmas drop (christmas-drops.ts): price is today's drop price,
   // compareAtPrice the normal price. Charged by the CRM on that day only.
-  const drop = product.dropPercent != null && product.compareAtPrice != null && currency === "USD";
+  const drop = product.dropPercent != null && product.compareAtPrice != null && (currency === "USD" || currency === "AUD");
+  // AU: today's drop vial is its own deal, outside Buy 2 Get 1.
+  const isMultiBuyLive = () => multiBuyLive() && !(drop && auDropSkipsDeal());
   const auSale = !drop && product.saleRegularPrice != null && product.compareAtPrice != null;
   const wasPrice = drop
     ? (selected.qty === 1 ? product.compareAtPrice : undefined)

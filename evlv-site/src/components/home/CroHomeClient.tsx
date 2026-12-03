@@ -6,6 +6,7 @@ import type { Product } from "@/lib/types";
 import { useCart } from "@/lib/cart-context";
 import { useCurrency } from "@/lib/currency-context";
 import { currentDealKind } from "@/lib/promo-offer";
+import { auDropSkipsDeal } from "@/lib/au-stockup-offer";
 import { freeBacEndsAt, isFreeBacLive, isWelcomeKitLive, saleEndsAt } from "@/lib/bf-offer";
 import { pad, useCountdown } from "@/components/promotion/useCountdown";
 import { getProductImage } from "@/lib/product-images";
@@ -50,7 +51,8 @@ export function CroSellerCard({ product, au40 = false }: CroSeller) {
   const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
   // BOGO: 2 for the price of 1. Buy 2 Get 1 (after Cyber Monday): 3 for the price of 2.
-  const kind = product.inStock ? currentDealKind() : null;
+  // AU: today's drop vial is its own deal, outside Buy 2 Get 1.
+  const kind = product.inStock && !(product.dropPercent != null && auDropSkipsDeal()) ? currentDealKind() : null;
   const bogo = kind !== null;
   const qty = kind === "b2g1" ? 3 : kind === "bogo" ? 2 : 1;
   const paid = kind === "b2g1" ? 2 : 1;

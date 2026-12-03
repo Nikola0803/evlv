@@ -108,7 +108,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
   // Christmas sale line only where the 30% labels really show (US, no BOGO).
   const xmasSale = holiday && market.id === "US" && usPercentLabelLive();
   // Drops copy only when the CRM really has drops scheduled (christmas-drops.ts).
-  const drops = holiday && market.id === "US" && dropsScheduled(dropData);
+  const drops = holiday && (market.id === "US" || au) && dropsScheduled(dropData);
   const dropProduct = drops && dropData?.today ? products.find((p) => p.slug === dropData.today!.slug && p.dropPercent != null) : undefined;
   const campaign = au40 ? "bf_au40_2026" : bogo ? deal.utm : "site";
   const openEnded = dealIsOpenEnded();
