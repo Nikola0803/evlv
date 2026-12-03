@@ -66,8 +66,15 @@ function buildPacks(product: Product): Pack[] {
   });
 }
 
-export function usePackSelection(product: Product) {
-  const packs = buildPacks(product);
+/**
+ * stepperLadder: the 1 Vial tile has the − / + stepper (US, and AU since Dec 3
+ * 2026), which already reaches the 3 and 5 vial savings, so the 3 / 5 Pack
+ * tiles are left out and the box shows 1 Vial | 10 Pack like the US site.
+ * Prices are unchanged: the CRM prices each line by its quantity either way.
+ */
+export function usePackSelection(product: Product, stepperLadder = false) {
+  const all = buildPacks(product);
+  const packs = stepperLadder && all.some((p) => p.qty === 1) && all.some((p) => p.qty >= 10) ? all.filter((p) => p.qty === 1 || p.qty >= 10) : all;
   const [packIndex, setPackIndex] = useState(0);
   return { packIndex, setPackIndex, packs, selected: packs[packIndex] };
 }
@@ -92,7 +99,7 @@ export function PackSelector({
   retailPrice?: number;
   /** Free shipping threshold: when set, tiles at or above it say so. */
   freeShippingFrom?: number;
-  /** US: − / + shown inside the "1 Vial" tile while it is selected. */
+  /** US + AU: − / + shown inside the "1 Vial" tile while it is selected. */
   vialQty?: { control: ReactNode; qty: number; unitPrice: number; percent: number };
 }) {
   if (packs.length < 2 && !wholesaleHref) return null;
@@ -105,7 +112,7 @@ export function PackSelector({
 
   return (
     <div className="cp-pack-selector">
-      <label>Purchase option <span>Single vial, 10-pack, or wholesale</span></label>
+      <label>Purchase option <span>{wholesaleHref ? "Single vial, 10-pack, or wholesale" : packs.some((p) => p.qty === 10) ? "Single vial or 10-pack" : "Single vial or pack"}</span></label>
       <div
         className={`cp-pack-grid${tileCount <= 3 ? " cp-pack-grid-large" : ""}`}
         style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}

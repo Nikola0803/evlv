@@ -1,6 +1,6 @@
 "use client";
 
-import { getQuantityUnitPrice, QUANTITY_DISCOUNT_TIERS, US_TEN_PACK_PERCENT } from "@/lib/quantity-pricing";
+import { getQuantityUnitPrice, QUANTITY_DISCOUNT_TIERS, TEN_PLUS_PERCENT } from "@/lib/quantity-pricing";
 import { FREE_SHIPPING_THRESHOLD } from "@/components/layout/CartUpsellOffers";
 
 /** Single-vial lines stay under 10: at 10+ the CRM switches to the 10 Pack
@@ -24,15 +24,21 @@ export function VialNudge({
   hasTenPack,
   tenPackTotal,
   onTenPack,
+  shippingWord = "priority shipping",
+  hasWholesale = true,
 }: {
   qty: number;
   setQty: (n: number) => void;
   retailPrice: number;
   formatPrice: (n: number) => string;
   hasTenPack: boolean;
-  /** US 10 Pack total; with onTenPack, 5+ vials point at the 10 Pack (15% off beats 7%). */
+  /** 10 Pack total; with onTenPack, 5+ vials point at the 10 Pack (US 15% / AU 10% off beats 7%). */
   tenPackTotal?: number;
   onTenPack?: () => void;
+  /** "priority shipping" on US, "shipping" on AU. */
+  shippingWord?: string;
+  /** US has a Wholesale tile; AU does not. */
+  hasWholesale?: boolean;
 }) {
   const unit = singleVialUnitPrice(retailPrice, qty);
   const total = unit * qty;
@@ -41,10 +47,10 @@ export function VialNudge({
   const shipsFree = total >= FREE_SHIPPING_THRESHOLD;
 
   let nudge: { text: string; action?: { label: string; run: () => void } };
-  if (!next && onTenPack && US_TEN_PACK_PERCENT > 0) {
+  if (!next && onTenPack && TEN_PLUS_PERCENT > 0) {
     const packFree = tenPackTotal != null && tenPackTotal >= FREE_SHIPPING_THRESHOLD;
     nudge = {
-      text: `10 Pack: save ${US_TEN_PACK_PERCENT}% per vial${packFree && !shipsFree ? " + free shipping" : ""}`,
+      text: `10 Pack: save ${TEN_PLUS_PERCENT}% per vial${packFree && !shipsFree ? " + free shipping" : ""}`,
       action: { label: "See 10 Pack", run: onTenPack },
     };
   } else if (next && !shipsFree) {
@@ -57,7 +63,7 @@ export function VialNudge({
     let reach = qty + 1;
     while (reach <= MAX_SINGLE_VIALS && singleVialUnitPrice(retailPrice, reach) * reach < FREE_SHIPPING_THRESHOLD) reach += 1;
     nudge = {
-      text: `${formatPrice(FREE_SHIPPING_THRESHOLD - total)} more for free priority shipping`,
+      text: `${formatPrice(FREE_SHIPPING_THRESHOLD - total)} more for free ${shippingWord}`,
       action: reach <= MAX_SINGLE_VIALS ? { label: `Make it ${reach}`, run: () => setQty(reach) } : undefined,
     };
   } else if (next) {
@@ -66,7 +72,7 @@ export function VialNudge({
       action: { label: `Make it ${next.qty}`, run: () => setQty(next.qty) },
     };
   } else {
-    nudge = { text: "Free priority shipping unlocked" };
+    nudge = { text: `Free ${shippingWord} unlocked` };
   }
   const atMax = qty >= MAX_SINGLE_VIALS;
 
@@ -74,7 +80,7 @@ export function VialNudge({
     <div className="cp-vial-qty">
       {atMax ? (
         <p className="cp-vial-nudge">
-          <span>9 vials is the most for single vials. For 10 or more, choose {hasTenPack ? `the 10 Pack${US_TEN_PACK_PERCENT > 0 ? ` (${US_TEN_PACK_PERCENT}% off)` : ""} or ` : ""}Wholesale.</span>
+          <span>9 vials is the most for single vials. For 10 or more, choose {[hasTenPack ? `the 10 Pack${TEN_PLUS_PERCENT > 0 ? ` (${TEN_PLUS_PERCENT}% off)` : ""}` : "", hasWholesale ? "Wholesale" : ""].filter(Boolean).join(" or ") || "a larger order through support"}.</span>
           {onTenPack && <button type="button" onClick={onTenPack}>See 10 Pack</button>}
         </p>
       ) : (
