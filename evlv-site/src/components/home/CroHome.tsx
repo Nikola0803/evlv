@@ -155,7 +155,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
           {reviews && (
             <span className="cro-rating"><i aria-hidden>★★★★★</i>{reviews.rating && <><b>{reviews.rating}</b> · </>}<a href={reviews.url} target="_blank" rel="noopener">{reviews.count}+ verified reviews</a></span>
           )}
-          <span className="cro-hero-proof">✓ {reportCount}+ published lab reports &nbsp;·&nbsp; HPLC / UPLC-MS &nbsp;·&nbsp; {au ? "Australian fulfillment" : "U.S. fulfillment"}</span>
+          <span className="cro-hero-proof">✓ {reportCount}+ published lab reports &nbsp;·&nbsp; HPLC / UPLC-MS &nbsp;·&nbsp; {au ? "Ships from within Australia" : "U.S. fulfillment"}</span>
           {bogo && (
             <div className="cro-hero-strip">
               <span className="cro-pill">{b2g1 ? "3 FOR 2" : "BOGO FREE"}</span>
@@ -199,7 +199,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
             <div><i className="ri-flask-line" /><span><b>Third-party lab tested</b><small>HPLC / UPLC-MS by Horizon Analytical and OPTIQ</small></span></div>
             <div><i className="ri-file-text-line" /><span><b>COAs published by lot</b><Link href="/coas">View lab reports</Link></span></div>
             {au
-              ? <div><i className="ri-truck-line" /><span><b>Tracked Australian delivery</b><small>Dispatched after payment confirmation</small></span></div>
+              ? <div><i className="ri-truck-line" /><span><b>Ships from within Australia</b><small>Tracked domestic delivery after payment</small></span></div>
               : <div><i className="ri-truck-line" /><span><b>Order before 2 PM ET</b><small>Same-day processing, tracked U.S. shipping</small></span></div>}
             <div><i className="ri-customer-service-2-line" /><span><b>Real support, 7 days</b><Link href="/contact">Contact support</Link></span></div>
           </div>
