@@ -62,7 +62,9 @@ const nextConfig: NextConfig = {
               // family. All three roots must be allowed or the launcher loads
               // but can't initialize, and the store never verifies.
               // static.cloudflareinsights.com is Cloudflare Web Analytics.
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://snap.licdn.com https://static.klaviyo.com https://*.evlvpeptides.com https://omnisnippet1.com https://*.omnisend.com https://*.omnisendlink.com https://static.cloudflareinsights.com",
+              // challenges.cloudflare.com is Cloudflare Turnstile (invisible
+              // bot check on the contact form): script, iframe and fetches.
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://snap.licdn.com https://static.klaviyo.com https://*.evlvpeptides.com https://omnisnippet1.com https://*.omnisend.com https://*.omnisendlink.com https://static.cloudflareinsights.com https://challenges.cloudflare.com",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://omnisnippet1.com https://*.omnisend.com https://*.omnisendlink.com",
               "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net https://omnisnippet1.com https://*.omnisend.com https://*.omnisendlink.com",
               "img-src 'self' data: blob: https:",
@@ -73,8 +75,8 @@ const nextConfig: NextConfig = {
               // rendered forms. Keep it explicit instead of broadening the
               // policy so embedded campaign forms can load without weakening
               // the storefront's CSP.
-              "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://*.evlvpeptides.com https://omnisnippet1.com https://*.omnisend.com https://*.omnisendlink.com https://forms.soundestlink.com https://cloudflareinsights.com",
-              "frame-src 'self' https://omnisnippet1.com https://*.omnisend.com https://*.omnisendlink.com",
+              "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://*.evlvpeptides.com https://omnisnippet1.com https://*.omnisend.com https://*.omnisendlink.com https://forms.soundestlink.com https://cloudflareinsights.com https://challenges.cloudflare.com",
+              "frame-src 'self' https://omnisnippet1.com https://*.omnisend.com https://*.omnisendlink.com https://challenges.cloudflare.com",
               "frame-ancestors 'self'",
             ].join("; "),
           },
