@@ -4,7 +4,7 @@ import { getMarketId } from "./market";
 import type { Product } from "./types";
 
 /**
- * Christmas daily drops (Dec 2-10 2026, US). Each drop is the CRM's Deal of
+ * Christmas daily drops (US Dec 2-10 2026, AU Dec 4-10). Each drop is the CRM's Deal of
  * the Day, so checkout charges it; this file only reads the calendar from
  * the CRM (/api/store/christmas-drops) and shows the same price on the site.
  *
@@ -70,7 +70,7 @@ function previewDrops(): ChristmasDrops {
 }
 
 export async function getChristmasDrops(): Promise<ChristmasDrops | null> {
-  if (getMarketId() !== "US") return null;
+  if (getMarketId() !== "US" && getMarketId() !== "AU") return null;
   if (process.env.NEXT_PUBLIC_HOLIDAY_DROPS === "0") return null;
   if (!crmConfigured()) return process.env.CHRISTMAS_DROPS_PREVIEW === "1" ? previewDrops() : null;
   const { ok, data } = await crmGet("/api/store/christmas-drops", { revalidate: 30 });

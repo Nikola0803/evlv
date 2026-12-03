@@ -9,6 +9,7 @@ import { useCurrency } from "@/lib/currency-context";
 import { getProductImage } from "@/lib/product-images";
 import { pad, useCountdown } from "@/components/promotion/useCountdown";
 import { useFreeBacGift } from "@/components/promotion/FreeBacGift";
+import { getMarketId } from "@/lib/market";
 
 const MONTH_DAY = (date: string) => Number(date.slice(8, 10));
 const WEEKDAY = (date: string) =>
@@ -46,6 +47,10 @@ function GiftNote() {
  */
 export function ChristmasDrop({ drops, product, compact = false }: { drops: ChristmasDrops; product?: Product; compact?: boolean }) {
   const { addToCart } = useCart();
+  // AU: drops Dec 4-10, flip at midnight US Eastern = 4 PM AEDT, no gift days
+  // (the free welcome kit already comes with every order).
+  const au = getMarketId() === "AU";
+  const flip = au ? "4 PM AEDT" : "midnight Eastern";
   const { formatPrice } = useCurrency();
   const today = drops.today;
   const nextGift = drops.gift.nextDay;
@@ -54,9 +59,9 @@ export function ChristmasDrop({ drops, product, compact = false }: { drops: Chri
     <section className={`xmas-drop${compact ? " xmas-drop--compact" : ""}`} aria-labelledby="xmas-drop-title">
       <div className="xmas-drop-inner">
         <header className="xmas-drop-head">
-          <small>Christmas drops · Dec 2 to 10</small>
+          <small>Christmas drops · {au ? "Dec 4 to 10" : "Dec 2 to 10"}</small>
           <h2 id="xmas-drop-title">{compact ? "Today\u2019s drop" : "A new drop every day until Dec 10"}</h2>
-          {!compact && <p>One compound a day at a lower price, already in the price at checkout. No code needed. It changes at midnight Eastern, and the next one stays a surprise.</p>}
+          {!compact && <p>One compound a day at a lower price, already in the price at checkout. No code needed. It changes daily at {flip}, and the next one stays a surprise.</p>}
         </header>
 
         {today && product ? (
@@ -80,16 +85,16 @@ export function ChristmasDrop({ drops, product, compact = false }: { drops: Chri
                 </button>
                 <Link href={`/shop/${product.slug}`}>View product</Link>
               </div>
-              <p className="xmas-drop-fine">Packs of 3, 5 and 10 get their usual savings on top. Research use only.</p>
+              <p className="xmas-drop-fine">{au ? <>Quantity savings apply on top. The drop vial doesn&rsquo;t count toward Buy 2 Get 1. Research use only.</> : <>Packs of 3, 5 and 10 get their usual savings on top. Research use only.</>}</p>
             </div>
           </article>
         ) : (
           <div className="xmas-drop-card xmas-drop-card--wait">
-            <p><b>The next drop opens at midnight Eastern.</b> Check back each day for a new compound.</p>
+            <p><b>The next drop opens at {flip}.</b> Check back each day for a new compound.</p>
           </div>
         )}
 
-        <GiftNote />
+        {!au && <GiftNote />}
 
         {!compact && <ol className="xmas-drop-cal" aria-label="Drop calendar" style={{ ["--xd-days" as string]: drops.days.length } as React.CSSProperties}>
           {drops.days.map((d) => (
@@ -103,7 +108,7 @@ export function ChristmasDrop({ drops, product, compact = false }: { drops: Chri
             </li>
           ))}
         </ol>}
-        {!compact && <p className="xmas-drop-legend">
+        {!compact && !au && <p className="xmas-drop-legend">
           <span className="xmas-drop-key is-gift" aria-hidden="true" /> Free gift days: one BAC water 10ml free with any order.
           {nextGift && !drops.gift.live && <> Next one: {new Date(`${nextGift}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" })}.</>}
         </p>}

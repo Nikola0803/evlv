@@ -7,6 +7,9 @@
  *    pill, and takes the gift back out when the clock runs out.
  *  - SantaGiftCard: the cart drawer / checkout card (clock + progress to $75).
  *  - useSantaGift: shared state for both.
+ * AU (welcome kit live, au-stockup-offer.ts): the sled delivers the free
+ * welcome kit (the same $0 BAC water line the CRM already gives every AU
+ * order), so there is no CRM claim, no minimum and no clock.
  */
 
 import Image from "next/image";
@@ -15,7 +18,7 @@ import { usePathname } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
 import { getProductBySlug } from "@/lib/products";
 import { getProductImage } from "@/lib/product-images";
-import { isFreeBacLive } from "@/lib/bf-offer";
+import { FREE_BAC_PACK_LABEL, isFreeBacLive, isWelcomeKitLive } from "@/lib/bf-offer";
 import {
   activeSantaClaim, readSantaState, santaArrivedAt, santaCanDrop, santaDelayMs, santaSwitchedOff, writeSantaState,
   SANTA_CHECKOUT_GRACE_MS, SANTA_EVENT, SANTA_GIFT_SLUG, SANTA_HIDDEN_ROUTES, SANTA_PACK_LABEL, SANTA_SLED_IMAGE,
@@ -202,18 +205,30 @@ export function SantaGiftDrop() {
     return () => window.clearTimeout(timer);
   }, [santa.line, onCheckout, removeLine]);
 
-  const runDrop = useCallback(async (cfg: SantaConfig) => {
+  const runDrop = useCallback(async (cfg: SantaConfig | null) => {
     if (!product) return;
-    const res = await fetch("/api/santa-gift", { method: "POST" }).catch(() => null);
-    const data = res?.ok ? await res.json().catch(() => null) as { token?: string; expiresAt?: string; minSpendCents?: number } | null : null;
-    if (!data?.token || !data.expiresAt) return;
-    const expiresAt = new Date(data.expiresAt).getTime();
+    // AU welcome kit: no CRM claim; the gift is the free BAC water line.
+    let claim: (() => void) | null = null;
+    if (cfg === null) {
+      claim = () => {
+        writeSantaState({ status: "done", at: Date.now() });
+        addToCart(product, 1, 0, FREE_BAC_PACK_LABEL, { silent: true });
+      };
+    } else {
+      const res = await fetch("/api/santa-gift", { method: "POST" }).catch(() => null);
+      const data = res?.ok ? await res.json().catch(() => null) as { token?: string; expiresAt?: string; minSpendCents?: number } | null : null;
+      if (!data?.token || !data.expiresAt) return;
+      const expiresAt = new Date(data.expiresAt).getTime();
+      claim = () => {
+        writeSantaState({ status: "claimed", token: data.token!, expiresAt, minSpendCents: data.minSpendCents ?? cfg.minSpendCents });
+        addToCart(product, 1, 0, SANTA_PACK_LABEL, { silent: true });
+      };
+    }
     setPhase("flying");
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const land = () => {
-      writeSantaState({ status: "claimed", token: data.token!, expiresAt, minSpendCents: data.minSpendCents ?? cfg.minSpendCents });
-      addToCart(product, 1, 0, SANTA_PACK_LABEL, { silent: true });
+      claim!();
       document.querySelector('.cp-header-actions button[aria-label="Shopping cart"]')?.animate(
         [{ transform: "scale(1)" }, { transform: "scale(1.35) rotate(-8deg)" }, { transform: "scale(1)" }],
         { duration: 520, easing: "cubic-bezier(.2,.9,.3,1.4)" },
@@ -264,15 +279,25 @@ export function SantaGiftDrop() {
   useEffect(() => {
     if (started.current || hiddenRoute || santaSwitchedOff() || !product) return;
     const preview = new URLSearchParams(window.location.search).get("santa") === "1";
-    if (!preview && (!santaCanDrop() || isFreeBacLive())) return;
-    if (lines.some((l) => l.packLabel === SANTA_PACK_LABEL)) return;
+    const kit = isWelcomeKitLive();
+    if (kit) {
+      // AU: once per 48h, and not when the welcome kit is already in the cart.
+      if (!preview && (!santaCanDrop() || lines.some((l) => l.packLabel === FREE_BAC_PACK_LABEL))) return;
+    } else {
+      if (!preview && (!santaCanDrop() || isFreeBacLive())) return;
+      if (lines.some((l) => l.packLabel === SANTA_PACK_LABEL)) return;
+    }
     let cancelled = false;
     let timer = 0;
     (async () => {
-      const res = await fetch("/api/santa-gift").catch(() => null);
-      const cfg = res?.ok ? await res.json().catch(() => null) as SantaConfig | { live: false } | null : null;
-      if (cancelled || !cfg || cfg.live !== true) return;
-      setConfig(cfg);
+      let cfg: SantaConfig | null = null;
+      if (!kit) {
+        const res = await fetch("/api/santa-gift").catch(() => null);
+        const got = res?.ok ? await res.json().catch(() => null) as SantaConfig | { live: false } | null : null;
+        if (cancelled || !got || got.live !== true) return;
+        cfg = got;
+        setConfig(got);
+      }
       const due = preview ? 0 : Math.max(0, santaArrivedAt() + santaDelayMs() - Date.now());
       const go = () => {
         if (cancelled) return;
@@ -296,6 +321,7 @@ export function SantaGiftDrop() {
 
   // Checkout and account pages: clock still runs (effects above), nothing drawn.
   if (hiddenRoute) return null;
+  const kitMode = isWelcomeKitLive();
 
   const minCents = santa.claim?.minSpendCents ?? config?.minSpendCents ?? 7500;
   const giftValue = config?.gift.regularPriceCents ?? (product ? Math.round(product.price * 100) : 0);
@@ -309,7 +335,27 @@ export function SantaGiftDrop() {
         </div>
       )}
 
-      {phase === "reveal" && santa.line && santa.claim && product && (
+      {phase === "reveal" && kitMode && product && (
+        <div className="santa-reveal" role="dialog" aria-modal="false" aria-labelledby="santa-reveal-title">
+          <button type="button" className="santa-reveal-close" onClick={() => setPhase("idle")} aria-label="Close"><i className="ri-close-line" /></button>
+          <div className="santa-reveal-media">
+            <Image src={getProductImage(product)} alt="BAC water 10ml" width={180} height={225} sizes="120px" />
+            <span className="santa-reveal-free">FREE</span>
+          </div>
+          <div className="santa-reveal-copy">
+            <p className="santa-reveal-kicker"><i className="ri-gift-2-fill" /> Santa stopped by</p>
+            <h2 id="santa-reveal-title">He dropped your free welcome kit in your cart</h2>
+            <p className="santa-reveal-sub">A free BAC water 10ml with your order, on us. Plus buy 2 vials, get 1 free.</p>
+            <div className="santa-reveal-actions">
+              <button type="button" className="santa-btn" onClick={() => { setPhase("idle"); openCart(); }}>View cart</button>
+              <button type="button" className="santa-btn-ghost" onClick={() => setPhase("idle")}>Keep shopping</button>
+            </div>
+            <p className="santa-reveal-fine">One per order, free with any other product.</p>
+          </div>
+        </div>
+      )}
+
+      {phase === "reveal" && !kitMode && santa.line && santa.claim && product && (
         <div className="santa-reveal" role="dialog" aria-modal="false" aria-labelledby="santa-reveal-title">
           <button type="button" className="santa-reveal-close" onClick={() => setPhase("pill")} aria-label="Close"><i className="ri-close-line" /></button>
           <div className="santa-reveal-media">
