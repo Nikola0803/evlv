@@ -3,7 +3,10 @@ import Link from "next/link";
 import { getShopListProducts } from "@/lib/products";
 import { getCatalogProducts } from "@/lib/catalog";
 import { ProductCard } from "@/components/product/ProductCard";
-import { getCoaMap } from "@/lib/coa-data";
+import { getCoaEntries, getCoaMap } from "@/lib/coa-data";
+import { CroHome } from "@/components/home/CroHome";
+import { getChristmasDrops } from "@/lib/christmas-drops";
+import { loadLiveDealKind } from "@/lib/live-deal";
 import { WelcomeOffer } from "@/components/home/WelcomeOffer";
 import { ResearchSetCampaignHomeHero } from "@/components/promotion/ResearchSetCampaign";
 import { DeferredBackgrounds } from "@/components/performance/DeferredBackgrounds";
@@ -42,9 +45,34 @@ const FAQ = [
   ["Can I speak with someone before ordering?", "Yes. Our U.S.-based support team can help with documentation, order status, wholesale inquiries, and general product information without providing medical advice."],
 ] as const;
 
-export default async function Home() {
+/**
+ * Which landing the US homepage shows:
+ * - "high-cro" = HIGH CRO landing (BOGO, kits, P2P steps, COA proof, reviews),
+ *                the default on US and AU (AU gets its own version, see CroHome.tsx)
+ * - "ruo"      = RUO landing, the original documentation-first page
+ * HOME_LAYOUT=ruo on a Vercel project switches that site back ("cro" still
+ * works as an alias for high-cro). ?home=high-cro or ?home=ruo previews
+ * either one on any deploy.
+ */
+type HomeLanding = "high-cro" | "ruo";
+function parseLanding(value: string | undefined): HomeLanding | null {
+  const v = value?.trim().toLowerCase();
+  if (v === "high-cro" || v === "highcro" || v === "cro") return "high-cro";
+  if (v === "ruo") return "ruo";
+  return null;
+}
+function homeLayout(param: string | string[] | undefined): HomeLanding {
+  return parseLanding(Array.isArray(param) ? param[0] : param) ?? parseLanding(process.env.HOME_LAYOUT) ?? "high-cro";
+}
+
+export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const market = getMarket();
   const isAu = market.id === "AU";
+  const { home } = await searchParams;
+  if (homeLayout(home) === "high-cro") {
+    const [catalog, coas, , drops] = await Promise.all([getCatalogProducts(), getCoaEntries(), loadLiveDealKind(), getChristmasDrops()]);
+    return <CroHome products={catalog} coas={coas} drops={drops} />;
+  }
   const why = isAu ? [
     ["Australian Fulfillment", "Reviewed AU catalogue items are dispatched with tracked delivery.", "why-manufacturing.webp"],
     WHY[1],

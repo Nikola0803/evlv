@@ -43,10 +43,12 @@ export async function POST(req: Request) {
   // first. A qualifying automatic event owns the discount slot for this order;
   // coupon and affiliate discount fields are stripped before the authoritative
   // checkout call so the event cannot stack with another percentage reduction.
-  const automaticPreview = await crmFetch("/api/store/coupons/validate", { items, customerEmail, wholesaleCheckout });
+  // Santa's gift drop claim: the CRM prices its BAC vial at $0 (santa-gift.ts).
+  const santaGiftToken = typeof body.santaGiftToken === "string" ? body.santaGiftToken : undefined;
+  const automaticPreview = await crmFetch("/api/store/coupons/validate", { items, customerEmail, wholesaleCheckout, santaGiftToken });
   const automaticData = automaticPreview.ok ? automaticPreview.data as Record<string, unknown> : {};
   const automaticPromoId = typeof automaticData.automaticPromotion === "string" ? automaticData.automaticPromotion : null;
-  const automaticPromotion = automaticPromoId === "GLP_PAIR_OCT_2026" || automaticPromoId === "RESEARCH_SET_OCT_2026" || automaticPromoId === "HALLOWEEN_BOGO_2026";
+  const automaticPromotion = automaticPromoId === "GLP_PAIR_OCT_2026" || automaticPromoId === "RESEARCH_SET_OCT_2026" || automaticPromoId === "HALLOWEEN_BOGO_2026" || automaticPromoId === "BF_KIT_TIERS_2026" || automaticPromoId === "AU_BF40_2026";
   const checkoutBody = automaticPromotion
     ? { ...body, couponCode: undefined, discountCode: undefined, affiliateRef: undefined }
     : body;
@@ -55,12 +57,13 @@ export async function POST(req: Request) {
   // Set and wholesale coupons respect the CRM's own maximumDiscountPercent.
   const preview = automaticPromotion
     ? automaticPreview
-    : await crmFetch("/api/store/coupons/validate", { items, code: discountCode, customerEmail });
+    : await crmFetch("/api/store/coupons/validate", { items, code: discountCode, customerEmail, santaGiftToken });
   if (preview.ok) {
     const result = preview.data as Record<string, unknown>;
     const subtotalCents = typeof result.subtotalCents === "number" ? result.subtotalCents : 0;
     const discountCents = typeof result.discountCents === "number" ? result.discountCents : 0;
     const maxPct = result.automaticPromotion === "HALLOWEEN_BOGO_2026" ? 50
+      : result.automaticPromotion === "BF_KIT_TIERS_2026" ? 40
       : result.automaticPromotion === "GLP_PAIR_OCT_2026" ? 35
       : result.automaticPromotion === "RESEARCH_SET_OCT_2026" ? 30
       : result.maximumDiscountPercent === 40 ? 40 : 30;
@@ -74,7 +77,12 @@ export async function POST(req: Request) {
   // checkout.
   const ipAddress = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || undefined;
   const userAgent = req.headers.get("user-agent") || undefined;
-  const { ok, status, data } = await crmFetch("/api/store/checkout", { ...checkoutBody, ipAddress, userAgent });
+  // The CRM pixel's first-party visitor cookie: lets CRM Analytics credit
+  // this order to the visit and campaign that brought the buyer. The CRM
+  // ignores the field if it doesn't know it, so this is safe on any version.
+  const rawVisitorId = req.headers.get("cookie")?.match(/(?:^|;\s*)_cc_vid=([^;]*)/)?.[1];
+  const visitorId = rawVisitorId && /^[A-Za-z0-9-]{8,64}$/.test(rawVisitorId) ? rawVisitorId : undefined;
+  const { ok, status, data } = await crmFetch("/api/store/checkout", { ...checkoutBody, ipAddress, userAgent, visitorId });
   if (!ok) return NextResponse.json(data, { status });
 
   const order = data && typeof data === "object" ? data as Record<string, unknown> : {};

@@ -3,7 +3,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { getMarket } from "@/lib/market";
 
-export function generateMetadata(): Metadata { const market = getMarket(); return { title: "Shipping Policy", description: `How EVLV processes, ships and delivers ${market.countryName} orders.` }; }
+export function generateMetadata(): Metadata { const market = getMarket(); return { title: { absolute: `Shipping Policy | EVLV ${market.countryName} Research Peptides` }, description: `How EVLV processes, ships and delivers ${market.countryName} orders.` }; }
 
 export default function ShippingPage() {
   const market = getMarket();

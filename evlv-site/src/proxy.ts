@@ -27,12 +27,86 @@ const BLOCKED_IPS = new Set([
   "3.229.72.123",
 ]);
 
-const BLOCKED_COUNTRIES = new Set(["RU", "UA"]);
+// EVLV only serves the three storefronts below.  Do this at the proxy rather
+// than in the React access gate: client-side geo checks are trivial to bypass
+// and still leak catalogue/API data before the overlay is painted.
+const MARKET_ORIGINS = {
+  US: "https://www.evlvpeptides.com",
+  AU: "https://www.evlvpeptides.com.au",
+  GB: "https://www.evlvpeptides.co.uk",
+} as const;
+
+type ServedCountry = keyof typeof MARKET_ORIGINS;
+// Serbia is an intentional operator-access exception and uses the US
+// storefront. It is not presented as a fourth market.
+const COUNTRY_MARKETS: Record<string, ServedCountry> = {
+  US: "US",
+  AU: "AU",
+  GB: "GB",
+  RS: "US",
+};
+
+// Operator countries may browse ANY of the three live storefronts (for QA and
+// support), instead of being pinned to a single market origin. Serbia is the
+// operator-access exception; a visitor from here on .com.au or .co.uk should
+// see that store, not get bounced back to .com. Non-operator visitors are
+// unaffected and still routed to their own market.
+const OPERATOR_COUNTRIES = new Set(["RS"]);
+
+const SERVED_HOSTS = new Set(
+  Object.values(MARKET_ORIGINS).map((origin) => new URL(origin).hostname),
+);
+
+function requestCountry(request: NextRequest): string {
+  // Vercel supplies x-vercel-ip-country. CF-IPCountry keeps the same policy
+  // working if a Cloudflare proxy sits in front of the deployment.
+  return (
+    request.headers.get("x-vercel-ip-country") ??
+    request.headers.get("cf-ipcountry") ??
+    ""
+  ).trim().toUpperCase();
+}
+
+function isLocalRequest(request: NextRequest): boolean {
+  const hostname = request.nextUrl.hostname.toLowerCase();
+  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
+}
+
+function unavailableResponse(request: NextRequest, comingSoon = false) {
+  const destination = request.nextUrl.clone();
+  destination.pathname = "/unavailable";
+  destination.search = comingSoon ? "?market=ca" : "";
+  return NextResponse.redirect(destination, 307);
+}
 
 export function proxy(request: NextRequest) {
-  const country = request.headers.get("x-vercel-ip-country") ?? "";
-  if (BLOCKED_COUNTRIES.has(country)) {
-    return new NextResponse("Access restricted.", { status: 403 });
+  const country = requestCountry(request);
+  const pathname = request.nextUrl.pathname;
+  const isAvailabilityPage = pathname === "/unavailable";
+
+  // Let the dedicated explanation page render after the redirect, but do not
+  // allow a blocked market to render any other site route or API response.
+  if (!isLocalRequest(request) && !isAvailabilityPage) {
+    // Operators (e.g. Serbia) may view any of the three live storefronts for QA,
+    // so skip the single-origin pin when they are already on a served host.
+    const operatorBrowsing =
+      OPERATOR_COUNTRIES.has(country) && SERVED_HOSTS.has(request.nextUrl.hostname.toLowerCase());
+
+    if (!operatorBrowsing) {
+      const marketId = COUNTRY_MARKETS[country];
+      if (!marketId) {
+        return unavailableResponse(request, country === "CA");
+      }
+
+      const targetOrigin = MARKET_ORIGINS[marketId];
+      if (request.nextUrl.origin !== targetOrigin) {
+        const target = request.nextUrl.clone();
+        target.protocol = "https:";
+        target.hostname = new URL(targetOrigin).hostname;
+        target.port = "";
+        return NextResponse.redirect(target, 307);
+      }
+    }
   }
 
   const ip =
@@ -62,7 +136,7 @@ export function proxy(request: NextRequest) {
     : requestHost.endsWith("evlvpeptides.co.uk") ? "GB"
     : requestHost.endsWith("evlvpeptides.eu") ? "EU"
     : "US";
-  const auBlockedRoutes = ["/research-peptides-usa", "/heroes-discount", "/compare", "/wholesale"];
+  const auBlockedRoutes = ["/research-peptides-usa", "/american-made-peptides", "/heroes-discount", "/compare", "/wholesale", "/peptide-kits", "/kits"];
   if (hostMarketId === "AU" && auBlockedRoutes.some((path) => request.nextUrl.pathname === path || request.nextUrl.pathname.startsWith(`${path}/`))) {
     return NextResponse.redirect(new URL("/", request.url), 307);
   }
@@ -92,5 +166,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/api/auth/login", "/coas/:path*", "/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)" ],
+  // Cover pages *and* API responses. Static assets remain public so the
+  // unavailable explanation can render without adding a separate asset host.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)"],
 };

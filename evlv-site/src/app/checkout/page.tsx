@@ -16,6 +16,9 @@ import { identifyOmnisendContact, trackOmnisendStartedCheckout } from "@/lib/omn
 import { getProductImage } from "@/lib/product-images";
 import { formatAttributionNote, getStoredAttribution } from "@/lib/campaign-attribution";
 import { getMarket } from "@/lib/market";
+import { SantaGiftCard } from "@/components/promotion/SantaGift";
+import { activeSantaClaim, SANTA_CHECKOUT_GRACE_MS, SANTA_PACK_LABEL, writeSantaState } from "@/lib/santa-gift";
+import { currentDealKind, dealCopy } from "@/lib/promo-offer";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -40,7 +43,7 @@ function generateMemo() {
 }
 
 export default function CheckoutPage() {
-  const { lines, subtotal, clearCart } = useCart();
+  const { lines, subtotal, clearCart, removeLine } = useCart();
   const { formatPrice, currency } = useCurrency();
   const router = useRouter();
 
@@ -74,9 +77,12 @@ export default function CheckoutPage() {
   const coupon = useCouponValidation(couponCode, cartItemsForCoupon, couponCustomerEmail, wholesaleCheckout);
   const automaticJoin25 = coupon.valid && coupon.automaticPromotion === "JOIN25_FIRST_ORDER";
   const automaticHalloween = coupon.valid && coupon.automaticPromotion === "HALLOWEEN_BOGO_2026";
+  // Same CRM promotion id for both deals; dealKind says which rule was applied.
+  const deal = dealCopy(coupon.dealKind ?? currentDealKind() ?? "bogo");
+  const kitTier = coupon.kitTier && coupon.kitTier.kits > 0 ? coupon.kitTier : null;
   const automaticGlpPromotion = coupon.valid && coupon.automaticPromotion === "GLP_PAIR_OCT_2026";
   const automaticResearchSet = coupon.valid && coupon.automaticPromotion === "RESEARCH_SET_OCT_2026";
-  const exclusiveAutomaticPromotion = automaticJoin25 || automaticHalloween || automaticGlpPromotion || automaticResearchSet;
+  const exclusiveAutomaticPromotion = automaticJoin25 || automaticHalloween || automaticGlpPromotion || automaticResearchSet || Boolean(kitTier);
   const discount = coupon.valid ? coupon.discountUsd : 0;
   const displaySubtotal = coupon.automaticPromotion && coupon.subtotalUsd != null ? coupon.subtotalUsd : subtotal;
   const discountedSubtotal = Math.max(0, displaySubtotal - discount);
@@ -171,6 +177,9 @@ export default function CheckoutPage() {
           couponCode: exclusiveAutomaticPromotion ? undefined : couponCode.trim() || undefined,
           affiliateRef: exclusiveAutomaticPromotion ? undefined : couponCode.trim() || undefined,
           discountCode: exclusiveAutomaticPromotion ? undefined : couponCode.trim() || undefined,
+          santaGiftToken: lines.some((l) => l.packLabel === SANTA_PACK_LABEL)
+            ? activeSantaClaim(Date.now(), SANTA_CHECKOUT_GRACE_MS)?.token
+            : undefined,
           customerNote: [
             `RUO attestation: purchaser confirmed laboratory/research use only at ${new Date().toISOString()}.`,
             selectedGateway === "niftipay" ? `${isAu ? "AU" : "US"} card payment initiated through Niftipay.` : `P2P payment discount (5%): customer pays ${payTotal.toFixed(2)} via ${selectedGateway} (original total: ${total.toFixed(2)}).`,
@@ -196,7 +205,13 @@ export default function CheckoutPage() {
           },
         }),
       });
-      const data = (await res.json().catch(() => ({}))) as { number?: string; id?: string; payUrl?: string; error?: string; message?: string };
+      const data = (await res.json().catch(() => ({}))) as { number?: string; id?: string; payUrl?: string; error?: string; message?: string; code?: string };
+      // Santa's gift ran out: take it out of the cart so the next try goes through.
+      if (data.code === "SANTA_GIFT_EXPIRED") {
+        const santaLine = lines.find((l) => l.packLabel === SANTA_PACK_LABEL);
+        if (santaLine) removeLine(santaLine.product.id, SANTA_PACK_LABEL);
+        writeSantaState({ status: "done", at: Date.now() });
+      }
       if (!res.ok) throw new Error(data.error || data.message || "We could not submit your order. Please try again.");
       orderId = data.number || data.id || "";
       if (!orderId) throw new Error("The order system did not return a confirmation number. Your cart has not been cleared.");
@@ -431,6 +446,17 @@ export default function CheckoutPage() {
               {/* Payment method */}
               <div className="cp-checkout-panel">
                 <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-charcoal/50">Payment Method</h2>
+                <div className="mb-4 rounded-lg border border-sage-deep/20 bg-sage-deep/[0.05] p-4">
+                  <p className="text-sm font-semibold text-charcoal">How paying works (takes about 1 minute)</p>
+                  <ol className="mt-2 space-y-1.5 text-sm leading-relaxed text-charcoal/75">
+                    <li><b className="text-charcoal">1.</b> Pick Cash App, Venmo or Zelle below and place your order. You save 5%.</li>
+                    <li><b className="text-charcoal">2.</b> On the next screen you get your exact total, a one-tap pay link (Cash App / Venmo) and your order code.</li>
+                    <li><b className="text-charcoal">3.</b> Send the payment with the order code in the note. We confirm it and your order ships.</li>
+                  </ol>
+                  <p className="mt-2 text-xs leading-relaxed text-charcoal/55">
+                    The payment account shows as <b>Warrior Distributions</b>, EVLV&apos;s payment partner. That is the right place to pay.
+                  </p>
+                </div>
                 <div className="grid gap-3 sm:grid-cols-3">
                   <button
                     type="button"
@@ -532,6 +558,7 @@ export default function CheckoutPage() {
             <div className="h-fit rounded-lg border border-stone bg-white p-6 shadow-sm lg:sticky lg:top-6">
               <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-charcoal/50">Order Summary</h2>
               <ShippingProgressBar qualifyingSubtotal={discountedSubtotal} />
+              <SantaGiftCard compact />
               <div className="space-y-4">
                 {lines.map((line) => (
                   <div key={`${line.product.id}-${line.packLabel}`} className="flex gap-3">
@@ -551,13 +578,19 @@ export default function CheckoutPage() {
 
               {/* Promo code */}
               <div className="mt-4 border-t border-stone pt-4">
+                {kitTier && (
+                  <div className="mb-3 rounded-md border border-[#39ff14]/40 bg-black p-3 text-[#39ff14]">
+                    <p className="flex items-center gap-2 text-xs font-semibold"><i className="ri-stack-line" /> Black Friday kit pricing: {kitTier.kits} kit{kitTier.kits === 1 ? "" : "s"}, {kitTier.percent}% off each kit</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#39ff14]/80">{kitTier.discountUsd > 0 ? `You saved ${formatPrice(kitTier.discountUsd)} on kits. ` : "Add a second kit to start saving. "}Kits do not take BOGO, codes or member discounts.</p>
+                  </div>
+                )}
                 {automaticHalloween ? (
                   <div className="rounded-md border border-[#39ff14]/40 bg-black p-3 text-[#39ff14]">
-                    <p className="flex items-center gap-2 text-xs font-semibold"><i className="ri-checkbox-circle-fill" /> Black Friday BOGO applied</p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-[#39ff14]/80">The cheaper item in every pair is free. You saved {formatPrice(coupon.discountUsd)}. No code and no stacking.</p>
+                    <p className="flex items-center gap-2 text-xs font-semibold"><i className="ri-checkbox-circle-fill" /> {deal.applied}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#39ff14]/80">{deal.kind === "b2g1" ? "The cheapest of every 3 vials is free (out of 6, the 2 cheapest)." : "The cheapest half of your vials is free (out of 4, the 2 cheapest)."} You saved {formatPrice(coupon.discountUsd - (kitTier?.discountUsd ?? 0))}. No code and no stacking.</p>
                     {coupon.heroesDiscountPaused && (
                       <p className="mt-2 border-t border-[#39ff14]/20 pt-2 text-xs leading-relaxed text-[#39ff14]/80">
-                        Your 25% service discount is paused on this order because BOGO already gives you the bigger saving. Discounts do not combine. Your 25% is still on your account and comes back automatically when the sale ends.
+                        Your 25% service discount is paused on this order because {deal.tag} already gives you the bigger saving. Discounts do not combine. Your 25% is still on your account and comes back automatically when the sale ends.
                       </p>
                     )}
                   </div>
@@ -603,10 +636,13 @@ export default function CheckoutPage() {
                   <span className="text-charcoal/60">Subtotal</span>
                   <span className="font-medium text-charcoal">{formatPrice(displaySubtotal)}</span>
                 </div>
+                {coupon.automaticPromotion === "AU_BF40_2026" && (
+                  <p className="text-xs font-medium text-sage-deep">Black Friday 40% off is already in these prices. No code needed.</p>
+                )}
                 {discount > 0 && (
                   <div className="flex items-center justify-between">
                     <span className="text-sage-deep">
-                      {automaticHalloween ? "Black Friday BOGO" : automaticJoin25 ? "25% first-order reward" : automaticGlpPromotion ? "GLP Pair Event" : automaticResearchSet ? "Research Set" : `Discount${couponCode.trim() ? ` (${couponCode.trim()})` : " (member)"}`}
+                      {kitTier && kitTier.discountUsd > 0 ? (automaticHalloween && discount > kitTier.discountUsd ? `${deal.tag} + kit pricing` : "Kit pricing") : automaticHalloween ? deal.rowLabel : automaticJoin25 ? "25% first-order reward" : automaticGlpPromotion ? "GLP Pair Event" : automaticResearchSet ? "Research Set" : `Discount${couponCode.trim() ? ` (${couponCode.trim()})` : " (member)"}`}
                     </span>
                     <span className="font-medium text-sage-deep">-{formatPrice(discount)}</span>
                   </div>

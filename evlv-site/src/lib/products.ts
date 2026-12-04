@@ -1,7 +1,11 @@
 import { Product, ProductVariant } from "./types";
 import { applyInventorySnapshot } from "./inventory-snapshot";
-import { getQuantityUnitPrice } from "./quantity-pricing";
+import { getQuantityDiscountPercent, getQuantityUnitPrice, usTenPackTotal, US_TEN_PACK_PERCENT } from "./quantity-pricing";
 import { applyCadPricing } from "./cad-pricing";
+import { WARRIOR_RETAIL_PRICES } from "./warrior-pricing";
+import { applyAuFallbackPrice } from "./au-pricing";
+import { isAustralianMarket } from "./market";
+import { applyAuBlackFridaySale } from "./au-black-friday";
 
 /**
  * Mock catalog shaped to mirror the WooCommerce REST/Store API product
@@ -32,6 +36,7 @@ const EVLV3_VARIANTS: ProductVariant[] = [
   { slug: "evlv-3-15mg", label: "15mg", price: 96.67, inStock: true },
   { slug: "evlv-3-20mg", label: "20mg", price: 89.99, inStock: true },
   { slug: "evlv-3-30mg", label: "30mg", price: 129.99, inStock: true },
+  { slug: "evlv-3-60mg", label: "60mg", price: 96.0, inStock: true },
 ];
 
 const CJC_IPA_BLEND_VARIANTS: ProductVariant[] = [
@@ -85,17 +90,34 @@ const WOLVERINE_VARIANTS: ProductVariant[] = [
   { slug: "wolverine-20mg", label: "20mg", price: 114.00, inStock: true },
 ];
 
-// Prices are set directly in product/variant objects above.
-// No storefront overrides needed.
-const STOREFRONT_PRICE_OVERRIDES = new Map<string, number>([]);
+const TESAMORELIN_VARIANTS: ProductVariant[] = [
+  { slug: "tesamorelin-10mg", label: "10mg", price: 54.99, inStock: true },
+  { slug: "tesamorelin-20mg", label: "20mg", price: 104.0, inStock: true },
+];
 
+// Warrior retail list (2026-11-25) wins over the prices written in the
+// product/variant objects above. A listed product also gets a fixed 10-vial
+// kit, matching the CRM's retailCasePriceCents. On the US site the 10 Pack
+// is US_TEN_PACK_PERCENT (15%) off that, the same discount the CRM charges.
 function applyStorefrontPrice(product: Product): Product {
+  const listed = WARRIOR_RETAIL_PRICES[product.slug];
+  const kitPrice = listed ? (US_TEN_PACK_PERCENT > 0 ? usTenPackTotal(listed.price, listed.kit) : listed.kit) : 0;
   return {
     ...product,
-    price: STOREFRONT_PRICE_OVERRIDES.get(product.slug) ?? product.price,
+    ...(listed
+      ? {
+          price: listed.price,
+          bulkOption: {
+            qty: 10,
+            price: kitPrice,
+            savePercent: Math.max(0, Math.round((1 - kitPrice / (listed.price * 10)) * 100)),
+          },
+          fixedBulkPricing: true,
+        }
+      : {}),
     variants: product.variants?.map((variant) => ({
       ...variant,
-      price: STOREFRONT_PRICE_OVERRIDES.get(variant.slug) ?? variant.price,
+      price: WARRIOR_RETAIL_PRICES[variant.slug]?.price ?? variant.price,
     })),
   };
 }
@@ -131,7 +153,7 @@ export const products: Product[] = [
     name: "GLP3-R 10MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/products/evlv-3-20mg.png",
+    image: "/images/products/evlv-3-10mg-v2.png",
     price: 58.5,
     bulkOption: { qty: 10, price: 468.0, savePercent: 20 },
     purity: "99.34%",
@@ -202,7 +224,7 @@ export const products: Product[] = [
     name: "GLP3-R 30MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/products/evlv-3-20mg.png",
+    image: "/images/products/evlv-3-30mg-v2.png",
     price: 129.99,
     bulkOption: { qty: 10, price: 1039.92, savePercent: 20 },
     purity: "99.43%",
@@ -219,6 +241,25 @@ export const products: Product[] = [
     batch: { code: "MSV-6472318-P", date: "2026-06-08", status: "PASS" },
     variants: EVLV3_VARIANTS,
   },
+  {
+    id: "evlv3-60",
+    slug: "evlv-3-60mg",
+    sku: "RET60",
+    name: "GLP3-R 60MG",
+    category: "peptides",
+    categoryLabel: "Peptide Research",
+    image: "/images/products/evlv-3-60mg-v2.png",
+    price: 96.0,
+    casNumber: "2381089-83-2",
+    rating: 0,
+    reviewCount: 0,
+    inStock: true,
+    shortDescription: "Tri-agonist research peptide, extra-high concentration.",
+    description: "GLP3-R 60mg vial supplied for laboratory analytical research.",
+    storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
+    badges: ["Case Pricing Available"],
+    variants: EVLV3_VARIANTS,
+  },
 
   // ---- EVLV-1 / EVLV-2 (metabolic; compliant names for Semaglutide / Tirzepatide) ----
   {
@@ -228,7 +269,7 @@ export const products: Product[] = [
     name: "GLP1-S 5MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/products/semaglutide-30mg.png",
+    image: "/images/products/evlv-1-5mg-v2.png",
     price: 39.0,
     bulkOption: { qty: 10, price: 312.0, savePercent: 20 },
     purity: "99.19%",
@@ -252,7 +293,7 @@ export const products: Product[] = [
     name: "GLP1-S 10MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/products/semaglutide-30mg.png",
+    image: "/images/products/evlv-1-10mg-v2.png",
     price: 49.99,
     bulkOption: { qty: 10, price: 399.92, savePercent: 20 },
     purity: "99.4%",
@@ -321,7 +362,7 @@ export const products: Product[] = [
     name: "GLP2-T 10MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/evlv-2-10mg-v2.png",
     price: 49.0,
     bulkOption: { qty: 10, price: 392.0, savePercent: 20 },
     purity: "99.44%",
@@ -345,7 +386,7 @@ export const products: Product[] = [
     name: "GLP2-T 15MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/evlv-2-15mg-v2.png",
     price: 99.0,
     bulkOption: { qty: 10, price: 792.0, savePercent: 20 },
     purity: "99.28%",
@@ -369,7 +410,7 @@ export const products: Product[] = [
     name: "GLP2-T 20MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/evlv-2-20mg-v2.png",
     price: 69.99,
     fixedBulkPricing: true,
     bulkOption: { qty: 10, price: 559.92, savePercent: 20 },
@@ -394,7 +435,7 @@ export const products: Product[] = [
     name: "GLP2-T 30MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/evlv-2-30mg-v2.png",
     price: 108.5,
     bulkOption: { qty: 10, price: 868.0, savePercent: 20 },
     purity: "99.29%",
@@ -418,7 +459,7 @@ export const products: Product[] = [
     name: "GLP2-T 40MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/evlv-2-40mg-v2.png",
     price: 129.0,
     fixedBulkPricing: true,
     bulkOption: { qty: 10, price: 1032.0, savePercent: 20 },
@@ -443,7 +484,7 @@ export const products: Product[] = [
     name: "GLP2-T 60MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/evlv-2-60mg-v2.png",
     price: 149.0,
     purity: "99.29%",
     casNumber: "2023788-19-2",
@@ -467,7 +508,7 @@ export const products: Product[] = [
     name: "BPC-157 5MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/bpc-157-5mg-v2.png",
     price: 29.0,
     bulkOption: { qty: 10, price: 319.92, savePercent: 20 },
     purity: "99.31%",
@@ -491,7 +532,7 @@ export const products: Product[] = [
     name: "BPC-157 10MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/bpc-157-10mg-v2.png",
     price: 34.99,
     bulkOption: { qty: 10, price: 399.92, savePercent: 20 },
     purity: "99.41%",
@@ -516,7 +557,7 @@ export const products: Product[] = [
     name: "TB-500 10MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/tb-500-10mg-v2.png",
     price: 34.99,
     bulkOption: { qty: 10, price: 559.92, savePercent: 20 },
     purity: "99.65%",
@@ -541,7 +582,7 @@ export const products: Product[] = [
     name: "TESAMORELIN 10MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/tesamorelin-10mg-v2.png",
     price: 54.99,
     bulkOption: { qty: 10, price: 759.92, savePercent: 20 },
     purity: "99.86%",
@@ -557,6 +598,48 @@ export const products: Product[] = [
     storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
     badges: ["Case Pricing Available"],
     batch: { code: "EVLV-TES10-07", date: "2026-07-18", status: "PASS" },
+    variants: TESAMORELIN_VARIANTS,
+  },
+  {
+    id: "tes-20",
+    slug: "tesamorelin-20mg",
+    sku: "TES20",
+    name: "TESAMORELIN 20MG",
+    category: "peptides",
+    categoryLabel: "Peptide Research",
+    image: "/images/products/tesamorelin-20mg-v2.png",
+    price: 104.0,
+    casNumber: "218949-48-5",
+    rating: 0,
+    reviewCount: 0,
+    inStock: true,
+    seoTitle: "Tesamorelin 20mg Research Peptide | GHRH-Analog",
+    shortDescription: "GHRH-analog research peptide, high concentration.",
+    description: "Tesamorelin 20mg vial supplied for laboratory analytical research.",
+    storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
+    badges: ["Case Pricing Available"],
+    variants: TESAMORELIN_VARIANTS,
+  },
+
+  // ---- Tesamorelin / Ipamorelin blend ----
+  {
+    id: "tes-ipa-15",
+    slug: "tesamorelin-ipamorelin-15mg",
+    sku: "TESIPA-15",
+    name: "TESAMORELIN / IPAMORELIN BLEND 15MG",
+    category: "peptides",
+    categoryLabel: "Peptide Research",
+    format: "blend",
+    image: "/images/products/tesamorelin-ipamorelin-15mg-v2.png",
+    price: 135.0,
+    rating: 0,
+    reviewCount: 0,
+    inStock: true,
+    seoTitle: "Tesamorelin / Ipamorelin Blend 15mg | Research Peptide",
+    shortDescription: "GHRH-analog and GHRP research blend.",
+    description: "Tesamorelin / Ipamorelin blend 15mg vial supplied for laboratory analytical research.",
+    storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
+    badges: ["Case Pricing Available"],
   },
 
   // ---- GHK-Cu ----
@@ -567,7 +650,7 @@ export const products: Product[] = [
     name: "GHK-CU 50MG",
     category: "ancillaries",
     categoryLabel: "Peptide & Ancillary Research",
-    image: "/images/products/ghk-cu-100mg.png",
+    image: "/images/products/ghk-cu-50mg-v2.png",
     price: 24.99,
     bulkOption: { qty: 10, price: 319.92, savePercent: 20 },
     purity: "99.4%",
@@ -592,7 +675,7 @@ export const products: Product[] = [
     name: "MOTS-C 10MG",
     category: "ancillaries",
     categoryLabel: "Peptide & Ancillary Research",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/mots-c-10mg-v2.png",
     price: 29.99,
     bulkOption: { qty: 10, price: 479.92, savePercent: 20 },
     purity: "99.53%",
@@ -617,7 +700,7 @@ export const products: Product[] = [
     category: "peptides",
     categoryLabel: "Peptide Research",
     format: "blend",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/glow-70mg-v2.png",
     price: 79.0,
     bulkOption: { qty: 10, price: 1119.92, savePercent: 20 },
     purity: "99.45% BPC-157 / 99.16% TB-500 / 99.54% GHK-Cu",
@@ -640,7 +723,7 @@ export const products: Product[] = [
     category: "peptides",
     categoryLabel: "Peptide Research",
     format: "blend",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/klow-80mg-v2.png",
     price: 79.99,
     bulkOption: { qty: 10, price: 1199.92, savePercent: 20 },
     avgMass: "80.2 mg",
@@ -663,7 +746,7 @@ export const products: Product[] = [
     name: "SELANK 10MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/selank-10mg-v2.png",
     price: 24.99,
     bulkOption: { qty: 10, price: 399.92, savePercent: 20 },
     purity: "99.4%",
@@ -685,7 +768,7 @@ export const products: Product[] = [
     name: "SEMAX 10MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/semax-10mg-v2.png",
     price: 24.99,
     bulkOption: { qty: 10, price: 399.92, savePercent: 20 },
     purity: "99.3%",
@@ -710,7 +793,7 @@ export const products: Product[] = [
     category: "peptides",
     categoryLabel: "Peptide Research",
     format: "blend",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/cjc-ipa-blend-10mg-v2.png",
     price: 44.99,
     bulkOption: { qty: 10, price: 599.92, savePercent: 20 },
     purity: "99.28% Ipamorelin / 99.36% CJC-1295",
@@ -719,6 +802,7 @@ export const products: Product[] = [
     rating: 4.7,
     reviewCount: 20,
     inStock: true,
+    seoTitle: "CJC-1295 / Ipamorelin Blend 10mg | Research Peptide",
     shortDescription: "Pre-combined GHRH-analog blend for research convenience.",
     description: "CJC-1295 / Ipamorelin 10mg blend supplied for laboratory analytical research, independently tested for identity and mass.",
     storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
@@ -734,7 +818,7 @@ export const products: Product[] = [
     category: "peptides",
     categoryLabel: "Peptide Research",
     format: "blend",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/cjc-ipa-blend-20mg-v2.png",
     price: 89.98,
     bulkOption: { qty: 10, price: 1039.92, savePercent: 20 },
     avgMass: "20.2 mg",
@@ -758,7 +842,7 @@ export const products: Product[] = [
     name: "AOD-9604 10MG",
     category: "ancillaries",
     categoryLabel: "Peptide & Ancillary Research",
-    image: "/images/products/aod-9604-5mg.png",
+    image: "/images/products/aod-9604-10mg-v2.png",
     price: 65.55,
     bulkOption: { qty: 10, price: 519.92, savePercent: 20 },
     purity: "99.1%",
@@ -781,7 +865,7 @@ export const products: Product[] = [
     name: "IGF-1 LR3 1MG",
     category: "ancillaries",
     categoryLabel: "Peptide & Ancillary Research",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/igf-1-lr3-1mg-v2.png",
     price: 94.0,
     bulkOption: { qty: 10, price: 719.92, savePercent: 20 },
     purity: "99.0%",
@@ -803,7 +887,7 @@ export const products: Product[] = [
     name: "KPV 10MG",
     category: "ancillaries",
     categoryLabel: "Peptide & Ancillary Research",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/kpv-10mg-v2.png",
     price: 34.99,
     bulkOption: { qty: 10, price: 559.92, savePercent: 20 },
     purity: "99.28%",
@@ -825,7 +909,7 @@ export const products: Product[] = [
     name: "MELANOTAN II 10MG",
     category: "ancillaries",
     categoryLabel: "Peptide & Ancillary Research",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/melanotan-ii-10mg-v2.png",
     price: 24.99,
     bulkOption: { qty: 10, price: 319.92, savePercent: 20 },
     purity: "99.0%",
@@ -847,7 +931,7 @@ export const products: Product[] = [
     name: "NAD+ 500MG",
     category: "ancillaries",
     categoryLabel: "Peptide & Ancillary Research",
-    image: "/images/products/nad-1000mg.png",
+    image: "/images/products/nad-500mg-v2.png",
     price: 44.0,
     bulkOption: { qty: 10, price: 519.92, savePercent: 20 },
     purity: "99.3%",
@@ -870,7 +954,7 @@ export const products: Product[] = [
     name: "PT-141 10MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/pt-141-10mg-v2.png",
     price: 24.99,
     bulkOption: { qty: 10, price: 319.92, savePercent: 20 },
     purity: "99.1%",
@@ -879,6 +963,9 @@ export const products: Product[] = [
     rating: 4.6,
     reviewCount: 25,
     inStock: true,
+    seoTitle: "Buy PT-141 10mg | Research Peptide COA & Purity",
+    seoDescription:
+      "Buy PT-141 10mg lyophilized powder for laboratory research. Reported purity 99.1%, independently tested, with lot-specific COA documentation and U.S. dispatch. Research use only; not for human or veterinary use.",
     shortDescription: "Melanocortin research peptide, standard concentration.",
     description: "PT-141 10mg vial supplied for laboratory analytical research. 99.1% purity verified by independent third-party testing.",
     storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
@@ -893,7 +980,7 @@ export const products: Product[] = [
     category: "ancillaries",
     categoryLabel: "Research Supplies",
     format: "supplies",
-    image: "/images/products/gac-water-10ml.png",
+    image: "/images/products/bacteriostatic-water-10ml-v2.png",
     price: 9.99,
     rating: 0,
     reviewCount: 0,
@@ -1035,6 +1122,9 @@ export const products: Product[] = [
     rating: 4.6,
     reviewCount: 0,
     inStock: true,
+    seoTitle: "Buy Sermorelin 10mg | Research Peptide COA & Purity",
+    seoDescription:
+      "Buy sermorelin 10mg lyophilized powder for laboratory research. Reported purity 99.3%, independently tested, with lot-specific COA documentation and U.S. dispatch. Research use only; not for human or veterinary use.",
     shortDescription: "GHRH(1-29)-analog research peptide, standard concentration.",
     description: "Sermorelin 10mg vial supplied for laboratory analytical research. 99.3% purity verified by independent third-party testing.",
     storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
@@ -1424,6 +1514,9 @@ export const products: Product[] = [
     rating: 4.7,
     reviewCount: 0,
     inStock: true,
+    seoTitle: "Buy Glutathione 1500mg | Research Material & COA",
+    seoDescription:
+      "Buy glutathione 1500mg (1500 mg) research material for laboratory use. Reported purity 99.3%, independently tested, with lot-specific COA documentation and U.S. dispatch. Research use only; not for human or veterinary use.",
     shortDescription: "Glutathione tripeptide research material, high concentration.",
     description: "Glutathione 1500mg vial supplied for laboratory analytical research. 99.3% purity verified by independent third-party testing.",
     storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
@@ -1487,7 +1580,7 @@ export const products: Product[] = [
     name: "EPITALON 10MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/products/epitalon-50mg.png",
+    image: "/images/products/epitalon-10mg-v2.png",
     price: 63.33,
     rating: 0,
     reviewCount: 0,
@@ -1543,6 +1636,9 @@ export const products: Product[] = [
     reviewCount: 0,
     inStock: true,
     stockQty: 20,
+    seoTitle: "Buy Sermorelin 5mg | Research Peptide Vial & COA",
+    seoDescription:
+      "Buy sermorelin 5mg lyophilized powder for laboratory research, with lot-specific COA documentation and U.S. dispatch. Research use only; not for human or veterinary use.",
     shortDescription: "Sermorelin research peptide, low concentration.",
     description: "Sermorelin 5mg vial supplied for laboratory research use only.",
     storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
@@ -1574,7 +1670,7 @@ export const products: Product[] = [
     name: "CJC-1295 NO DAC 5MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/cjc-1295-no-dac-5mg-v2.png",
     price: 18.99,
     rating: 0,
     reviewCount: 0,
@@ -1590,7 +1686,7 @@ export const products: Product[] = [
     name: "FOXO4-DRI 10MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/foxo4-dri-10mg-v2.png",
     price: 45.0,
     rating: 0,
     reviewCount: 0,
@@ -1622,7 +1718,7 @@ export const products: Product[] = [
     name: "HGH FRAGMENT 176-191 5MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/hgh-frag-176-191-5mg-v2.png",
     price: 19.99,
     rating: 0,
     reviewCount: 0,
@@ -1718,7 +1814,7 @@ export const products: Product[] = [
     name: "TB-500 5MG",
     category: "peptides",
     categoryLabel: "Peptide Research",
-    image: "/images/certified/evlv-glp3r.png",
+    image: "/images/products/tb-500-5mg-v2.png",
     price: 18.99,
     rating: 0,
     reviewCount: 0,
@@ -1729,15 +1825,32 @@ export const products: Product[] = [
   },
 ];
 
+/** Catalog at regular prices. The AU Black Friday sale is applied on top by
+ * getProducts() and getCatalogProducts(); build other catalogs from this one
+ * so the sale is never applied twice or lost in a merge. */
+export function getRegularProducts() {
+  const all = applyInventorySnapshot(products).map(applyStorefrontPrice).map(applyCadPricing).map(withQuantityPricing);
+  // Australia has its own supplier and catalog. On the AU site the static
+  // catalog is ONLY the AU price list (au-pricing.ts), at AU prices, so no
+  // search, menu, quiz, upsell or product page can show a US product or a
+  // US price. Never remove this guard.
+  if (!isAustralianMarket()) return all;
+  return all
+    .map(applyAuFallbackPrice)
+    .filter((product): product is Product => product !== null)
+    .map(withQuantityPricing);
+}
+
+/** The catalog as shoppers see it now (AU Black Friday prices while live). */
 export function getProducts() {
-  return applyInventorySnapshot(products).map(applyStorefrontPrice).map(applyCadPricing).map(withQuantityPricing);
+  return getRegularProducts().map((product) => applyAuBlackFridaySale(product));
 }
 
 /** Normalize every catalog source to the same public quantity offer. Live
  * inventory can change a vial price without leaving an old case total behind. */
 export function withQuantityPricing(product: Product): Product {
   if (product.fixedBulkPricing && product.bulkOption) return product;
-  const savePercent = 10;
+  const savePercent = getQuantityDiscountPercent(10);
   const qty = 10;
   return {
     ...product,

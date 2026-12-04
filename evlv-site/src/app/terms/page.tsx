@@ -3,7 +3,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Terms & Conditions",
+  title: { absolute: "Terms & Conditions | EVLV Research Peptides" },
   description: "The terms that govern use of the EVLV website and purchase of EVLV products.",
 };
 

@@ -6,6 +6,14 @@ import { trackEvent } from "./pixel";
 import { trackOmnisendAddedToCart } from "./omnisend";
 import { getQuantityUnitPrice } from "./quantity-pricing";
 import { useCurrency } from "./currency-context";
+import { getProducts } from "./products";
+import { isAustralianMarket } from "./market";
+import { AU_BF_ENDS_AT, AU_BF_STARTS_AT } from "./au-black-friday";
+import { FREE_BAC_PACK_LABEL, isFreeBacLive } from "./bf-offer";
+import { activeSantaClaim, SANTA_CHECKOUT_GRACE_MS, SANTA_PACK_LABEL, writeSantaState } from "./santa-gift";
+
+// $0 gift lines: the gift-day BAC water and Santa's gift (santa-gift.ts).
+const isGiftLine = (packLabel: string) => packLabel === FREE_BAC_PACK_LABEL || packLabel === SANTA_PACK_LABEL;
 
 interface CartLine {
   product: Product;
@@ -22,7 +30,7 @@ interface CartContextValue {
   isOpen: boolean;
   openCart: () => void;
   closeCart: () => void;
-  addToCart: (product: Product, qty: number, unitPrice: number, packLabel: string) => void;
+  addToCart: (product: Product, qty: number, unitPrice: number, packLabel: string, options?: { silent?: boolean }) => void;
   removeLine: (productId: string, packLabel: string) => void;
   setLineQty: (productId: string, packLabel: string, qty: number) => void;
   clearCart: () => void;
@@ -42,10 +50,30 @@ function loadStoredLines(): CartLine[] {
     return parsed.filter(
       (l): l is CartLine =>
         l && typeof l === "object" && l.product && typeof l.qty === "number" && typeof l.unitPrice === "number"
+        // The free BAC water line disappears once the gift day ends.
+        && !(l.packLabel === FREE_BAC_PACK_LABEL && !isFreeBacLive())
+        // Santa's gift leaves once its claim clock (plus checkout grace) is over.
+        && !(l.packLabel === SANTA_PACK_LABEL && !activeSantaClaim(Date.now(), SANTA_CHECKOUT_GRACE_MS))
     );
   } catch {
     return [];
   }
+}
+
+// AU prices change when the Black Friday sale starts and ends. A saved cart
+// keeps the unit price it was added at, so on the AU site every line is
+// repriced from the current catalog (the same prices the CRM charges).
+function repriceAuLines(lines: CartLine[]): CartLine[] {
+  if (!isAustralianMarket()) return lines;
+  const catalog = getProducts();
+  return lines.map((line) => {
+    // The free BAC water gift stays at $0, and a Christmas drop line keeps
+    // its drop price (the static catalog doesn't know today's drop).
+    if (isGiftLine(line.packLabel) || line.product.dropPercent != null) return line;
+    const current = catalog.find((product) => product.slug === line.product.slug);
+    if (!current) return line;
+    return { ...line, product: current, unitPrice: getQuantityUnitPrice(current.price, line.qty) };
+  });
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
@@ -60,9 +88,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const stored = loadStoredLines();
     if (stored.length > 0) {
-      setLines(stored);
+      setLines(repriceAuLines(stored));
     }
     hasHydrated.current = true;
+  }, []);
+
+  // Reprice an open AU cart the moment the sale starts or ends.
+  useEffect(() => {
+    if (!isAustralianMarket()) return;
+    const now = Date.now();
+    const next = [AU_BF_STARTS_AT, AU_BF_ENDS_AT].find((at) => at > now);
+    if (next == null || next - now > 2_147_000_000) return;
+    const timer = window.setTimeout(() => setLines((prev) => repriceAuLines(prev)), next - now + 1000);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // Persist cart to localStorage on every change, but only after the initial
@@ -80,12 +118,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);
 
-  const addToCart = useCallback((product: Product, qty: number, unitPrice: number, packLabel: string) => {
+  const addToCart = useCallback((product: Product, qty: number, unitPrice: number, packLabel: string, options?: { silent?: boolean }) => {
     setLines((prev) => {
       const existingIndex = prev.findIndex((l) => l.product.id === product.id && l.packLabel === packLabel);
+      // One free gift per order, always $0.
+      if (isGiftLine(packLabel)) {
+        return existingIndex >= 0 ? prev : [...prev, { product, qty: 1, unitPrice: 0, packLabel }];
+      }
       if (existingIndex >= 0) {
         const next = [...prev];
-        next[existingIndex] = { ...next[existingIndex], qty: next[existingIndex].qty + qty };
+        const line = next[existingIndex];
+        const mergedQty = line.qty + qty;
+        // Re-price by the merged quantity, same as setLineQty and the CRM
+        // (3+ / 5+ vials on one line). Kits and wholesale cases keep their price.
+        const fixedPrice = packLabel === "10 Pack" || packLabel === "Wholesale · 10-vial case";
+        next[existingIndex] = { ...line, qty: mergedQty, unitPrice: fixedPrice ? line.unitPrice : getQuantityUnitPrice(line.product.price, mergedQty) };
         return next;
       }
       return [...prev, { product, qty, unitPrice, packLabel }];
@@ -93,7 +140,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setToastMessage(`${product.name} added to cart`);
     window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToastMessage(null), 2600);
-    setIsOpen(true);
+    if (!options?.silent) setIsOpen(true);
     trackEvent("add_to_cart", {
       currency,
       valueCents: Math.round(unitPrice * qty * 100),
@@ -110,6 +157,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [currency]);
 
   const removeLine = useCallback((productId: string, packLabel: string) => {
+    // Removing Santa's gift ends the claim (no new drop for a while).
+    if (packLabel === SANTA_PACK_LABEL) writeSantaState({ status: "done", at: Date.now() });
     setLines((prev) => {
       const removed = prev.find((l) => l.product.id === productId && l.packLabel === packLabel);
       if (removed) {
@@ -134,12 +183,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
       prev
         .map((l) => {
           if (l.product.id !== productId || l.packLabel !== packLabel) return l;
+          if (isGiftLine(l.packLabel)) return { ...l, qty: 1, unitPrice: 0 };
           const wholesaleCase = l.packLabel === "Wholesale · 10-vial case";
-          const nextQty = wholesaleCase ? Math.max(10, Math.round(qty / 10) * 10) : Math.max(1, qty);
+          // Retail kits (10 Pack) stay whole kits so the CRM prices them as
+          // kits (never BOGO) and the Black Friday kit tiers apply.
+          const retailKit = l.packLabel === "10 Pack";
+          const nextQty = wholesaleCase || retailKit ? Math.max(10, Math.round(qty / 10) * 10) : Math.max(1, qty);
           return {
             ...l,
             qty: nextQty,
-            unitPrice: wholesaleCase ? l.unitPrice : getQuantityUnitPrice(l.product.price, nextQty),
+            unitPrice: wholesaleCase || retailKit ? l.unitPrice : getQuantityUnitPrice(l.product.price, nextQty),
           };
         })
         .filter((l) => l.qty > 0)

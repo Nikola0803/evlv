@@ -5,9 +5,10 @@ import { getMarket } from "@/lib/market";
 
 const SHOP = [
   ["All Products", "/shop"], ["Research Peptides", "/research-peptides"],
+  ["Buy PT-141", "/buy-pt-141"], ["Buy Sermorelin", "/buy-sermorelin"], ["Buy Glutathione 1500mg", "/buy-glutathione-1500mg"],
   ["Peptide Blends", "/peptide-blends"], ["Bioregulators", "/bioregulators"],
   ["Metabolic Research", "/metabolic-research-peptides"], ["Mitochondrial Research", "/mitochondrial-research-peptides"],
-  ["Research Peptides USA", "/research-peptides-usa"], ["COA Library", "/coas"],
+  ["Research Peptides USA", "/research-peptides-usa"], ["American-Made Peptides", "/american-made-peptides"], ["COA Library", "/coas"], ["Wholesale Peptides", "/wholesale"],
 ] as const;
 
 const SUPPORT = [
@@ -25,7 +26,7 @@ export function Footer() {
   const market = getMarket();
   const isUS = market.id === "US";
   const isNiftipay = market.paymentProvider === "niftipay";
-  const shopLinks = !isUS ? SHOP.filter(([label]) => label !== "Research Peptides USA") : SHOP;
+  const shopLinks = !isUS ? SHOP.filter(([label]) => label !== "Research Peptides USA" && label !== "American-Made Peptides" && label !== "Wholesale Peptides") : SHOP;
   const supportLinks = !isUS ? SUPPORT.filter(([label]) => label !== "Service Discount") : SUPPORT;
   return (
     <footer className="cp-footer">
@@ -34,7 +35,7 @@ export function Footer() {
           <div className="cp-footer-brand">
             <Logo tone="ivory" imgClassName="cp-footer-logo" />
             <p>Premium research-use-only peptides backed by transparent batch documentation.</p>
-            <a href={`mailto:${market.supportEmail}`}>{market.supportEmail}</a>
+            <Link href="/contact">Contact support</Link>
           </div>
 
           <FooterColumn title="Shop" links={shopLinks} />
@@ -53,7 +54,7 @@ export function Footer() {
             <span><i className="ri-lock-line" />Secure checkout</span>
           </div>
           <div className="cp-footer-contact-meta">
-            <a href={`mailto:${market.supportEmail}`}>{market.supportEmail}</a>
+            <Link href="/contact">Contact support</Link>
           </div>
           <nav aria-label="Legal"><Link href="/ruo">Research Use Only</Link><Link href="/indemnity-waiver">Indemnity</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link></nav>
         </div>

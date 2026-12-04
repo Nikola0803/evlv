@@ -13,9 +13,15 @@ export interface CouponValidation {
   subtotalUsd?: number;
   automaticPromotion?: string;
   promotionLabel?: string;
+  // Which automatic multi-buy the CRM applied: "bogo" (Black Friday) or
+  // "b2g1" (Buy 2, Get 1 Free, after Cyber Monday). Absent on older CRMs.
+  dealKind?: "bogo" | "b2g1";
   // True when the CRM set aside this customer's verified 25% service
   // (heroes) discount because a sitewide BOGO applies to the cart.
   heroesDiscountPaused?: boolean;
+  // Black Friday kit sale: total kits in the cart, % off each kit, and the
+  // kit part of discountUsd (the rest is BOGO on single vials).
+  kitTier?: { kits: number; percent: number; discountUsd: number } | null;
   errors: { code: string; reason: string }[];
   flooredByMargin: boolean;
 }
@@ -79,7 +85,11 @@ export function useCouponValidation(
           subtotalUsd: typeof data.subtotalCents === "number" ? data.subtotalCents / 100 : undefined,
           automaticPromotion: typeof data.automaticPromotion === "string" ? data.automaticPromotion : undefined,
           promotionLabel: typeof data.promotionLabel === "string" ? data.promotionLabel : undefined,
+          dealKind: data.dealKind === "b2g1" || data.dealKind === "bogo" ? data.dealKind : undefined,
           heroesDiscountPaused: data.heroesDiscountPaused === true,
+          kitTier: data.kitTier && typeof data.kitTier.kits === "number"
+            ? { kits: data.kitTier.kits, percent: Number(data.kitTier.percent) || 0, discountUsd: (Number(data.kitTier.discountCents) || 0) / 100 }
+            : null,
           errors: Array.isArray(data.errors) ? data.errors : [],
           flooredByMargin: Boolean(data.flooredByMargin),
         });

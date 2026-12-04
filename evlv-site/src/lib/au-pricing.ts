@@ -2,32 +2,48 @@ import type { Product } from "./types";
 
 type AuPrice = { name: string; vial?: number; case10?: number };
 
+// EVLV Australia prices in AUD, from Nikola's Peptide Centre combined price
+// list (26 Nov 2026). Must match peptide-saas prisma/evlv-au-pricing.json,
+// whose evlv-au CRM mappings are what checkout actually charges. No fixed
+// 10-pack price: 3/5/10 vials get the standard quantity discount.
 export const AU_PRICE_SCHEDULE: Record<string, AuPrice> = {
-  "bpc-157-5mg": { name: "BPC-157 5MG", vial: 120, case10: 850 },
-  "bpc-157-10mg": { name: "BPC-157 10MG", vial: 180, case10: 1250 },
-  "evlv-3-10mg": { name: "RETATRUTIDE 10MG", vial: 350, case10: 1550 },
-  "evlv-3-20mg": { name: "RETATRUTIDE 20MG", vial: 500, case10: 2150 },
-  "evlv-2-10mg": { name: "TIRZEPATIDE 10MG", vial: 200, case10: 1350 },
-  "evlv-1-5mg": { name: "SEMAGLUTIDE 5MG", vial: 200 },
-  "evlv-1-10mg": { name: "SEMAGLUTIDE 10MG", vial: 300 },
-  "mots-c-10mg": { name: "MOTS-C 10MG", vial: 200, case10: 850 },
-  "tb-500-10mg": { name: "TB-500 10MG", vial: 350, case10: 1650 },
-  "tesamorelin-10mg": { name: "TESAMORELIN 10MG", vial: 300, case10: 2450 },
-  "ghk-cu-50mg": { name: "GHK-CU 50MG", case10: 850 },
-  "ghk-cu-100mg": { name: "GHK-CU 100MG", case10: 1150 },
-  "selank-10mg": { name: "SELANK 10MG", vial: 250 },
-  "semax-10mg": { name: "SEMAX 10MG", case10: 1050 },
-  "cjc-ipa-blend-10mg": { name: "CJC-1295 + IPAMORELIN 10MG", case10: 1150 },
-  "aod-9604-5mg": { name: "AOD-9604 5MG", case10: 1050 },
-  "aod-9604-10mg": { name: "AOD-9604 10MG", case10: 1850 },
-  "dsip-10mg": { name: "DSIP 10MG", case10: 950 },
-  "epitalon-10mg": { name: "EPITHALON 10MG", case10: 750 },
-  "epitalon-50mg": { name: "EPITHALON 50MG", case10: 1950 },
-  "nad-500mg": { name: "NAD+ 500MG", case10: 950 },
-  "nad-1000mg": { name: "NAD+ 1000MG", case10: 1250 },
-  "kpv-10mg": { name: "KPV 10MG", case10: 1050 },
-  "igf-1-lr3-1mg": { name: "IGF-1 LR3 1MG", case10: 1750 },
-  "ipamorelin-10mg": { name: "IPAMORELIN 10MG", case10: 1050 },
+  "aod-9604-5mg": { name: "AOD-9604 5MG", vial: 108 },
+  "bacteriostatic-water-10ml": { name: "BACTERIOSTATIC WATER 10ML", vial: 29 },
+  "wolverine-10mg": { name: "BPC-157 + TB-500 BLEND 10MG", vial: 199 },
+  "bpc-157-10mg": { name: "BPC-157 10MG", vial: 199 },
+  "bpc-157-5mg": { name: "BPC-157 5MG", vial: 108 },
+  "cjc-ipa-blend-10mg": { name: "CJC-1295 + IPAMORELIN 10MG", vial: 249 },
+  "cjc-1295-no-dac-5mg": { name: "CJC-1295 NO DAC 5MG", vial: 108 },
+  "dsip-10mg": { name: "DSIP 10MG", vial: 149 },
+  "epitalon-10mg": { name: "EPITHALON 10MG", vial: 149 },
+  "ghk-cu-50mg": { name: "GHK-CU 50MG", vial: 149 },
+  "glow-70mg": { name: "GLOW BLEND 70MG", vial: 349 },
+  "glutathione-1500mg": { name: "GLUTATHIONE 1500MG", vial: 158 },
+  "igf-1-lr3-1mg": { name: "IGF-1 LR3 1MG", vial: 199 },
+  "ipamorelin-5mg": { name: "IPAMORELIN 5MG", vial: 108 },
+  "kisspeptin-10mg": { name: "KISSPEPTIN 10MG", vial: 199 },
+  "klow-80mg": { name: "KLOW BLEND 80MG", vial: 399 },
+  "kpv-10mg": { name: "KPV 10MG", vial: 129 },
+  "mots-c-10mg": { name: "MOTS-C 10MG", vial: 158 },
+  "melanotan-ii-10mg": { name: "MT-2 10MG", vial: 108 },
+  "nad-500mg": { name: "NAD+ 500MG", vial: 249 },
+  "oxytocin-2mg": { name: "OXYTOCIN 2MG", vial: 79 },
+  "pinealon-2mg": { name: "PINEALON 2MG", vial: 129 },
+  "pt-141-10mg": { name: "PT-141 10MG", vial: 108 },
+  "evlv-3-10mg": { name: "RETATRUTIDE 10MG", vial: 249 },
+  "selank-10mg": { name: "SELANK 10MG", vial: 158 },
+  "evlv-1-10mg": { name: "SEMAGLUTIDE 10MG", vial: 249 },
+  "evlv-1-5mg": { name: "SEMAGLUTIDE 5MG", vial: 158 },
+  "semax-10mg": { name: "SEMAX 10MG", vial: 158 },
+  "sermorelin-10mg": { name: "SERMORELIN 10MG", vial: 169 },
+  "sermorelin-5mg": { name: "SERMORELIN 5MG", vial: 104 },
+  "ss-31-10mg": { name: "SS-31 10MG", vial: 129 },
+  "tb-500-10mg": { name: "TB-500 10MG", vial: 189 },
+  "tb-500-5mg": { name: "TB-500 5MG", vial: 99 },
+  "tesamorelin-ipamorelin-15mg": { name: "TESAMORELIN + IPAMORELIN 15MG", vial: 221 },
+  "tesamorelin-10mg": { name: "TESAMORELIN 10MG", vial: 229 },
+  "thymosin-alpha-1-10mg": { name: "THYMOSIN ALPHA-1 10MG", vial: 199 },
+  "evlv-2-10mg": { name: "TIRZEPATIDE 10MG", vial: 299 },
 };
 
 export function applyAuFallbackPrice(product: Product): Product | null {
@@ -42,7 +58,14 @@ export function applyAuFallbackPrice(product: Product): Product | null {
   return { ...product, name: price.name, price: unitPrice,
     bulkOption: price.case10 == null ? undefined : { qty: 10, price: price.case10, savePercent },
     fixedBulkPricing: price.case10 != null, availablePackQuantities,
-    variants: product.variants?.filter((variant) => variant.slug in AU_PRICE_SCHEDULE) };
+    // Variants come from the US catalog with USD prices: show each size at
+    // its AU price, and only sizes the AU list sells.
+    variants: product.variants
+      ?.filter((variant) => variant.slug in AU_PRICE_SCHEDULE)
+      .map((variant) => {
+        const au = AU_PRICE_SCHEDULE[variant.slug];
+        return { ...variant, price: au.vial ?? au.case10! / 10 };
+      }) };
 }
 
 export function applyAuDisplayName(product: Product): Product {

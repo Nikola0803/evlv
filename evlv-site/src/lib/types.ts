@@ -30,6 +30,11 @@ export interface Product {
   price: number;
   /** Strikethrough price shown as "was £X" (sale display). Used by GB market. */
   compareAtPrice?: number;
+  /** Set while a sale lowers `price`: the regular price before the sale.
+   * Marks the product as already on sale (see au-black-friday.ts). */
+  saleRegularPrice?: number;
+  /** Set on today's Christmas drop (christmas-drops.ts): percent off shown. */
+  dropPercent?: number;
   /** Hardcoded CAD retail price. Overrides the USD→CAD conversion rate when
    * the visitor's currency is CAD. Set by applyCadPricing() in the pipeline. */
   cadPrice?: number;
@@ -53,6 +58,10 @@ export interface Product {
   description: string;
   /** Optional SEO-optimized title for the shop page, overrides the auto-generated one. */
   seoTitle?: string;
+  /** Optional SEO-optimized meta description for the shop page, overrides the
+   * auto-generated one. Used to surface buy-intent phrasing and the exact mg
+   * strength without altering the on-card `shortDescription`. */
+  seoDescription?: string;
   storage: string;
   reconstitution?: string;
   badges?: string[];
