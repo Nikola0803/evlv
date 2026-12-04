@@ -118,7 +118,7 @@ export async function POST(req: Request) {
     try {
       const resend = new Resend(resendKey);
       const { error } = await resend.emails.send({
-        from: "EVLV Wholesale <noreply@evlvpeptides.com>",
+        from: process.env.EMAIL_FROM || "EVLV Peptides <orders@evlvpeptides.com>",
         to: ["office@evlvpeptides.com"],
         replyTo: contactEmail || undefined,
         subject: `Wholesale Application — ${companyName}`,
