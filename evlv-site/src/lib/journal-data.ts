@@ -233,7 +233,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
       "## Storage",
       "Both ship lyophilized and are best kept sealed, cold, dry and dark: commonly 2 to 8 °C short term and -20 °C long term.",
       "## Where to go next",
-      "For a supplier checklist, see [SS-31 peptide for sale: what to check](/journal/ss-31-peptide-for-sale). EVLV lists [SS-31](/shop/ss-31-50mg) and [MOTS-c](/shop/mots-c-10mg) separately, with lot reports in the [COA library](/coas).",
+      "For a supplier checklist, see [SS-31 peptide for sale: what to check](/journal/how-to-review-an-ss-31-coa). EVLV lists [SS-31](/shop/ss-31-50mg) and [MOTS-c](/shop/mots-c-10mg) separately, with lot reports in the [COA library](/coas).",
       "EVLV sells SS-31 and MOTS-c strictly for lawful laboratory and analytical research. They are not for human or veterinary use, and nothing here is dosing, medical or treatment information.",
       "If your research protocol requires both peptides, source them under separate lot numbers with separate COAs. A single COA covering a mixture of SS-31 and MOTS-c is not standard practice and cannot confirm the identity or purity of each component independently. EVLV lists SS-31 and MOTS-c as separate SKUs for exactly this reason.",
     ],
@@ -2026,7 +2026,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     relatedLinks: [
       { label: "Where to buy research peptides with COA", href: "/journal/where-to-buy-research-peptides-with-coa", description: "Full sourcing checklist for research peptide buyers." },
       { label: "Understanding peptide purity", href: "/journal/understanding-peptide-purity", description: "What documentation standards mean in practice." },
-      { label: "EVLV legal information", href: "/legal", description: "EVLV RUO terms of sale." },
+      { label: "EVLV legal information", href: "/ruo", description: "EVLV RUO terms of sale." },
     ],
     body: [
       "Are research peptides legal in the US? Yes, under a specific framework — but that framework has real requirements. Understanding what makes a research peptide sale permissible helps you evaluate suppliers and purchase with confidence.",
@@ -2053,7 +2053,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
       { question: "Are peptides controlled substances in the US?", answer: "Most synthetic research peptides are not DEA-scheduled controlled substances. Status can change, so it is worth verifying the current schedule for any specific compound." },
       { question: "Can I legally buy BPC-157 in the US?", answer: "BPC-157 sold as an RUO research material, without human-use claims, is permissible under the RUO framework. See /journal/bpc-157-us-research-guide-2026 for the specific 2026 status." },
     ],
-    cta: { label: "Review EVLV RUO terms", href: "/legal" },
+    cta: { label: "Review EVLV RUO terms", href: "/ruo" },
   },
   {
     slug: "research-peptides-us-sourcing-guide-2026",

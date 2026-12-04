@@ -9,7 +9,7 @@ const SERMORELIN_10 = getProductBySlug("sermorelin-10mg");
 const SERMORELIN_5 = getProductBySlug("sermorelin-5mg");
 
 export const metadata: Metadata = {
-  title: "Buy Sermorelin | Sermorelin 5mg & 10mg Research Peptide COA & Purity",
+  title: "Buy Sermorelin | 5mg & 10mg Research Peptide COA",
   description:
     "Buy sermorelin research peptide for qualified laboratory use. Sermorelin 5mg and 10mg vials with reported purity, lot-specific COAs, handling data, and U.S. dispatch. Research use only.",
   alternates: { canonical: "/buy-sermorelin" },

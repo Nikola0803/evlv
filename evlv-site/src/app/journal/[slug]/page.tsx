@@ -48,7 +48,7 @@ const SEO_TITLES: Record<string, string> = {
   "semaglutide-peptide-research-documentation-guide": "Semaglutide: COA & Research Guide",
   "ss-31-peptide-research-documentation-guide": "SS-31 Peptide: Research Guide, COAs and Sourcing",
   "ss-31-vs-mots-c-research-documentation": "SS-31 vs MOTS-c: Two Mitochondrial Peptides Compared",
-  "tb-500-peptide-research-documentation-guide": "TB-500 Peptide: Thymosin Beta-4 Fragment, COAs and Sourcing",
+  "tb-500-peptide-research-documentation-guide": "TB-500 Peptide: Thymosin Beta-4 Fragment and COAs",
   "tirzepatide-peptide-research-documentation-guide": "Tirzepatide: COA & Research Guide",
   "whats-inside-a-lyophilized-peptide-vial": "Inside a Lyophilized Peptide Vial",
   "white-label-peptide-dropshipping-done-right": "Research Peptide Dropshipping: Evaluation Guide",

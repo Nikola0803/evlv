@@ -8,7 +8,7 @@ const SITE_URL = getMarket().siteUrl;
 const PRODUCT = getProductBySlug("pt-141-10mg");
 
 export const metadata: Metadata = {
-  title: "Buy PT-141 (Powder) | PT-141 10mg Research Peptide COA & Purity",
+  title: "Buy PT-141 Powder | 10mg Research Peptide & COA",
   description:
     "Buy PT-141 research peptide powder for qualified laboratory use. PT-141 10mg vials with reported purity, lot-specific COAs, handling data, and U.S. dispatch. Research use only.",
   alternates: { canonical: "/buy-pt-141" },
