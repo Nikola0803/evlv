@@ -8,7 +8,7 @@ const SITE_URL = getMarket().siteUrl;
 const PRODUCT = getProductBySlug("glutathione-1500mg");
 
 export const metadata: Metadata = {
-  title: "Buy Glutathione 1500mg | 1500 mg Glutathione Research Material & COA",
+  title: "Buy Glutathione 1500mg | Research Material & COA",
   description:
     "Buy glutathione 1500mg (1500 mg) research material for qualified laboratory use. Reported purity, lot-specific COAs, handling data, and U.S. dispatch. Research use only.",
   alternates: { canonical: "/buy-glutathione-1500mg" },
