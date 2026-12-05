@@ -21,6 +21,15 @@ export function P2PIcons({ className = "" }: { className?: string }) {
   );
 }
 
+// Single-mark exports for inline rows that name one method at a time
+// (e.g. the footer's "Cash App · save 5%" / "Venmo · save 5%" lines).
+export function CashAppIcon() {
+  return <CashAppMark />;
+}
+export function VenmoIcon() {
+  return <VenmoMark />;
+}
+
 function VisaMark() {
   return (
     <svg viewBox="0 0 48 32" width="40" height="27" aria-hidden="true">
