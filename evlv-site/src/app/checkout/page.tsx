@@ -32,8 +32,8 @@ const US_STATES = [
 const CA_PROVINCES = ["AB","BC","MB","NB","NL","NS","NT","NU","ON","PE","QC","SK","YT"];
 const AU_STATES = ["ACT","NSW","NT","QLD","SA","TAS","VIC","WA"];
 const CHECKOUT_MARKET = getMarket();
-const IS_NIFTIPAY_MARKET = CHECKOUT_MARKET.paymentProvider === "niftipay";
-type CheckoutGatewayId = PaymentGatewayId | "niftipay";
+const IS_ALLSCALE_MARKET = CHECKOUT_MARKET.paymentProvider === "allscale";
+type CheckoutGatewayId = PaymentGatewayId | "allscale";
 
 const MEMO_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 function generateMemo() {
@@ -88,7 +88,7 @@ export default function CheckoutPage() {
   const discountedSubtotal = Math.max(0, displaySubtotal - discount);
   const shipping = discountedSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING_COST;
   const total = discountedSubtotal + shipping;
-  const p2pDiscount = selectedGateway && selectedGateway !== "niftipay" ? Math.round(total * 0.05 * 100) / 100 : 0;
+  const p2pDiscount = selectedGateway && selectedGateway !== "allscale" ? Math.round(total * 0.05 * 100) / 100 : 0;
   const payTotal = total - p2pDiscount;
   const shippingComplete = Boolean(
     firstName.trim() && lastName.trim() && email.trim() && address1.trim() && city.trim() && stateCode && zip.trim()
@@ -96,13 +96,13 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     const host = window.location.hostname.toLowerCase();
-    const isNiftipayHost = host.endsWith("evlvpeptides.com.au") || host.endsWith("evlvpeptides.co.uk") || host.endsWith("evlvpeptides.eu");
-    if (!isNiftipayHost) return;
+    const isAllscaleHost = host.endsWith("evlvpeptides.com.au") || host.endsWith("evlvpeptides.co.uk") || host.endsWith("evlvpeptides.eu");
+    if (!isAllscaleHost) return;
     const timer = window.setTimeout(() => {
       setIsAu(true);
       setCountry(host.endsWith("evlvpeptides.com.au") ? "AU" : "US");
       setStateCode("");
-      setSelectedGateway("niftipay");
+      setSelectedGateway("allscale");
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
@@ -182,7 +182,7 @@ export default function CheckoutPage() {
             : undefined,
           customerNote: [
             `RUO attestation: purchaser confirmed laboratory/research use only at ${new Date().toISOString()}.`,
-            selectedGateway === "niftipay" ? `${isAu ? "AU" : "US"} card payment initiated through Niftipay.` : `P2P payment discount (5%): customer pays ${payTotal.toFixed(2)} via ${selectedGateway} (original total: ${total.toFixed(2)}).`,
+            selectedGateway === "allscale" ? `${isAu ? "AU" : "US"} card payment initiated through AllScale.` : `P2P payment discount (5%): customer pays ${payTotal.toFixed(2)} via ${selectedGateway} (original total: ${total.toFixed(2)}).`,
             formatAttributionNote(attribution),
           ]
             .filter(Boolean)
@@ -215,8 +215,8 @@ export default function CheckoutPage() {
       if (!res.ok) throw new Error(data.error || data.message || "We could not submit your order. Please try again.");
       orderId = data.number || data.id || "";
       if (!orderId) throw new Error("The order system did not return a confirmation number. Your cart has not been cleared.");
-      if (selectedGateway === "niftipay") {
-        if (!data.payUrl) throw new Error("Niftipay did not return a secure payment URL. Your cart has not been cleared.");
+      if (selectedGateway === "allscale") {
+        if (!data.payUrl) throw new Error("AllScale did not return a secure payment URL. Your cart has not been cleared.");
         window.location.assign(data.payUrl);
         return;
       }
@@ -244,7 +244,7 @@ export default function CheckoutPage() {
     const params = new URLSearchParams({
       order: orderId,
       gateway: selectedGateway,
-      label: gatewayInfo?.label || "Niftipay",
+      label: gatewayInfo?.label || "AllScale",
       handle: gatewayInfo?.handle || "",
       memo,
       total: payTotal.toFixed(2),
@@ -267,7 +267,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 md:py-14">
-      {/* AU is one EVLV form followed directly by Niftipay's hosted card page. */}
+      {/* AU is one EVLV form followed directly by AllScale's hosted card page. */}
       {singleStepCheckout ? (
         <div className="mb-8 text-center">
           <p className="text-xs font-semibold uppercase tracking-widest text-charcoal">Delivery &amp; secure payment</p>
@@ -350,12 +350,12 @@ export default function CheckoutPage() {
                     <div className="grid gap-3 sm:grid-cols-2">
                       <button
                         type="button"
-                        aria-pressed={selectedGateway === "niftipay"}
-                        onClick={() => setSelectedGateway("niftipay")}
-                        className={`flex items-center gap-3 rounded-lg border p-4 text-left transition ${selectedGateway === "niftipay" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                        aria-pressed={selectedGateway === "allscale"}
+                        onClick={() => setSelectedGateway("allscale")}
+                        className={`flex items-center gap-3 rounded-lg border p-4 text-left transition ${selectedGateway === "allscale" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
                       >
                         <i className="ri-bank-card-line text-2xl text-copper" />
-                        <span><b className="block text-sm text-charcoal">Credit or debit card</b><small className="mt-1 block text-xs text-charcoal/55">Securely processed by Niftipay</small></span>
+                        <span><b className="block text-sm text-charcoal">Credit or debit card</b><small className="mt-1 block text-xs text-charcoal/55">Securely processed by AllScale</small></span>
                       </button>
                       <button
                         type="button"
@@ -375,7 +375,7 @@ export default function CheckoutPage() {
                     <i className={`${selectedGateway === "zelle" ? "ri-bank-line" : "ri-bank-card-line"} text-2xl text-copper`} />
                     <div>
                       <p className="text-sm font-semibold text-charcoal">{selectedGateway === "zelle" ? "Zelle payment — 5% savings applied" : "Secure credit or debit card processing"}</p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-charcoal/60">{selectedGateway === "zelle" ? "Place the order to receive the Zelle recipient and your order reference. Payment is confirmed manually." : "After submitting, you’ll continue directly to Niftipay’s secure hosted payment page. Your cart remains saved until the handoff succeeds."}</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-charcoal/60">{selectedGateway === "zelle" ? "Place the order to receive the Zelle recipient and your order reference. Payment is confirmed manually." : "After submitting, you’ll continue directly to AllScale’s secure hosted payment page. Your cart remains saved until the handoff succeeds."}</p>
                     </div>
                   </div>
                 </div>
@@ -410,7 +410,7 @@ export default function CheckoutPage() {
                     ? selectedGateway === "zelle" ? "Placing order..." : "Opening secure card payment..."
                     : `${selectedGateway === "zelle" ? "Place order with Zelle" : "Continue to secure card payment"} · ${formatPrice(payTotal)}`}
                 </button>
-                {selectedGateway === "niftipay" && <p className="text-center text-[11px] leading-relaxed text-charcoal/45"><i className="ri-lock-line mr-1" />Card details are entered securely on Niftipay and are not collected by EVLV.</p>}
+                {selectedGateway === "allscale" && <p className="text-center text-[11px] leading-relaxed text-charcoal/45"><i className="ri-lock-line mr-1" />Card details are entered securely on AllScale and are not collected by EVLV.</p>}
               </>
             ) : (
               <button
@@ -449,15 +449,15 @@ export default function CheckoutPage() {
                 <div className="mb-4 rounded-lg border border-sage-deep/20 bg-sage-deep/[0.05] p-4">
                   <p className="text-sm font-semibold text-charcoal">How paying works (takes about 1 minute)</p>
                   <ol className="mt-2 space-y-1.5 text-sm leading-relaxed text-charcoal/75">
-                    <li><b className="text-charcoal">1.</b> Pick Cash App, Venmo or Zelle below and place your order. You save 5%.</li>
-                    <li><b className="text-charcoal">2.</b> On the next screen you get your exact total, a one-tap pay link (Cash App / Venmo) and your order code.</li>
-                    <li><b className="text-charcoal">3.</b> Send the payment with the order code in the note. We confirm it and your order ships.</li>
+                    <li><b className="text-charcoal">1.</b> Pick Cash App, Venmo or Zelle below to save 5%, or pay by card.</li>
+                    <li><b className="text-charcoal">2.</b> P2P: on the next screen you get your exact total, a one-tap pay link and your order code. Card: you&apos;re taken straight to a secure hosted payment page.</li>
+                    <li><b className="text-charcoal">3.</b> P2P — send the payment with the order code in the note, we confirm it and your order ships. Card — payment confirms automatically.</li>
                   </ol>
                   <p className="mt-2 text-xs leading-relaxed text-charcoal/55">
-                    The payment account shows as <b>Warrior Distributions</b>, EVLV&apos;s payment partner. That is the right place to pay.
+                    The P2P payment account shows as <b>Warrior Distributions</b>, EVLV&apos;s payment partner. Card payments are processed securely by AllScale — EVLV never sees or stores your card details.
                   </p>
                 </div>
-                <div className="grid gap-3 sm:grid-cols-3">
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <button
                     type="button"
                     aria-pressed={selectedGateway === "cashapp"}
@@ -494,7 +494,31 @@ export default function CheckoutPage() {
                       <small className="mt-0.5 block text-xs font-medium text-sage-deep">Save 5%</small>
                     </span>
                   </button>
-                  {selectedGateway && selectedGateway !== "niftipay" && (() => {
+                  <button
+                    type="button"
+                    aria-pressed={selectedGateway === "allscale"}
+                    onClick={() => setSelectedGateway("allscale")}
+                    className={`flex items-center gap-3 rounded-lg border p-4 text-left transition ${selectedGateway === "allscale" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                  >
+                    <i className="ri-bank-card-line shrink-0 text-2xl text-copper" />
+                    <span>
+                      <b className="block text-sm text-charcoal">Credit or debit card</b>
+                      <small className="mt-0.5 block text-xs text-charcoal/55">Securely processed by AllScale</small>
+                    </span>
+                  </button>
+                  {selectedGateway === "allscale" && (
+                    <div className="col-span-full rounded-lg border border-copper/50 bg-copper/10 p-4">
+                      <div className="flex items-center gap-3">
+                        <i className="ri-bank-card-line text-2xl text-copper" />
+                        <div>
+                          <p className="text-sm font-semibold text-charcoal">Secure credit or debit card processing</p>
+                          <p className="mt-0.5 text-xs leading-relaxed text-charcoal/60">After submitting, you’ll continue directly to AllScale’s secure hosted payment page. Your cart remains saved until the handoff succeeds. No 5% discount applies to card payments.</p>
+                        </div>
+                      </div>
+                      <p className="mt-3 text-center text-[11px] leading-relaxed text-charcoal/45"><i className="ri-lock-line mr-1" />Card details are entered securely on AllScale and are not collected by EVLV.</p>
+                    </div>
+                  )}
+                  {selectedGateway && selectedGateway !== "allscale" && (() => {
                     const gw = PAYMENT_GATEWAYS.find((g) => g.id === selectedGateway);
                     if (!gw) return null;
                     return (
@@ -547,8 +571,8 @@ export default function CheckoutPage() {
                 className="w-full rounded-md bg-copper px-5 py-5 text-sm font-semibold uppercase tracking-[0.12em] text-charcoal transition hover:bg-copper-light disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {placing
-                  ? (selectedGateway !== "niftipay" ? "Placing order..." : "Opening secure card payment...")
-                  : (selectedGateway && selectedGateway !== "niftipay"
+                  ? (selectedGateway !== "allscale" ? "Placing order..." : "Opening secure card payment...")
+                  : (selectedGateway && selectedGateway !== "allscale"
                     ? `Place order with ${PAYMENT_GATEWAYS.find((g) => g.id === selectedGateway)?.label ?? selectedGateway} · ${formatPrice(payTotal)}`
                     : `Continue to secure card payment · ${formatPrice(payTotal)}`)}
               </button>

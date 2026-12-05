@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { crmConfigured, crmFetch } from "@/lib/crm-proxy";
 import { getMarket } from "@/lib/market";
-import { createNiftipayFiatOrder, niftipayConfigured } from "@/lib/niftipay";
+import { createAllscaleCheckoutIntent, allscaleConfigured } from "@/lib/allscale";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -13,10 +13,12 @@ export const maxDuration = 30;
 export async function POST(req: Request) {
   const market = getMarket();
   const requestHost = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "").split(":")[0].toLowerCase();
-  // Niftipay card checkout is used only on non-US hosted markets (AU/UK/EU).
-  // US uses P2P (Cash App / Venmo / Zelle) — market.paymentProvider is not
-  // reliable here because it reflects infrastructure config, not checkout policy.
-  const isNiftipayMarket = requestHost.endsWith("evlvpeptides.com.au")
+  // AllScale card-to-crypto checkout is used only on non-US hosted markets
+  // (AU/UK/EU) — dropped in to replace Niftipay, which stopped processing
+  // this niche. US uses P2P (Cash App / Venmo / Zelle) — market.paymentProvider
+  // is not reliable here because it reflects infrastructure config, not
+  // checkout policy.
+  const isAllscaleMarket = requestHost.endsWith("evlvpeptides.com.au")
     || requestHost.endsWith("evlvpeptides.co.uk")
     || requestHost.endsWith("evlvpeptides.eu");
   if (!crmConfigured()) {
@@ -25,13 +27,13 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const paymentMethod = typeof body.paymentMethod === "string" ? body.paymentMethod : "";
   const p2pMethods = ["cashapp", "venmo", "zelle"];
-  if (isNiftipayMarket && paymentMethod !== "niftipay") {
-    return NextResponse.json({ error: "This market only supports secure card payment through Niftipay." }, { status: 400 });
+  if (isAllscaleMarket && paymentMethod !== "allscale") {
+    return NextResponse.json({ error: "This market only supports secure card payment through AllScale." }, { status: 400 });
   }
-  if (!isNiftipayMarket && paymentMethod !== "niftipay" && !p2pMethods.includes(paymentMethod)) {
+  if (!isAllscaleMarket && paymentMethod !== "allscale" && !p2pMethods.includes(paymentMethod)) {
     return NextResponse.json({ error: "Choose a payment method to continue." }, { status: 400 });
   }
-  if (paymentMethod === "niftipay" && !niftipayConfigured()) {
+  if (paymentMethod === "allscale" && !allscaleConfigured()) {
     return NextResponse.json({ error: "Secure card checkout is not configured yet." }, { status: 503 });
   }
   const items = Array.isArray(body.items) ? body.items : [];
@@ -103,21 +105,27 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "The order was created without a valid reference or authoritative total. Payment was not started." }, { status: 502 });
   }
   try {
-    const payment = await createNiftipayFiatOrder({
+    const firstName = String(billing.firstName ?? "");
+    const lastName = String(billing.lastName ?? "");
+    const intent = await createAllscaleCheckoutIntent({
       amountCents: totalCents,
-      reference: `EVLV-${market.id}-${reference}`.slice(0, 80),
-      description: `EVLV ${market.countryName} order ${reference}`,
       currency: market.currency,
-      email: String(billing.email ?? body.customerEmail ?? ""),
-      firstName: String(billing.firstName ?? ""),
-      lastName: String(billing.lastName ?? ""),
-      phone: String(billing.phone ?? ""),
-      country: String(billing.country ?? market.country),
+      orderId: `EVLV-${market.id}-${reference}`.slice(0, 80),
+      orderDescription: `EVLV ${market.countryName} order ${reference}`,
+      userId: String(billing.email ?? body.customerEmail ?? ""),
+      userName: [firstName, lastName].filter(Boolean).join(" ") || undefined,
+      redirectUrl: `${market.siteUrl}/payment-return?gateway=allscale`,
     });
-    return NextResponse.json({ ...order, paymentProvider: "niftipay", ...payment });
+    return NextResponse.json({
+      ...order,
+      paymentProvider: "allscale",
+      payUrl: intent.checkoutUrl,
+      orderId: intent.intentId,
+      orderKey: intent.intentId,
+    });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Niftipay could not start payment.";
-    console.error("[checkout] Niftipay payment creation failed", { reference, message });
+    const message = error instanceof Error ? error.message : "AllScale could not start payment.";
+    console.error("[checkout] AllScale payment creation failed", { reference, message });
     return NextResponse.json({ error: message, orderReference: reference }, { status: 502 });
   }
 }

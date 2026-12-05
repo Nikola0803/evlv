@@ -25,7 +25,7 @@ const COMPANY = [
 export function Footer() {
   const market = getMarket();
   const isUS = market.id === "US";
-  const isNiftipay = market.paymentProvider === "niftipay";
+  const isAllscale = market.paymentProvider === "allscale";
   const shopLinks = !isUS ? SHOP.filter(([label]) => label !== "Research Peptides USA" && label !== "American-Made Peptides" && label !== "Wholesale Peptides") : SHOP;
   const supportLinks = !isUS ? SUPPORT.filter(([label]) => label !== "Service Discount") : SUPPORT;
   return (
@@ -47,10 +47,10 @@ export function Footer() {
         <div className="cp-footer-meta">
           <div className="cp-footer-payments">
             <small>Secure card processing</small>
-            {isNiftipay ? <span><i className="ri-bank-card-line" />Credit &amp; debit cards</span> : <Link href="/contact"><i className="ri-bank-card-line" />Card processing · contact us</Link>}
-            {isNiftipay && <span><i className="ri-shield-check-line" />Hosted by Niftipay</span>}
-            {!isNiftipay && <span><i className="ri-money-dollar-circle-line" />Cash App · save 5%</span>}
-            {!isNiftipay && <span><i className="ri-smartphone-line" />Venmo · save 5%</span>}
+            {isAllscale ? <span><i className="ri-bank-card-line" />Credit &amp; debit cards</span> : <Link href="/contact"><i className="ri-bank-card-line" />Card processing · contact us</Link>}
+            {isAllscale && <span><i className="ri-shield-check-line" />Hosted by AllScale</span>}
+            {!isAllscale && <span><i className="ri-money-dollar-circle-line" />Cash App · save 5%</span>}
+            {!isAllscale && <span><i className="ri-smartphone-line" />Venmo · save 5%</span>}
             <span><i className="ri-lock-line" />Secure checkout</span>
           </div>
           <div className="cp-footer-contact-meta">

@@ -28,7 +28,7 @@ import "./cro-home.css";
  * Australia gets the same layout with AU truths only: no BOGO and no kits
  * (the CRM gives AU neither), the 40% Black Friday sale only while
  * isAuBfSaleLive() (on during the AU sale unless NEXT_PUBLIC_AU_BF_POPUP=0), card
- * payment through Niftipay, tracked Australian delivery, AU support email,
+ * payment through AllScale, tracked Australian delivery, AU support email,
  * and (since Dec 3 2026) the same lot COA card as US: the AU COA library
  * publishes the same certificate, shown exactly as printed.
  */
@@ -50,7 +50,7 @@ const CATEGORIES = [
 
 const AU_FAQ: ReadonlyArray<readonly [string, string]> = [
   ["How does the Black Friday sale work?", `Every product is 40% off, already shown in the price, with no code needed. Quantity savings for 3, 5 or 10 vials still apply on top. Coupons and other discounts do not stack with the sale. It ends ${saleEndLabel()}.`],
-  ["How do I pay?", "By credit or debit card. After you enter your delivery details you continue to Niftipay's secure hosted payment page. EVLV never sees or stores your card details."],
+  ["How do I pay?", "By credit or debit card. After you enter your delivery details you continue to AllScale's secure hosted payment page. EVLV never sees or stores your card details."],
   ["Are EVLV products intended for human use?", "No. Every product sold by EVLV is supplied strictly for laboratory and analytical research. Products are not for human or veterinary consumption."],
   ["How can I verify the batch I receive?", "Use the lot number on your vial or carton in our COA Library to open the matching Certificate of Analysis and testing documentation."],
   ["When will my research order dispatch?", "Orders dispatch after payment confirmation, with tracked Australian delivery. Carrier tracking is provided after dispatch."],
@@ -273,7 +273,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
           <div className="cro-steps">
             {au ? (<>
             <article><b>1</b><span><strong>Choose your compounds</strong><small>{au40 ? "40% off is already in every price. Buy 3, 5 or 10 vials for extra quantity savings." : "Pick single vials or 3, 5 or 10 vial packs. Every product page links its lab reports."}</small></span></article>
-            <article><b>2</b><span><strong>Pay securely by card</strong><small>Credit or debit card on Niftipay&apos;s secure hosted payment page. EVLV never sees your card details.</small></span></article>
+            <article><b>2</b><span><strong>Pay securely by card</strong><small>Credit or debit card on AllScale&apos;s secure hosted payment page. EVLV never sees your card details.</small></span></article>
             <article><b>3</b><span><strong>Dispatched once payment is confirmed</strong><small>Tracked Australian delivery. Shipping options and charges are shown at checkout.</small></span></article>
             </>) : (<>
             <article><b>1</b><span><strong>Choose your compounds</strong><small>{b2g1 ? "Add any 3 eligible vials and the cheapest one is free. Applied automatically, no code." : bogo ? "Add any 2 eligible vials and the cheaper one is free. Applied automatically, no code." : "Pick vials or kits. Every product page links its lab reports."}</small></span></article>
