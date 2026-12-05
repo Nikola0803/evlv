@@ -9,7 +9,7 @@ export interface MarketConfig {
   currency: "USD" | "AUD" | "CAD" | "GBP" | "EUR";
   country: "US" | "AU" | "CA" | "GB";
   countryName: string;
-  paymentProvider: "manual" | "niftipay";
+  paymentProvider: "manual" | "allscale";
   fulfillmentLabel: string;
   legalEntity: string;
   supportEmail: string;
@@ -39,7 +39,7 @@ const MARKETS: Record<MarketId, MarketConfig> = {
     currency: "AUD",
     country: "AU",
     countryName: "Australia",
-    paymentProvider: "niftipay",
+    paymentProvider: "allscale",
     fulfillmentLabel: "Australian fulfillment",
     legalEntity: process.env.AU_LEGAL_ENTITY || "EVLV Australia",
     supportEmail: process.env.AU_SUPPORT_EMAIL || "support@evlvpeptides.com.au",
@@ -67,7 +67,7 @@ const MARKETS: Record<MarketId, MarketConfig> = {
     currency: "GBP",
     country: "GB",
     countryName: "United Kingdom",
-    paymentProvider: "niftipay",
+    paymentProvider: "allscale",
     fulfillmentLabel: "UK fulfillment",
     legalEntity: process.env.GB_LEGAL_ENTITY || "EVLV UK",
     supportEmail: process.env.GB_SUPPORT_EMAIL || "support@evlvpeptides.co.uk",
