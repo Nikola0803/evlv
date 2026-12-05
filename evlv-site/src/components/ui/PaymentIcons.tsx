@@ -3,20 +3,20 @@
  * Inline SVGs — no external request, no CDN dependency, renders instantly.
  * Card network marks are shown in their standard colors purely to let
  * shoppers recognize an accepted payment method; EVLV has no affiliation
- * with Visa, Mastercard, Amex, Tether, Circle, Block, or PayPal.
+ * with Visa, Mastercard, Amex, PayPal, Tether, Circle, Block, or Zelle.
  */
 export function CardOrCryptoIcons({ className = "" }: { className?: string }) {
   return (
-    <span className={`cp-payment-icons ${className}`} role="img" aria-label="Visa, Mastercard, American Express, USDT and USDC accepted">
-      <VisaMark /> <MastercardMark /> <AmexMark /> <UsdtMark /> <UsdcMark />
+    <span className={`cp-payment-icons ${className}`} role="img" aria-label="Visa, Mastercard, American Express, PayPal, USDT and USDC accepted">
+      <VisaMark /> <MastercardMark /> <AmexMark /> <PayPalMark /> <UsdtMark /> <UsdcMark />
     </span>
   );
 }
 
 export function CardIcons({ className = "" }: { className?: string }) {
   return (
-    <span className={`cp-payment-icons ${className}`} role="img" aria-label="Visa, Mastercard and American Express accepted">
-      <VisaMark /> <MastercardMark /> <AmexMark />
+    <span className={`cp-payment-icons ${className}`} role="img" aria-label="Visa, Mastercard, American Express and PayPal accepted">
+      <VisaMark /> <MastercardMark /> <AmexMark /> <PayPalMark />
     </span>
   );
 }
@@ -63,6 +63,17 @@ function AmexMark() {
     <svg viewBox="0 0 48 32" width="40" height="27" aria-hidden="true">
       <rect width="48" height="32" rx="4" fill="#016FD0" />
       <text x="24" y="20" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="700" fontSize="11" fill="#fff" letterSpacing="0.3">AMEX</text>
+    </svg>
+  );
+}
+
+function PayPalMark() {
+  return (
+    <svg viewBox="0 0 48 32" width="40" height="27" aria-hidden="true">
+      <rect width="48" height="32" rx="4" fill="#fff" stroke="#e2e2e2" />
+      <path d="M18.5 10.5h5.6c3.2 0 4.7 1.5 4.3 3.9-.5 3.1-2.6 4.6-5.8 4.6h-1.6l-.7 4.3h-2.8l1-12.8Z" fill="#009EE3" />
+      <path d="M21.3 10.5h5.6c3.2 0 4.7 1.5 4.3 3.9-.5 3.1-2.6 4.6-5.8 4.6h-1.6l-.7 4.3h-2.8l1-12.8Z" fill="#113984" />
+      <path d="M20.1 13.1h5c1.9 0 2.7 1 2.4 2.5-.3 1.8-1.6 2.8-3.5 2.8h-1.2l-.5 3h-1.7l1.5-8.3Z" fill="#009EE3" />
     </svg>
   );
 }
