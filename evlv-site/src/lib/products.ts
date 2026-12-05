@@ -1,6 +1,6 @@
 import { Product, ProductVariant } from "./types";
 import { applyInventorySnapshot } from "./inventory-snapshot";
-import { getQuantityUnitPrice } from "./quantity-pricing";
+import { getQuantityDiscountPercent, getQuantityUnitPrice, usTenPackTotal, US_TEN_PACK_PERCENT } from "./quantity-pricing";
 import { applyCadPricing } from "./cad-pricing";
 import { WARRIOR_RETAIL_PRICES } from "./warrior-pricing";
 import { applyAuFallbackPrice } from "./au-pricing";
@@ -97,9 +97,11 @@ const TESAMORELIN_VARIANTS: ProductVariant[] = [
 
 // Warrior retail list (2026-11-25) wins over the prices written in the
 // product/variant objects above. A listed product also gets a fixed 10-vial
-// kit at full retail, matching the CRM's retailCasePriceCents.
+// kit, matching the CRM's retailCasePriceCents. On the US site the 10 Pack
+// is US_TEN_PACK_PERCENT (15%) off that, the same discount the CRM charges.
 function applyStorefrontPrice(product: Product): Product {
   const listed = WARRIOR_RETAIL_PRICES[product.slug];
+  const kitPrice = listed ? (US_TEN_PACK_PERCENT > 0 ? usTenPackTotal(listed.price, listed.kit) : listed.kit) : 0;
   return {
     ...product,
     ...(listed
@@ -107,8 +109,8 @@ function applyStorefrontPrice(product: Product): Product {
           price: listed.price,
           bulkOption: {
             qty: 10,
-            price: listed.kit,
-            savePercent: Math.max(0, Math.round((1 - listed.kit / (listed.price * 10)) * 100)),
+            price: kitPrice,
+            savePercent: Math.max(0, Math.round((1 - kitPrice / (listed.price * 10)) * 100)),
           },
           fixedBulkPricing: true,
         }
@@ -800,6 +802,7 @@ export const products: Product[] = [
     rating: 4.7,
     reviewCount: 20,
     inStock: true,
+    seoTitle: "CJC-1295 / Ipamorelin Blend 10mg | Research Peptide",
     shortDescription: "Pre-combined GHRH-analog blend for research convenience.",
     description: "CJC-1295 / Ipamorelin 10mg blend supplied for laboratory analytical research, independently tested for identity and mass.",
     storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
@@ -960,6 +963,9 @@ export const products: Product[] = [
     rating: 4.6,
     reviewCount: 25,
     inStock: true,
+    seoTitle: "Buy PT-141 10mg | Research Peptide COA & Purity",
+    seoDescription:
+      "Buy PT-141 10mg lyophilized powder for laboratory research. Reported purity 99.1%, independently tested, with lot-specific COA documentation and U.S. dispatch. Research use only; not for human or veterinary use.",
     shortDescription: "Melanocortin research peptide, standard concentration.",
     description: "PT-141 10mg vial supplied for laboratory analytical research. 99.1% purity verified by independent third-party testing.",
     storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
@@ -1116,6 +1122,9 @@ export const products: Product[] = [
     rating: 4.6,
     reviewCount: 0,
     inStock: true,
+    seoTitle: "Buy Sermorelin 10mg | Research Peptide COA & Purity",
+    seoDescription:
+      "Buy sermorelin 10mg lyophilized powder for laboratory research. Reported purity 99.3%, independently tested, with lot-specific COA documentation and U.S. dispatch. Research use only; not for human or veterinary use.",
     shortDescription: "GHRH(1-29)-analog research peptide, standard concentration.",
     description: "Sermorelin 10mg vial supplied for laboratory analytical research. 99.3% purity verified by independent third-party testing.",
     storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
@@ -1505,6 +1514,9 @@ export const products: Product[] = [
     rating: 4.7,
     reviewCount: 0,
     inStock: true,
+    seoTitle: "Buy Glutathione 1500mg | Research Material & COA",
+    seoDescription:
+      "Buy glutathione 1500mg (1500 mg) research material for laboratory use. Reported purity 99.3%, independently tested, with lot-specific COA documentation and U.S. dispatch. Research use only; not for human or veterinary use.",
     shortDescription: "Glutathione tripeptide research material, high concentration.",
     description: "Glutathione 1500mg vial supplied for laboratory analytical research. 99.3% purity verified by independent third-party testing.",
     storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
@@ -1624,6 +1636,9 @@ export const products: Product[] = [
     reviewCount: 0,
     inStock: true,
     stockQty: 20,
+    seoTitle: "Buy Sermorelin 5mg | Research Peptide Vial & COA",
+    seoDescription:
+      "Buy sermorelin 5mg lyophilized powder for laboratory research, with lot-specific COA documentation and U.S. dispatch. Research use only; not for human or veterinary use.",
     shortDescription: "Sermorelin research peptide, low concentration.",
     description: "Sermorelin 5mg vial supplied for laboratory research use only.",
     storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
@@ -1835,7 +1850,7 @@ export function getProducts() {
  * inventory can change a vial price without leaving an old case total behind. */
 export function withQuantityPricing(product: Product): Product {
   if (product.fixedBulkPricing && product.bulkOption) return product;
-  const savePercent = 10;
+  const savePercent = getQuantityDiscountPercent(10);
   const qty = 10;
   return {
     ...product,

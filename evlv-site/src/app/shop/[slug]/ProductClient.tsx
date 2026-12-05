@@ -6,6 +6,9 @@ import Link from "next/link";
 import type { Product } from "@/lib/types";
 import type { CoaEntry } from "@/lib/coa-data";
 import { PackSelector, usePackSelection } from "@/components/product/PackSelector";
+import { VialNudge, VialQtyControl, singleVialUnitPrice } from "@/components/product/VialStepper";
+import { getQuantityDiscountPercent } from "@/lib/quantity-pricing";
+import { FREE_SHIPPING_THRESHOLD } from "@/components/layout/CartUpsellOffers";
 import { useCart } from "@/lib/cart-context";
 import { useCurrency } from "@/lib/currency-context";
 import { getStoredUser } from "@/lib/auth";
@@ -16,11 +19,18 @@ import { KitSalePanel, useKitsInCart } from "@/components/product/KitSalePanel";
 import { BogoPanel, bogoTotal } from "@/components/product/BogoPanel";
 import { isKitSaleLive, kitSalePercent } from "@/lib/kit-sale";
 import { currentDealKind, dealCopy, isMultiBuyLive } from "@/lib/promo-offer";
+import { auDropSkipsDeal } from "@/lib/au-stockup-offer";
+import { CardOrCryptoIcons, P2PIcons } from "@/components/ui/PaymentIcons";
 import { AU_BF_SHOWN_PERCENT } from "@/lib/au-black-friday";
+import { US_LABEL_PERCENT, usLabelWasPrice } from "@/lib/us-price-label";
 
 const SITE_MARKET = process.env.NEXT_PUBLIC_SITE_MARKET ?? "US";
+// AU matches the US buy box (Dec 3 2026): − / + on 1 Vial, nudge line, savings
+// and free-shipping tags on the tiles. CRM free shipping is over $300 in every
+// store's currency (order-engine FREE_SHIPPING_THRESHOLD_CENTS), so A$300 on AU.
+const STEPPER_MARKET = SITE_MARKET === "US" || SITE_MARKET === "AU";
 export function ProductClient({ product, coa, coaPath, productForm, researchContext, identityContext, analyticalReview }: { product: Product; coa?: CoaEntry; coaPath?: string; productForm: string; researchContext: string; identityContext: string; analyticalReview: string }) {
-  const { packIndex, setPackIndex, packs, selected } = usePackSelection(product);
+  const { packIndex, setPackIndex, packs, selected } = usePackSelection(product, SITE_MARKET === "AU" && product.inStock);
   const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
   const [authorized, setAuthorized] = useState(false);
@@ -52,18 +62,38 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
   // then Buy 2 Get 1 on every US product page after Mon Nov 30 11:59 PM PT.
   const dealKind = currentDealKind();
   const deal = dealCopy(dealKind);
-  const bogoMode = SITE_MARKET === "US" && isMultiBuyLive() && (saleSwitch || dealKind === "b2g1") && vialIndex >= 0 && packIndex === vialIndex;
+  // Nikola (Dec 1 2026): keep the square pack tiles even when a deal is on;
+  // the deal shows as a note under them, not the stacked BOGO list.
+  const bogoMode = false;
+  // AU: today's drop vial is its own deal, outside Buy 2 Get 1.
+  const dropOwnDeal = product.dropPercent != null && product.compareAtPrice != null && auDropSkipsDeal();
+  const dealNote = (SITE_MARKET === "US" || SITE_MARKET === "AU") && isMultiBuyLive() && !kitMode && !dropOwnDeal ? deal : null;
   const [vials, setVials] = useState(deal.minUnits);
   const kitPrice = kitMode ? (packs[kitIndex].totalPrice ?? packs[kitIndex].unitPrice * 10) : 0;
   const kitsInCart = useKitsInCart();
   const kitPercent = kitMode ? kitSalePercent(kitsInCart + kits) : 0;
   // AU Black Friday: price is already the sale price, compareAtPrice the 40%-off "was".
-  const auSale = product.saleRegularPrice != null && product.compareAtPrice != null;
+  const drop = product.dropPercent != null && product.compareAtPrice != null;
+  const auSale = !drop && product.saleRegularPrice != null && product.compareAtPrice != null;
+  // US "30% off" label: same charged price, struck-through price only where a
+  // real higher former price exists (us-price-label.ts). Single vial only.
+  const usWas = SITE_MARKET === "US" && selected.qty === 1 && !product.compareAtPrice ? usLabelWasPrice(product.slug, selected.unitPrice) : undefined;
   const locked = (!!product.memberOnly || !!product.restricted) && !authorized;
-  const total = kitMode ? kitPrice * kits : selected.unitPrice * selected.qty;
+  // US "1 Vial": − / + quantity (Dec 2 2026). The CRM prices each line by its
+  // quantity (3+ = 3%, 5+ = 7%), so the shown total uses the same ladder.
+  const [vialQty, setVialQty] = useState(1);
+  useEffect(() => {
+    // A strength switch reuses this component, so start each product at 1 vial.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setVialQty(1);
+  }, [product.slug]);
+  const stepperOn = STEPPER_MARKET && selected.qty === 1 && !kitMode && !bogoMode && !locked && product.inStock;
+  const lineQty = stepperOn ? vialQty : selected.qty;
+  const lineUnit = stepperOn ? singleVialUnitPrice(selected.unitPrice, vialQty) : selected.unitPrice;
+  const total = kitMode ? kitPrice * kits : lineUnit * lineQty;
   const add = () => kitMode
     ? addToCart(product, kits * 10, kitPrice / 10, "10 Pack")
-    : addToCart(product, selected.qty, selected.unitPrice, selected.label);
+    : addToCart(product, lineQty, lineUnit, selected.label);
   // Headline price follows the sale view: per-kit price at the current tier,
   // or the BOGO price per vial for the selected number of vials.
   const headline = kitMode
@@ -77,7 +107,7 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
       <div className="cp-pdp-gallery"><Image src={getProductImage(product)} alt={`${product.name} EVLV research product`} width={1600} height={1600} sizes="(max-width: 1024px) 100vw, 52vw" priority /></div>
       <div className="cp-pdp-summary">
         <h1>{product.name}</h1>
-        <div className="cp-pdp-price"><div>{headline ? <><div className="cp-pdp-price-main"><strong>{formatPrice(headline.price)}</strong>{headline.was !== undefined && <del>{formatPrice(headline.was)}</del>}</div><span className="cp-pdp-price-note">{headline.note}</span></> : <><strong>{formatPrice(selected.unitPrice)}</strong>{product.compareAtPrice && selected.qty === 1 && <span className="ml-2 text-sm line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>}{auSale && selected.qty === 1 && <span className="cp-pdp-sale-chip">&minus;{AU_BF_SHOWN_PERCENT}% Black Friday</span>}</>}</div><span>● In stock · Ready to dispatch</span></div>
+        <div className="cp-pdp-price"><div>{headline ? <><div className="cp-pdp-price-main"><strong>{formatPrice(headline.price)}</strong>{headline.was !== undefined && <del>{formatPrice(headline.was)}</del>}</div><span className="cp-pdp-price-note">{headline.note}</span></> : usWas !== undefined ? <div className="cp-pdp-price-main"><strong>{formatPrice(selected.unitPrice)}</strong><del>{formatPrice(usWas)}</del><span className="cp-pdp-sale-chip">{US_LABEL_PERCENT}% OFF</span></div> : <><strong>{formatPrice(selected.unitPrice)}</strong>{product.compareAtPrice && selected.qty === 1 && <span className="ml-2 text-sm line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>}{auSale && selected.qty === 1 && <span className="cp-pdp-sale-chip">&minus;{AU_BF_SHOWN_PERCENT}% Black Friday</span>}{drop && selected.qty === 1 && <span className="cp-pdp-sale-chip">&minus;{product.dropPercent}% Today&rsquo;s drop</span>}</>}</div><span>● In stock · Ready to dispatch</span></div>
         <p className="cp-pdp-description">{product.shortDescription}</p>
         {product.variants && product.variants.length > 1 && (
           <section className="cp-strength-picker" aria-label="Available strengths">
@@ -91,12 +121,22 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
             </div>
           </section>
         )}
-        {!saleSwitch && <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} />}
-        {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : kitMode ? <><KitSalePanel product={product} kitPrice={kitPrice} kits={kits} setKits={setKits} formatPrice={formatPrice} /><Link className="cp-kit-back" href={`/shop/${product.slug}`}>Buying individual vials? See {deal.tag} →</Link></> : bogoMode ? <BogoPanel product={product} unitPrice={selected.unitPrice} vials={vials} setVials={setVials} formatPrice={formatPrice} kitHref={kitIndex >= 0 ? `/shop/${product.slug}?kit=1` : undefined} /> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
+        {!saleSwitch && <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} retailPrice={STEPPER_MARKET ? product.price : undefined} freeShippingFrom={STEPPER_MARKET ? FREE_SHIPPING_THRESHOLD : undefined} vialQty={stepperOn ? { control: <VialQtyControl qty={vialQty} setQty={setVialQty} />, qty: vialQty, unitPrice: lineUnit, percent: getQuantityDiscountPercent(vialQty) } : undefined} />}
+        {stepperOn && <VialNudge qty={vialQty} setQty={setVialQty} retailPrice={selected.unitPrice} formatPrice={formatPrice} hasTenPack={kitIndex >= 0} tenPackTotal={kitIndex >= 0 ? (packs[kitIndex].totalPrice ?? packs[kitIndex].unitPrice * 10) : undefined} onTenPack={kitIndex >= 0 ? () => setPackIndex(kitIndex) : undefined} shippingWord={SITE_MARKET === "US" ? "priority shipping" : "shipping"} hasWholesale={SITE_MARKET === "US"} />}
+        {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : kitMode ? <><KitSalePanel product={product} kitPrice={kitPrice} kits={kits} setKits={setKits} formatPrice={formatPrice} /><button type="button" className="cp-kit-back" onClick={() => { setPackIndex(vialIndex >= 0 ? vialIndex : 0); window.history.replaceState(null, "", `/shop/${product.slug}`); }}>Buying individual vials? See {deal.tag} →</button></> : bogoMode ? <BogoPanel product={product} unitPrice={selected.unitPrice} vials={vials} setVials={setVials} formatPrice={formatPrice} kitHref={kitIndex >= 0 ? `/shop/${product.slug}?kit=1` : undefined} /> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
+        {!locked && (
+          <div className="cp-pdp-payment-row">
+            <i className="ri-lock-line" /><span>Safe checkout</span>
+            <CardOrCryptoIcons />
+            {SITE_MARKET === "US" && <P2PIcons />}
+          </div>
+        )}
+        {dropOwnDeal && !locked && <p className="cp-pdp-deal-note" role="note"><b>Today&rsquo;s drop</b> · {product.dropPercent}% off until 4 PM AEDT. This drop price is its own deal and doesn&rsquo;t count toward Buy 2 Get 1.</p>}
+        {dealNote && !locked && <p className="cp-pdp-deal-note" role="note"><b>{dealNote.name}</b> · {dealNote.ruleLong} Applied automatically at checkout{SITE_MARKET === "AU" ? "." : ", kits excluded."}</p>}
         <ul className="cp-pdp-order-notes" aria-label="Order information">
-          <li><i className="ri-time-line" />{SITE_MARKET === "US" ? "Order before 2 PM ET, ships same day (Mon–Fri)" : "Tracked dispatch on eligible orders"}</li>
-          <li><i className="ri-truck-line" />{SITE_MARKET === "US" ? "Free priority shipping over $300" : "Shipping options shown at checkout"}</li>
-          <li><i className="ri-wallet-3-line" />Pay by Cash App, Venmo, or Zelle</li>
+          <li><i className="ri-time-line" />{SITE_MARKET === "US" ? "Order before 2 PM ET, ships same day (Mon–Fri)" : SITE_MARKET === "AU" ? "Dispatched once payment is confirmed, tracked" : "Tracked dispatch on eligible orders"}</li>
+          <li><i className="ri-truck-line" />{SITE_MARKET === "US" ? (total >= FREE_SHIPPING_THRESHOLD && !locked ? "Free priority shipping on this order" : "Free priority shipping over $300") : SITE_MARKET === "AU" ? (total >= FREE_SHIPPING_THRESHOLD && !locked ? "Free tracked shipping on this order" : "Free tracked shipping over $300 AUD") : "Shipping options shown at checkout"}</li>
+          <li><i className="ri-wallet-3-line" />{SITE_MARKET === "US" ? "Pay by Cash App, Venmo, or Zelle" : "Pay by credit or debit card"}</li>
           <li><i className="ri-file-shield-2-line" />{coa?.purity ?? "Lot-specific"} reported purity · <Link href={coaPath ?? "/coas"}>View lab report</Link></li>
         </ul>
         <div className="cp-pdp-inline-accordions" aria-label="Product information">

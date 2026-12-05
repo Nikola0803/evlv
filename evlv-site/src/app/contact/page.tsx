@@ -6,7 +6,7 @@ import { ContactForm } from "./ContactForm";
 export function generateMetadata(): Metadata {
   const market = getMarket();
   return {
-    title: "Contact Us",
+    title: { absolute: "Contact EVLV | Research Peptide Support" },
     description: `Get in touch with the EVLV ${market.countryName} support team.`,
   };
 }

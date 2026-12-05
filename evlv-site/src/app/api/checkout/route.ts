@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { crmConfigured, crmFetch } from "@/lib/crm-proxy";
 import { getMarket } from "@/lib/market";
-import { createNiftipayFiatOrder, niftipayConfigured } from "@/lib/niftipay";
+import { createAllscaleCheckoutIntent, allscaleConfigured } from "@/lib/allscale";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -13,10 +13,12 @@ export const maxDuration = 30;
 export async function POST(req: Request) {
   const market = getMarket();
   const requestHost = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "").split(":")[0].toLowerCase();
-  // Niftipay card checkout is used only on non-US hosted markets (AU/UK/EU).
-  // US uses P2P (Cash App / Venmo / Zelle) — market.paymentProvider is not
-  // reliable here because it reflects infrastructure config, not checkout policy.
-  const isNiftipayMarket = requestHost.endsWith("evlvpeptides.com.au")
+  // AllScale card-to-crypto checkout is used only on non-US hosted markets
+  // (AU/UK/EU) — dropped in to replace Niftipay, which stopped processing
+  // this niche. US uses P2P (Cash App / Venmo / Zelle) — market.paymentProvider
+  // is not reliable here because it reflects infrastructure config, not
+  // checkout policy.
+  const isAllscaleMarket = requestHost.endsWith("evlvpeptides.com.au")
     || requestHost.endsWith("evlvpeptides.co.uk")
     || requestHost.endsWith("evlvpeptides.eu");
   if (!crmConfigured()) {
@@ -25,13 +27,13 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const paymentMethod = typeof body.paymentMethod === "string" ? body.paymentMethod : "";
   const p2pMethods = ["cashapp", "venmo", "zelle"];
-  if (isNiftipayMarket && paymentMethod !== "niftipay") {
-    return NextResponse.json({ error: "This market only supports secure card payment through Niftipay." }, { status: 400 });
+  if (isAllscaleMarket && paymentMethod !== "allscale") {
+    return NextResponse.json({ error: "This market only supports secure card payment through AllScale." }, { status: 400 });
   }
-  if (!isNiftipayMarket && paymentMethod !== "niftipay" && !p2pMethods.includes(paymentMethod)) {
+  if (!isAllscaleMarket && paymentMethod !== "allscale" && !p2pMethods.includes(paymentMethod)) {
     return NextResponse.json({ error: "Choose a payment method to continue." }, { status: 400 });
   }
-  if (paymentMethod === "niftipay" && !niftipayConfigured()) {
+  if (paymentMethod === "allscale" && !allscaleConfigured()) {
     return NextResponse.json({ error: "Secure card checkout is not configured yet." }, { status: 503 });
   }
   const items = Array.isArray(body.items) ? body.items : [];
@@ -43,7 +45,9 @@ export async function POST(req: Request) {
   // first. A qualifying automatic event owns the discount slot for this order;
   // coupon and affiliate discount fields are stripped before the authoritative
   // checkout call so the event cannot stack with another percentage reduction.
-  const automaticPreview = await crmFetch("/api/store/coupons/validate", { items, customerEmail, wholesaleCheckout });
+  // Santa's gift drop claim: the CRM prices its BAC vial at $0 (santa-gift.ts).
+  const santaGiftToken = typeof body.santaGiftToken === "string" ? body.santaGiftToken : undefined;
+  const automaticPreview = await crmFetch("/api/store/coupons/validate", { items, customerEmail, wholesaleCheckout, santaGiftToken });
   const automaticData = automaticPreview.ok ? automaticPreview.data as Record<string, unknown> : {};
   const automaticPromoId = typeof automaticData.automaticPromotion === "string" ? automaticData.automaticPromotion : null;
   const automaticPromotion = automaticPromoId === "GLP_PAIR_OCT_2026" || automaticPromoId === "RESEARCH_SET_OCT_2026" || automaticPromoId === "HALLOWEEN_BOGO_2026" || automaticPromoId === "BF_KIT_TIERS_2026" || automaticPromoId === "AU_BF40_2026";
@@ -55,7 +59,7 @@ export async function POST(req: Request) {
   // Set and wholesale coupons respect the CRM's own maximumDiscountPercent.
   const preview = automaticPromotion
     ? automaticPreview
-    : await crmFetch("/api/store/coupons/validate", { items, code: discountCode, customerEmail });
+    : await crmFetch("/api/store/coupons/validate", { items, code: discountCode, customerEmail, santaGiftToken });
   if (preview.ok) {
     const result = preview.data as Record<string, unknown>;
     const subtotalCents = typeof result.subtotalCents === "number" ? result.subtotalCents : 0;
@@ -75,7 +79,12 @@ export async function POST(req: Request) {
   // checkout.
   const ipAddress = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || undefined;
   const userAgent = req.headers.get("user-agent") || undefined;
-  const { ok, status, data } = await crmFetch("/api/store/checkout", { ...checkoutBody, ipAddress, userAgent });
+  // The CRM pixel's first-party visitor cookie: lets CRM Analytics credit
+  // this order to the visit and campaign that brought the buyer. The CRM
+  // ignores the field if it doesn't know it, so this is safe on any version.
+  const rawVisitorId = req.headers.get("cookie")?.match(/(?:^|;\s*)_cc_vid=([^;]*)/)?.[1];
+  const visitorId = rawVisitorId && /^[A-Za-z0-9-]{8,64}$/.test(rawVisitorId) ? rawVisitorId : undefined;
+  const { ok, status, data } = await crmFetch("/api/store/checkout", { ...checkoutBody, ipAddress, userAgent, visitorId });
   if (!ok) return NextResponse.json(data, { status });
 
   const order = data && typeof data === "object" ? data as Record<string, unknown> : {};
@@ -96,21 +105,27 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "The order was created without a valid reference or authoritative total. Payment was not started." }, { status: 502 });
   }
   try {
-    const payment = await createNiftipayFiatOrder({
+    const firstName = String(billing.firstName ?? "");
+    const lastName = String(billing.lastName ?? "");
+    const intent = await createAllscaleCheckoutIntent({
       amountCents: totalCents,
-      reference: `EVLV-${market.id}-${reference}`.slice(0, 80),
-      description: `EVLV ${market.countryName} order ${reference}`,
       currency: market.currency,
-      email: String(billing.email ?? body.customerEmail ?? ""),
-      firstName: String(billing.firstName ?? ""),
-      lastName: String(billing.lastName ?? ""),
-      phone: String(billing.phone ?? ""),
-      country: String(billing.country ?? market.country),
+      orderId: `EVLV-${market.id}-${reference}`.slice(0, 80),
+      orderDescription: `EVLV ${market.countryName} order ${reference}`,
+      userId: String(billing.email ?? body.customerEmail ?? ""),
+      userName: [firstName, lastName].filter(Boolean).join(" ") || undefined,
+      redirectUrl: `${market.siteUrl}/payment-return?gateway=allscale`,
     });
-    return NextResponse.json({ ...order, paymentProvider: "niftipay", ...payment });
+    return NextResponse.json({
+      ...order,
+      paymentProvider: "allscale",
+      payUrl: intent.checkoutUrl,
+      orderId: intent.intentId,
+      orderKey: intent.intentId,
+    });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Niftipay could not start payment.";
-    console.error("[checkout] Niftipay payment creation failed", { reference, message });
+    const message = error instanceof Error ? error.message : "AllScale could not start payment.";
+    console.error("[checkout] AllScale payment creation failed", { reference, message });
     return NextResponse.json({ error: message, orderReference: reference }, { status: 502 });
   }
 }

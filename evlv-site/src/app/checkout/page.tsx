@@ -15,8 +15,10 @@ import { trackEvent } from "@/lib/pixel";
 import { identifyOmnisendContact, trackOmnisendStartedCheckout } from "@/lib/omnisend";
 import { getProductImage } from "@/lib/product-images";
 import { formatAttributionNote, getStoredAttribution } from "@/lib/campaign-attribution";
-import { getMarket } from "@/lib/market";
+import { SantaGiftCard } from "@/components/promotion/SantaGift";
+import { activeSantaClaim, SANTA_CHECKOUT_GRACE_MS, SANTA_PACK_LABEL, writeSantaState } from "@/lib/santa-gift";
 import { currentDealKind, dealCopy } from "@/lib/promo-offer";
+import { CardOrCryptoIcons } from "@/components/ui/PaymentIcons";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -29,9 +31,7 @@ const US_STATES = [
 
 const CA_PROVINCES = ["AB","BC","MB","NB","NL","NS","NT","NU","ON","PE","QC","SK","YT"];
 const AU_STATES = ["ACT","NSW","NT","QLD","SA","TAS","VIC","WA"];
-const CHECKOUT_MARKET = getMarket();
-const IS_NIFTIPAY_MARKET = CHECKOUT_MARKET.paymentProvider === "niftipay";
-type CheckoutGatewayId = PaymentGatewayId | "niftipay";
+type CheckoutGatewayId = PaymentGatewayId | "allscale";
 
 const MEMO_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 function generateMemo() {
@@ -41,7 +41,7 @@ function generateMemo() {
 }
 
 export default function CheckoutPage() {
-  const { lines, subtotal, clearCart } = useCart();
+  const { lines, subtotal, clearCart, removeLine } = useCart();
   const { formatPrice, currency } = useCurrency();
   const router = useRouter();
 
@@ -86,7 +86,7 @@ export default function CheckoutPage() {
   const discountedSubtotal = Math.max(0, displaySubtotal - discount);
   const shipping = discountedSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING_COST;
   const total = discountedSubtotal + shipping;
-  const p2pDiscount = selectedGateway && selectedGateway !== "niftipay" ? Math.round(total * 0.05 * 100) / 100 : 0;
+  const p2pDiscount = selectedGateway && selectedGateway !== "allscale" ? Math.round(total * 0.05 * 100) / 100 : 0;
   const payTotal = total - p2pDiscount;
   const shippingComplete = Boolean(
     firstName.trim() && lastName.trim() && email.trim() && address1.trim() && city.trim() && stateCode && zip.trim()
@@ -94,13 +94,13 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     const host = window.location.hostname.toLowerCase();
-    const isNiftipayHost = host.endsWith("evlvpeptides.com.au") || host.endsWith("evlvpeptides.co.uk") || host.endsWith("evlvpeptides.eu");
-    if (!isNiftipayHost) return;
+    const isAllscaleHost = host.endsWith("evlvpeptides.com.au") || host.endsWith("evlvpeptides.co.uk") || host.endsWith("evlvpeptides.eu");
+    if (!isAllscaleHost) return;
     const timer = window.setTimeout(() => {
       setIsAu(true);
       setCountry(host.endsWith("evlvpeptides.com.au") ? "AU" : "US");
       setStateCode("");
-      setSelectedGateway("niftipay");
+      setSelectedGateway("allscale");
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
@@ -175,9 +175,12 @@ export default function CheckoutPage() {
           couponCode: exclusiveAutomaticPromotion ? undefined : couponCode.trim() || undefined,
           affiliateRef: exclusiveAutomaticPromotion ? undefined : couponCode.trim() || undefined,
           discountCode: exclusiveAutomaticPromotion ? undefined : couponCode.trim() || undefined,
+          santaGiftToken: lines.some((l) => l.packLabel === SANTA_PACK_LABEL)
+            ? activeSantaClaim(Date.now(), SANTA_CHECKOUT_GRACE_MS)?.token
+            : undefined,
           customerNote: [
             `RUO attestation: purchaser confirmed laboratory/research use only at ${new Date().toISOString()}.`,
-            selectedGateway === "niftipay" ? `${isAu ? "AU" : "US"} card payment initiated through Niftipay.` : `P2P payment discount (5%): customer pays ${payTotal.toFixed(2)} via ${selectedGateway} (original total: ${total.toFixed(2)}).`,
+            selectedGateway === "allscale" ? `${isAu ? "AU" : "US"} card payment initiated through AllScale.` : `P2P payment discount (5%): customer pays ${payTotal.toFixed(2)} via ${selectedGateway} (original total: ${total.toFixed(2)}).`,
             formatAttributionNote(attribution),
           ]
             .filter(Boolean)
@@ -200,12 +203,18 @@ export default function CheckoutPage() {
           },
         }),
       });
-      const data = (await res.json().catch(() => ({}))) as { number?: string; id?: string; payUrl?: string; error?: string; message?: string };
+      const data = (await res.json().catch(() => ({}))) as { number?: string; id?: string; payUrl?: string; error?: string; message?: string; code?: string };
+      // Santa's gift ran out: take it out of the cart so the next try goes through.
+      if (data.code === "SANTA_GIFT_EXPIRED") {
+        const santaLine = lines.find((l) => l.packLabel === SANTA_PACK_LABEL);
+        if (santaLine) removeLine(santaLine.product.id, SANTA_PACK_LABEL);
+        writeSantaState({ status: "done", at: Date.now() });
+      }
       if (!res.ok) throw new Error(data.error || data.message || "We could not submit your order. Please try again.");
       orderId = data.number || data.id || "";
       if (!orderId) throw new Error("The order system did not return a confirmation number. Your cart has not been cleared.");
-      if (selectedGateway === "niftipay") {
-        if (!data.payUrl) throw new Error("Niftipay did not return a secure payment URL. Your cart has not been cleared.");
+      if (selectedGateway === "allscale") {
+        if (!data.payUrl) throw new Error("We could not open a secure payment page. Your cart has not been cleared.");
         window.location.assign(data.payUrl);
         return;
       }
@@ -233,7 +242,7 @@ export default function CheckoutPage() {
     const params = new URLSearchParams({
       order: orderId,
       gateway: selectedGateway,
-      label: gatewayInfo?.label || "Niftipay",
+      label: gatewayInfo?.label || "Credit Card or Crypto",
       handle: gatewayInfo?.handle || "",
       memo,
       total: payTotal.toFixed(2),
@@ -256,7 +265,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 md:py-14">
-      {/* AU is one EVLV form followed directly by Niftipay's hosted card page. */}
+      {/* AU is one EVLV form followed directly by AllScale's hosted card page. */}
       {singleStepCheckout ? (
         <div className="mb-8 text-center">
           <p className="text-xs font-semibold uppercase tracking-widest text-charcoal">Delivery &amp; secure payment</p>
@@ -339,21 +348,20 @@ export default function CheckoutPage() {
                     <div className="grid gap-3 sm:grid-cols-2">
                       <button
                         type="button"
-                        aria-pressed={selectedGateway === "niftipay"}
-                        onClick={() => setSelectedGateway("niftipay")}
-                        className={`flex items-center gap-3 rounded-lg border p-4 text-left transition ${selectedGateway === "niftipay" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                        aria-pressed={selectedGateway === "allscale"}
+                        onClick={() => setSelectedGateway("allscale")}
+                        className={`flex w-full items-center justify-between gap-3 rounded-md border px-4 py-3 text-left transition ${selectedGateway === "allscale" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
                       >
-                        <i className="ri-bank-card-line text-2xl text-copper" />
-                        <span><b className="block text-sm text-charcoal">Credit or debit card</b><small className="mt-1 block text-xs text-charcoal/55">Securely processed by Niftipay</small></span>
+                        <span className="flex items-center gap-3"><i className="ri-bank-card-line text-xl text-copper" /><b className="text-sm text-charcoal">Credit Card or Crypto</b></span>
                       </button>
                       <button
                         type="button"
                         aria-pressed={selectedGateway === "zelle"}
                         onClick={() => setSelectedGateway("zelle")}
-                        className={`flex items-center gap-3 rounded-lg border p-4 text-left transition ${selectedGateway === "zelle" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                        className={`flex w-full items-center justify-between gap-3 rounded-md border px-4 py-3 text-left transition ${selectedGateway === "zelle" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
                       >
-                        <i className="ri-bank-line text-2xl text-copper" />
-                        <span><b className="block text-sm text-charcoal">Zelle</b><small className="mt-1 block text-xs font-medium text-sage-deep">Save 5% · manual transfer</small></span>
+                        <span className="flex items-center gap-3"><i className="ri-bank-line text-xl text-copper" /><b className="text-sm text-charcoal">Zelle</b></span>
+                        <small className="text-xs font-medium text-sage-deep">Save 5%</small>
                       </button>
                     </div>
                   </div>
@@ -363,10 +371,15 @@ export default function CheckoutPage() {
                   <div className="flex items-center gap-3">
                     <i className={`${selectedGateway === "zelle" ? "ri-bank-line" : "ri-bank-card-line"} text-2xl text-copper`} />
                     <div>
-                      <p className="text-sm font-semibold text-charcoal">{selectedGateway === "zelle" ? "Zelle payment — 5% savings applied" : "Secure credit or debit card processing"}</p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-charcoal/60">{selectedGateway === "zelle" ? "Place the order to receive the Zelle recipient and your order reference. Payment is confirmed manually." : "After submitting, you’ll continue directly to Niftipay’s secure hosted payment page. Your cart remains saved until the handoff succeeds."}</p>
+                      <p className="text-sm font-semibold text-charcoal">{selectedGateway === "zelle" ? "Zelle payment — 5% savings applied" : "Pay with Card or Crypto"}</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-charcoal/60">{selectedGateway === "zelle" ? "Place the order to receive the Zelle recipient and your order reference. Payment is confirmed manually." : "After submitting, you’ll continue directly to a secure hosted payment page. Your cart remains saved until the handoff succeeds."}</p>
                     </div>
                   </div>
+                  {selectedGateway !== "zelle" && (
+                    <div className="mt-3 flex items-center gap-2 border-t border-copper/20 pt-3 text-[11px] font-semibold text-charcoal/55">
+                      <i className="ri-lock-line" /><span>Safe checkout</span><CardOrCryptoIcons />
+                    </div>
+                  )}
                 </div>
 
                 <label className="flex items-start gap-3 rounded-lg border border-stone bg-ivory-soft p-4">
@@ -396,10 +409,10 @@ export default function CheckoutPage() {
                   className="w-full rounded-md bg-copper px-5 py-5 text-sm font-semibold uppercase tracking-[0.12em] text-charcoal transition hover:bg-copper-light disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {placing
-                    ? selectedGateway === "zelle" ? "Placing order..." : "Opening secure card payment..."
-                    : `${selectedGateway === "zelle" ? "Place order with Zelle" : "Continue to secure card payment"} · ${formatPrice(payTotal)}`}
+                    ? selectedGateway === "zelle" ? "Placing order..." : "Opening secure payment..."
+                    : `${selectedGateway === "zelle" ? "Place order with Zelle" : "Pay with Card or Crypto"} · ${formatPrice(payTotal)}`}
                 </button>
-                {selectedGateway === "niftipay" && <p className="text-center text-[11px] leading-relaxed text-charcoal/45"><i className="ri-lock-line mr-1" />Card details are entered securely on Niftipay and are not collected by EVLV.</p>}
+                {selectedGateway === "allscale" && <p className="text-center text-[11px] leading-relaxed text-charcoal/45"><i className="ri-lock-line mr-1" />Payment details are entered securely on our payment partner&apos;s page and are not collected by EVLV.</p>}
               </>
             ) : (
               <button
@@ -434,60 +447,65 @@ export default function CheckoutPage() {
 
               {/* Payment method */}
               <div className="cp-checkout-panel">
-                <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-charcoal/50">Payment Method</h2>
-                <div className="mb-4 rounded-lg border border-sage-deep/20 bg-sage-deep/[0.05] p-4">
-                  <p className="text-sm font-semibold text-charcoal">How paying works (takes about 1 minute)</p>
-                  <ol className="mt-2 space-y-1.5 text-sm leading-relaxed text-charcoal/75">
-                    <li><b className="text-charcoal">1.</b> Pick Cash App, Venmo or Zelle below and place your order. You save 5%.</li>
-                    <li><b className="text-charcoal">2.</b> On the next screen you get your exact total, a one-tap pay link (Cash App / Venmo) and your order code.</li>
-                    <li><b className="text-charcoal">3.</b> Send the payment with the order code in the note. We confirm it and your order ships.</li>
-                  </ol>
-                  <p className="mt-2 text-xs leading-relaxed text-charcoal/55">
-                    The payment account shows as <b>Warrior Distributions</b>, EVLV&apos;s payment partner. That is the right place to pay.
-                  </p>
-                </div>
-                <div className="grid gap-3 sm:grid-cols-3">
+                <h2 className="mb-1 text-sm font-semibold uppercase tracking-wider text-charcoal/50">Payment Method</h2>
+                <p className="mb-4 text-xs leading-relaxed text-charcoal/55">Save 5% with Cash App, Venmo or Zelle, or pay by card or crypto. Pick one below for the exact steps.</p>
+                <div className="space-y-1.5">
                   <button
                     type="button"
                     aria-pressed={selectedGateway === "cashapp"}
                     onClick={() => setSelectedGateway("cashapp")}
-                    className={`flex items-center gap-3 rounded-lg border p-4 text-left transition ${selectedGateway === "cashapp" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                    className={`flex h-12 w-full items-center justify-between gap-2.5 rounded-md border px-4 text-left transition ${selectedGateway === "cashapp" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
                   >
-                    <i className="ri-money-dollar-circle-line shrink-0 text-2xl text-copper" />
-                    <span>
-                      <b className="block text-sm text-charcoal">Cash App</b>
-                      <small className="mt-0.5 block text-xs font-medium text-sage-deep">Save 5%</small>
-                    </span>
+                    <span className="flex items-center gap-2.5"><i className="ri-money-dollar-circle-line text-lg text-copper" /><span className="text-sm font-medium text-charcoal">Cash App</span></span>
+                    <small className="rounded-full bg-sage-deep/10 px-2 py-0.5 text-[11px] font-semibold text-sage-deep">Save 5%</small>
                   </button>
                   <button
                     type="button"
                     aria-pressed={selectedGateway === "venmo"}
                     onClick={() => setSelectedGateway("venmo")}
-                    className={`flex items-center gap-3 rounded-lg border p-4 text-left transition ${selectedGateway === "venmo" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                    className={`flex h-12 w-full items-center justify-between gap-2.5 rounded-md border px-4 text-left transition ${selectedGateway === "venmo" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
                   >
-                    <i className="ri-smartphone-line shrink-0 text-2xl text-copper" />
-                    <span>
-                      <b className="block text-sm text-charcoal">Venmo</b>
-                      <small className="mt-0.5 block text-xs font-medium text-sage-deep">Save 5%</small>
-                    </span>
+                    <span className="flex items-center gap-2.5"><i className="ri-smartphone-line text-lg text-copper" /><span className="text-sm font-medium text-charcoal">Venmo</span></span>
+                    <small className="rounded-full bg-sage-deep/10 px-2 py-0.5 text-[11px] font-semibold text-sage-deep">Save 5%</small>
                   </button>
                   <button
                     type="button"
                     aria-pressed={selectedGateway === "zelle"}
                     onClick={() => setSelectedGateway("zelle")}
-                    className={`flex items-center gap-3 rounded-lg border p-4 text-left transition ${selectedGateway === "zelle" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                    className={`flex h-12 w-full items-center justify-between gap-2.5 rounded-md border px-4 text-left transition ${selectedGateway === "zelle" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
                   >
-                    <i className="ri-bank-line shrink-0 text-2xl text-copper" />
-                    <span>
-                      <b className="block text-sm text-charcoal">Zelle</b>
-                      <small className="mt-0.5 block text-xs font-medium text-sage-deep">Save 5%</small>
-                    </span>
+                    <span className="flex items-center gap-2.5"><i className="ri-bank-line text-lg text-copper" /><span className="text-sm font-medium text-charcoal">Zelle</span></span>
+                    <small className="rounded-full bg-sage-deep/10 px-2 py-0.5 text-[11px] font-semibold text-sage-deep">Save 5%</small>
                   </button>
-                  {selectedGateway && selectedGateway !== "niftipay" && (() => {
+                  <button
+                    type="button"
+                    aria-pressed={selectedGateway === "allscale"}
+                    onClick={() => setSelectedGateway("allscale")}
+                    className={`flex h-12 w-full items-center justify-between gap-2.5 rounded-md border px-4 text-left transition ${selectedGateway === "allscale" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                  >
+                    <span className="flex items-center gap-2.5"><i className="ri-bank-card-line text-lg text-copper" /><span className="text-sm font-medium text-charcoal">Credit Card or Crypto</span></span>
+                    <CardOrCryptoIcons className="shrink-0" />
+                  </button>
+                  {selectedGateway === "allscale" && (
+                    <div className="rounded-lg border border-copper/50 bg-copper/10 p-4">
+                      <div className="flex items-center gap-3">
+                        <i className="ri-bank-card-line text-2xl text-copper" />
+                        <div>
+                          <p className="text-sm font-semibold text-charcoal">Pay with Card or Crypto</p>
+                          <p className="mt-0.5 text-xs leading-relaxed text-charcoal/60">After submitting, you’ll continue directly to a secure hosted payment page. Your cart remains saved until the handoff succeeds. No 5% discount applies to this method.</p>
+                        </div>
+                      </div>
+                      <div className="mt-3 flex items-center gap-2 border-t border-copper/20 pt-3 text-[11px] font-semibold text-charcoal/55">
+                        <i className="ri-lock-line" /><span>Safe checkout</span><CardOrCryptoIcons />
+                      </div>
+                      <p className="mt-3 text-center text-[11px] leading-relaxed text-charcoal/45"><i className="ri-lock-line mr-1" />Payment details are entered securely on our payment partner&apos;s page and are not collected by EVLV.</p>
+                    </div>
+                  )}
+                  {selectedGateway && selectedGateway !== "allscale" && (() => {
                     const gw = PAYMENT_GATEWAYS.find((g) => g.id === selectedGateway);
                     if (!gw) return null;
                     return (
-                      <div className="col-span-3 rounded-lg border-2 border-copper bg-copper/5 p-5">
+                      <div className="rounded-lg border-2 border-copper bg-copper/5 p-5">
                         <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-charcoal/50">Pay with {gw.label}</p>
                         <p className="mb-4 font-mono text-2xl font-bold text-charcoal">{gw.handle}</p>
                         <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-charcoal/50">How to pay</p>
@@ -503,9 +521,6 @@ export default function CheckoutPage() {
                     );
                   })()}
                 </div>
-                <p className="mt-3 text-xs leading-relaxed text-charcoal/55">
-                  After placing the order, we’ll confirm the exact reference to include with your payment.
-                </p>
               </div>
 
               {/* RUO attestation */}
@@ -536,10 +551,10 @@ export default function CheckoutPage() {
                 className="w-full rounded-md bg-copper px-5 py-5 text-sm font-semibold uppercase tracking-[0.12em] text-charcoal transition hover:bg-copper-light disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {placing
-                  ? (selectedGateway !== "niftipay" ? "Placing order..." : "Opening secure card payment...")
-                  : (selectedGateway && selectedGateway !== "niftipay"
+                  ? (selectedGateway !== "allscale" ? "Placing order..." : "Opening secure payment...")
+                  : (selectedGateway && selectedGateway !== "allscale"
                     ? `Place order with ${PAYMENT_GATEWAYS.find((g) => g.id === selectedGateway)?.label ?? selectedGateway} · ${formatPrice(payTotal)}`
-                    : `Continue to secure card payment · ${formatPrice(payTotal)}`)}
+                    : `Pay with Card or Crypto · ${formatPrice(payTotal)}`)}
               </button>
             </div>
 
@@ -547,6 +562,7 @@ export default function CheckoutPage() {
             <div className="h-fit rounded-lg border border-stone bg-white p-6 shadow-sm lg:sticky lg:top-6">
               <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-charcoal/50">Order Summary</h2>
               <ShippingProgressBar qualifyingSubtotal={discountedSubtotal} />
+              <SantaGiftCard compact />
               <div className="space-y-4">
                 {lines.map((line) => (
                   <div key={`${line.product.id}-${line.packLabel}`} className="flex gap-3">

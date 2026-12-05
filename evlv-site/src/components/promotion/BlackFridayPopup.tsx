@@ -8,7 +8,7 @@ import {
   BF_POPUP_IMAGE, FREE_BAC_ENDS_AT, type BfPopupMode,
   freeBacEndLabel, isAuBfSaleLive, isUsDealLive, saleEndLabel, saleEndsAt,
 } from "@/lib/bf-offer";
-import { currentDealKind, dealCopy } from "@/lib/promo-offer";
+import { currentDealKind, dealCopy, dealIsOpenEnded } from "@/lib/promo-offer";
 import { isKitSaleLive } from "@/lib/kit-sale";
 import { getMarketId } from "@/lib/market";
 import { pad, shortCountdown, useCountdown } from "./useCountdown";
@@ -22,6 +22,8 @@ const HIDDEN_ROUTES = ["/checkout", "/order-success", "/payment", "/login", "/re
 function pickMode(pathname: string, search: URLSearchParams, hasKitInCart: boolean): BfPopupMode | null {
   if (getMarketId() === "AU") return isAuBfSaleLive() ? "au40" : null;
   if (!isUsDealLive()) return null;
+  // CRM switch deals (no end date) show in the bar, cards and product page only.
+  if (dealIsOpenEnded()) return null;
   const kitVisit = pathname.startsWith("/peptide-kits") || pathname.startsWith("/kits") || search.get("kit") === "1"
     || (search.get("utm_campaign") ?? "").toLowerCase().includes("kit") || hasKitInCart;
   if (kitVisit && isKitSaleLive()) return "kits";

@@ -5,6 +5,8 @@ import Script from "next/script";
 import Link from "next/link";
 import Image from "next/image";
 import "./globals.css";
+import "./holiday.css";
+import "./santa-gift.css";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Header } from "@/components/layout/Header";
 import { getCatalogProducts } from "@/lib/catalog";
@@ -23,12 +25,15 @@ import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { ChunkErrorReload } from "@/components/layout/ChunkErrorReload";
 import { DeferredWidgets } from "@/components/layout/DeferredWidgets";
 import { currentDealKind } from "@/lib/promo-offer";
+import { loadLiveDealKind } from "@/lib/live-deal";
+import { LiveDealProvider } from "@/components/promotion/LiveDealProvider";
 import { getMarket, getAllMarkets, type MarketId } from "@/lib/market";
+import { isHolidayThemeOn } from "@/lib/holiday";
+import { getChristmasDrops } from "@/lib/christmas-drops";
 
 const MARKET = getMarket();
 const SITE_URL = MARKET.siteUrl;
 const ALL_MARKETS = getAllMarkets();
-const CRM_PUBLIC_URL = process.env.NEXT_PUBLIC_CRM_URL || "https://crm.evlvpeptides.com";
 const CRM_TRACKING_KEY = process.env.NEXT_PUBLIC_CRM_TRACKING_KEY || "cmtzmexzs002qbeckbre23u9i";
 const CHECKOUT_ROUTES = ["/checkout", "/order-success", "/payment-return", "/payment-failed"];
 const ACCESS_ROUTES = ["/account", "/login", "/register"];
@@ -54,6 +59,7 @@ export async function generateMetadata(): Promise<Metadata> {
   // Unknown path (proxy did not run): emit no canonical rather than a wrong one.
   const canonicalPath = pathname.startsWith("/") ? pathname.replace(/(.)\/+$/, "$1") : null;
   // isBogoLive is false on the AU site (no BOGO there).
+  await loadLiveDealKind();
   const dealKind = currentDealKind();
   const blackFridayLive = dealKind === "bogo";
   const b2g1Live = dealKind === "b2g1";
@@ -67,7 +73,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const socialImage = "/images/certified/evlv-hero-multi-vials.webp";
   const socialTitle = blackFridayLive ? "EVLV Rebrand Event | Buy 1, Get 1 Free" : b2g1Live ? "EVLV Stock-Up Week | Buy 2, Get 1 Free" : title;
   const socialDescription = blackFridayLive
-    ? "To celebrate the EVLV rebrand, buy any two eligible research products and the cheaper one is free through Dec 10. Automatic discount and free priority shipping at $300. Research use only."
+    ? "To celebrate the EVLV rebrand, buy any two eligible research products and the cheaper one is free. Automatic discount and free priority shipping at $300. Research use only."
     : b2g1Live
     ? "Buy any 3 eligible single vials and the cheapest one is free, mix and match, no limit. Automatic discount and free priority shipping at $300. Research use only."
     : description;
@@ -159,6 +165,9 @@ const WEBSITE_JSON_LD = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const [liveDeal, xmasDrops] = await Promise.all([loadLiveDealKind(), getChristmasDrops()]);
+  // Gift days come from the CRM, so the cart only offers a free gift checkout really gives.
+  const xmasGiftDays = xmasDrops?.days.filter((d) => d.giftDay).map((d) => d.date).join(",") ?? "";
   const hdrs = await headers();
   const pathname = hdrs.get("x-pathname") ?? "";
   // Prefer x-market (set by proxy.ts from the actual request hostname) so currency
@@ -193,15 +202,22 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_JSON_LD).replace(/</g, "\\u003c") }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_JSON_LD).replace(/</g, "\\u003c") }} />
       </head>
-      <body className="flex min-h-full flex-col bg-ivory text-charcoal">
+      <body data-xmas-gift-days={xmasGiftDays || undefined} className={`flex min-h-full flex-col bg-ivory text-charcoal${isHolidayThemeOn() ? " evlv-holiday" : ""}`}>
         <ScrollToTop />
         <ChunkErrorReload />
         <GoogleAnalytics />
         <OmnisendSnippet />
-        <Script src={`${CRM_PUBLIC_URL}/pixel.js`} data-key={CRM_TRACKING_KEY} strategy="lazyOnload" />
+        {/* Queues window.cc(...) goal calls made before the lazy pixel loads. */}
+        <Script id="cc-queue" strategy="afterInteractive">
+          {"window.cc=window.cc||function(){(window.cc.q=window.cc.q||[]).push(arguments)}"}
+        </Script>
+        {/* Analytics script and events go through this site's own domain
+            (/api/s/*) so ad blockers don't drop visits; see src/app/api/s. */}
+        <Script src="/api/s/j" data-key={CRM_TRACKING_KEY} data-api="/api/s/e" strategy="lazyOnload" />
         <ReferralCapture />
         <VerificationSync />
         <MembershipSync />
+        <LiveDealProvider kind={liveDeal}>
         <CurrencyProvider marketCurrency={REQUEST_MARKET.currency}>
           <CartProvider>
             {isCheckoutRoute ? (
@@ -232,6 +248,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             )}
           </CartProvider>
         </CurrencyProvider>
+        </LiveDealProvider>
       </body>
     </html>
   );

@@ -2,12 +2,12 @@ import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
 import { NewsletterForm } from "./NewsletterForm";
 import { getMarket } from "@/lib/market";
+import { CardOrCryptoIcons, CardIcons, CashAppIcon, VenmoIcon } from "@/components/ui/PaymentIcons";
 
 const SHOP = [
   ["All Products", "/shop"], ["Research Peptides", "/research-peptides"],
   ["Peptide Blends", "/peptide-blends"], ["Bioregulators", "/bioregulators"],
-  ["Metabolic Research", "/metabolic-research-peptides"], ["Mitochondrial Research", "/mitochondrial-research-peptides"],
-  ["Research Peptides USA", "/research-peptides-usa"], ["American-Made Peptides", "/american-made-peptides"], ["COA Library", "/coas"], ["Wholesale Peptides", "/wholesale"],
+  ["COA Library", "/coas"], ["Wholesale Peptides", "/wholesale"],
 ] as const;
 
 const SUPPORT = [
@@ -24,8 +24,8 @@ const COMPANY = [
 export function Footer() {
   const market = getMarket();
   const isUS = market.id === "US";
-  const isNiftipay = market.paymentProvider === "niftipay";
-  const shopLinks = !isUS ? SHOP.filter(([label]) => label !== "Research Peptides USA" && label !== "American-Made Peptides" && label !== "Wholesale Peptides") : SHOP;
+  const isAllscale = market.paymentProvider === "allscale";
+  const shopLinks = !isUS ? SHOP.filter(([label]) => label !== "Wholesale Peptides") : SHOP;
   const supportLinks = !isUS ? SUPPORT.filter(([label]) => label !== "Service Discount") : SUPPORT;
   return (
     <footer className="cp-footer">
@@ -46,10 +46,12 @@ export function Footer() {
         <div className="cp-footer-meta">
           <div className="cp-footer-payments">
             <small>Secure card processing</small>
-            {isNiftipay ? <span><i className="ri-bank-card-line" />Credit &amp; debit cards</span> : <Link href="/contact"><i className="ri-bank-card-line" />Card processing · contact us</Link>}
-            {isNiftipay && <span><i className="ri-shield-check-line" />Hosted by Niftipay</span>}
-            {!isNiftipay && <span><i className="ri-money-dollar-circle-line" />Cash App · save 5%</span>}
-            {!isNiftipay && <span><i className="ri-smartphone-line" />Venmo · save 5%</span>}
+            {isAllscale
+              ? <span><CardOrCryptoIcons />Card or crypto</span>
+              : <Link href="/contact"><CardIcons />Card processing · contact us</Link>}
+            {isAllscale && <span><i className="ri-shield-check-line" />Safe checkout</span>}
+            {!isAllscale && <span><CashAppIcon />Cash App · save 5%</span>}
+            {!isAllscale && <span><VenmoIcon />Venmo · save 5%</span>}
             <span><i className="ri-lock-line" />Secure checkout</span>
           </div>
           <div className="cp-footer-contact-meta">

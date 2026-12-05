@@ -9,9 +9,11 @@ import { useCurrency } from "./currency-context";
 import { getProducts } from "./products";
 import { isAustralianMarket } from "./market";
 import { AU_BF_ENDS_AT, AU_BF_STARTS_AT } from "./au-black-friday";
-import { FREE_BAC_ENDS_AT, FREE_BAC_PACK_LABEL } from "./bf-offer";
+import { FREE_BAC_PACK_LABEL, isFreeBacLive } from "./bf-offer";
+import { activeSantaClaim, SANTA_CHECKOUT_GRACE_MS, SANTA_PACK_LABEL, writeSantaState } from "./santa-gift";
 
-const isGiftLine = (packLabel: string) => packLabel === FREE_BAC_PACK_LABEL;
+// $0 gift lines: the gift-day BAC water and Santa's gift (santa-gift.ts).
+const isGiftLine = (packLabel: string) => packLabel === FREE_BAC_PACK_LABEL || packLabel === SANTA_PACK_LABEL;
 
 interface CartLine {
   product: Product;
@@ -48,8 +50,10 @@ function loadStoredLines(): CartLine[] {
     return parsed.filter(
       (l): l is CartLine =>
         l && typeof l === "object" && l.product && typeof l.qty === "number" && typeof l.unitPrice === "number"
-        // The today-only free BAC water line disappears once the gift ends.
-        && !(isGiftLine(l.packLabel) && Date.now() >= FREE_BAC_ENDS_AT)
+        // The free BAC water line disappears once the gift day ends.
+        && !(l.packLabel === FREE_BAC_PACK_LABEL && !isFreeBacLive())
+        // Santa's gift leaves once its claim clock (plus checkout grace) is over.
+        && !(l.packLabel === SANTA_PACK_LABEL && !activeSantaClaim(Date.now(), SANTA_CHECKOUT_GRACE_MS))
     );
   } catch {
     return [];
@@ -63,8 +67,9 @@ function repriceAuLines(lines: CartLine[]): CartLine[] {
   if (!isAustralianMarket()) return lines;
   const catalog = getProducts();
   return lines.map((line) => {
-    // The free BAC water gift stays at $0.
-    if (isGiftLine(line.packLabel)) return line;
+    // The free BAC water gift stays at $0, and a Christmas drop line keeps
+    // its drop price (the static catalog doesn't know today's drop).
+    if (isGiftLine(line.packLabel) || line.product.dropPercent != null) return line;
     const current = catalog.find((product) => product.slug === line.product.slug);
     if (!current) return line;
     return { ...line, product: current, unitPrice: getQuantityUnitPrice(current.price, line.qty) };
@@ -122,7 +127,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
       if (existingIndex >= 0) {
         const next = [...prev];
-        next[existingIndex] = { ...next[existingIndex], qty: next[existingIndex].qty + qty };
+        const line = next[existingIndex];
+        const mergedQty = line.qty + qty;
+        // Re-price by the merged quantity, same as setLineQty and the CRM
+        // (3+ / 5+ vials on one line). Kits and wholesale cases keep their price.
+        const fixedPrice = packLabel === "10 Pack" || packLabel === "Wholesale · 10-vial case";
+        next[existingIndex] = { ...line, qty: mergedQty, unitPrice: fixedPrice ? line.unitPrice : getQuantityUnitPrice(line.product.price, mergedQty) };
         return next;
       }
       return [...prev, { product, qty, unitPrice, packLabel }];
@@ -147,6 +157,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [currency]);
 
   const removeLine = useCallback((productId: string, packLabel: string) => {
+    // Removing Santa's gift ends the claim (no new drop for a while).
+    if (packLabel === SANTA_PACK_LABEL) writeSantaState({ status: "done", at: Date.now() });
     setLines((prev) => {
       const removed = prev.find((l) => l.product.id === productId && l.packLabel === packLabel);
       if (removed) {

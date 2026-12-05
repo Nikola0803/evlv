@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { getJournalArticles, getJournalArticleBySlug } from "@/lib/journal-data";
+import { ArticleBody, plainText } from "@/components/journal/ArticleBody";
 
 export function generateStaticParams() {
   return getJournalArticles().map((a) => ({ slug: a.slug }));
@@ -15,42 +16,46 @@ const SITE_URL = getMarket().siteUrl;
 // Keep SERP titles concise while preserving the complete editorial headline
 // on-page, in structured data, and in social cards.
 const SEO_TITLES: Record<string, string> = {
+  "glow-peptide-vs-ghk-cu": "GLOW Peptide vs GHK-Cu: Blend or Single?",
+  "klow-peptide-price": "KLOW Peptide Price: What Drives the Cost",
   "5-amino-1mq-research-documentation-guide": "5-Amino-1MQ: COA & Research Guide",
   "are-research-peptides-legal-in-the-us-2026": "Research Peptides in the US: 2026 Guide",
-  "bpc-157-peptide-research-documentation-guide": "BPC-157: COA & Research Guide",
-  "bpc-157-us-research-guide-2026": "BPC-157 in the US: 2026 Research Guide",
-  "bpc-157-vs-tb-500-research-documentation": "BPC-157 vs TB-500: Documentation Guide",
+  "bpc-157-peptide-research-documentation-guide": "BPC-157 Peptide: Research Guide, COAs and Sourcing",
+  "bpc-157-us-research-guide-2026": "Is BPC-157 Legal in the US? 2026 Status for Researchers",
+  "bpc-157-vs-tb-500-research-documentation": "BPC-157 vs TB-500: Key Differences Explained",
   "cjc-ipamorelin-peptide-blend-documentation-guide": "CJC/Ipamorelin: COA & Research Guide",
   "evlv-1-vs-evlv-2-receptor-selectivity-research": "EVLV-1 vs EVLV-2: Research Comparison",
   "evlv-3-us-research-guide-2026": "EVLV-3 in the US: 2026 Research Guide",
-  "ghk-cu-peptide-research-documentation-guide": "GHK-Cu: COA & Research Guide",
-  "glow-peptide-blend-research-guide": "GLOW Blend: COA & Research Guide",
-  "glow-vs-klow-peptide-blend-research": "GLOW vs KLOW: Documentation Differences",
-  "how-to-review-a-bpc-157-coa": "BPC-157 COA: How to Review a Report",
-  "how-to-review-a-glow-blend-coa": "GLOW Blend COA: How to Review a Report",
+  "ghk-cu-peptide-research-documentation-guide": "GHK-Cu Peptide: Copper Chemistry, COAs and Sourcing",
+  "glow-peptide-blend-research-guide": "What Is GLOW Peptide? GLOW Blend Explained",
+  "glow-vs-klow-peptide-blend-research": "GLOW vs KLOW Peptide: Differences Explained",
+  "where-to-buy-bpc-157": "Where to Buy BPC-157: COA Checklist",
+  "where-to-buy-glow-peptide": "Where to Buy GLOW Peptide: COA Checklist",
   "how-to-review-a-semaglutide-coa": "Semaglutide COA: How to Review a Report",
-  "how-to-review-a-tb-500-coa": "TB-500 COA: How to Review a Report",
+  "how-to-review-a-tb-500-coa": "TB-500 COA: Which TB-500 Do You Have?",
   "how-to-review-a-tirzepatide-coa": "Tirzepatide COA: How to Review a Report",
-  "how-to-review-a-wolverine-blend-coa": "WOLVERINE Blend COA: How to Review",
-  "how-to-review-an-ss-31-coa": "SS-31 COA: How to Review a Report",
+  "wolverine-peptide-for-sale": "Wolverine Peptide for Sale: COA Checklist",
+  "how-to-review-an-ss-31-coa": "SS-31 Peptide for Sale: What to Check First",
+  "tb-500-peptide-for-sale": "TB-500 Peptide for Sale: What to Check First",
+  "why-is-ghk-cu-blue": "Why Is GHK-Cu Blue? Copper Peptide Color Explained",
   "identifying-lyophilized-peptides": "Lyophilized Peptide Cake: Appearance Guide",
-  "klow-peptide-blend-research-guide": "KLOW Blend: COA & Research Guide",
+  "klow-peptide-blend-research-guide": "KLOW Peptide: What Is in the KLOW Blend?",
   "mg-versus-powder-amount": "Milligrams vs Powder Volume: Vial Guide",
   "nad-research-compound-documentation-guide": "NAD+: COA & Research Guide",
   "peptide-shipping-warm-conditions": "Lyophilized Peptide Shipping: Research Guide",
   "where-to-buy-research-peptides-with-coa": "Where to Buy Research Peptides with COAs",
   "research-peptides-us-sourcing-guide-2026": "Research Peptides in the US: Sourcing Guide",
   "semaglutide-peptide-research-documentation-guide": "Semaglutide: COA & Research Guide",
-  "ss-31-peptide-research-documentation-guide": "SS-31: COA & Research Guide",
-  "ss-31-vs-mots-c-research-documentation": "SS-31 vs MOTS-C: Documentation Differences",
-  "tb-500-peptide-research-documentation-guide": "TB-500: COA & Research Guide",
+  "ss-31-peptide-research-documentation-guide": "SS-31 Peptide: Research Guide, COAs and Sourcing",
+  "ss-31-vs-mots-c-research-documentation": "SS-31 vs MOTS-c: Two Mitochondrial Peptides Compared",
+  "tb-500-peptide-research-documentation-guide": "TB-500 Peptide: Thymosin Beta-4 Fragment and COAs",
   "tirzepatide-peptide-research-documentation-guide": "Tirzepatide: COA & Research Guide",
   "whats-inside-a-lyophilized-peptide-vial": "Inside a Lyophilized Peptide Vial",
   "white-label-peptide-dropshipping-done-right": "Research Peptide Dropshipping: Evaluation Guide",
   "why-endotoxin-testing-matters": "Endotoxin Testing: Research Documentation Guide",
   "why-wholesale-partners-choose-batch-verified-supply": "Wholesale Peptides: Batch Documentation Guide",
-  "wolverine-blend-vs-standalone-bpc-157-tb-500": "WOLVERINE vs BPC-157 and TB-500: Documentation",
-  "wolverine-peptide-blend-research-guide": "WOLVERINE Blend: COA & Research Guide",
+  "wolverine-blend-vs-standalone-bpc-157-tb-500": "Wolverine Peptide Blend vs Separate Vials",
+  "wolverine-peptide-blend-research-guide": "Wolverine Peptide Stack: BPC-157 + TB-500",
   "understanding-peptide-purity": "Peptide Purity: What the Numbers Mean",
   "batch-testing-explained": "Batch Testing: How COA Verification Works",
   "inside-the-evlv-standard": "EVLV Quality Standard: Verification Overview",
@@ -87,7 +92,24 @@ export default async function JournalArticlePage({ params }: { params: Promise<{
   const article = getJournalArticleBySlug(slug);
   if (!article) notFound();
 
-  const more = getJournalArticles().filter((a) => a.slug !== slug).slice(0, 2);
+  const all = getJournalArticles();
+  // Prefer the same topic cluster (pillar + its follow-ups) for "More from the Journal".
+  const pillarSlug = article.pillar ?? article.slug;
+  const clusterMates = all.filter((a) => a.slug !== slug && (a.slug === pillarSlug || a.pillar === pillarSlug));
+  const more = [...clusterMates, ...all.filter((a) => a.slug !== slug && !clusterMates.includes(a))].slice(0, 2);
+  const modified = article.updatedDate ?? article.publishedDate;
+
+  const faqJsonLd = article.faq?.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: article.faq.map((f) => ({
+          "@type": "Question",
+          name: f.question,
+          acceptedAnswer: { "@type": "Answer", text: plainText(f.answer) },
+        })),
+      }
+    : null;
 
   const articleJsonLd = {
     "@context": "https://schema.org",
@@ -96,7 +118,7 @@ export default async function JournalArticlePage({ params }: { params: Promise<{
     description: article.excerpt,
     image: [`${SITE_URL}${article.image}`],
     datePublished: article.publishedDate,
-    dateModified: article.publishedDate,
+    dateModified: modified,
     author: { "@id": `${SITE_URL}/#organization` },
     publisher: { "@id": `${SITE_URL}/#organization` },
     mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE_URL}/journal/${article.slug}` },
@@ -116,6 +138,9 @@ export default async function JournalArticlePage({ params }: { params: Promise<{
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c") }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c") }} />
+      {faqJsonLd && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />
+      )}
       <div className="mx-auto max-w-[900px] px-4 pt-6 md:px-8">
         <nav className="flex flex-wrap items-center gap-2 text-xs text-charcoal/50">
           <Link href="/" className="transition hover:text-charcoal">
@@ -137,6 +162,17 @@ export default async function JournalArticlePage({ params }: { params: Promise<{
           <time dateTime={article.publishedDate}>
             {new Date(article.publishedDate).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}
           </time>
+          {article.updatedDate && article.updatedDate !== article.publishedDate && (
+            <>
+              <span>&middot;</span>
+              <span>
+                Updated{" "}
+                <time dateTime={article.updatedDate}>
+                  {new Date(article.updatedDate).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}
+                </time>
+              </span>
+            </>
+          )}
           <span>&middot;</span>
           <span>{article.readTime}</span>
         </div>
@@ -160,10 +196,25 @@ export default async function JournalArticlePage({ params }: { params: Promise<{
         )}
 
         <div className="mt-10 space-y-6 text-base leading-relaxed text-charcoal/80 md:text-lg">
-          {article.body.map((paragraph, i) => (
-            <p key={i}>{paragraph}</p>
-          ))}
+          <ArticleBody blocks={article.body} />
         </div>
+
+        {article.faq && article.faq.length > 0 && (
+          <section className="mt-12" aria-labelledby="faq-heading">
+            <h2 id="faq-heading" className="font-display text-2xl font-semibold text-charcoal md:text-3xl">Frequently asked questions</h2>
+            <div className="mt-6 divide-y divide-stone rounded-xl border border-stone bg-white">
+              {article.faq.map((f) => (
+                <details key={f.question} className="group p-5">
+                  <summary className="flex cursor-pointer list-none items-start justify-between gap-4 font-medium text-charcoal">
+                    {f.question}
+                    <i className="ri-add-line mt-0.5 shrink-0 text-copper transition group-open:rotate-45" />
+                  </summary>
+                  <p className="mt-3 text-sm leading-relaxed text-charcoal/70 md:text-base">{plainText(f.answer)}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
 
         {article.cta && (
           <Link

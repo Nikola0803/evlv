@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Product } from "@/lib/types";
 import { getQuantityUnitPrice, QUANTITY_DISCOUNT_TIERS } from "@/lib/quantity-pricing";
 
@@ -66,8 +66,15 @@ function buildPacks(product: Product): Pack[] {
   });
 }
 
-export function usePackSelection(product: Product) {
-  const packs = buildPacks(product);
+/**
+ * stepperLadder: the 1 Vial tile has the − / + stepper (US, and AU since Dec 3
+ * 2026), which already reaches the 3 and 5 vial savings, so the 3 / 5 Pack
+ * tiles are left out and the box shows 1 Vial | 10 Pack like the US site.
+ * Prices are unchanged: the CRM prices each line by its quantity either way.
+ */
+export function usePackSelection(product: Product, stepperLadder = false) {
+  const all = buildPacks(product);
+  const packs = stepperLadder && all.some((p) => p.qty === 1) && all.some((p) => p.qty >= 10) ? all.filter((p) => p.qty === 1 || p.qty >= 10) : all;
   const [packIndex, setPackIndex] = useState(0);
   return { packIndex, setPackIndex, packs, selected: packs[packIndex] };
 }
@@ -78,6 +85,9 @@ export function PackSelector({
   onSelect,
   formatPrice,
   wholesaleHref,
+  retailPrice,
+  freeShippingFrom,
+  vialQty,
 }: {
   packs: Pack[];
   packIndex: number;
@@ -85,6 +95,12 @@ export function PackSelector({
   formatPrice: (n: number) => string;
   /** When set, a third "Buying wholesale?" tile is shown next to the packs. */
   wholesaleHref?: string;
+  /** Single-vial price: when set, multi-vial tiles also show the dollar saving. */
+  retailPrice?: number;
+  /** Free shipping threshold: when set, tiles at or above it say so. */
+  freeShippingFrom?: number;
+  /** US + AU: − / + shown inside the "1 Vial" tile while it is selected. */
+  vialQty?: { control: ReactNode; qty: number; unitPrice: number; percent: number };
 }) {
   if (packs.length < 2 && !wholesaleHref) return null;
 
@@ -96,7 +112,7 @@ export function PackSelector({
 
   return (
     <div className="cp-pack-selector">
-      <label>Purchase option <span>Single vial, 10-pack, or wholesale</span></label>
+      <label>Purchase option <span>{wholesaleHref ? "Single vial, 10-pack, or wholesale" : packs.some((p) => p.qty === 10) ? "Single vial or 10-pack" : "Single vial or pack"}</span></label>
       <div
         className={`cp-pack-grid${tileCount <= 3 ? " cp-pack-grid-large" : ""}`}
         style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
@@ -105,6 +121,27 @@ export function PackSelector({
           const active = packIndex === i;
           const multi = pack.qty > 1;
           const total = pack.totalPrice ?? pack.unitPrice * pack.qty;
+          const saveAmount = retailPrice && multi ? Math.round((retailPrice * pack.qty - total) * 100) / 100 : 0;
+          const shipsFree = freeShippingFrom !== undefined && multi && total >= freeShippingFrom;
+          if (active && !multi && vialQty) {
+            // Already selected, so it is a plain box (a button can't hold the − / + buttons).
+            return (
+              <div key={pack.label} className="cp-pack-option active cp-pack-vial-qty">
+                <div className="cp-pack-heading">
+                  <span>1 Vial</span>
+                  <i aria-hidden="true" className="ri-checkbox-circle-fill" />
+                </div>
+                {vialQty.control}
+                <span className="cp-pack-price">
+                  {formatPrice(vialQty.unitPrice)}
+                  <small>/vial</small>
+                  <em className="cp-pack-unit">
+                    {vialQty.qty > 1 ? `${vialQty.qty} vials${vialQty.percent ? ` · ${vialQty.percent}% off` : ""}` : "Single vial"}
+                  </em>
+                </span>
+              </div>
+            );
+          }
           return (
             <button
               key={pack.label}
@@ -118,7 +155,7 @@ export function PackSelector({
                 <i aria-hidden="true" className={active ? "ri-checkbox-circle-fill" : "ri-checkbox-blank-circle-line"} />
               </div>
               {pack.savePercent ? (
-                <span className="cp-pack-saving">Save {pack.savePercent}%</span>
+                <span className="cp-pack-saving">Save {pack.savePercent}%{saveAmount >= 1 ? ` · ${formatPrice(saveAmount)}` : ""}</span>
               ) : (
                 <span className="cp-pack-saving">{multi ? `${pack.qty} vials` : "Single vial"}</span>
               )}
@@ -127,6 +164,7 @@ export function PackSelector({
                   {formatPrice(total)}
                   <small>total</small>
                   <em className="cp-pack-unit">{formatPrice(pack.unitPrice)}/vial</em>
+                  {shipsFree && <em className="cp-pack-ship"><i aria-hidden="true" className="ri-truck-line" /> Free shipping</em>}
                 </span>
               ) : (
                 <span className="cp-pack-price">

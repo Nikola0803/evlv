@@ -91,20 +91,24 @@ export default function PlansPage() {
     }
   }
 
-  if (!mounted) return null;
+  const hero = (
+    <section className="-mt-[90px] bg-charcoal pb-16 pt-[150px] text-center text-white md:-mt-[100px] md:pb-24 md:pt-[170px]">
+      <div className="mx-auto max-w-[700px] px-4 md:px-8">
+        <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-copper">Plans</p>
+        <h1 className="font-display text-4xl font-semibold md:text-5xl">Choose your access.</h1>
+        <p className="mt-4 text-base leading-relaxed text-white/70">
+          Request Member access for member-only research blend formulations, or ask us to grant access manually on
+          your profile.
+        </p>
+      </div>
+    </section>
+  );
+
+  if (!mounted) return hero;
 
   return (
     <>
-      <section className="-mt-[90px] bg-charcoal pb-16 pt-[150px] text-center text-white md:-mt-[100px] md:pb-24 md:pt-[170px]">
-        <div className="mx-auto max-w-[700px] px-4 md:px-8">
-          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-copper">Plans</p>
-          <h1 className="font-display text-4xl font-semibold md:text-5xl">Choose your access.</h1>
-          <p className="mt-4 text-base leading-relaxed text-white/70">
-            Request Member access for member-only research blend formulations, or ask us to grant access manually on
-            your profile.
-          </p>
-        </div>
-      </section>
+      {hero}
 
       <section className="bg-ivory py-16 md:py-24">
         <div className="mx-auto max-w-[1100px] px-4 md:px-8">

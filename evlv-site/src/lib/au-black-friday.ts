@@ -13,11 +13,13 @@
 import type { Product } from "./types";
 import { isAustralianMarket } from "./market";
 import { getQuantityUnitPrice } from "./quantity-pricing";
-import { BOGO_ENDS_AT } from "./promo-offer";
 
 export const AU_BF_STARTS_AT = new Date("2026-11-27T00:00:00.000Z").getTime();
-// Same instant as the US Black Friday cutoff.
-export const AU_BF_ENDS_AT = BOGO_ENDS_AT;
+// Fixed instant, the same as the CRM's AU_BF_SALE_ENDS_AT (peptide-saas
+// src/lib/au-black-friday-sale.ts). Never tie this to BOGO_ENDS_AT: the US
+// BOGO was extended to Dec 10, and that kept AU sale prices on the site
+// while checkout charged the regular price.
+export const AU_BF_ENDS_AT = new Date("2026-12-01T07:59:59.000Z").getTime();
 export const AU_BF_CHARGED_PERCENT = 20;
 export const AU_BF_SHOWN_PERCENT = 40;
 

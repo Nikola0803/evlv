@@ -163,6 +163,9 @@ const nextConfig: NextConfig = {
       { source: "/shop/:bundle(starter-bundle|energy-mitochondrial|flagship-90-day-full-optimization|founder-ceo-focus|fat-loss-summer-shred|gut-repair|injury-repair|longevity-long-term-thinker|muscle-building-recomp|sleep-optimization)", destination: "/shop", permanent: true },
       // Pages from the previous site build.
       { source: "/science", destination: "/quality", permanent: true },
+      { source: "/journal/how-to-review-a-glow-blend-coa", destination: "/journal/where-to-buy-glow-peptide", permanent: true },
+      { source: "/journal/how-to-review-a-wolverine-blend-coa", destination: "/journal/wolverine-peptide-for-sale", permanent: true },
+      { source: "/journal/how-to-review-a-bpc-157-coa", destination: "/journal/where-to-buy-bpc-157", permanent: true },
       { source: "/journal/gp-3-us-research-guide-2026", destination: "/journal/evlv-3-us-research-guide-2026", permanent: true },
       { source: "/journal/tirzepatide-vs-semaglutide-research-differences", destination: "/journal/evlv-1-vs-evlv-2-receptor-selectivity-research", permanent: true },
       { source: "/journal/how-to-reconstitute-peptides-step-by-step", destination: "/journal", permanent: true },

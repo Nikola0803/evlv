@@ -8,10 +8,45 @@
  *    of every 3 single vials is free (floor(N/3)).
  * The CRM (peptide-saas src/lib/halloween-bogo-promotion.ts) has the same
  * dates and rules and is what actually charges; keep both in sync.
- * Kits never take either deal. No deal on the Australian site.
+ * Kits never take either deal. The Australian site has its own standing
+ * Buy 2 Get 1 + free welcome kit (au-stockup-offer.ts).
  * NEXT_PUBLIC_B2G1_DISABLED=1 hides the Buy 2 Get 1 copy (CRM: EVLV_B2G1_DISABLED=1).
  */
-import { isAustralianMarket } from "./market";
+import { getMarketId, isAustralianMarket } from "./market";
+import { isAuStockupLive } from "./au-stockup-offer";
+
+/**
+ * Dec 1 2026 (Nikola): the US store is back on normal pricing. From this
+ * instant the US site shows no BOGO / Buy 2 Get 1 anywhere (bar, popup, cards,
+ * product page, cart) and no Black Friday kit tiers. Product pages go back to
+ * the 1 Vial / 3 / 5 / 10 Pack tiles with the Wholesale tile.
+ * Must match peptide-saas EVLV_HALLOWEEN_ENDS_AT + KIT_TIER_ENDS_AT.
+ * UK keeps its own setting; AU never had BOGO.
+ */
+export const US_NORMAL_PRICING_FROM = new Date("2026-12-01T20:00:00.000Z").getTime();
+
+export function usNormalPricing(now = Date.now()): boolean {
+  return getMarketId() === "US" && now >= US_NORMAL_PRICING_FROM;
+}
+
+/**
+ * US deal switch (CRM Promotions page: Off / Buy 1 Get 1 / Buy 2 Get 1).
+ * The root layout loads it from the CRM (live-deal.ts, cached ~60s) and
+ * LiveDealProvider sets it before any client component renders, so every
+ * banner, popup, card, product page and cart line follows the CRM switch.
+ * undefined = not loaded (falls back to the dates below, which are all over).
+ */
+let liveDealKind: DealKind | null | undefined;
+
+export function setLiveDealKind(kind: DealKind | null | undefined) {
+  liveDealKind = kind;
+}
+
+/** True when the US deal comes from the CRM switch: it has no end date, so no countdowns or "ends ..." copy. */
+export function dealIsOpenEnded(): boolean {
+  if (isAuStockupLive()) return true;
+  return getMarketId() === "US" && liveDealKind !== undefined;
+}
 
 export const BOGO_ENDS_AT = new Date("2026-12-11T07:59:59.000Z").getTime();
 export const B2G1_STARTS_AT = BOGO_ENDS_AT;
@@ -30,7 +65,9 @@ function b2g1Disabled() {
 
 /** Which deal is live right now on this market, or null. */
 export function currentDealKind(now = Date.now()): DealKind | null {
-  if (isAustralianMarket()) return null;
+  if (isAustralianMarket()) return isAuStockupLive(now) ? "b2g1" : null;
+  if (getMarketId() === "US" && liveDealKind !== undefined) return liveDealKind;
+  if (usNormalPricing(now)) return null;
   if (now < BOGO_ENDS_AT) return "bogo";
   if (!b2g1Disabled() && now >= B2G1_STARTS_AT && now < B2G1_ENDS_AT) return "b2g1";
   return null;
@@ -147,7 +184,26 @@ const COPY: Record<DealKind, DealCopy> = {
 };
 
 export function dealCopy(kind: DealKind | null = currentDealKind()): DealCopy {
-  return COPY[kind ?? "bogo"];
+  const copy = COPY[kind ?? "bogo"];
+  // AU standing offer: Buy 2 Get 1 + free welcome kit, no end date, no kits on AU.
+  if (copy.kind === "b2g1" && isAuStockupLive()) {
+    return {
+      ...copy,
+      event: "EVLV",
+      name: "Buy 2, Get 1 Free",
+      short: "Buy 2 Get 1 + free kit",
+      badgeTitle: "Buy 2, get 1 free: add 3 vials and the cheapest one is free. Auto-applied at checkout.",
+      ruleLong: "Mix any products: the cheapest of every 3 vials is free (out of 6, the 2 cheapest), plus a free welcome kit with every order.",
+      applied: "Buy 2, Get 1 Free applied",
+      rowLabel: "Buy 2, Get 1 Free",
+      endLabel: "",
+      endShort: "",
+      utm: "au_b2g1_welcome_kit",
+    };
+  }
+  // CRM switch deals are not tied to the rebrand event or a date.
+  if (dealIsOpenEnded()) return { ...copy, event: "EVLV", applied: `${copy.name} applied`, rowLabel: copy.name, endLabel: "", endShort: "" };
+  return copy;
 }
 
 /** Offer printed on the shareable flyer and the wallet passes. */

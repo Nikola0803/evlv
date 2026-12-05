@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { BOGO_ENDS_AT, isBogoLive } from "@/lib/promo-offer";
+import { BOGO_ENDS_AT, dealIsOpenEnded, isBogoLive } from "@/lib/promo-offer";
 import { getMarketId } from "@/lib/market";
 import { shortCountdown, useCountdown } from "./useCountdown";
 
@@ -18,7 +18,7 @@ export function RebrandPopup() {
 
   useEffect(() => {
     const preview = new URLSearchParams(window.location.search).get("rebrand_popup") === "1";
-    if (!preview && (getMarketId() !== "US" || !isBogoLive() || HIDDEN_ROUTES.some((route) => pathname.startsWith(route)))) return;
+    if (!preview && (getMarketId() !== "US" || !isBogoLive() || dealIsOpenEnded() || HIDDEN_ROUTES.some((route) => pathname.startsWith(route)))) return;
     try { if (!preview && sessionStorage.getItem(SEEN_KEY) === "1") return; } catch { /* storage unavailable */ }
 
     let timer = 0;

@@ -1,5 +1,7 @@
 "use client";
 
+import { getMarketId } from "@/lib/market";
+
 /**
  * Inline checkout upsells, styled after a competitor reference the founder
  * liked: offers embedded directly in the order summary (a checkbox "add this
@@ -25,7 +27,8 @@ const ALSO_ADD_DISCOUNT_PERCENT = 10;
 const ALSO_ADD_PACK_LABEL = `1 PCS (${ALSO_ADD_DISCOUNT_PERCENT}% Off Offer)`;
 
 export const FREE_SHIPPING_THRESHOLD = 300;
-export const FLAT_SHIPPING_COST = 15;
+// US flat shipping $17.90 (Nikola, Dec 2 2026), same as the CRM charges; other markets $15.
+export const FLAT_SHIPPING_COST = getMarketId() === "US" ? 17.9 : 15;
 
 export function ShippingProgressBar({ qualifyingSubtotal }: { qualifyingSubtotal?: number }) {
   const { subtotal: cartSubtotal } = useCart();
