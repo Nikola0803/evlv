@@ -47,8 +47,8 @@ export function Footer() {
         <div className="cp-footer-meta">
           <div className="cp-footer-payments">
             <small>Secure card processing</small>
-            {isAllscale ? <span><i className="ri-bank-card-line" />Credit &amp; debit cards</span> : <Link href="/contact"><i className="ri-bank-card-line" />Card processing · contact us</Link>}
-            {isAllscale && <span><i className="ri-shield-check-line" />Hosted by AllScale</span>}
+            {isAllscale ? <span><i className="ri-bank-card-line" />Card or crypto</span> : <Link href="/contact"><i className="ri-bank-card-line" />Card processing · contact us</Link>}
+            {isAllscale && <span><i className="ri-shield-check-line" />Safe checkout</span>}
             {!isAllscale && <span><i className="ri-money-dollar-circle-line" />Cash App · save 5%</span>}
             {!isAllscale && <span><i className="ri-smartphone-line" />Venmo · save 5%</span>}
             <span><i className="ri-lock-line" />Secure checkout</span>

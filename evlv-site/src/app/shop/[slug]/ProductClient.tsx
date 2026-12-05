@@ -20,6 +20,7 @@ import { BogoPanel, bogoTotal } from "@/components/product/BogoPanel";
 import { isKitSaleLive, kitSalePercent } from "@/lib/kit-sale";
 import { currentDealKind, dealCopy, isMultiBuyLive } from "@/lib/promo-offer";
 import { auDropSkipsDeal } from "@/lib/au-stockup-offer";
+import { CardOrCryptoIcons, P2PIcons } from "@/components/ui/PaymentIcons";
 import { AU_BF_SHOWN_PERCENT } from "@/lib/au-black-friday";
 import { US_LABEL_PERCENT, usLabelWasPrice } from "@/lib/us-price-label";
 
@@ -123,6 +124,13 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
         {!saleSwitch && <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} retailPrice={STEPPER_MARKET ? product.price : undefined} freeShippingFrom={STEPPER_MARKET ? FREE_SHIPPING_THRESHOLD : undefined} vialQty={stepperOn ? { control: <VialQtyControl qty={vialQty} setQty={setVialQty} />, qty: vialQty, unitPrice: lineUnit, percent: getQuantityDiscountPercent(vialQty) } : undefined} />}
         {stepperOn && <VialNudge qty={vialQty} setQty={setVialQty} retailPrice={selected.unitPrice} formatPrice={formatPrice} hasTenPack={kitIndex >= 0} tenPackTotal={kitIndex >= 0 ? (packs[kitIndex].totalPrice ?? packs[kitIndex].unitPrice * 10) : undefined} onTenPack={kitIndex >= 0 ? () => setPackIndex(kitIndex) : undefined} shippingWord={SITE_MARKET === "US" ? "priority shipping" : "shipping"} hasWholesale={SITE_MARKET === "US"} />}
         {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : kitMode ? <><KitSalePanel product={product} kitPrice={kitPrice} kits={kits} setKits={setKits} formatPrice={formatPrice} /><button type="button" className="cp-kit-back" onClick={() => { setPackIndex(vialIndex >= 0 ? vialIndex : 0); window.history.replaceState(null, "", `/shop/${product.slug}`); }}>Buying individual vials? See {deal.tag} →</button></> : bogoMode ? <BogoPanel product={product} unitPrice={selected.unitPrice} vials={vials} setVials={setVials} formatPrice={formatPrice} kitHref={kitIndex >= 0 ? `/shop/${product.slug}?kit=1` : undefined} /> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
+        {!locked && (
+          <div className="cp-pdp-payment-row">
+            <i className="ri-lock-line" /><span>Safe checkout</span>
+            <CardOrCryptoIcons />
+            {SITE_MARKET === "US" && <P2PIcons />}
+          </div>
+        )}
         {dropOwnDeal && !locked && <p className="cp-pdp-deal-note" role="note"><b>Today&rsquo;s drop</b> · {product.dropPercent}% off until 4 PM AEDT. This drop price is its own deal and doesn&rsquo;t count toward Buy 2 Get 1.</p>}
         {dealNote && !locked && <p className="cp-pdp-deal-note" role="note"><b>{dealNote.name}</b> · {dealNote.ruleLong} Applied automatically at checkout{SITE_MARKET === "AU" ? "." : ", kits excluded."}</p>}
         <ul className="cp-pdp-order-notes" aria-label="Order information">

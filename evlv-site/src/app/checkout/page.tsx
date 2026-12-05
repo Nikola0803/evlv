@@ -15,10 +15,10 @@ import { trackEvent } from "@/lib/pixel";
 import { identifyOmnisendContact, trackOmnisendStartedCheckout } from "@/lib/omnisend";
 import { getProductImage } from "@/lib/product-images";
 import { formatAttributionNote, getStoredAttribution } from "@/lib/campaign-attribution";
-import { getMarket } from "@/lib/market";
 import { SantaGiftCard } from "@/components/promotion/SantaGift";
 import { activeSantaClaim, SANTA_CHECKOUT_GRACE_MS, SANTA_PACK_LABEL, writeSantaState } from "@/lib/santa-gift";
 import { currentDealKind, dealCopy } from "@/lib/promo-offer";
+import { CardOrCryptoIcons } from "@/components/ui/PaymentIcons";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -31,8 +31,6 @@ const US_STATES = [
 
 const CA_PROVINCES = ["AB","BC","MB","NB","NL","NS","NT","NU","ON","PE","QC","SK","YT"];
 const AU_STATES = ["ACT","NSW","NT","QLD","SA","TAS","VIC","WA"];
-const CHECKOUT_MARKET = getMarket();
-const IS_ALLSCALE_MARKET = CHECKOUT_MARKET.paymentProvider === "allscale";
 type CheckoutGatewayId = PaymentGatewayId | "allscale";
 
 const MEMO_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -216,7 +214,7 @@ export default function CheckoutPage() {
       orderId = data.number || data.id || "";
       if (!orderId) throw new Error("The order system did not return a confirmation number. Your cart has not been cleared.");
       if (selectedGateway === "allscale") {
-        if (!data.payUrl) throw new Error("AllScale did not return a secure payment URL. Your cart has not been cleared.");
+        if (!data.payUrl) throw new Error("We could not open a secure payment page. Your cart has not been cleared.");
         window.location.assign(data.payUrl);
         return;
       }
@@ -244,7 +242,7 @@ export default function CheckoutPage() {
     const params = new URLSearchParams({
       order: orderId,
       gateway: selectedGateway,
-      label: gatewayInfo?.label || "AllScale",
+      label: gatewayInfo?.label || "Credit Card or Crypto",
       handle: gatewayInfo?.handle || "",
       memo,
       total: payTotal.toFixed(2),
@@ -352,19 +350,18 @@ export default function CheckoutPage() {
                         type="button"
                         aria-pressed={selectedGateway === "allscale"}
                         onClick={() => setSelectedGateway("allscale")}
-                        className={`flex items-center gap-3 rounded-lg border p-4 text-left transition ${selectedGateway === "allscale" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                        className={`flex w-full items-center justify-between gap-3 rounded-md border px-4 py-3 text-left transition ${selectedGateway === "allscale" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
                       >
-                        <i className="ri-bank-card-line text-2xl text-copper" />
-                        <span><b className="block text-sm text-charcoal">Credit or debit card</b><small className="mt-1 block text-xs text-charcoal/55">Securely processed by AllScale</small></span>
+                        <span className="flex items-center gap-3"><i className="ri-bank-card-line text-xl text-copper" /><b className="text-sm text-charcoal">Credit Card or Crypto</b></span>
                       </button>
                       <button
                         type="button"
                         aria-pressed={selectedGateway === "zelle"}
                         onClick={() => setSelectedGateway("zelle")}
-                        className={`flex items-center gap-3 rounded-lg border p-4 text-left transition ${selectedGateway === "zelle" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                        className={`flex w-full items-center justify-between gap-3 rounded-md border px-4 py-3 text-left transition ${selectedGateway === "zelle" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
                       >
-                        <i className="ri-bank-line text-2xl text-copper" />
-                        <span><b className="block text-sm text-charcoal">Zelle</b><small className="mt-1 block text-xs font-medium text-sage-deep">Save 5% · manual transfer</small></span>
+                        <span className="flex items-center gap-3"><i className="ri-bank-line text-xl text-copper" /><b className="text-sm text-charcoal">Zelle</b></span>
+                        <small className="text-xs font-medium text-sage-deep">Save 5%</small>
                       </button>
                     </div>
                   </div>
@@ -374,10 +371,15 @@ export default function CheckoutPage() {
                   <div className="flex items-center gap-3">
                     <i className={`${selectedGateway === "zelle" ? "ri-bank-line" : "ri-bank-card-line"} text-2xl text-copper`} />
                     <div>
-                      <p className="text-sm font-semibold text-charcoal">{selectedGateway === "zelle" ? "Zelle payment — 5% savings applied" : "Secure credit or debit card processing"}</p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-charcoal/60">{selectedGateway === "zelle" ? "Place the order to receive the Zelle recipient and your order reference. Payment is confirmed manually." : "After submitting, you’ll continue directly to AllScale’s secure hosted payment page. Your cart remains saved until the handoff succeeds."}</p>
+                      <p className="text-sm font-semibold text-charcoal">{selectedGateway === "zelle" ? "Zelle payment — 5% savings applied" : "Pay with Card or Crypto"}</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-charcoal/60">{selectedGateway === "zelle" ? "Place the order to receive the Zelle recipient and your order reference. Payment is confirmed manually." : "After submitting, you’ll continue directly to a secure hosted payment page. Your cart remains saved until the handoff succeeds."}</p>
                     </div>
                   </div>
+                  {selectedGateway !== "zelle" && (
+                    <div className="mt-3 flex items-center gap-2 border-t border-copper/20 pt-3 text-[11px] font-semibold text-charcoal/55">
+                      <i className="ri-lock-line" /><span>Safe checkout</span><CardOrCryptoIcons />
+                    </div>
+                  )}
                 </div>
 
                 <label className="flex items-start gap-3 rounded-lg border border-stone bg-ivory-soft p-4">
@@ -407,10 +409,10 @@ export default function CheckoutPage() {
                   className="w-full rounded-md bg-copper px-5 py-5 text-sm font-semibold uppercase tracking-[0.12em] text-charcoal transition hover:bg-copper-light disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {placing
-                    ? selectedGateway === "zelle" ? "Placing order..." : "Opening secure card payment..."
-                    : `${selectedGateway === "zelle" ? "Place order with Zelle" : "Continue to secure card payment"} · ${formatPrice(payTotal)}`}
+                    ? selectedGateway === "zelle" ? "Placing order..." : "Opening secure payment..."
+                    : `${selectedGateway === "zelle" ? "Place order with Zelle" : "Pay with Card or Crypto"} · ${formatPrice(payTotal)}`}
                 </button>
-                {selectedGateway === "allscale" && <p className="text-center text-[11px] leading-relaxed text-charcoal/45"><i className="ri-lock-line mr-1" />Card details are entered securely on AllScale and are not collected by EVLV.</p>}
+                {selectedGateway === "allscale" && <p className="text-center text-[11px] leading-relaxed text-charcoal/45"><i className="ri-lock-line mr-1" />Payment details are entered securely on our payment partner&apos;s page and are not collected by EVLV.</p>}
               </>
             ) : (
               <button
@@ -454,75 +456,66 @@ export default function CheckoutPage() {
                     <li><b className="text-charcoal">3.</b> P2P — send the payment with the order code in the note, we confirm it and your order ships. Card — payment confirms automatically.</li>
                   </ol>
                   <p className="mt-2 text-xs leading-relaxed text-charcoal/55">
-                    The P2P payment account shows as <b>Warrior Distributions</b>, EVLV&apos;s payment partner. Card payments are processed securely by AllScale — EVLV never sees or stores your card details.
+                    The P2P payment account shows as <b>Warrior Distributions</b>, EVLV&apos;s payment partner. Card and crypto payments are processed securely through our payment partner — EVLV never sees or stores your payment details.
                   </p>
                 </div>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="space-y-2">
                   <button
                     type="button"
                     aria-pressed={selectedGateway === "cashapp"}
                     onClick={() => setSelectedGateway("cashapp")}
-                    className={`flex items-center gap-3 rounded-lg border p-4 text-left transition ${selectedGateway === "cashapp" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                    className={`flex w-full items-center justify-between gap-3 rounded-md border px-4 py-3 text-left transition ${selectedGateway === "cashapp" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
                   >
-                    <i className="ri-money-dollar-circle-line shrink-0 text-2xl text-copper" />
-                    <span>
-                      <b className="block text-sm text-charcoal">Cash App</b>
-                      <small className="mt-0.5 block text-xs font-medium text-sage-deep">Save 5%</small>
-                    </span>
+                    <span className="flex items-center gap-3"><i className="ri-money-dollar-circle-line text-xl text-copper" /><b className="text-sm text-charcoal">Cash App</b></span>
+                    <small className="text-xs font-medium text-sage-deep">Save 5%</small>
                   </button>
                   <button
                     type="button"
                     aria-pressed={selectedGateway === "venmo"}
                     onClick={() => setSelectedGateway("venmo")}
-                    className={`flex items-center gap-3 rounded-lg border p-4 text-left transition ${selectedGateway === "venmo" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                    className={`flex w-full items-center justify-between gap-3 rounded-md border px-4 py-3 text-left transition ${selectedGateway === "venmo" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
                   >
-                    <i className="ri-smartphone-line shrink-0 text-2xl text-copper" />
-                    <span>
-                      <b className="block text-sm text-charcoal">Venmo</b>
-                      <small className="mt-0.5 block text-xs font-medium text-sage-deep">Save 5%</small>
-                    </span>
+                    <span className="flex items-center gap-3"><i className="ri-smartphone-line text-xl text-copper" /><b className="text-sm text-charcoal">Venmo</b></span>
+                    <small className="text-xs font-medium text-sage-deep">Save 5%</small>
                   </button>
                   <button
                     type="button"
                     aria-pressed={selectedGateway === "zelle"}
                     onClick={() => setSelectedGateway("zelle")}
-                    className={`flex items-center gap-3 rounded-lg border p-4 text-left transition ${selectedGateway === "zelle" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                    className={`flex w-full items-center justify-between gap-3 rounded-md border px-4 py-3 text-left transition ${selectedGateway === "zelle" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
                   >
-                    <i className="ri-bank-line shrink-0 text-2xl text-copper" />
-                    <span>
-                      <b className="block text-sm text-charcoal">Zelle</b>
-                      <small className="mt-0.5 block text-xs font-medium text-sage-deep">Save 5%</small>
-                    </span>
+                    <span className="flex items-center gap-3"><i className="ri-bank-line text-xl text-copper" /><b className="text-sm text-charcoal">Zelle</b></span>
+                    <small className="text-xs font-medium text-sage-deep">Save 5%</small>
                   </button>
                   <button
                     type="button"
                     aria-pressed={selectedGateway === "allscale"}
                     onClick={() => setSelectedGateway("allscale")}
-                    className={`flex items-center gap-3 rounded-lg border p-4 text-left transition ${selectedGateway === "allscale" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                    className={`flex w-full items-center justify-between gap-3 rounded-md border px-4 py-3 text-left transition ${selectedGateway === "allscale" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
                   >
-                    <i className="ri-bank-card-line shrink-0 text-2xl text-copper" />
-                    <span>
-                      <b className="block text-sm text-charcoal">Credit or debit card</b>
-                      <small className="mt-0.5 block text-xs text-charcoal/55">Securely processed by AllScale</small>
-                    </span>
+                    <span className="flex items-center gap-3"><i className="ri-bank-card-line text-xl text-copper" /><b className="text-sm text-charcoal">Credit Card or Crypto</b></span>
+                    <CardOrCryptoIcons />
                   </button>
                   {selectedGateway === "allscale" && (
-                    <div className="col-span-full rounded-lg border border-copper/50 bg-copper/10 p-4">
+                    <div className="rounded-lg border border-copper/50 bg-copper/10 p-4">
                       <div className="flex items-center gap-3">
                         <i className="ri-bank-card-line text-2xl text-copper" />
                         <div>
-                          <p className="text-sm font-semibold text-charcoal">Secure credit or debit card processing</p>
-                          <p className="mt-0.5 text-xs leading-relaxed text-charcoal/60">After submitting, you’ll continue directly to AllScale’s secure hosted payment page. Your cart remains saved until the handoff succeeds. No 5% discount applies to card payments.</p>
+                          <p className="text-sm font-semibold text-charcoal">Pay with Card or Crypto</p>
+                          <p className="mt-0.5 text-xs leading-relaxed text-charcoal/60">After submitting, you’ll continue directly to a secure hosted payment page. Your cart remains saved until the handoff succeeds. No 5% discount applies to this method.</p>
                         </div>
                       </div>
-                      <p className="mt-3 text-center text-[11px] leading-relaxed text-charcoal/45"><i className="ri-lock-line mr-1" />Card details are entered securely on AllScale and are not collected by EVLV.</p>
+                      <div className="mt-3 flex items-center gap-2 border-t border-copper/20 pt-3 text-[11px] font-semibold text-charcoal/55">
+                        <i className="ri-lock-line" /><span>Safe checkout</span><CardOrCryptoIcons />
+                      </div>
+                      <p className="mt-3 text-center text-[11px] leading-relaxed text-charcoal/45"><i className="ri-lock-line mr-1" />Payment details are entered securely on our payment partner&apos;s page and are not collected by EVLV.</p>
                     </div>
                   )}
                   {selectedGateway && selectedGateway !== "allscale" && (() => {
                     const gw = PAYMENT_GATEWAYS.find((g) => g.id === selectedGateway);
                     if (!gw) return null;
                     return (
-                      <div className="col-span-3 rounded-lg border-2 border-copper bg-copper/5 p-5">
+                      <div className="rounded-lg border-2 border-copper bg-copper/5 p-5">
                         <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-charcoal/50">Pay with {gw.label}</p>
                         <p className="mb-4 font-mono text-2xl font-bold text-charcoal">{gw.handle}</p>
                         <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-charcoal/50">How to pay</p>
