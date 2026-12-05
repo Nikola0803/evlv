@@ -459,42 +459,42 @@ export default function CheckoutPage() {
                     The P2P payment account shows as <b>Warrior Distributions</b>, EVLV&apos;s payment partner. Card and crypto payments are processed securely through our payment partner — EVLV never sees or stores your payment details.
                   </p>
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <button
                     type="button"
                     aria-pressed={selectedGateway === "cashapp"}
                     onClick={() => setSelectedGateway("cashapp")}
-                    className={`flex w-full items-center justify-between gap-3 rounded-md border px-4 py-3 text-left transition ${selectedGateway === "cashapp" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                    className={`flex h-12 w-full items-center justify-between gap-2.5 rounded-md border px-4 text-left transition ${selectedGateway === "cashapp" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
                   >
-                    <span className="flex items-center gap-3"><i className="ri-money-dollar-circle-line text-xl text-copper" /><b className="text-sm text-charcoal">Cash App</b></span>
-                    <small className="text-xs font-medium text-sage-deep">Save 5%</small>
+                    <span className="flex items-center gap-2.5"><i className="ri-money-dollar-circle-line text-lg text-copper" /><span className="text-sm font-medium text-charcoal">Cash App</span></span>
+                    <small className="rounded-full bg-sage-deep/10 px-2 py-0.5 text-[11px] font-semibold text-sage-deep">Save 5%</small>
                   </button>
                   <button
                     type="button"
                     aria-pressed={selectedGateway === "venmo"}
                     onClick={() => setSelectedGateway("venmo")}
-                    className={`flex w-full items-center justify-between gap-3 rounded-md border px-4 py-3 text-left transition ${selectedGateway === "venmo" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                    className={`flex h-12 w-full items-center justify-between gap-2.5 rounded-md border px-4 text-left transition ${selectedGateway === "venmo" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
                   >
-                    <span className="flex items-center gap-3"><i className="ri-smartphone-line text-xl text-copper" /><b className="text-sm text-charcoal">Venmo</b></span>
-                    <small className="text-xs font-medium text-sage-deep">Save 5%</small>
+                    <span className="flex items-center gap-2.5"><i className="ri-smartphone-line text-lg text-copper" /><span className="text-sm font-medium text-charcoal">Venmo</span></span>
+                    <small className="rounded-full bg-sage-deep/10 px-2 py-0.5 text-[11px] font-semibold text-sage-deep">Save 5%</small>
                   </button>
                   <button
                     type="button"
                     aria-pressed={selectedGateway === "zelle"}
                     onClick={() => setSelectedGateway("zelle")}
-                    className={`flex w-full items-center justify-between gap-3 rounded-md border px-4 py-3 text-left transition ${selectedGateway === "zelle" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                    className={`flex h-12 w-full items-center justify-between gap-2.5 rounded-md border px-4 text-left transition ${selectedGateway === "zelle" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
                   >
-                    <span className="flex items-center gap-3"><i className="ri-bank-line text-xl text-copper" /><b className="text-sm text-charcoal">Zelle</b></span>
-                    <small className="text-xs font-medium text-sage-deep">Save 5%</small>
+                    <span className="flex items-center gap-2.5"><i className="ri-bank-line text-lg text-copper" /><span className="text-sm font-medium text-charcoal">Zelle</span></span>
+                    <small className="rounded-full bg-sage-deep/10 px-2 py-0.5 text-[11px] font-semibold text-sage-deep">Save 5%</small>
                   </button>
                   <button
                     type="button"
                     aria-pressed={selectedGateway === "allscale"}
                     onClick={() => setSelectedGateway("allscale")}
-                    className={`flex w-full items-center justify-between gap-3 rounded-md border px-4 py-3 text-left transition ${selectedGateway === "allscale" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                    className={`flex h-12 w-full items-center justify-between gap-2.5 rounded-md border px-4 text-left transition ${selectedGateway === "allscale" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
                   >
-                    <span className="flex items-center gap-3"><i className="ri-bank-card-line text-xl text-copper" /><b className="text-sm text-charcoal">Credit Card or Crypto</b></span>
-                    <CardOrCryptoIcons />
+                    <span className="flex items-center gap-2.5"><i className="ri-bank-card-line text-lg text-copper" /><span className="text-sm font-medium text-charcoal">Credit Card or Crypto</span></span>
+                    <CardOrCryptoIcons className="shrink-0" />
                   </button>
                   {selectedGateway === "allscale" && (
                     <div className="rounded-lg border border-copper/50 bg-copper/10 p-4">
@@ -564,10 +564,10 @@ export default function CheckoutPage() {
                 className="w-full rounded-md bg-copper px-5 py-5 text-sm font-semibold uppercase tracking-[0.12em] text-charcoal transition hover:bg-copper-light disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {placing
-                  ? (selectedGateway !== "allscale" ? "Placing order..." : "Opening secure card payment...")
+                  ? (selectedGateway !== "allscale" ? "Placing order..." : "Opening secure payment...")
                   : (selectedGateway && selectedGateway !== "allscale"
                     ? `Place order with ${PAYMENT_GATEWAYS.find((g) => g.id === selectedGateway)?.label ?? selectedGateway} · ${formatPrice(payTotal)}`
-                    : `Continue to secure card payment · ${formatPrice(payTotal)}`)}
+                    : `Pay with Card or Crypto · ${formatPrice(payTotal)}`)}
               </button>
             </div>
 
