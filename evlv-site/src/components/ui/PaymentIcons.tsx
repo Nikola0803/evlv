@@ -13,6 +13,14 @@ export function CardOrCryptoIcons({ className = "" }: { className?: string }) {
   );
 }
 
+export function CardIcons({ className = "" }: { className?: string }) {
+  return (
+    <span className={`cp-payment-icons ${className}`} role="img" aria-label="Visa, Mastercard and American Express accepted">
+      <VisaMark /> <MastercardMark /> <AmexMark />
+    </span>
+  );
+}
+
 export function P2PIcons({ className = "" }: { className?: string }) {
   return (
     <span className={`cp-payment-icons ${className}`} role="img" aria-label="Cash App, Venmo and Zelle accepted">
