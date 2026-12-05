@@ -449,15 +449,15 @@ export default function CheckoutPage() {
                 <div className="mb-4 rounded-lg border border-sage-deep/20 bg-sage-deep/[0.05] p-4">
                   <p className="text-sm font-semibold text-charcoal">How paying works (takes about 1 minute)</p>
                   <ol className="mt-2 space-y-1.5 text-sm leading-relaxed text-charcoal/75">
-                    <li><b className="text-charcoal">1.</b> Pick Cash App, Venmo or Zelle below and place your order. You save 5%.</li>
-                    <li><b className="text-charcoal">2.</b> On the next screen you get your exact total, a one-tap pay link (Cash App / Venmo) and your order code.</li>
-                    <li><b className="text-charcoal">3.</b> Send the payment with the order code in the note. We confirm it and your order ships.</li>
+                    <li><b className="text-charcoal">1.</b> Pick Cash App, Venmo or Zelle below to save 5%, or pay by card.</li>
+                    <li><b className="text-charcoal">2.</b> P2P: on the next screen you get your exact total, a one-tap pay link and your order code. Card: you&apos;re taken straight to a secure hosted payment page.</li>
+                    <li><b className="text-charcoal">3.</b> P2P — send the payment with the order code in the note, we confirm it and your order ships. Card — payment confirms automatically.</li>
                   </ol>
                   <p className="mt-2 text-xs leading-relaxed text-charcoal/55">
-                    The payment account shows as <b>Warrior Distributions</b>, EVLV&apos;s payment partner. That is the right place to pay.
+                    The P2P payment account shows as <b>Warrior Distributions</b>, EVLV&apos;s payment partner. Card payments are processed securely by AllScale — EVLV never sees or stores your card details.
                   </p>
                 </div>
-                <div className="grid gap-3 sm:grid-cols-3">
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <button
                     type="button"
                     aria-pressed={selectedGateway === "cashapp"}
@@ -494,6 +494,30 @@ export default function CheckoutPage() {
                       <small className="mt-0.5 block text-xs font-medium text-sage-deep">Save 5%</small>
                     </span>
                   </button>
+                  <button
+                    type="button"
+                    aria-pressed={selectedGateway === "allscale"}
+                    onClick={() => setSelectedGateway("allscale")}
+                    className={`flex items-center gap-3 rounded-lg border p-4 text-left transition ${selectedGateway === "allscale" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                  >
+                    <i className="ri-bank-card-line shrink-0 text-2xl text-copper" />
+                    <span>
+                      <b className="block text-sm text-charcoal">Credit or debit card</b>
+                      <small className="mt-0.5 block text-xs text-charcoal/55">Securely processed by AllScale</small>
+                    </span>
+                  </button>
+                  {selectedGateway === "allscale" && (
+                    <div className="col-span-full rounded-lg border border-copper/50 bg-copper/10 p-4">
+                      <div className="flex items-center gap-3">
+                        <i className="ri-bank-card-line text-2xl text-copper" />
+                        <div>
+                          <p className="text-sm font-semibold text-charcoal">Secure credit or debit card processing</p>
+                          <p className="mt-0.5 text-xs leading-relaxed text-charcoal/60">After submitting, you’ll continue directly to AllScale’s secure hosted payment page. Your cart remains saved until the handoff succeeds. No 5% discount applies to card payments.</p>
+                        </div>
+                      </div>
+                      <p className="mt-3 text-center text-[11px] leading-relaxed text-charcoal/45"><i className="ri-lock-line mr-1" />Card details are entered securely on AllScale and are not collected by EVLV.</p>
+                    </div>
+                  )}
                   {selectedGateway && selectedGateway !== "allscale" && (() => {
                     const gw = PAYMENT_GATEWAYS.find((g) => g.id === selectedGateway);
                     if (!gw) return null;
