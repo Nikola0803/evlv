@@ -48,9 +48,9 @@ export function Footer() {
             <small>Secure card processing</small>
             {isAllscale
               ? <span><CardOrCryptoIcons />Card &amp; crypto checkout</span>
-              : <Link href="/contact"><CardIcons />Card processing · contact us</Link>}
-            {!isAllscale && <span><CashAppIcon />Cash App · save 5%</span>}
-            {!isAllscale && <span><VenmoIcon />Venmo · save 5%</span>}
+              : <span><CardIcons />Card processing</span>}
+            {!isAllscale && <span><CashAppIcon />Cash App</span>}
+            {!isAllscale && <span><VenmoIcon />Venmo</span>}
             <span><i className="ri-lock-line" />Secure checkout</span>
           </div>
           <div className="cp-footer-contact-meta">

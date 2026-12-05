@@ -377,7 +377,7 @@ export default function CheckoutPage() {
                   </div>
                   {selectedGateway !== "zelle" && (
                     <div className="mt-3 flex items-center gap-2 border-t border-copper/20 pt-3 text-[11px] font-semibold text-charcoal/55">
-                      <i className="ri-lock-line" /><span>Safe checkout</span><CardOrCryptoIcons />
+                      <i className="ri-lock-line" /><span>Safe checkout</span><CardOrCryptoIcons className="cp-checkout-payment-icons" />
                     </div>
                   )}
                 </div>
@@ -484,7 +484,7 @@ export default function CheckoutPage() {
                     className={`flex h-12 w-full items-center justify-between gap-2.5 rounded-md border px-4 text-left transition ${selectedGateway === "allscale" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
                   >
                     <span className="flex items-center gap-2.5"><i className="ri-bank-card-line text-lg text-copper" /><span className="text-sm font-medium text-charcoal">Credit Card or Crypto</span></span>
-                    <CardOrCryptoIcons className="shrink-0" />
+                    <CardOrCryptoIcons className="cp-checkout-payment-icons shrink-0" />
                   </button>
                   {selectedGateway === "allscale" && (
                     <div className="rounded-lg border border-copper/50 bg-copper/10 p-4">
@@ -496,7 +496,7 @@ export default function CheckoutPage() {
                         </div>
                       </div>
                       <div className="mt-3 flex items-center gap-2 border-t border-copper/20 pt-3 text-[11px] font-semibold text-charcoal/55">
-                        <i className="ri-lock-line" /><span>Safe checkout</span><CardOrCryptoIcons />
+                        <i className="ri-lock-line" /><span>Safe checkout</span><CardOrCryptoIcons className="cp-checkout-payment-icons" />
                       </div>
                       <p className="mt-3 text-center text-[11px] leading-relaxed text-charcoal/45"><i className="ri-lock-line mr-1" />Payment details are entered securely on our payment partner&apos;s page and are not collected by EVLV.</p>
                     </div>
