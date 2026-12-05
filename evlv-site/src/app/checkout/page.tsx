@@ -447,18 +447,8 @@ export default function CheckoutPage() {
 
               {/* Payment method */}
               <div className="cp-checkout-panel">
-                <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-charcoal/50">Payment Method</h2>
-                <div className="mb-4 rounded-lg border border-sage-deep/20 bg-sage-deep/[0.05] p-4">
-                  <p className="text-sm font-semibold text-charcoal">How paying works (takes about 1 minute)</p>
-                  <ol className="mt-2 space-y-1.5 text-sm leading-relaxed text-charcoal/75">
-                    <li><b className="text-charcoal">1.</b> Pick Cash App, Venmo or Zelle below to save 5%, or pay by card.</li>
-                    <li><b className="text-charcoal">2.</b> P2P: on the next screen you get your exact total, a one-tap pay link and your order code. Card: you&apos;re taken straight to a secure hosted payment page.</li>
-                    <li><b className="text-charcoal">3.</b> P2P — send the payment with the order code in the note, we confirm it and your order ships. Card — payment confirms automatically.</li>
-                  </ol>
-                  <p className="mt-2 text-xs leading-relaxed text-charcoal/55">
-                    The P2P payment account shows as <b>Warrior Distributions</b>, EVLV&apos;s payment partner. Card and crypto payments are processed securely through our payment partner — EVLV never sees or stores your payment details.
-                  </p>
-                </div>
+                <h2 className="mb-1 text-sm font-semibold uppercase tracking-wider text-charcoal/50">Payment Method</h2>
+                <p className="mb-4 text-xs leading-relaxed text-charcoal/55">Save 5% with Cash App, Venmo or Zelle, or pay by card or crypto. Pick one below for the exact steps.</p>
                 <div className="space-y-1.5">
                   <button
                     type="button"
@@ -531,9 +521,6 @@ export default function CheckoutPage() {
                     );
                   })()}
                 </div>
-                <p className="mt-3 text-xs leading-relaxed text-charcoal/55">
-                  After placing the order, we’ll confirm the exact reference to include with your payment.
-                </p>
               </div>
 
               {/* RUO attestation */}
