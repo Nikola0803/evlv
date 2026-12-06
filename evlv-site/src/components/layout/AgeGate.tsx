@@ -8,6 +8,8 @@ import { trackEvent } from "@/lib/pixel";
 import { captureAttributionFromUrl, getStoredAttribution } from "@/lib/campaign-attribution";
 import { getStoredUser } from "@/lib/auth";
 import { AccountAccess } from "@/app/account/AccountAccess";
+import { getMarket } from "@/lib/market";
+import { currentDealKind, dealCopy, dealIsOpenEnded } from "@/lib/promo-offer";
 
 const SESSION_KEY = "evlv_research_access_v7";
 const ACCESS_KEY = "evlv_research_access_v7";
@@ -54,6 +56,12 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
   const [accepted, setAccepted] = useState(initialAccepted);
   const [campaignMode, setCampaignMode] = useState(false);
   const [forceAuthGate, setForceAuthGate] = useState(false);
+  const [checks, setChecks] = useState({ ruo: true, age: true, terms: true });
+
+  const market = getMarket();
+  const dealKind = currentDealKind();
+  const copy = dealKind ? dealCopy(dealKind) : null;
+  const openEnded = dealIsOpenEnded();
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -108,25 +116,73 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
     setAccepted(true);
   }
 
+  const allChecked = checks.ruo && checks.age && checks.terms;
+  const dealHref = copy ? `/shop?utm_source=gate&utm_medium=site&utm_campaign=${copy.utm}` : "/shop";
+  const notEvaluatedLine = market.id === "US" ? "Not evaluated by the FDA."
+    : market.id === "AU" ? "Not evaluated by the TGA."
+    : market.id === "GB" ? "Not evaluated by the MHRA."
+    : "Not evaluated by any regulatory body.";
+
   return <>
     {children}
     {!accepted && (
       campaignMode || (OPEN_ACCESS && !forceAuthGate) ? (
-        <div className="cp-ruo-gate cp-ruo-gate-simple" role="dialog" aria-modal="true" aria-labelledby="cp-ruo-title">
-          <section className="cp-ruo-auth-card">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo/evlv-logo-dark.webp" alt="EVLV" style={{ height: "28px", width: "auto" }} />
-            <p className="cp-ruo-entry-kicker"><i className="ri-shield-check-line" /> Research Use Access</p>
-            <h2 id="cp-ruo-title" className="cp-ruo-auth-heading">Confirm &amp; enter</h2>
-            <p className="cp-ruo-auth-sub">EVLV products are supplied exclusively for laboratory and analytical research. No account required.</p>
-            <div className="cp-ruo-entry-attestation">
-              <strong>By entering, you confirm:</strong>
-              <span>You are 21 or older and a qualified professional. Products are for in-vitro research only, not for human consumption, clinical, or veterinary use, and you accept the <Link href="/terms" target="_blank" rel="noreferrer">Terms &amp; Conditions</Link>.</span>
+        <div className="cp-ruo-gate" role="dialog" aria-modal="true" aria-labelledby="cp-ruo-title">
+          <section className="cp-ruo-gate-card">
+            <div className="cp-ruo-gate-media">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/gate/age-gate-vial.webp" alt="" />
+              <div className="cp-ruo-gate-media-overlay" />
+              <div className="cp-ruo-gate-brand">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/logo/evlv-logo-light.webp" alt="EVLV" />
+                <span>For research purposes only</span>
+              </div>
+              <div className="cp-ruo-gate-proof">
+                <span><i className="ri-flask-line" aria-hidden="true" />Lab tested</span>
+                <span><i className="ri-file-shield-2-line" aria-hidden="true" />COAs published</span>
+                <span><i className="ri-truck-line" aria-hidden="true" />{market.fulfillmentLabel}</span>
+              </div>
             </div>
-            <button className="cp-ruo-entry-primary" type="button" onClick={() => completeAccess(campaignMode ? "campaign" : "email")}>I Confirm &amp; Enter</button>
-            <p className="cp-ruo-entry-footnote">
-              {campaignMode ? "Your campaign link provides streamlined access. No email re-entry needed." : <>No account needed. Already have one? <Link href="/login">Sign in</Link></>}
-            </p>
+            <div className="cp-ruo-gate-content">
+              <div className="cp-ruo-gate-body">
+                <p className="cp-ruo-gate-kicker">Research use only &middot; 21+</p>
+                {copy ? (
+                  <>
+                    <h2 id="cp-ruo-title">{copy.name}</h2>
+                    <p>{openEnded ? "Live now." : `Ends ${copy.endLabel}.`} Auto-applied, no code needed.</p>
+                    <Link href={dealHref} className="cp-ruo-gate-deal">
+                      <span>{copy.ruleLong}</span>
+                      <i className="ri-arrow-right-line" aria-hidden="true" />
+                    </Link>
+                  </>
+                ) : (
+                  <h2 id="cp-ruo-title">Confirm &amp; enter</h2>
+                )}
+                <div className="cp-ruo-gate-compliance">
+                  <strong><i className="ri-shield-check-line" aria-hidden="true" /> Confirm your access</strong>
+                  <p>EVLV supplies research compounds to qualified adults for laboratory research use only. Not for human or animal consumption.</p>
+                </div>
+                <label className="cp-ruo-gate-check">
+                  <input type="checkbox" checked={checks.ruo} onChange={(e) => setChecks((c) => ({ ...c, ruo: e.target.checked }))} />
+                  <span><strong>All products are for research use only</strong>, not for human or animal consumption.</span>
+                </label>
+                <label className="cp-ruo-gate-check">
+                  <input type="checkbox" checked={checks.age} onChange={(e) => setChecks((c) => ({ ...c, age: e.target.checked }))} />
+                  <span>I am at least <strong>21 years old</strong>.</span>
+                </label>
+                <label className="cp-ruo-gate-check">
+                  <input type="checkbox" checked={checks.terms} onChange={(e) => setChecks((c) => ({ ...c, terms: e.target.checked }))} />
+                  <span>I am a <strong>qualified researcher</strong> and agree to the <Link href="/terms" target="_blank" rel="noreferrer">Terms &amp; Conditions</Link> and <Link href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</Link>.</span>
+                </label>
+                <button className="cp-ruo-gate-submit" type="button" disabled={!allChecked} onClick={() => completeAccess(campaignMode ? "campaign" : "email")}>
+                  I agree &amp; enter <i className="ri-arrow-right-line" aria-hidden="true" />
+                </button>
+                <p className="cp-ruo-gate-footnote">
+                  {campaignMode ? "Verified via your campaign link. " : ""}{notEvaluatedLine}
+                </p>
+              </div>
+            </div>
           </section>
         </div>
       ) : (

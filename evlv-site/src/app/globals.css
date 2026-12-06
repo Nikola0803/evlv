@@ -1197,3 +1197,17 @@ button.cp-kit-back{width:100%;border:0;background:none;cursor:pointer}
 .cp-pack-ship i{font-size:11px;vertical-align:-1px}
 .cp-pack-option.active .cp-pack-ship{color:#fff}
 @media(max-width:620px){.cp-vial-qty{order:2}.cp-vial-nudge{font-size:11px}.cp-vial-stepper button{width:28px;height:28px}}
+
+/* Research-access gate: deal pill + spacing/disabled state for the
+   checkbox-gated submit, layered onto the existing cp-ruo-gate-* system
+   above so the gate stays on-brand (deep mineral green, no copper/gold). */
+.cp-ruo-gate-deal{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:13px 16px;border:1px solid #d6e0db;border-radius:8px;color:#102d2a;font-size:12.5px;font-weight:600;line-height:1.4;transition:border-color .15s,background .15s}.cp-ruo-gate-deal:hover{border-color:#327657;background:#f4f7f5}.cp-ruo-gate-deal i{flex:0 0 auto;font-size:15px}
+.cp-ruo-gate-check{margin-top:9px}
+.cp-ruo-gate-submit{width:100%;gap:10px;margin-top:18px}.cp-ruo-gate-submit:disabled{opacity:.45;cursor:not-allowed;background:#0b2f2c}
+/* The legacy sign-in-form layout reserved a 1fr middle row for the email/
+   password fields; the checkbox-only gate has no middle section, so switch
+   to a flex column that centers the body instead of leaving a dead gap. */
+.cp-ruo-gate-content{display:flex;flex-direction:column;justify-content:center}
+.cp-ruo-gate-body{flex:none}
+.cp-ruo-gate-footnote{margin:12px 0 0;color:#7a8581;font-size:10px;text-align:center}
+@media(max-width:760px){.cp-ruo-gate-deal{margin-top:10px;padding:11px 14px}.cp-ruo-gate-content{justify-content:flex-start}}
