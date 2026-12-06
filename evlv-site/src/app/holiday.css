@@ -40,7 +40,7 @@ body.evlv-holiday .cp-bogo-badge i{color:#ffe9b0}
 
 /* Christmas drops: home "Today's drop" card + Dec 2-10 calendar
    (components/home/ChristmasDrop.tsx). Renders only while drops exist. */
-.xmas-drop{--xd-pine:#141414;--xd-pine-2:#0a0a0a;--xd-red:#c8102e;--xd-gold:#d9b85c;position:relative;margin:64px 0 0;padding:58px 0 46px;background:radial-gradient(120% 90% at 85% 0,#3a0d14 0,var(--xd-pine) 45%,var(--xd-pine-2) 100%);color:#fff;overflow:hidden}
+.xmas-drop{--xd-pine:#141414;--xd-pine-2:#0a0a0a;--xd-red:#327657;--xd-gold:#d9b85c;position:relative;margin:64px 0 0;padding:58px 0 46px;background:radial-gradient(120% 90% at 85% 0,#1a362b 0,var(--xd-pine) 45%,var(--xd-pine-2) 100%);color:#fff;overflow:hidden}
 .xmas-drop-inner{position:relative;z-index:1;width:min(1192px,calc(100% - 128px));margin-inline:auto}
 .xmas-drop-head{max-width:640px;margin-bottom:26px}
 .xmas-drop-head small{display:block;margin-bottom:8px;color:var(--xd-gold);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
@@ -64,7 +64,7 @@ body.evlv-holiday .cp-bogo-badge i{color:#ffe9b0}
 .xmas-drop-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
 .xmas-drop-actions button,.xmas-drop-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 24px;border-radius:24px;font-size:13px;font-weight:700}
 .xmas-drop-actions button{background:var(--xd-red);color:#fff}
-.xmas-drop-actions button:hover{background:#9e0c24}
+.xmas-drop-actions button:hover{background:#255c43}
 .xmas-drop-actions button:disabled{opacity:.5}
 .xmas-drop-actions a{border:1px solid rgba(255,255,255,.5);color:#fff}
 .xmas-drop-actions a:hover{background:rgba(255,255,255,.1)}
