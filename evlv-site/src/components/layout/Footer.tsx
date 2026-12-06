@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
 import { NewsletterForm } from "./NewsletterForm";
 import { getMarket } from "@/lib/market";
-import { CardOrCryptoIcons, CardIcons, CashAppIcon, VenmoIcon } from "@/components/ui/PaymentIcons";
+import { CardOrCryptoIcons, CardIcons, CashAppIcon, VenmoIcon, ZelleIcon } from "@/components/ui/PaymentIcons";
 
 const SHOP = [
   ["All Products", "/shop"], ["Research Peptides", "/research-peptides"],
@@ -48,10 +48,11 @@ export function Footer() {
             <small>Secure card processing</small>
             {isAllscale
               ? <span><CardOrCryptoIcons />Card &amp; crypto checkout</span>
-              : <span><CardIcons />Card processing</span>}
+              : <span><CardIcons /></span>}
             {!isAllscale && <span><CashAppIcon />Cash App</span>}
             {!isAllscale && <span><VenmoIcon />Venmo</span>}
-            <span><i className="ri-lock-line" />Secure checkout</span>
+            {!isAllscale && <span><ZelleIcon />Zelle</span>}
+            {!isAllscale && <span><i className="ri-lock-line" />Secure checkout</span>}
           </div>
           <div className="cp-footer-contact-meta">
             <Link href="/contact">Contact support</Link>

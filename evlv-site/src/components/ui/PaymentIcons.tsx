@@ -42,6 +42,9 @@ export function CashAppIcon() {
 export function VenmoIcon() {
   return <span className="cp-payment-icons"><VenmoMark /></span>;
 }
+export function ZelleIcon() {
+  return <span className="cp-payment-icons"><ZelleMark /></span>;
+}
 
 function VisaMark() {
   return (

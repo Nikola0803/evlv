@@ -15,8 +15,15 @@ const ACCESS_TTL_DAYS = 30;
 const CAMPAIGN_PARAM = "age_verified";
 const CAMPAIGN_SESSION_KEY = "evlv_campaign_entry";
 
-// Kill switch: NEXT_PUBLIC_REQUIRE_ACCOUNT_GATE=1 brings back the sign-in wall.
-const OPEN_ACCESS = process.env.NEXT_PUBLIC_REQUIRE_ACCOUNT_GATE !== "1";
+// Black Friday 2026 put every visitor behind the one-click research-use
+// confirmation, since the account sign-in wall was hiding prices from
+// everyone who hadn't come from an email link. BF is over: first-time
+// (non-campaign) visitors are back behind the original sign-in wall.
+// Campaign links (?age_verified=1, utm_source=email, Omnisend attribution
+// params) still get the streamlined one-click gate either way — that path
+// never depended on this flag. Kill switch: NEXT_PUBLIC_OPEN_ACCESS_GATE=1
+// reopens the one-click gate for everyone again if needed.
+const OPEN_ACCESS = process.env.NEXT_PUBLIC_OPEN_ACCESS_GATE === "1";
 
 const GATE_BYPASS_PATHS = ["/login", "/register", "/account", "/join25"];
 
