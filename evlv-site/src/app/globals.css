@@ -1134,28 +1134,26 @@ body:has(.bfp-backdrop) [aria-label="Open live chat"]{display:none!important}
 .cp-ruo-gate,.cp-ruo-gate-simple{background:rgba(0,0,0,.9)!important}.cp-ruo-auth-card{border-color:#2d2d2d!important;background:#fff!important;box-shadow:0 32px 100px rgba(0,0,0,.65)!important}.cp-ruo-entry-kicker{color:#555!important}.cp-ruo-entry-attestation{border-color:#dedede!important;background:#f7f7f7!important;color:#4d4d4d!important}.cp-ruo-entry-attestation strong{color:#111!important}.cp-ruo-entry-attestation a,.cp-ruo-entry-footnote a{color:#111!important}.cp-ruo-entry-primary{background:#050505!important}.cp-ruo-entry-primary:hover{background:#242424!important}
 @media(max-width:600px){.evrb-backdrop{padding:12px}.evrb-modal{padding:35px 24px 25px;border-radius:16px}.evrb-packaging{min-height:151px;margin:-19px auto -4px}.evrb-vial img{width:132px;height:132px}.evrb-vial-before{transform:translateX(5px) scale(.87)}.evrb-vial-now{transform:translateX(-5px) scale(1.06)}.evrb-transition{width:29px;height:29px;font-size:16px}.evrb-kicker{margin-top:17px;font-size:8px}.evrb-copy{font-size:12px}.cp-ruo-gate-simple{background:#fff!important}}
 
-/* New Year welcome popup (components/promotion/NewYearPopup.tsx). Same light
-   card + charcoal CTA pattern as the research-access gate and the rest of
-   the site's buttons (see Button.tsx) — no copper/gold, no white-on-dark
-   or green accent treatment. */
-.nyp-backdrop{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:20px;background:rgba(9,9,9,.6);backdrop-filter:blur(8px)}
-.nyp-modal{position:relative;width:min(400px,100%);padding:34px 28px 26px;border:1px solid var(--color-stone);border-radius:18px;background:var(--color-ivory-soft);color:var(--color-charcoal);box-shadow:0 36px 120px rgba(0,0,0,.35);text-align:center}
-.nyp-close{position:absolute;top:11px;right:13px;z-index:1;width:32px;height:32px;border:0;border-radius:50%;background:rgba(9,9,9,.06);color:var(--color-charcoal);font-size:22px;font-weight:200;line-height:1;cursor:pointer}.nyp-close:hover{background:rgba(9,9,9,.12)}
-.nyp-kicker{margin:0 0 16px;color:var(--color-slate);font-size:10px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}
-.nyp-tabs{display:flex;gap:6px;padding:4px;border-radius:12px;background:rgba(9,9,9,.05)}
-.nyp-tabs button{flex:1;min-height:34px;border:0;border-radius:9px;background:transparent;color:var(--color-slate);font-size:11px;font-weight:700;cursor:pointer;transition:background .15s,color .15s}
-.nyp-tabs button.is-active{background:var(--color-charcoal);color:var(--color-ivory)}
+/* New Year welcome popup (components/promotion/NewYearPopup.tsx). Monochrome
+   EVLV rebrand system — green accent, white CTA — no copper/gold. */
+.nyp-backdrop{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.76);backdrop-filter:blur(8px)}
+.nyp-modal{position:relative;width:min(400px,100%);padding:34px 28px 26px;border:1px solid rgba(255,255,255,.17);border-radius:18px;background:linear-gradient(165deg,#141414 0,#060606 70%);color:#fff;box-shadow:0 36px 120px rgba(0,0,0,.72);text-align:center}
+.nyp-close{position:absolute;top:11px;right:13px;z-index:1;width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:22px;font-weight:200;line-height:1;cursor:pointer}.nyp-close:hover{background:rgba(255,255,255,.2)}
+.nyp-kicker{margin:0 0 16px;color:#9ce2bb;font-size:10px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}
+.nyp-tabs{display:flex;gap:6px;padding:4px;border-radius:12px;background:rgba(255,255,255,.06)}
+.nyp-tabs button{flex:1;min-height:34px;border:0;border-radius:9px;background:transparent;color:rgba(255,255,255,.6);font-size:11px;font-weight:700;cursor:pointer;transition:background .15s,color .15s}
+.nyp-tabs button.is-active{background:#fff;color:#050505}
 .nyp-panel{margin-top:20px}
 .nyp-big{display:block;font-family:var(--font-poppins);font-size:28px;font-weight:600;letter-spacing:-.03em}
-.nyp-copy{margin:8px 0 0;color:var(--color-slate);font-size:13px;line-height:1.55}
-.nyp-clock{margin:10px 0 0;color:var(--color-slate);font-size:11px;font-weight:700}
-.nyp-cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin-top:16px;border-radius:24px;background:var(--color-charcoal);color:var(--color-ivory);font-size:12px;font-weight:800}.nyp-cta span{font-size:16px;line-height:0}.nyp-cta:hover{background:var(--color-sage-deep)}
-.nyp-fine{margin-top:10px;color:var(--color-slate);font-size:10px}.nyp-fine-big{color:var(--color-charcoal);font-size:12px;font-weight:700}
+.nyp-copy{margin:8px 0 0;color:rgba(255,255,255,.72);font-size:13px;line-height:1.55}
+.nyp-clock{margin:10px 0 0;color:#8ce3b2;font-size:11px;font-weight:700}
+.nyp-cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin-top:16px;border-radius:24px;background:#fff;color:#050505;font-size:12px;font-weight:800}.nyp-cta span{font-size:16px;line-height:0}.nyp-cta:hover{background:#e5e5e5}
+.nyp-fine{margin-top:10px;color:rgba(255,255,255,.5);font-size:10px}.nyp-fine-big{color:#8ce3b2;font-size:12px;font-weight:700}
 .nyp-form{display:flex;flex-direction:column;gap:9px;margin-top:16px}
-.nyp-form input{height:44px;padding:0 14px;border:1px solid var(--color-stone);border-radius:10px;background:#fff;color:var(--color-charcoal);font-size:13px}.nyp-form input::placeholder{color:var(--color-slate)}
-.nyp-form button{height:44px;border:0;border-radius:10px;background:var(--color-charcoal);color:var(--color-ivory);font-size:12px;font-weight:800;cursor:pointer}.nyp-form button:disabled{opacity:.6;cursor:wait}.nyp-form button:hover:not(:disabled){background:var(--color-sage-deep)}
-.nyp-error{margin:0;color:#c0392b;font-size:11px}
-.nyp-code{display:block;padding:10px;border:1px dashed var(--color-stone);border-radius:10px;background:#fff;color:var(--color-charcoal);font-size:16px;font-weight:800;letter-spacing:.08em}
+.nyp-form input{height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.06);color:#fff;font-size:13px}.nyp-form input::placeholder{color:rgba(255,255,255,.4)}
+.nyp-form button{height:44px;border:0;border-radius:10px;background:#fff;color:#050505;font-size:12px;font-weight:800;cursor:pointer}.nyp-form button:disabled{opacity:.6;cursor:wait}.nyp-form button:hover:not(:disabled){background:#e5e5e5}
+.nyp-error{margin:0;color:#ff8a8a;font-size:11px}
+.nyp-code{display:block;padding:10px;border:1px dashed rgba(140,227,178,.4);border-radius:10px;background:rgba(140,227,178,.1);color:#8ce3b2;font-size:16px;font-weight:800;letter-spacing:.08em}
 .nyp-dismiss{margin-top:14px;border:0;background:transparent;color:rgba(255,255,255,.55);font-size:11px;cursor:pointer}.nyp-dismiss:hover{color:#fff}
 @media(max-width:420px){.nyp-modal{padding:28px 20px 22px}.nyp-big{font-size:24px}}
 
@@ -1228,30 +1226,30 @@ button.cp-kit-back{width:100%;border:0;background:none;cursor:pointer}
    the right instead of a fabricated discount, same copper accent as the
    New Year popup. */
 .cp-rgate-backdrop{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(4,29,29,.92);backdrop-filter:blur(14px)}
-.cp-rgate-card{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(420px,1.2fr);width:min(960px,100%);max-height:calc(100vh - 40px);overflow:hidden;border:1px solid var(--color-stone);border-radius:18px;background:#fff;box-shadow:0 38px 120px rgba(0,20,19,.55)}
+.cp-rgate-card{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(420px,1.2fr);width:min(960px,100%);max-height:calc(100vh - 40px);overflow:hidden;border:1px solid rgba(32,58,55,.25);border-radius:18px;background:#fff;box-shadow:0 38px 120px rgba(0,20,19,.55)}
 .cp-rgate-media{position:relative;min-height:600px;overflow:hidden;background:#0e2e2b}
 .cp-rgate-media>img:first-child{width:100%;height:100%;object-fit:cover;object-position:center}
 .cp-rgate-media-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,38,39,.1),rgba(5,38,39,.2) 45%,rgba(5,38,39,.85))}
 .cp-rgate-logo{position:absolute;z-index:1;top:30px;left:30px;width:100px;height:auto}
 .cp-rgate-caption{position:absolute;z-index:1;left:30px;bottom:26px;margin:0;color:rgba(255,255,255,.85);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 .cp-rgate-body{display:flex;flex-direction:column;overflow-y:auto;padding:36px 40px}
-.cp-rgate-kicker{margin:0 0 10px;color:var(--color-slate);font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.cp-rgate-kicker{margin:0 0 10px;color:#203a37;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
 .cp-rgate-headline{margin:0;font-family:var(--font-poppins);font-size:clamp(28px,3.4vw,38px);font-weight:600;line-height:1.05;letter-spacing:-.03em;color:#102d2a}
 .cp-rgate-sub{margin:6px 0 0;color:#5c6b66;font-size:13px}
-.cp-rgate-deal-pill{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:13px 16px;border:1px solid var(--color-stone);border-radius:10px;color:var(--color-charcoal);font-size:12.5px;font-weight:600;line-height:1.4;transition:border-color .15s,background .15s}.cp-rgate-deal-pill:hover{border-color:var(--color-charcoal);background:var(--color-ivory-soft)}.cp-rgate-deal-pill i{flex:0 0 auto;font-size:15px}
+.cp-rgate-deal-pill{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:13px 16px;border:1px solid #d9e2dd;border-radius:10px;color:#102d2a;font-size:12.5px;font-weight:600;line-height:1.4;transition:border-color .15s,background .15s}.cp-rgate-deal-pill:hover{border-color:#203a37;background:#f1eee7}.cp-rgate-deal-pill i{flex:0 0 auto;font-size:15px}
 .cp-rgate-divider{height:1px;margin:20px 0;background:#e6ebe8}
 .cp-rgate-confirm-heading{margin:0 0 6px;color:#102d2a;font-family:var(--font-poppins);font-size:18px;font-weight:600}
 .cp-rgate-confirm-copy{margin:0;color:#5c6b66;font-size:12.5px;line-height:1.55}
 .cp-rgate-trust{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0 0;padding:0;list-style:none;color:#44544f;font-size:11px;font-weight:600}
 .cp-rgate-trust li{display:flex;align-items:center;gap:5px}
-.cp-rgate-trust i{color:var(--color-slate);font-size:13px}
+.cp-rgate-trust i{color:#203a37;font-size:13px}
 .cp-rgate-tap-label{margin:20px 0 8px;color:#8a9893;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 .cp-rgate-checks{display:grid;gap:10px}
 .cp-rgate-checks label{display:flex;align-items:flex-start;gap:10px;color:#44544f;font-size:12px;line-height:1.5;cursor:pointer}
-.cp-rgate-checks input{width:17px;height:17px;margin-top:1px;flex:0 0 auto;accent-color:var(--color-charcoal)}
+.cp-rgate-checks input{width:17px;height:17px;margin-top:1px;flex:0 0 auto;accent-color:#203a37}
 .cp-rgate-checks strong{color:#102d2a}
 .cp-rgate-checks a{color:#102d2a;font-weight:700;text-decoration:underline;text-underline-offset:2px}
-.cp-rgate-cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:18px;border:0;border-radius:10px;background:var(--color-charcoal);color:var(--color-ivory);font-size:13px;font-weight:800;cursor:pointer;transition:background .15s}.cp-rgate-cta:hover:not(:disabled){background:var(--color-sage-deep)}.cp-rgate-cta:disabled{opacity:.45;cursor:not-allowed}.cp-rgate-cta i{font-size:15px}
+.cp-rgate-cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:18px;border:0;border-radius:10px;background:#0e1113;color:#e7e3da;font-size:13px;font-weight:800;cursor:pointer;transition:background .15s}.cp-rgate-cta:hover:not(:disabled){background:#203a37}.cp-rgate-cta:disabled{opacity:.45;cursor:not-allowed}.cp-rgate-cta i{font-size:15px}
 .cp-rgate-footnote{margin:12px 0 0;color:#8a9893;font-size:10px;text-align:center}
 @media(max-width:760px){
   .cp-rgate-backdrop{padding:0}
