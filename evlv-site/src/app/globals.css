@@ -406,7 +406,7 @@ body {
 .cp-footer-newsletter p{font-size:11px!important}.cp-footer-newsletter form{margin-top:2px}
 .cp-footer-badges{display:block;padding:16px 0 4px}.cp-footer-badges-label{margin-bottom:12px;color:#8fab9f;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.14em}.cp-footer-badges-row{display:flex;align-items:center;flex-wrap:wrap;gap:16px}.cp-footer-badges-row a{display:inline-flex;opacity:.75;transition:opacity .2s}.cp-footer-badges-row a:hover{opacity:1}
 .cp-footer-meta{display:flex;align-items:center;justify-content:space-between;gap:30px;margin-top:38px;padding:18px 0;border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12);color:#aebfba;font-size:10px}
-.cp-footer-payments,.cp-footer-meta nav,.cp-footer-contact-meta{display:flex;align-items:center;flex-wrap:wrap;gap:15px}.cp-footer-contact-meta a{color:#aebfba;font-size:10px;transition:color .15s;white-space:nowrap}.cp-footer-contact-meta a:hover{color:#fff}.cp-footer-payments small{color:#fff;font-weight:700;font-size:14px}.cp-footer-payments span,.cp-footer-payments a{display:flex;align-items:center;gap:5px}.cp-footer-payments i{color:#d6c4a8;font-size:13px}.cp-footer-payments>span>svg,.cp-footer-payments>a>svg{width:34px;height:34px;border-radius:7px}.cp-footer-meta nav a:hover{color:#fff}
+.cp-footer-payments,.cp-footer-meta nav,.cp-footer-contact-meta{display:flex;align-items:center;flex-wrap:wrap;gap:15px}.cp-footer-contact-meta a{color:#aebfba;font-size:10px;transition:color .15s;white-space:nowrap}.cp-footer-contact-meta a:hover{color:#fff}.cp-footer-payments small{color:#fff;font-weight:700;font-size:14px}.cp-footer-payments span,.cp-footer-payments a{display:flex;align-items:center;gap:5px}.cp-footer-payments i{color:#d6c4a8;font-size:13px}.cp-footer-payments>span>svg,.cp-footer-payments>a>svg{border-radius:7px}.cp-footer-meta nav a:hover{color:#fff}
 .cp-footer-disclaimer{padding:13px 0;border-bottom:1px solid rgba(255,255,255,.1)}.cp-footer-disclaimer summary{display:flex;align-items:center;justify-content:space-between;color:#aebfba;font-size:10px;cursor:pointer;list-style:none}.cp-footer-disclaimer summary span{font-size:16px}.cp-footer-disclaimer[open] summary span{transform:rotate(45deg)}.cp-footer-disclaimer>div{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding-top:14px}.cp-footer-disclaimer p{color:#829992;font-size:9px;line-height:1.6}
 .cp-footer-bottom{display:flex;justify-content:space-between;padding-top:16px;color:#728a83;font-size:9px}
 @media(max-width:980px){.cp-footer-main{grid-template-columns:1.4fr repeat(3,.7fr)}.cp-footer-newsletter{grid-column:1/-1;max-width:430px}.cp-footer-disclaimer>div{grid-template-columns:1fr}}
@@ -589,7 +589,7 @@ main:not(:has(.cp-home)):not(:has(.cp-shop)):not(:has(.cp-pdp-page)) .bg-ivory-s
 .cp-pdp-information{max-width:1200px;margin:0 auto;padding:82px 24px;border-top:1px solid #e4e4e4}.cp-pdp-information>header{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.3fr);gap:34px;align-items:end;margin-bottom:32px}.cp-pdp-information h2{max-width:600px;font-family:var(--font-poppins);font-size:clamp(29px,3vw,42px);font-weight:600;line-height:1.08;letter-spacing:-.04em}.cp-pdp-accordions{border-top:1px solid #dcdcdc}.cp-pdp-accordions details{border-bottom:1px solid #dcdcdc}.cp-pdp-accordions summary{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 2px;cursor:pointer;list-style:none;color:#111;font-size:15px;font-weight:800}.cp-pdp-accordions summary::-webkit-details-marker{display:none}.cp-pdp-accordions summary span{font-size:21px;font-weight:400;line-height:1;transition:transform .18s}.cp-pdp-accordions details[open] summary span{transform:rotate(45deg)}.cp-pdp-accordions details>div{max-width:850px;padding:0 2px 24px;color:#555;font-size:14px;line-height:1.75}.cp-pdp-accordions p+p{margin-top:13px}.cp-pdp-accordions strong{color:#161616}.cp-pdp-accordions a{display:inline-flex;margin:16px 18px 0 0;color:#111;font-size:12px;font-weight:800;text-decoration:underline;text-decoration-color:#b8b8b8;text-underline-offset:4px}.cp-pdp-accordions dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:4px;border:1px solid #dedede;border-radius:8px;overflow:hidden}.cp-pdp-accordions dl>div{min-height:84px;padding:14px;border-right:1px solid #dedede;border-bottom:1px solid #dedede}.cp-pdp-accordions dt{color:#777;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.cp-pdp-accordions dd{margin-top:6px;color:#161616;font-size:12px;font-weight:800;line-height:1.35}@media(max-width:700px){.cp-pdp-information{padding:56px 14px}.cp-pdp-information>header{display:block;margin-bottom:24px}.cp-pdp-information h2{margin-top:9px;font-size:30px}.cp-pdp-accordions summary{padding-block:17px;font-size:14px}.cp-pdp-accordions details>div{font-size:13px}.cp-pdp-accordions dl{grid-template-columns:repeat(2,minmax(0,1fr))}.cp-pdp-accordions dl>div{min-height:76px}}
 .cp-pdp-inline-accordions{margin-top:18px;border-top:1px solid #dcdcdc}.cp-pdp-inline-accordions details{border-bottom:1px solid #dcdcdc}.cp-pdp-inline-accordions summary{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:17px 2px;cursor:pointer;list-style:none;color:#111;font-size:14px;font-weight:800}.cp-pdp-inline-accordions summary::-webkit-details-marker{display:none}.cp-pdp-inline-accordions summary span{font-size:20px;font-weight:400;line-height:1;transition:transform .18s}.cp-pdp-inline-accordions details[open] summary span{transform:rotate(45deg)}.cp-pdp-inline-accordions details>div{padding:0 2px 20px;color:#555;font-size:13px;line-height:1.7}.cp-pdp-inline-accordions p+p{margin-top:12px}.cp-pdp-inline-accordions strong{color:#161616}.cp-pdp-inline-accordions a{display:inline-flex;margin:15px 17px 0 0;color:#111;font-size:11px;font-weight:800;text-decoration:underline;text-decoration-color:#b8b8b8;text-underline-offset:4px}.cp-pdp-inline-accordions dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:3px;border:1px solid #dedede;border-radius:7px;overflow:hidden}.cp-pdp-inline-accordions dl>div{min-height:78px;padding:12px;border-right:1px solid #dedede;border-bottom:1px solid #dedede}.cp-pdp-inline-accordions dt{color:#777;font-size:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.cp-pdp-inline-accordions dd{margin-top:5px;color:#161616;font-size:11px;font-weight:800;line-height:1.35}.cp-pdp-long-description h3{margin:18px 0 5px;color:#161616;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.cp-pdp-long-description h3:first-child{margin-top:0}@media(max-width:700px){.cp-pdp-inline-accordions{order:11}.cp-pdp-inline-accordions dl{grid-template-columns:repeat(2,minmax(0,1fr))}.cp-pdp-inline-accordions dl>div{min-height:72px}.cp-pdp-inline-accordions details>div{font-size:12px}.cp-pdp-long-description h3{font-size:10px}}
 .cp-pdp-order-notes{display:grid;gap:7px;margin-top:17px;color:#555;font-size:11px;font-weight:650;line-height:1.4}.cp-pdp-order-notes li{display:flex;align-items:flex-start;gap:8px}.cp-pdp-order-notes i{width:14px;padding-top:1px;color:#111;font-size:13px;text-align:center}.cp-pdp-order-notes a{color:#111;font-weight:800;text-decoration:underline;text-decoration-color:#b8b8b8;text-underline-offset:3px}@media(max-width:700px){.cp-pdp-order-notes{order:7;margin-top:14px;font-size:10px}}
-.cp-payment-icons{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;vertical-align:middle}.cp-payment-icons svg{display:block;border-radius:4px}
+.cp-payment-icons{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;vertical-align:middle}.cp-payment-icons svg{display:block;border-radius:4px}.cp-checkout-payment-icons svg{height:28px;width:auto}
 .cp-pdp-payment-row{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11px;font-weight:650;color:#555}
 
 /* PDP purchasing controls: one compact strength row, a simple value ladder,
@@ -1197,3 +1197,68 @@ button.cp-kit-back{width:100%;border:0;background:none;cursor:pointer}
 .cp-pack-ship i{font-size:11px;vertical-align:-1px}
 .cp-pack-option.active .cp-pack-ship{color:#fff}
 @media(max-width:620px){.cp-vial-qty{order:2}.cp-vial-nudge{font-size:11px}.cp-vial-stepper button{width:28px;height:28px}}
+
+/* Research-access gate rebuild: split-image card laid out to match the
+   reference 1:1 (kicker, oversized deal headline, bordered rule pill, plain
+   "Confirm your access" copy, inline trust line, uppercase attestation
+   label, boxed checkbox rows, full CTA, "remember me", footnote) on top of
+   the existing cp-ruo-gate-* system above, kept on-brand (deep mineral
+   green, no copper/gold). */
+.cp-ruo-gate-content{display:flex;flex-direction:column;justify-content:center}
+.cp-ruo-gate-body{flex:none}
+.cp-ruo-gate-restriction{font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+
+/* One bold accent color carries the kicker, headline number, rule pill,
+   trust dots, checkbox accents and CTA -- matching the reference's use of
+   a single saturated color for every interactive/sale element, instead of
+   the muted near-black treatment that made the first pass read as flat. */
+.cp-ruo-gate-kicker{color:#c81e2c!important}
+
+.cp-ruo-gate-headline{margin:0 0 8px;font-family:var(--font-poppins);font-size:clamp(36px,4.4vw,50px);font-weight:600;line-height:1;letter-spacing:-.045em;color:#102d2a}
+.cp-ruo-gate-headline em{color:#c81e2c;font-style:normal}
+.cp-ruo-gate-subline{margin:0 0 14px!important;color:#7a8581!important;font-size:12.5px!important}
+
+.cp-ruo-gate-deal{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border:1px solid #102d2a;border-radius:8px;color:#102d2a;font-size:13px;font-weight:700;line-height:1.4;transition:border-color .15s,background .15s}.cp-ruo-gate-deal:hover{border-color:#c81e2c;background:#fdf2f3}.cp-ruo-gate-deal i{flex:0 0 auto;font-size:15px;color:#c81e2c}
+.cp-ruo-gate-shipline{margin:10px 0 0;color:#7a8581;font-size:11px}
+.cp-ruo-gate-shipline i{margin-right:6px;font-size:6px;color:#c81e2c;vertical-align:1px}
+
+.cp-ruo-gate-divider{margin:18px 0;border:0;border-top:1px solid #e3e9e6}
+
+/* Plain heading + paragraph: no bordered/shaded box, matches reference. */
+.cp-ruo-gate-compliance{padding:0;border:0;border-radius:0;background:transparent;color:#596762}
+.cp-ruo-gate-compliance>strong{display:block;margin-bottom:6px;color:#102d2a;font-family:var(--font-poppins);font-size:19px;font-weight:600;letter-spacing:-.02em;text-transform:none}
+.cp-ruo-gate-compliance>strong i{display:none}
+.cp-ruo-gate-compliance>p{margin:0;font-size:12.5px;line-height:1.6}
+
+.cp-ruo-gate-trustline{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;color:#44524e;font-size:11px;font-weight:600}
+.cp-ruo-gate-trustline span{display:flex;align-items:center;gap:6px}
+.cp-ruo-gate-trustline span::before{content:"";width:5px;height:5px;border-radius:50%;background:#c81e2c}
+
+.cp-ruo-gate-agree-label{margin:16px 0 8px;color:#596762;font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+
+.cp-ruo-gate-check{display:flex!important;align-items:flex-start;gap:10px;margin-top:8px;padding:11px 13px!important;border:0;border-radius:7px;background:#f4f7f5;color:#31443f;font-size:11px;line-height:1.45}
+.cp-ruo-gate-check:first-of-type{margin-top:0}
+.cp-ruo-gate-check input{accent-color:#c81e2c}
+
+.cp-ruo-gate-submit{width:100%;gap:10px;margin-top:16px;background:#c81e2c!important}.cp-ruo-gate-submit:hover{background:#a8161f!important}.cp-ruo-gate-submit:disabled{opacity:.45;cursor:not-allowed;background:#c81e2c!important}
+
+.cp-ruo-gate-remember{display:flex!important;align-items:center;justify-content:center;gap:7px;margin:12px 0 0;color:#7a8581;font-size:11px;cursor:pointer}
+.cp-ruo-gate-remember input{width:13px;height:13px;margin:0;accent-color:#c81e2c}
+
+.cp-ruo-gate-footnote{margin:14px 0 0;padding-top:14px;border-top:1px solid #e3e9e6;color:#8a948f;font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;text-align:center}
+
+/* Approved as the main gate: a full-page takeover (its own light backdrop
+   filling the viewport) holding a centered card at proper content width --
+   not an edge-to-edge card, and not a dark modal. No darkening overlay or
+   filter on the photo, and the surrounding chrome (backdrop/media
+   background/border/shadow) drops the inherited green tint for neutral
+   black/neutral tones instead. */
+.cp-ruo-gate{display:grid!important;place-items:center;padding:32px;background:#f3f1ea!important;backdrop-filter:none}
+.cp-ruo-gate-card{width:min(1200px,100%);max-height:calc(100dvh - 64px);margin:0;border:1px solid #e3dfd3;border-radius:20px;box-shadow:0 40px 120px rgba(0,0,0,.18);background:#fff}
+.cp-ruo-gate-media{background:#000}
+.cp-ruo-gate-media>img{filter:none}
+.cp-ruo-gate-media-overlay{display:none}
+.cp-ruo-gate-brand p,.cp-ruo-gate-brand span{color:rgba(255,255,255,.72)}
+@media(max-width:760px){.cp-ruo-gate{padding:0;background:#fff!important}.cp-ruo-gate-card{max-height:100dvh;border:0;border-radius:0;box-shadow:none}}
+
+@media(max-width:760px){.cp-ruo-gate-content{justify-content:flex-start}.cp-ruo-gate-headline{font-size:32px}}
