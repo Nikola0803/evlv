@@ -72,6 +72,15 @@ function isLocalRequest(request: NextRequest): boolean {
   return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
 }
 
+// Vercel preview/branch deployments (evlv-git-<branch>-<team>.vercel.app and
+// the unique per-commit *.vercel.app hosts) are never one of the three real
+// storefront origins, so the single-origin market pin below would redirect
+// every preview visitor straight to production and make the preview
+// unreachable. Recognize and exempt them instead of pinning to a market.
+function isPreviewDeployment(request: NextRequest): boolean {
+  return request.nextUrl.hostname.toLowerCase().endsWith(".vercel.app");
+}
+
 function unavailableResponse(request: NextRequest, comingSoon = false) {
   const destination = request.nextUrl.clone();
   destination.pathname = "/unavailable";
@@ -86,7 +95,7 @@ export function proxy(request: NextRequest) {
 
   // Let the dedicated explanation page render after the redirect, but do not
   // allow a blocked market to render any other site route or API response.
-  if (!isLocalRequest(request) && !isAvailabilityPage) {
+  if (!isLocalRequest(request) && !isAvailabilityPage && !isPreviewDeployment(request)) {
     // Operators (e.g. Serbia) may view any of the three live storefronts for QA,
     // so skip the single-origin pin when they are already on a served host.
     const operatorBrowsing =
