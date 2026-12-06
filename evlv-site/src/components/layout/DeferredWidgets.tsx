@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 
 const CartDrawer = dynamic(() => import("./CartDrawer").then((mod) => mod.CartDrawer), { ssr: false });
-const NewYearPopup = dynamic(() => import("@/components/promotion/NewYearPopup").then((mod) => mod.NewYearPopup), { ssr: false });
+const RebrandPopup = dynamic(() => import("@/components/promotion/RebrandPopup").then((mod) => mod.RebrandPopup), { ssr: false });
 const LiveChat = dynamic(() => import("./LiveChat").then((mod) => mod.LiveChat), { ssr: false });
 const HolidaySnowfall = dynamic(() => import("@/components/promotion/HolidaySnowfall").then((mod) => mod.HolidaySnowfall), { ssr: false });
 const SantaGiftDrop = dynamic(() => import("@/components/promotion/SantaGift").then((mod) => mod.SantaGiftDrop), { ssr: false });
@@ -23,5 +23,5 @@ export function DeferredWidgets({ showQuiz = false }: { showQuiz?: boolean }) {
   }, []);
 
   if (!ready) return null;
-  return <><CartDrawer /><NewYearPopup /><LiveChat />{showQuiz ? <QuizWidget /> : null}{holiday ? <><HolidaySnowfall /><SantaGiftDrop /></> : null}</>;
+  return <><CartDrawer /><RebrandPopup /><LiveChat />{showQuiz ? <QuizWidget /> : null}{holiday ? <><HolidaySnowfall /><SantaGiftDrop /></> : null}</>;
 }
