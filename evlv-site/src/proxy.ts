@@ -154,7 +154,11 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/", request.url), 307);
   }
   const bareHostname = market.hostname.replace(/^www\./, "");
-  if (request.nextUrl.hostname === bareHostname) {
+  // Guard against a self-redirect loop: if market.hostname has no "www."
+  // prefix (e.g. a brand's {MARKET}_HOSTNAME env var is set to the bare
+  // domain), bareHostname === market.hostname and this would redirect the
+  // bare host to itself forever instead of only canonicalizing apex -> www.
+  if (market.hostname !== bareHostname && request.nextUrl.hostname === bareHostname) {
     const canonical = request.nextUrl.clone();
     canonical.hostname = market.hostname;
     canonical.protocol = "https:";
