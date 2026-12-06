@@ -72,6 +72,16 @@ function isLocalRequest(request: NextRequest): boolean {
   return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
 }
 
+// Vercel preview/branch deployments (*.vercel.app) never match any entry in
+// MARKET_ORIGINS, which are all production domains. Without this check every
+// real visitor to a preview URL — including us, reviewing a PR — gets
+// redirected straight to production by the single-origin pin below, making
+// previews impossible to QA. Production custom domains never end in
+// .vercel.app, so this can't be used to dodge the real geo-block.
+function isPreviewDeployment(request: NextRequest): boolean {
+  return request.nextUrl.hostname.toLowerCase().endsWith(".vercel.app");
+}
+
 function unavailableResponse(request: NextRequest, comingSoon = false) {
   const destination = request.nextUrl.clone();
   destination.pathname = "/unavailable";
@@ -86,7 +96,7 @@ export function proxy(request: NextRequest) {
 
   // Let the dedicated explanation page render after the redirect, but do not
   // allow a blocked market to render any other site route or API response.
-  if (!isLocalRequest(request) && !isAvailabilityPage) {
+  if (!isLocalRequest(request) && !isAvailabilityPage && !isPreviewDeployment(request)) {
     // Operators (e.g. Serbia) may view any of the three live storefronts for QA,
     // so skip the single-origin pin when they are already on a served host.
     const operatorBrowsing =
