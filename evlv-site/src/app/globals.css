@@ -1220,3 +1220,43 @@ button.cp-kit-back{width:100%;border:0;background:none;cursor:pointer}
 .cp-pack-ship i{font-size:11px;vertical-align:-1px}
 .cp-pack-option.active .cp-pack-ship{color:#fff}
 @media(max-width:620px){.cp-vial-qty{order:2}.cp-vial-nudge{font-size:11px}.cp-vial-stepper button{width:28px;height:28px}}
+
+/* Research-access gate (components/layout/AgeGate.tsx). Split image/content
+   card, replacing the one-click-only card: real, already-live deal copy on
+   the right instead of a fabricated discount, same copper accent as the
+   New Year popup. */
+.cp-rgate-backdrop{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(4,29,29,.92);backdrop-filter:blur(14px)}
+.cp-rgate-card{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(420px,1.2fr);width:min(960px,100%);max-height:calc(100vh - 40px);overflow:hidden;border:1px solid rgba(184,135,90,.3);border-radius:18px;background:#fff;box-shadow:0 38px 120px rgba(0,20,19,.55)}
+.cp-rgate-media{position:relative;min-height:600px;overflow:hidden;background:#0e2e2b}
+.cp-rgate-media>img:first-child{width:100%;height:100%;object-fit:cover;object-position:center}
+.cp-rgate-media-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,38,39,.1),rgba(5,38,39,.2) 45%,rgba(5,38,39,.85))}
+.cp-rgate-logo{position:absolute;z-index:1;top:30px;left:30px;width:100px;height:auto}
+.cp-rgate-caption{position:absolute;z-index:1;left:30px;bottom:26px;margin:0;color:rgba(255,255,255,.85);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.cp-rgate-body{display:flex;flex-direction:column;overflow-y:auto;padding:36px 40px}
+.cp-rgate-kicker{margin:0 0 10px;color:#b8875a;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.cp-rgate-headline{margin:0;font-family:var(--font-poppins);font-size:clamp(28px,3.4vw,38px);font-weight:600;line-height:1.05;letter-spacing:-.03em;color:#102d2a}
+.cp-rgate-sub{margin:6px 0 0;color:#5c6b66;font-size:13px}
+.cp-rgate-deal-pill{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:13px 16px;border:1px solid #d9e2dd;border-radius:10px;color:#102d2a;font-size:12.5px;font-weight:600;line-height:1.4;transition:border-color .15s,background .15s}.cp-rgate-deal-pill:hover{border-color:#b8875a;background:#fbf7f2}.cp-rgate-deal-pill i{flex:0 0 auto;font-size:15px}
+.cp-rgate-divider{height:1px;margin:20px 0;background:#e6ebe8}
+.cp-rgate-confirm-heading{margin:0 0 6px;color:#102d2a;font-family:var(--font-poppins);font-size:18px;font-weight:600}
+.cp-rgate-confirm-copy{margin:0;color:#5c6b66;font-size:12.5px;line-height:1.55}
+.cp-rgate-trust{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0 0;padding:0;list-style:none;color:#44544f;font-size:11px;font-weight:600}
+.cp-rgate-trust li{display:flex;align-items:center;gap:5px}
+.cp-rgate-trust i{color:#b8875a;font-size:13px}
+.cp-rgate-tap-label{margin:20px 0 8px;color:#8a9893;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.cp-rgate-checks{display:grid;gap:10px}
+.cp-rgate-checks label{display:flex;align-items:flex-start;gap:10px;color:#44544f;font-size:12px;line-height:1.5;cursor:pointer}
+.cp-rgate-checks input{width:17px;height:17px;margin-top:1px;flex:0 0 auto;accent-color:#b8875a}
+.cp-rgate-checks strong{color:#102d2a}
+.cp-rgate-checks a{color:#102d2a;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.cp-rgate-cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:18px;border:0;border-radius:10px;background:#b8875a;color:#fff;font-size:13px;font-weight:800;cursor:pointer;transition:background .15s}.cp-rgate-cta:hover:not(:disabled){background:#9c7049}.cp-rgate-cta:disabled{opacity:.45;cursor:not-allowed}.cp-rgate-cta i{font-size:15px}
+.cp-rgate-footnote{margin:12px 0 0;color:#8a9893;font-size:10px;text-align:center}
+@media(max-width:760px){
+  .cp-rgate-backdrop{padding:0}
+  .cp-rgate-card{grid-template-columns:1fr;width:100%;height:100%;max-height:none;border-radius:0;overflow-y:auto}
+  .cp-rgate-media{min-height:130px}
+  .cp-rgate-logo{top:16px;left:16px;width:80px}
+  .cp-rgate-caption{display:none}
+  .cp-rgate-body{padding:24px 20px 28px}
+  .cp-rgate-headline{font-size:26px}
+}

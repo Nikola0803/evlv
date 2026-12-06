@@ -87,7 +87,7 @@ export function NewYearPopup() {
 
     let timer = 0;
     const showWhenGateCloses = () => {
-      if (document.querySelector(".cp-ruo-gate, .cp-ruo-gate-auth-overlay, .cp-access-shell")) {
+      if (document.querySelector(".cp-rgate-backdrop, .cp-ruo-gate, .cp-ruo-gate-auth-overlay, .cp-access-shell")) {
         timer = window.setTimeout(showWhenGateCloses, 800);
         return;
       }
@@ -167,7 +167,7 @@ export function NewYearPopup() {
 
         {tab === "handbook" && (
           <div className="nyp-panel">
-            <strong className="nyp-big">Align Research Handbook</strong>
+            <strong className="nyp-big">EVLV Research Handbook</strong>
             <p className="nyp-copy">Free for your email. We&apos;re finishing it now — leave your email and it lands in your inbox the moment it&apos;s ready.</p>
             {handbookDone ? (
               <p className="nyp-fine nyp-fine-big">You&apos;re on the list. Watch your inbox.</p>
