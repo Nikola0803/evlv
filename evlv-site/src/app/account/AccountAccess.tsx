@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { saveAuth } from "@/lib/auth";
 import { setStoredCouponCode } from "@/lib/referral";
+import { getBrand } from "@/lib/brand";
 
 type Mode = "signin" | "register";
 type AuthPayload = { token?: string; accessToken?: string; access_token?: string; email?: string; username?: string; name?: string; user_id?: string; id?: string; user?: AuthPayload; customer?: AuthPayload; data?: AuthPayload; error?: string; message?: string; couponCode?: string };
@@ -41,6 +42,7 @@ export function AccountAccess({ initialMode = "signin", redirectTo = "/account",
   const [googleLoading, setGoogleLoading] = useState(false);
   const isJoinOffer = offer === "join25";
   const isRegistration = mode === "register";
+  const showGoogleSignIn = getBrand().id === "EVLV";
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -109,8 +111,10 @@ export function AccountAccess({ initialMode = "signin", redirectTo = "/account",
         <h1 className="font-display text-[32px] font-semibold leading-[1.04] tracking-[-.035em] text-[#103a35] sm:text-[38px]">Welcome to <span className="text-[#287d6a]">EVLV</span></h1>
         <p className="mt-2 text-sm leading-6 text-[#667972]">{partnerMode ? "Wholesale research supply portal" : "Researcher access portal"}</p>
         <div className="mt-7 grid grid-cols-2 rounded-xl bg-[#edf5f1] p-1.5"><button type="button" onClick={() => switchMode("signin")} className={`rounded-lg px-4 py-3 text-xs font-bold transition ${mode === "signin" ? "bg-[#0b3d37] text-white shadow-sm" : "text-[#60746d] hover:text-[#103a35]"}`}>Sign in</button><button type="button" onClick={() => switchMode("register")} className={`rounded-lg px-4 py-3 text-xs font-bold transition ${mode === "register" ? "bg-[#0b3d37] text-white shadow-sm" : "text-[#60746d] hover:text-[#103a35]"}`}>Register</button></div>
-        <button type="button" onClick={startGoogleSignIn} disabled={googleLoading || submitting} className="mt-5 flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-[#cbdcd5] bg-white px-4 text-xs font-bold text-[#183c36] shadow-sm transition hover:border-[#8eb9aa] hover:bg-[#f7fbf9] disabled:cursor-wait disabled:opacity-60"><span className="grid h-5 w-5 place-items-center rounded-full bg-white text-base font-bold text-[#4285f4]" aria-hidden="true">G</span>{googleLoading ? "Finishing Google sign-in..." : "Continue with Google"}</button>
-        <div className="my-6 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[.13em] text-[#9aa9a4]"><span className="h-px flex-1 bg-[#e1ebe6]" />use your email<span className="h-px flex-1 bg-[#e1ebe6]" /></div>
+        {showGoogleSignIn && <>
+          <button type="button" onClick={startGoogleSignIn} disabled={googleLoading || submitting} className="mt-5 flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-[#cbdcd5] bg-white px-4 text-xs font-bold text-[#183c36] shadow-sm transition hover:border-[#8eb9aa] hover:bg-[#f7fbf9] disabled:cursor-wait disabled:opacity-60"><span className="grid h-5 w-5 place-items-center rounded-full bg-white text-base font-bold text-[#4285f4]" aria-hidden="true">G</span>{googleLoading ? "Finishing Google sign-in..." : "Continue with Google"}</button>
+          <div className="my-6 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[.13em] text-[#9aa9a4]"><span className="h-px flex-1 bg-[#e1ebe6]" />use your email<span className="h-px flex-1 bg-[#e1ebe6]" /></div>
+        </>}
         <form onSubmit={handleSubmit} className="space-y-4"><Field label="Email address" type="email" value={email} onChange={setEmail} autoComplete="email" />
           {mode === "signin" && <>
             <PasswordField value={password} onChange={setPassword} visible={showPassword} onToggle={() => setShowPassword((value) => !value)} autoComplete="current-password" />
