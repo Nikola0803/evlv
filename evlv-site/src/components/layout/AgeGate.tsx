@@ -17,8 +17,10 @@ const ACCESS_TTL_DAYS = 30;
 const CAMPAIGN_PARAM = "age_verified";
 const CAMPAIGN_SESSION_KEY = "evlv_campaign_entry";
 
-// Kill switch: NEXT_PUBLIC_REQUIRE_ACCOUNT_GATE=1 brings back the sign-in wall.
-const OPEN_ACCESS = process.env.NEXT_PUBLIC_REQUIRE_ACCOUNT_GATE !== "1";
+// Emergency kill switch: NEXT_PUBLIC_REQUIRE_ACCOUNT_GATE=0 drops the sign-in
+// wall everywhere and falls back to the one-click consent gate for every
+// visitor, the way the site ran before this account wall existed.
+const ACCOUNT_WALL_DISABLED = process.env.NEXT_PUBLIC_REQUIRE_ACCOUNT_GATE === "0";
 
 const GATE_BYPASS_PATHS = ["/login", "/register", "/account", "/join25"];
 
@@ -56,6 +58,7 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
   const [accepted, setAccepted] = useState(initialAccepted);
   const [campaignMode, setCampaignMode] = useState(false);
   const [forceAuthGate, setForceAuthGate] = useState(false);
+  const [forceSimpleGate, setForceSimpleGate] = useState(false);
   const [checks, setChecks] = useState({ ruo: true, age: true, terms: true });
 
   const market = getMarket();
@@ -69,6 +72,7 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
     const isLocalPreview = ["localhost", "127.0.0.1", "::1"].includes(url.hostname);
     const forcePreview = url.searchParams.get("gate_preview") === "1";
     setForceAuthGate(url.searchParams.get("auth_gate") === "1");
+    setForceSimpleGate(url.searchParams.get("simple_gate") === "1");
     const campaign = isEmailCampaignVisit(url);
     if (campaign) sessionStorage.setItem(CAMPAIGN_SESSION_KEY, "1");
 
@@ -85,15 +89,12 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
 
     if (!allowed) {
       trackEvent("research_gate_view", {
-        gate_type: campaign ? "campaign" : OPEN_ACCESS ? "open" : "auth",
+        gate_type: campaign ? "campaign" : ACCOUNT_WALL_DISABLED ? "open" : "auth",
         campaign: attribution?.campaign,
         source: attribution?.source,
       });
     }
     queueMicrotask(() => {
-      // Black Friday 2026: every visitor gets the one-click research-use
-      // confirmation. The account sign-in wall hid prices from everyone who
-      // did not come from an email link.
       setCampaignMode(campaign);
       setAccepted(allowed);
     });
@@ -123,10 +124,17 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
     : market.id === "GB" ? "Not evaluated by the MHRA."
     : "Not evaluated by any regulatory body.";
 
+  // Campaign/email visitors and AU/GB always get the lightweight one-click
+  // consent gate. Direct US visitors get the full account wall -- that is
+  // the default now, not an opt-in: see the "Gate behavior" decision
+  // (2026-12-06) to require login for direct visits.
+  const useAccountWall =
+    !ACCOUNT_WALL_DISABLED && !campaignMode && !forceSimpleGate && (market.id === "US" || forceAuthGate);
+
   return <>
     {children}
     {!accepted && (
-      campaignMode || (OPEN_ACCESS && !forceAuthGate) ? (
+      !useAccountWall ? (
         <div className="cp-ruo-gate" role="dialog" aria-modal="true" aria-labelledby="cp-ruo-title">
           <section className="cp-ruo-gate-card">
             <div className="cp-ruo-gate-media">
