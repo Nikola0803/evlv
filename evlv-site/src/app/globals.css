@@ -1247,4 +1247,17 @@ button.cp-kit-back{width:100%;border:0;background:none;cursor:pointer}
 
 .cp-ruo-gate-footnote{margin:14px 0 0;padding-top:14px;border-top:1px solid #e3e9e6;color:#8a948f;font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;text-align:center}
 
+/* Approved as the main gate: full-bleed, no floating card, no darkening
+   overlay on the photo -- fills the real viewport like a page instead of
+   a centered modal. The surrounding chrome (backdrop/media background/
+   border/shadow) drops the inherited green tint for neutral black. */
+.cp-ruo-gate{display:block;padding:0;background:#000;backdrop-filter:none}
+.cp-ruo-gate-card{width:100vw;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;background:#fff}
+.cp-ruo-gate-media{height:100%;min-height:0;background:#000}
+.cp-ruo-gate-media>img{filter:none}
+.cp-ruo-gate-media-overlay{display:none}
+.cp-ruo-gate-brand p,.cp-ruo-gate-brand span{color:rgba(255,255,255,.72)}
+.cp-ruo-gate-content{height:100%;overflow-y:auto}
+@media(max-width:760px){.cp-ruo-gate-card{height:100dvh}.cp-ruo-gate-media{height:34vh;min-height:200px}.cp-ruo-gate-content{height:66vh}}
+
 @media(max-width:760px){.cp-ruo-gate-content{justify-content:flex-start}.cp-ruo-gate-headline{font-size:32px}}
