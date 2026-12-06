@@ -1134,6 +1134,29 @@ body:has(.bfp-backdrop) [aria-label="Open live chat"]{display:none!important}
 .cp-ruo-gate,.cp-ruo-gate-simple{background:rgba(0,0,0,.9)!important}.cp-ruo-auth-card{border-color:#2d2d2d!important;background:#fff!important;box-shadow:0 32px 100px rgba(0,0,0,.65)!important}.cp-ruo-entry-kicker{color:#555!important}.cp-ruo-entry-attestation{border-color:#dedede!important;background:#f7f7f7!important;color:#4d4d4d!important}.cp-ruo-entry-attestation strong{color:#111!important}.cp-ruo-entry-attestation a,.cp-ruo-entry-footnote a{color:#111!important}.cp-ruo-entry-primary{background:#050505!important}.cp-ruo-entry-primary:hover{background:#242424!important}
 @media(max-width:600px){.evrb-backdrop{padding:12px}.evrb-modal{padding:35px 24px 25px;border-radius:16px}.evrb-packaging{min-height:151px;margin:-19px auto -4px}.evrb-vial img{width:132px;height:132px}.evrb-vial-before{transform:translateX(5px) scale(.87)}.evrb-vial-now{transform:translateX(-5px) scale(1.06)}.evrb-transition{width:29px;height:29px;font-size:16px}.evrb-kicker{margin-top:17px;font-size:8px}.evrb-copy{font-size:12px}.cp-ruo-gate-simple{background:#fff!important}}
 
+/* New Year welcome popup (components/promotion/NewYearPopup.tsx). Black/gold,
+   shares the holiday palette so it doesn't clash with the snow/pine theme. */
+.nyp-backdrop{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.76);backdrop-filter:blur(8px)}
+.nyp-modal{position:relative;width:min(400px,100%);padding:34px 28px 26px;border:1px solid rgba(217,184,92,.3);border-radius:18px;background:linear-gradient(165deg,#141414 0,#060606 70%);color:#fff;box-shadow:0 36px 120px rgba(0,0,0,.72);text-align:center}
+.nyp-close{position:absolute;top:11px;right:13px;z-index:1;width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:22px;font-weight:200;line-height:1;cursor:pointer}.nyp-close:hover{background:rgba(255,255,255,.2)}
+.nyp-kicker{margin:0 0 16px;color:#d9b85c;font-size:10px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}
+.nyp-tabs{display:flex;gap:6px;padding:4px;border-radius:12px;background:rgba(255,255,255,.06)}
+.nyp-tabs button{flex:1;min-height:34px;border:0;border-radius:9px;background:transparent;color:rgba(255,255,255,.6);font-size:11px;font-weight:700;cursor:pointer;transition:background .15s,color .15s}
+.nyp-tabs button.is-active{background:#d9b85c;color:#141107}
+.nyp-panel{margin-top:20px}
+.nyp-big{display:block;font-family:var(--font-poppins);font-size:28px;font-weight:600;letter-spacing:-.03em}
+.nyp-copy{margin:8px 0 0;color:rgba(255,255,255,.72);font-size:13px;line-height:1.55}
+.nyp-clock{margin:10px 0 0;color:#d9b85c;font-size:11px;font-weight:700}
+.nyp-cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin-top:16px;border-radius:24px;background:#d9b85c;color:#141107;font-size:12px;font-weight:800}.nyp-cta span{font-size:16px;line-height:0}.nyp-cta:hover{background:#e9cb7a}
+.nyp-fine{margin-top:10px;color:rgba(255,255,255,.5);font-size:10px}.nyp-fine-big{color:#8ce3b2;font-size:12px;font-weight:700}
+.nyp-form{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+.nyp-form input{height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.06);color:#fff;font-size:13px}.nyp-form input::placeholder{color:rgba(255,255,255,.4)}
+.nyp-form button{height:44px;border:0;border-radius:10px;background:#d9b85c;color:#141107;font-size:12px;font-weight:800;cursor:pointer}.nyp-form button:disabled{opacity:.6;cursor:wait}.nyp-form button:hover:not(:disabled){background:#e9cb7a}
+.nyp-error{margin:0;color:#ff8a8a;font-size:11px}
+.nyp-code{display:block;padding:10px;border:1px dashed rgba(217,184,92,.5);border-radius:10px;background:rgba(217,184,92,.1);color:#d9b85c;font-size:16px;font-weight:800;letter-spacing:.08em}
+.nyp-dismiss{margin-top:14px;border:0;background:transparent;color:rgba(255,255,255,.55);font-size:11px;cursor:pointer}.nyp-dismiss:hover{color:#fff}
+@media(max-width:420px){.nyp-modal{padding:28px 20px 22px}.nyp-big{font-size:24px}}
+
 /* Partner-facing pages use the same black-and-white system as the packaging.
    The creator photography stays editorial; no legacy sage surfaces remain. */
 .evlv-ambassador-page .bg-\[\#082a27\],
