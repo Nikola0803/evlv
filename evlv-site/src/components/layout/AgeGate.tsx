@@ -125,7 +125,7 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
         <section className="cp-rgate-card">
           <div className="cp-rgate-media">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/products/bpc-157-10mg-v2.png" alt="" />
+            <img src="/images/hero-vial.png" alt="" />
             <div className="cp-rgate-media-overlay" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo/evlv-logo-dark.webp" alt="EVLV" className="cp-rgate-logo" />
