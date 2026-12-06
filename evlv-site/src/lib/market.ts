@@ -18,8 +18,8 @@ export interface MarketConfig {
 const MARKETS: Record<MarketId, MarketConfig> = {
   US: {
     id: "US",
-    hostname: "www.evlvpeptides.com",
-    siteUrl: "https://www.evlvpeptides.com",
+    hostname: process.env.US_HOSTNAME || "www.evlvpeptides.com",
+    siteUrl: process.env.US_SITE_URL || "https://www.evlvpeptides.com",
     locale: "en-US",
     hreflangLocale: "en-US",
     currency: "USD",
@@ -27,8 +27,8 @@ const MARKETS: Record<MarketId, MarketConfig> = {
     countryName: "United States",
     paymentProvider: "manual",
     fulfillmentLabel: "U.S. fulfillment",
-    legalEntity: "EVLV Research",
-    supportEmail: "office@evlvpeptides.com",
+    legalEntity: process.env.US_LEGAL_ENTITY || "EVLV Research",
+    supportEmail: process.env.US_SUPPORT_EMAIL || "office@evlvpeptides.com",
   },
   AU: {
     id: "AU",

@@ -28,10 +28,12 @@ import { currentDealKind } from "@/lib/promo-offer";
 import { loadLiveDealKind } from "@/lib/live-deal";
 import { LiveDealProvider } from "@/components/promotion/LiveDealProvider";
 import { getMarket, getAllMarkets, type MarketId } from "@/lib/market";
+import { getBrand } from "@/lib/brand";
 import { isHolidayThemeOn } from "@/lib/holiday";
 import { getChristmasDrops } from "@/lib/christmas-drops";
 
 const MARKET = getMarket();
+const BRAND = getBrand();
 const SITE_URL = MARKET.siteUrl;
 const ALL_MARKETS = getAllMarkets();
 const CRM_TRACKING_KEY = process.env.NEXT_PUBLIC_CRM_TRACKING_KEY || "cmtzmexzs002qbeckbre23u9i";
@@ -64,23 +66,23 @@ export async function generateMetadata(): Promise<Metadata> {
   const blackFridayLive = dealKind === "bogo";
   const b2g1Live = dealKind === "b2g1";
   const MARKET_TITLES: Record<string, string> = {
-    AU: "Research Peptides Australia | Verified COAs | EVLV",
-    GB: "Research Peptides UK | Verified COAs | EVLV",
-    EU: "Research Peptides Europe | Verified COAs | EVLV",
+    AU: `Research Peptides Australia | Verified COAs | ${BRAND.name}`,
+    GB: `Research Peptides UK | Verified COAs | ${BRAND.name}`,
+    EU: `Research Peptides Europe | Verified COAs | ${BRAND.name}`,
   };
-  const title = MARKET_TITLES[MARKET.id] ?? "Research Peptides for Sale in the USA | Verified COAs | EVLV";
+  const title = MARKET_TITLES[MARKET.id] ?? `Research Peptides for Sale in the USA | Verified COAs | ${BRAND.name}`;
   const description = `${MARKET.fulfillmentLabel} research peptides for laboratory and in-vitro analytical research, with exact product and batch COAs clearly labeled when available. Research use only.`;
   const socialImage = "/images/certified/evlv-hero-multi-vials.webp";
-  const socialTitle = blackFridayLive ? "EVLV Rebrand Event | Buy 1, Get 1 Free" : b2g1Live ? "EVLV Stock-Up Week | Buy 2, Get 1 Free" : title;
+  const socialTitle = blackFridayLive ? `${BRAND.name} Rebrand Event | Buy 1, Get 1 Free` : b2g1Live ? `${BRAND.name} Stock-Up Week | Buy 2, Get 1 Free` : title;
   const socialDescription = blackFridayLive
-    ? "To celebrate the EVLV rebrand, buy any two eligible research products and the cheaper one is free. Automatic discount and free priority shipping at $300. Research use only."
+    ? `To celebrate the ${BRAND.name} rebrand, buy any two eligible research products and the cheaper one is free. Automatic discount and free priority shipping at $300. Research use only.`
     : b2g1Live
     ? "Buy any 3 eligible single vials and the cheapest one is free, mix and match, no limit. Automatic discount and free priority shipping at $300. Research use only."
     : description;
 
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: title, template: "%s | EVLV" },
+    title: { default: title, template: `%s | ${BRAND.name}` },
     description,
     keywords: [
       "research peptides",
@@ -104,7 +106,7 @@ export async function generateMetadata(): Promise<Metadata> {
             ? {
                 languages: {
                   ...Object.fromEntries(ALL_MARKETS.map((m) => [m.hreflangLocale, `${m.siteUrl}/`])),
-                  "x-default": "https://www.evlvpeptides.com/",
+                  "x-default": `${SITE_URL}/`,
                 },
               }
             : {}),
@@ -113,10 +115,10 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: "website",
       url: SITE_URL,
-      siteName: "EVLV",
+      siteName: BRAND.name,
       title: socialTitle,
       description: socialDescription,
-      images: [{ url: socialImage, width: 1200, height: 630, alt: blackFridayLive ? "EVLV rebrand BOGO buy one get one free event" : b2g1Live ? "EVLV Stock-Up Week buy 2 get 1 free" : "EVLV research peptides" }],
+      images: [{ url: socialImage, width: 1200, height: 630, alt: blackFridayLive ? `${BRAND.name} rebrand BOGO buy one get one free event` : b2g1Live ? `${BRAND.name} Stock-Up Week buy 2 get 1 free` : `${BRAND.name} research peptides` }],
     },
     twitter: {
       card: "summary_large_image",
@@ -134,9 +136,9 @@ const ORGANIZATION_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "Organization",
   "@id": `${SITE_URL}/#organization`,
-  name: "EVLV",
+  name: BRAND.name,
   url: SITE_URL,
-  logo: `${SITE_URL}/logo/evlv-logo-light.png`,
+  logo: `${SITE_URL}/logo/${BRAND.attr}-logo-light.png`,
   description: "High-purity research peptides supplied for laboratory and in-vitro analytical research. Batch-level Certificates of Analysis published. Not for human or animal use.",
   legalName: MARKET.legalEntity,
   areaServed: MARKET.country,
@@ -146,14 +148,14 @@ const ORGANIZATION_JSON_LD = {
     areaServed: MARKET.country,
     availableLanguage: "English",
   },
-  sameAs: ["https://www.instagram.com/evlvtoday/"],
+  ...(BRAND.instagramUrl ? { sameAs: [BRAND.instagramUrl] } : {}),
 };
 
 const WEBSITE_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   "@id": `${SITE_URL}/#website`,
-  name: "EVLV",
+  name: BRAND.name,
   url: SITE_URL,
   inLanguage: MARKET.locale,
   publisher: { "@id": `${SITE_URL}/#organization` },
@@ -194,7 +196,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   );
 
   return (
-    <html lang={REQUEST_MARKET.locale} className={`${poppins.variable} ${inter.variable} h-full antialiased`}>
+    <html lang={REQUEST_MARKET.locale} data-brand={BRAND.attr} className={`${poppins.variable} ${inter.variable} h-full antialiased`}>
       <head>
         {/* Non-render-blocking: fetched in background, applied when ready. Eliminates ~200ms+ CSS block on first load. */}
         <link rel="preload" href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" as="style" />
@@ -225,14 +227,16 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 <header className="border-b border-stone bg-ivory">
                   <div className="flex h-16 items-center justify-center px-4">
                     <Link href="/" className="inline-flex shrink-0 items-center">
-                      <Image src="/logo/evlv-logo-dark.webp" alt="EVLV" width={252} height={84} sizes="126px" className="h-6 w-auto" priority />
+                      {BRAND.id === "EVLV"
+                        ? <Image src="/logo/evlv-logo-dark.webp" alt={BRAND.name} width={252} height={84} sizes="126px" className="h-6 w-auto" priority />
+                        : <span className="font-display text-sm font-semibold tracking-[0.16em] uppercase">{BRAND.wordmarkText}</span>}
                     </Link>
                   </div>
                 </header>
                 <main className="flex-1 bg-white">{children}</main>
                 <footer className="border-t border-stone py-5 text-center">
                   <p className="text-[11px] text-charcoal/40">
-                    &copy; EVLV {new Date().getFullYear()} &middot; {REQUEST_MARKET.legalEntity} &middot;{" "}
+                    &copy; {BRAND.name} {new Date().getFullYear()} &middot; {REQUEST_MARKET.legalEntity} &middot;{" "}
                     <Link href="/ruo" className="hover:underline">Research Use Only</Link>
                   </p>
                 </footer>

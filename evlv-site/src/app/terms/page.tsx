@@ -1,13 +1,15 @@
 import type * as React from "react";
 import { Metadata } from "next";
 import Link from "next/link";
+import { getBrand } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: { absolute: "Terms & Conditions | EVLV Research Peptides" },
-  description: "The terms that govern use of the EVLV website and purchase of EVLV products.",
+  title: { absolute: `Terms & Conditions | ${getBrand().name} Research Peptides` },
+  description: `The terms that govern use of the ${getBrand().name} website and purchase of ${getBrand().name} products.`,
 };
 
 export default function TermsPage() {
+  const BRAND = getBrand().name;
   return (
     <>
       <section className="cp-info-hero cp-info-quality -mt-[90px] bg-charcoal pb-16 pt-[150px] text-center text-white md:-mt-[100px] md:pb-24 md:pt-[170px]">
@@ -21,15 +23,15 @@ export default function TermsPage() {
       <section className="bg-ivory py-16 md:py-24">
         <div className="mx-auto max-w-[800px] px-4 md:px-8">
           <p className="mb-12 text-base leading-relaxed text-soft-gray">
-            These Terms &amp; Conditions (&ldquo;Terms&rdquo;) govern your access to and use of the EVLV website and
+            These Terms &amp; Conditions (&ldquo;Terms&rdquo;) govern your access to and use of the {BRAND} website and
             related services. By accessing or using this website, you agree to be bound by these Terms. If you do
             not agree, please do not use the website.
           </p>
 
           <div className="space-y-12">
-            <PolicySection num="1" title="About EVLV">
+            <PolicySection num="1" title={`About ${BRAND}`}>
               <p>
-                EVLV (&ldquo;EVLV,&rdquo; &ldquo;we,&rdquo; &ldquo;our,&rdquo; or &ldquo;us&rdquo;) operates as a
+                {BRAND} (&ldquo;{BRAND},&rdquo; &ldquo;we,&rdquo; &ldquo;our,&rdquo; or &ldquo;us&rdquo;) operates as a
                 precision research peptide brand. Products and information provided are intended strictly for
                 research use only, within clearly defined scientific and regulatory boundaries.
               </p>
@@ -39,16 +41,16 @@ export default function TermsPage() {
               <p>
                 By using this website, you confirm that you are legally permitted to access and use this site in
                 your jurisdiction, you are acting in a professional or research-related capacity, and you will not
-                use the website or its content for unlawful or unauthorized purposes. EVLV reserves the right to
+                use the website or its content for unlawful or unauthorized purposes. {BRAND} reserves the right to
                 restrict access at its discretion.
               </p>
             </PolicySection>
 
             <PolicySection num="3" title="Research Use Only">
               <p>
-                All products offered by EVLV are intended for research use only. EVLV does not provide medical,
+                All products offered by {BRAND} are intended for research use only. {BRAND} does not provide medical,
                 therapeutic, or diagnostic products, offer usage protocols, dosing guidance, or application
-                instructions, or make or imply health, performance, or therapeutic claims. You agree not to use EVLV
+                instructions, or make or imply health, performance, or therapeutic claims. You agree not to use {BRAND}
                 products outside of their intended research scope. See our full{" "}
                 <Link href="/ruo" className="font-semibold text-copper hover:underline">
                   Research Use Only Policy
@@ -60,7 +62,7 @@ export default function TermsPage() {
             <PolicySection num="4" title="Product Information & Documentation">
               <p>
                 Product descriptions, specifications, and documentation are provided for informational and research
-                reference purposes only. While EVLV maintains disciplined standards for accuracy and consistency,
+                reference purposes only. While {BRAND} maintains disciplined standards for accuracy and consistency,
                 all information is subject to change without notice. Certificates of Analysis and related
                 documentation are provided to support transparency and independent evaluation.
               </p>
@@ -68,7 +70,7 @@ export default function TermsPage() {
 
             <PolicySection num="5" title="Orders & Availability">
               <p>
-                All orders are subject to acceptance and availability. EVLV reserves the right to refuse or cancel
+                All orders are subject to acceptance and availability. {BRAND} reserves the right to refuse or cancel
                 orders, limit quantities, or discontinue products without prior notice. Order confirmation does not
                 constitute final acceptance until processing is completed.
               </p>
@@ -76,9 +78,9 @@ export default function TermsPage() {
 
             <PolicySection num="6" title="Pricing & Payments">
               <p>
-                Prices are listed in the applicable currency (USD or CAD) and may change without notice. EVLV
+                Prices are listed in the applicable currency (USD or CAD) and may change without notice. {BRAND}
                 accepts major credit and debit cards, and any other payment methods made available at checkout.
-                Payments are processed through secure third-party providers. EVLV does not store full payment card
+                Payments are processed through secure third-party providers. {BRAND} does not store full payment card
                 details.
               </p>
             </PolicySection>
@@ -86,7 +88,7 @@ export default function TermsPage() {
             <PolicySection num="7" title="Shipping & Delivery">
               <p>
                 Shipping timelines are estimates and may vary based on location, logistics providers, and regulatory
-                considerations. EVLV is not responsible for delays outside its reasonable control. Risk of loss
+                considerations. {BRAND} is not responsible for delays outside its reasonable control. Risk of loss
                 transfers upon dispatch unless otherwise required by law.
               </p>
             </PolicySection>
@@ -105,14 +107,14 @@ export default function TermsPage() {
             <PolicySection num="9" title="Intellectual Property">
               <p>
                 All website content, including text, design, logos, graphics, and documentation, is the intellectual
-                property of EVLV or its licensors. Content may not be copied, reproduced, distributed, or modified
+                property of {BRAND} or its licensors. Content may not be copied, reproduced, distributed, or modified
                 without prior written permission.
               </p>
             </PolicySection>
 
             <PolicySection num="10" title="Limitation of Liability">
               <p>
-                To the fullest extent permitted by law, EVLV shall not be liable for any direct, indirect,
+                To the fullest extent permitted by law, {BRAND} shall not be liable for any direct, indirect,
                 incidental, or consequential damages arising from use or inability to use the website, use or misuse
                 of products outside their intended research scope, or reliance on information provided on the
                 website. All use is at your own risk.
@@ -121,14 +123,14 @@ export default function TermsPage() {
 
             <PolicySection num="11" title="Indemnification">
               <p>
-                You agree to indemnify and hold harmless EVLV from any claims, damages, or losses arising from your
+                You agree to indemnify and hold harmless {BRAND} from any claims, damages, or losses arising from your
                 misuse of the website, violation of these Terms, or use of products outside their intended purpose.
               </p>
             </PolicySection>
 
             <PolicySection num="12" title="Third-Party Links">
               <p>
-                The website may include links to third-party sites. EVLV is not responsible for the content,
+                The website may include links to third-party sites. {BRAND} is not responsible for the content,
                 accuracy, or practices of external websites.
               </p>
             </PolicySection>
@@ -136,20 +138,20 @@ export default function TermsPage() {
             <PolicySection num="13" title="Governing Law">
               <p>
                 These Terms shall be governed by and construed in accordance with the laws applicable in the
-                jurisdiction where EVLV operates, without regard to conflict of law principles.
+                jurisdiction where {BRAND} operates, without regard to conflict of law principles.
               </p>
             </PolicySection>
 
             <PolicySection num="14" title="Changes to These Terms">
               <p>
-                EVLV may update these Terms from time to time. Changes will be posted on this page with an updated
+                {BRAND} may update these Terms from time to time. Changes will be posted on this page with an updated
                 effective date. Continued use of the website constitutes acceptance of the revised Terms.
               </p>
             </PolicySection>
 
             <PolicySection num="15" title="SMS and Text Message Program">
               <p>
-                If you opt in to our SMS program you agree to receive recurring marketing text messages from EVLV at
+                If you opt in to our SMS program you agree to receive recurring marketing text messages from {BRAND} at
                 the number you provide, including messages sent by autodialer. Consent is not a condition of
                 purchase. Message frequency varies. Message and data rates may apply. Reply STOP to unsubscribe at
                 any time, or HELP for help. Mobile carriers are not liable for delayed or undelivered messages. How
@@ -163,7 +165,7 @@ export default function TermsPage() {
 
             <PolicySection num="16" title="Contact Information">
               <p>
-                EVLV. Questions about these Terms can be sent through our{" "}
+                {BRAND}. Questions about these Terms can be sent through our{" "}
                 <Link href="/contact" className="font-semibold text-copper hover:underline">
                   Contact page
                 </Link>

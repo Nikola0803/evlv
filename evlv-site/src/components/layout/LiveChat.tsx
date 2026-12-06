@@ -2,6 +2,7 @@
 
 import type * as React from 'react';
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { getBrand } from '@/lib/brand';
 
 const CRM_URL = process.env.NEXT_PUBLIC_CRM_URL || 'https://crm.evlvpeptides.com';
 const TRACKING_KEY = process.env.NEXT_PUBLIC_CRM_TRACKING_KEY || 'cmtzmexzs002qbeckbre23u9i';
@@ -11,7 +12,7 @@ const CHAT_SESSION_TTL_MS = 60 * 60 * 1000;
 
 const C = {
   dark: '#0b2f2c',
-  green: '#327657',
+  green: getBrand().accent,
   ivory: '#f1eee7',
   stone: '#dce5df',
   text: '#152522',

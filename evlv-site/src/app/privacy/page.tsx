@@ -1,12 +1,14 @@
 import { Metadata } from "next";
 import Link from "next/link";
+import { getBrand } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: { absolute: "Privacy Policy | EVLV Research Peptides" },
-  description: "How EVLV collects, uses, stores and safeguards personal information.",
+  title: { absolute: `Privacy Policy | ${getBrand().name} Research Peptides` },
+  description: `How ${getBrand().name} collects, uses, stores and safeguards personal information.`,
 };
 
 export default function PrivacyPage() {
+  const BRAND = getBrand().name;
   return (
     <>
       <section className="cp-info-hero cp-info-quality -mt-[90px] bg-charcoal pb-16 pt-[150px] text-center text-white md:-mt-[100px] md:pb-24 md:pt-[170px]">
@@ -20,7 +22,7 @@ export default function PrivacyPage() {
       <section className="bg-ivory py-16 md:py-24">
         <div className="mx-auto max-w-[800px] px-4 md:px-8">
           <p className="mb-12 text-base leading-relaxed text-soft-gray">
-            EVLV (&ldquo;EVLV,&rdquo; &ldquo;we,&rdquo; &ldquo;our,&rdquo; or &ldquo;us&rdquo;) respects your privacy
+            {BRAND} (&ldquo;{BRAND},&rdquo; &ldquo;we,&rdquo; &ldquo;our,&rdquo; or &ldquo;us&rdquo;) respects your privacy
             and is committed to protecting personal information collected through our website and related services.
             This Privacy Policy explains how information is collected, used, stored, and safeguarded.
           </p>
@@ -60,12 +62,12 @@ export default function PrivacyPage() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-4">EVLV does not sell, rent, or trade personal information.</p>
+              <p className="mt-4">{BRAND} does not sell, rent, or trade personal information.</p>
             </PolicySection>
 
             <PolicySection num="3" title="SMS and Text Message Program">
               <p>
-                EVLV operates an optional SMS marketing program. Participation is entirely voluntary and is never
+                {BRAND} operates an optional SMS marketing program. Participation is entirely voluntary and is never
                 required in order to buy anything from us.
               </p>
               <p className="mt-4">
@@ -107,7 +109,7 @@ export default function PrivacyPage() {
 
             <PolicySection num="4" title="Payments">
               <p>
-                Payments are processed through secure, third-party payment providers. EVLV does not store full
+                Payments are processed through secure, third-party payment providers. {BRAND} does not store full
                 payment card details. We accept major credit and debit cards, and any other payment methods made
                 available at checkout.
               </p>
@@ -119,7 +121,7 @@ export default function PrivacyPage() {
                 {[
                   "With service providers who support website operations, payment processing, or logistics",
                   "When required by law, regulation, or legal process",
-                  "To protect the rights, security, or integrity of EVLV",
+                  `To protect the rights, security, or integrity of ${BRAND}`,
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed text-charcoal/70">
                     <i className="ri-check-line mt-0.5 shrink-0 text-copper" /> {item}
@@ -131,7 +133,7 @@ export default function PrivacyPage() {
 
             <PolicySection num="6" title="Data Security">
               <p>
-                EVLV implements reasonable administrative, technical, and organizational measures to protect
+                {BRAND} implements reasonable administrative, technical, and organizational measures to protect
                 personal information against unauthorized access, misuse, or disclosure. While no system can
                 guarantee absolute security, we take data protection seriously and act responsibly.
               </p>
@@ -177,7 +179,7 @@ export default function PrivacyPage() {
 
             <PolicySection num="10" title="Third-Party Links">
               <p>
-                Our website may contain links to third-party websites. EVLV is not responsible for the privacy
+                Our website may contain links to third-party websites. {BRAND} is not responsible for the privacy
                 practices or content of external sites. We encourage users to review third-party privacy policies
                 independently.
               </p>
@@ -185,7 +187,7 @@ export default function PrivacyPage() {
 
             <PolicySection num="11" title="Changes to This Policy">
               <p>
-                EVLV may update this Privacy Policy periodically to reflect operational, legal, or regulatory
+                {BRAND} may update this Privacy Policy periodically to reflect operational, legal, or regulatory
                 changes. Updates will be posted on this page with a revised effective date.
               </p>
             </PolicySection>

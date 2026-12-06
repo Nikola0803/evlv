@@ -50,6 +50,14 @@
   --color-copper: #327657;
 }
 
+/* Second-brand reskin (src/lib/brand.ts): same design system, accent color
+   only. html[data-brand] is set in layout.tsx from NEXT_PUBLIC_SITE_BRAND. */
+:root[data-brand="warrior"] {
+  --color-copper: #324f76;
+  --color-copper-light: #4a6a95;
+  --color-copper-dark: #263c59;
+}
+
 @theme inline {
   --color-ivory: var(--color-ivory);
   --color-ivory-soft: var(--color-ivory-soft);
