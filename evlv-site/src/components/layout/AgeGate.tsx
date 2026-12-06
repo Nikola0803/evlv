@@ -136,33 +136,36 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
               <div className="cp-ruo-gate-brand">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/logo/evlv-logo-light.webp" alt="EVLV" />
-                <span>For research purposes only</span>
               </div>
-              <div className="cp-ruo-gate-proof">
-                <span><i className="ri-flask-line" aria-hidden="true" />Lab tested</span>
-                <span><i className="ri-file-shield-2-line" aria-hidden="true" />COAs published</span>
-                <span><i className="ri-truck-line" aria-hidden="true" />{market.fulfillmentLabel}</span>
-              </div>
+              <p className="cp-ruo-gate-restriction">For research purposes only</p>
             </div>
             <div className="cp-ruo-gate-content">
               <div className="cp-ruo-gate-body">
                 <p className="cp-ruo-gate-kicker">Research use only &middot; 21+</p>
                 {copy ? (
                   <>
-                    <h2 id="cp-ruo-title">{copy.name}</h2>
-                    <p>{openEnded ? "Live now." : `Ends ${copy.endLabel}.`} Auto-applied, no code needed.</p>
+                    <h2 id="cp-ruo-title" className="cp-ruo-gate-headline"><em>{copy.badgeBig}</em> {copy.short}</h2>
+                    <p className="cp-ruo-gate-subline">{openEnded ? "Applied automatically." : `Ends ${copy.endLabel}.`} No code needed.</p>
                     <Link href={dealHref} className="cp-ruo-gate-deal">
                       <span>{copy.ruleLong}</span>
                       <i className="ri-arrow-right-line" aria-hidden="true" />
                     </Link>
+                    <p className="cp-ruo-gate-shipline"><i className="ri-circle-fill" aria-hidden="true" />Free shipping on orders over {market.currency === "USD" ? "$300" : `300 ${market.currency}`}</p>
                   </>
                 ) : (
-                  <h2 id="cp-ruo-title">Confirm &amp; enter</h2>
+                  <h2 id="cp-ruo-title" className="cp-ruo-gate-headline">Confirm &amp; enter</h2>
                 )}
+                <hr className="cp-ruo-gate-divider" />
                 <div className="cp-ruo-gate-compliance">
-                  <strong><i className="ri-shield-check-line" aria-hidden="true" /> Confirm your access</strong>
-                  <p>EVLV supplies research compounds to qualified adults for laboratory research use only. Not for human or animal consumption.</p>
+                  <strong>Confirm your access</strong>
+                  <p>EVLV supplies research compounds to qualified adults 21+ for laboratory research use only. Not for human or animal consumption.</p>
                 </div>
+                <div className="cp-ruo-gate-trustline">
+                  <span>Lab tested</span>
+                  <span>COA in every order</span>
+                  <span>{market.fulfillmentLabel}</span>
+                </div>
+                <p className="cp-ruo-gate-agree-label">By tapping I agree, you confirm</p>
                 <label className="cp-ruo-gate-check">
                   <input type="checkbox" checked={checks.ruo} onChange={(e) => setChecks((c) => ({ ...c, ruo: e.target.checked }))} />
                   <span><strong>All products are for research use only</strong>, not for human or animal consumption.</span>
@@ -176,8 +179,12 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
                   <span>I am a <strong>qualified researcher</strong> and agree to the <Link href="/terms" target="_blank" rel="noreferrer">Terms &amp; Conditions</Link> and <Link href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</Link>.</span>
                 </label>
                 <button className="cp-ruo-gate-submit" type="button" disabled={!allChecked} onClick={() => completeAccess(campaignMode ? "campaign" : "email")}>
-                  I agree &amp; enter <i className="ri-arrow-right-line" aria-hidden="true" />
+                  I agree &amp; {copy ? "shop the sale" : "enter"} <i className="ri-arrow-right-line" aria-hidden="true" />
                 </button>
+                <label className="cp-ruo-gate-remember">
+                  <input type="checkbox" defaultChecked />
+                  <span>Remember me on this device</span>
+                </label>
                 <p className="cp-ruo-gate-footnote">
                   {campaignMode ? "Verified via your campaign link. " : ""}{notEvaluatedLine}
                 </p>
