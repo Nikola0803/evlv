@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { getJournalArticles, getJournalArticleBySlug } from "@/lib/journal-data";
 import { ArticleBody, plainText } from "@/components/journal/ArticleBody";
+import { blockOnNonEvlvBrand } from "@/lib/brand";
 
 export function generateStaticParams() {
   return getJournalArticles().map((a) => ({ slug: a.slug }));
@@ -88,6 +89,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function JournalArticlePage({ params }: { params: Promise<{ slug: string }> }) {
+  blockOnNonEvlvBrand();
   const { slug } = await params;
   const article = getJournalArticleBySlug(slug);
   if (!article) notFound();

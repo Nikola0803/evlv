@@ -21,7 +21,8 @@ export function Footer() {
   const market = getMarket();
   const brand = getBrand();
   const COMPANY = [
-    [`About ${brand.name}`, "/about"], ["Research Journal", "/journal"],
+    [`About ${brand.name}`, "/about"],
+    ...(brand.id === "EVLV" ? ([["Research Journal", "/journal"]] as const) : []),
     ["Partner Network", "/ambassadors"], ["FAQ", "/faq"], ["Sourcing & Quality", "/sourcing"],
   ] as const;
   const isUS = market.id === "US";

@@ -36,7 +36,10 @@ const MARKET = getMarket();
 const BRAND = getBrand();
 const SITE_URL = MARKET.siteUrl;
 const ALL_MARKETS = getAllMarkets();
-const CRM_TRACKING_KEY = process.env.NEXT_PUBLIC_CRM_TRACKING_KEY || "cmtzmexzs002qbeckbre23u9i";
+// The hardcoded fallback is EVLV's own CRM tracking pixel key; it must never
+// apply to another brand (see src/lib/brand.ts), or that brand's traffic
+// gets attributed into EVLV's analytics.
+const CRM_TRACKING_KEY = process.env.NEXT_PUBLIC_CRM_TRACKING_KEY || (BRAND.id === "EVLV" ? "cmtzmexzs002qbeckbre23u9i" : "");
 const CHECKOUT_ROUTES = ["/checkout", "/order-success", "/payment-return", "/payment-failed"];
 const ACCESS_ROUTES = ["/account", "/login", "/register"];
 const AUTH_ONLY_ROUTES = ["/login", "/register", "/card"];
@@ -128,7 +131,9 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     // Account screens are conversion infrastructure, not authority pages.
     // Keep crawl budget focused on public research, product, and COA routes.
-    robots: isAccessRoute ? { index: false, follow: false } : { index: true, follow: true },
+    // A second brand (see src/lib/brand.ts) reuses EVLV's catalog/copy and
+    // must never be indexed -- that would be duplicate content against EVLV.
+    robots: (isAccessRoute || BRAND.id !== "EVLV") ? { index: false, follow: false } : { index: true, follow: true },
   };
 }
 
@@ -215,7 +220,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </Script>
         {/* Analytics script and events go through this site's own domain
             (/api/s/*) so ad blockers don't drop visits; see src/app/api/s. */}
-        <Script src="/api/s/j" data-key={CRM_TRACKING_KEY} data-api="/api/s/e" strategy="lazyOnload" />
+        {CRM_TRACKING_KEY && <Script src="/api/s/j" data-key={CRM_TRACKING_KEY} data-api="/api/s/e" strategy="lazyOnload" />}
         <ReferralCapture />
         <VerificationSync />
         <MembershipSync />

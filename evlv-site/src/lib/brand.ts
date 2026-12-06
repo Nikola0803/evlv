@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+
 export type BrandId = "EVLV" | "WARRIOR";
 
 export interface BrandConfig {
@@ -45,4 +47,15 @@ export function getBrandId(): BrandId {
 
 export function getBrand(): BrandConfig {
   return BRANDS[getBrandId()];
+}
+
+/**
+ * Long-form/blog-style content (journal, EVLV-vs-competitor comparisons,
+ * long-form research articles) is EVLV's own marketing copy and narrative.
+ * A second brand reusing this codebase must not serve it verbatim -- that's
+ * duplicate content against EVLV, and would literally say "EVLV" on another
+ * brand's domain. Call this at the top of any such page.
+ */
+export function blockOnNonEvlvBrand(): void {
+  if (getBrandId() !== "EVLV") notFound();
 }
