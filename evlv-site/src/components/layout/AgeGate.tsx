@@ -85,6 +85,9 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
       : isLoggedIn ? true
       : initialAccepted ? true
       : isLocalPreview && !campaign ? true
+      // AU has no gate at all for now -- not even the lightweight consent
+      // gate. ?gate_preview=1 still forces it for internal QA screenshots.
+      : market.id === "AU" ? true
       : hasStoredAccess();
 
     if (!allowed) {
