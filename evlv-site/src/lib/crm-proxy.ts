@@ -13,6 +13,18 @@ export function crmConfigured() {
   return Boolean(process.env.CRM_API_URL && process.env.CRM_ORG_API_KEY && process.env.CRM_STORE_DOMAIN);
 }
 
+// Node's fetch (undici) wraps the real network error (DNS failure, connection
+// refused, TLS error, timeout) in error.cause and only ever gives
+// error.message as the unhelpful literal "fetch failed" -- log the cause too
+// or the real reason never shows up anywhere.
+function describeFetchError(error: unknown): string {
+  if (!(error instanceof Error)) return String(error);
+  const cause = (error as { cause?: unknown }).cause;
+  if (cause instanceof Error) return `${error.message} (cause: ${cause.message})`;
+  if (cause) return `${error.message} (cause: ${JSON.stringify(cause)})`;
+  return error.message;
+}
+
 export async function crmFetch(path: string, body: unknown) {
   try {
     const res = await fetch(`${process.env.CRM_API_URL}${path}`, {
@@ -29,7 +41,7 @@ export async function crmFetch(path: string, body: unknown) {
   } catch (error) {
     // Logged so the real cause (DNS/connect/timeout) is visible in Vercel's
     // runtime logs instead of only the generic 503 the client sees.
-    console.error(`crmFetch(${path}) failed:`, error instanceof Error ? error.message : error);
+    console.error(`crmFetch(${path}) failed:`, describeFetchError(error));
     return { ok: false, status: 503, data: { error: "CRM service temporarily unavailable" } };
   }
 }
@@ -52,7 +64,7 @@ export async function crmGet(path: string, opts?: { revalidate?: number }) {
     const data = await res.json().catch(() => null);
     return { ok: res.ok, status: res.status, data };
   } catch (error) {
-    console.error(`crmGet(${path}) failed:`, error instanceof Error ? error.message : error);
+    console.error(`crmGet(${path}) failed:`, describeFetchError(error));
     return { ok: false, status: 503, data: null };
   } finally {
     clearTimeout(timeout);
