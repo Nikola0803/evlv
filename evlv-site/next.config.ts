@@ -101,7 +101,11 @@ const nextConfig: NextConfig = {
       // public, indexable landing page; the old on-site application (its CRM
       // module is switched off) sends people to the portal application.
       { source: "/dropshipping", destination: "/wholesale", permanent: false },
-      { source: "/wholesale/apply", destination: "https://distributions.evlvpeptides.com/#apply", permanent: false },
+      // EVLV-only: Warrior (or any other brand sharing this codebase, see
+      // src/lib/brand.ts) has no distributions.evlvpeptides.com account.
+      ...(process.env.NEXT_PUBLIC_SITE_BRAND?.toUpperCase() === "WARRIOR" ? [] : [
+        { source: "/wholesale/apply", destination: "https://distributions.evlvpeptides.com/#apply", permanent: false },
+      ]),
       { source: "/wholesale/:path+", destination: "/wholesale", permanent: false },
       { source: "/affiliates", destination: "/ambassadors", permanent: true },
       { source: "/affiliate", destination: "/ambassadors", permanent: true },

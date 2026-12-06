@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getJournalArticles } from "@/lib/journal-data";
 import { getMarket } from "@/lib/market";
+import { blockOnNonEvlvBrand } from "@/lib/brand";
 
 const SITE_URL = getMarket().siteUrl;
 
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default function JournalPage() {
+  blockOnNonEvlvBrand();
   const articles = getJournalArticles();
   const collectionJsonLd = {
     "@context": "https://schema.org",

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
 import { NewsletterForm } from "./NewsletterForm";
 import { getMarket } from "@/lib/market";
+import { getBrand } from "@/lib/brand";
 import { CardOrCryptoIcons, FooterPaymentIcons } from "@/components/ui/PaymentIcons";
 
 const SHOP = [
@@ -16,13 +17,14 @@ const SUPPORT = [
   ["Service Discount", "/heroes-discount"],
 ] as const;
 
-const COMPANY = [
-  ["About EVLV", "/about"], ["Research Journal", "/journal"],
-  ["Partner Network", "/ambassadors"], ["FAQ", "/faq"], ["Sourcing & Quality", "/sourcing"],
-] as const;
-
 export function Footer() {
   const market = getMarket();
+  const brand = getBrand();
+  const COMPANY = [
+    [`About ${brand.name}`, "/about"],
+    ...(brand.id === "EVLV" ? ([["Research Journal", "/journal"]] as const) : []),
+    ["Partner Network", "/ambassadors"], ["FAQ", "/faq"], ["Sourcing & Quality", "/sourcing"],
+  ] as const;
   const isUS = market.id === "US";
   const isAllscale = market.paymentProvider === "allscale";
   const shopLinks = !isUS ? SHOP.filter(([label]) => label !== "Wholesale Peptides") : SHOP;
@@ -80,7 +82,7 @@ export function Footer() {
           </div>
         </details>
 
-        <div className="cp-footer-bottom"><span>© EVLV {new Date().getFullYear()}. All rights reserved. {market.legalEntity}.</span><span>Strictly for laboratory and analytical research.</span></div>
+        <div className="cp-footer-bottom"><span>© {brand.name} {new Date().getFullYear()}. All rights reserved. {market.legalEntity}.</span><span>Strictly for laboratory and analytical research.</span></div>
       </div>
     </footer>
   );

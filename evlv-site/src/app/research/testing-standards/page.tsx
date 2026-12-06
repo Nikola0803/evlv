@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { RESEARCH_ARTICLE_CSS } from "@/lib/research-article-css";
 import { getMarket } from "@/lib/market";
+import { blockOnNonEvlvBrand } from "@/lib/brand";
 
 const SITE_URL = getMarket().siteUrl;
 
@@ -107,6 +108,7 @@ const articleJsonLd = {
 };
 
 export default function Page() {
+  blockOnNonEvlvBrand();
   return (
     <>
       <style>{RESEARCH_ARTICLE_CSS}</style>

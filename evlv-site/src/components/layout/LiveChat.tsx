@@ -2,16 +2,19 @@
 
 import type * as React from 'react';
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { getBrand } from '@/lib/brand';
 
 const CRM_URL = process.env.NEXT_PUBLIC_CRM_URL || 'https://crm.evlvpeptides.com';
-const TRACKING_KEY = process.env.NEXT_PUBLIC_CRM_TRACKING_KEY || 'cmtzmexzs002qbeckbre23u9i';
+// Same hardcoded-fallback rule as layout.tsx's /api/s/j pixel: EVLV's own key
+// only applies when this really is the EVLV brand (see src/lib/brand.ts).
+const TRACKING_KEY = process.env.NEXT_PUBLIC_CRM_TRACKING_KEY || (getBrand().id === 'EVLV' ? 'cmtzmexzs002qbeckbre23u9i' : '');
 const STORAGE_KEY = 'evlv_chat';
 const POLL_INTERVAL = 4000;
 const CHAT_SESSION_TTL_MS = 60 * 60 * 1000;
 
 const C = {
   dark: '#0b2f2c',
-  green: '#327657',
+  green: getBrand().accent,
   ivory: '#f1eee7',
   stone: '#dce5df',
   text: '#152522',

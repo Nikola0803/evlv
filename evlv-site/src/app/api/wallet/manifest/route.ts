@@ -1,4 +1,5 @@
 import { parsePassRequest } from "@/lib/wallet/pass-content";
+import { getBrand } from "@/lib/brand";
 
 export const runtime = "nodejs";
 
@@ -11,11 +12,12 @@ export async function GET(request: Request) {
   const parsed = parsePassRequest(new URL(request.url));
   if (!parsed) return new Response("Invalid code", { status: 400 });
   const path = `/card/${encodeURIComponent(parsed.code)}`;
+  const brand = getBrand().name;
   const manifest = {
     id: path,
-    name: `EVLV code ${parsed.code}`,
-    short_name: `EVLV ${parsed.code}`,
-    description: "Your EVLV code and QR. Scan to shop.",
+    name: `${brand} code ${parsed.code}`,
+    short_name: `${brand} ${parsed.code}`,
+    description: `Your ${brand} code and QR. Scan to shop.`,
     start_url: path,
     scope: path,
     display: "standalone",

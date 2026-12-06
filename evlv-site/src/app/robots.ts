@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getMarket } from "@/lib/market";
+import { getBrand } from "@/lib/brand";
 
 export default function robots(): MetadataRoute.Robots {
   // Keep only genuinely private journey routes out of crawler requests. API
@@ -10,7 +11,9 @@ export default function robots(): MetadataRoute.Robots {
   const siteHost = new URL(market.siteUrl).host;
 
   // Non-US markets are pre-launch until their {MARKET_ID}_INDEXING_ENABLED=true env var is set.
-  const isPrelaunch = market.id !== "US" && process.env[`${market.id}_INDEXING_ENABLED`] !== "true";
+  // A second brand (see src/lib/brand.ts) is never indexed -- it reuses EVLV's
+  // catalog/copy verbatim and must not compete with or duplicate EVLV's own SEO.
+  const isPrelaunch = (market.id !== "US" && process.env[`${market.id}_INDEXING_ENABLED`] !== "true") || getBrand().id !== "EVLV";
 
   if (isPrelaunch) {
     return {

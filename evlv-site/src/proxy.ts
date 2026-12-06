@@ -95,7 +95,11 @@ export function proxy(request: NextRequest) {
 
   // Let the dedicated explanation page render after the redirect, but do not
   // allow a blocked market to render any other site route or API response.
-  if (!isLocalRequest(request) && !isAvailabilityPage && !isPreviewDeployment(request)) {
+  // Scoped to the three EVLV storefront hosts only: another brand running
+  // this same codebase on its own domain (see src/lib/brand.ts) must not be
+  // pinned/redirected to an EVLV origin by this EVLV-specific geo logic.
+  const onEvlvHost = SERVED_HOSTS.has(request.nextUrl.hostname.toLowerCase());
+  if (onEvlvHost && !isLocalRequest(request) && !isAvailabilityPage && !isPreviewDeployment(request)) {
     // Operators (e.g. Serbia) may view any of the three live storefronts for QA,
     // so skip the single-origin pin when they are already on a served host.
     const operatorBrowsing =
@@ -161,7 +165,7 @@ export function proxy(request: NextRequest) {
   requestHeaders.set("x-pathname", request.nextUrl.pathname);
   requestHeaders.set("x-market", hostMarketId);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
-  if (!auBlockedRoutes.some((path) => request.nextUrl.pathname === path || request.nextUrl.pathname.startsWith(`${path}/`))) {
+  if (onEvlvHost && !auBlockedRoutes.some((path) => request.nextUrl.pathname === path || request.nextUrl.pathname.startsWith(`${path}/`))) {
     const pathname = request.nextUrl.pathname;
     response.headers.set(
       "Link",

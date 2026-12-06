@@ -12,9 +12,15 @@
  * which reports the JS snippet as "Not found". The external launcher-v2.js is
  * still loaded asynchronously (async = true), so this stays non-blocking.
  */
-const OMNISEND_BRAND_ID = process.env.NEXT_PUBLIC_OMNISEND_BRAND_ID || "6aa903409b0f973742e3f8cb";
+import { getBrand } from "@/lib/brand";
+
+// The hardcoded fallback is EVLV's own Omnisend brand; it must never apply to
+// another brand (see src/lib/brand.ts), or that brand's visitors get tracked
+// into EVLV's Omnisend account.
+const OMNISEND_BRAND_ID = process.env.NEXT_PUBLIC_OMNISEND_BRAND_ID || (getBrand().id === "EVLV" ? "6aa903409b0f973742e3f8cb" : "");
 
 export function OmnisendSnippet() {
+  if (!OMNISEND_BRAND_ID) return null;
   return (
     <script
       dangerouslySetInnerHTML={{
