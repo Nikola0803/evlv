@@ -26,7 +26,10 @@ export async function crmFetch(path: string, body: unknown) {
     });
     const data = await res.json().catch(() => ({}));
     return { ok: res.ok, status: res.status, data };
-  } catch {
+  } catch (error) {
+    // Logged so the real cause (DNS/connect/timeout) is visible in Vercel's
+    // runtime logs instead of only the generic 503 the client sees.
+    console.error(`crmFetch(${path}) failed:`, error instanceof Error ? error.message : error);
     return { ok: false, status: 503, data: { error: "CRM service temporarily unavailable" } };
   }
 }
@@ -48,7 +51,8 @@ export async function crmGet(path: string, opts?: { revalidate?: number }) {
     });
     const data = await res.json().catch(() => null);
     return { ok: res.ok, status: res.status, data };
-  } catch {
+  } catch (error) {
+    console.error(`crmGet(${path}) failed:`, error instanceof Error ? error.message : error);
     return { ok: false, status: 503, data: null };
   } finally {
     clearTimeout(timeout);
