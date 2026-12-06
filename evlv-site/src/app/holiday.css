@@ -5,7 +5,7 @@
  * Visual only: red badges, pine sprigs (/images/holiday/sprig.svg) and the lazy
  * falling-snow canvas (components/promotion/HolidaySnowfall.tsx). No layout shift.
  */
-body.evlv-holiday{--xmas-red:#c8102e;--xmas-red-dark:#9e0c24;--xmas-pine:#111111;--xmas-gold:#d9b85c}
+body.evlv-holiday{--xmas-red:#327657;--xmas-red-dark:#255c43;--xmas-pine:#111111;--xmas-gold:#d9b85c}
 
 /* Announcement bar: pine green with a snowflake */
 body.evlv-holiday .cp-announcement{background:var(--xmas-pine)}
@@ -24,7 +24,7 @@ body.evlv-holiday .cp-pdp-gallery:after{width:min(190px,24%);right:6%;bottom:6%}
 
 /* Deal badges and pills in holiday red */
 body.evlv-holiday :is(.cp-catalogue-deal,.cro-badge,.cp-pdp-sale-chip){background:var(--xmas-red);color:#fff}
-body.evlv-holiday .cp-bogo-badge{background:var(--xmas-red);box-shadow:0 0 0 2px var(--xmas-gold),0 8px 22px rgba(200,16,46,.3)}
+body.evlv-holiday .cp-bogo-badge{background:var(--xmas-red);box-shadow:0 0 0 2px var(--xmas-gold),0 8px 22px rgba(50,118,87,.3)}
 body.evlv-holiday .cp-bogo-badge b{color:#fff}
 body.evlv-holiday .cp-bogo-badge i{color:#ffe9b0}
 
