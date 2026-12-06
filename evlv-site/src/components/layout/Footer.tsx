@@ -46,9 +46,7 @@ export function Footer() {
         <div className="cp-footer-meta">
           <div className="cp-footer-payments">
             <small>Secure card processing</small>
-            {isAllscale
-              ? <span><CardOrCryptoIcons />Card &amp; crypto checkout</span>
-              : <span><FooterPaymentIcons />Card &amp; digital wallet checkout</span>}
+            {isAllscale ? <CardOrCryptoIcons /> : <FooterPaymentIcons />}
             <span><i className="ri-lock-line" />Secure checkout</span>
           </div>
           <div className="cp-footer-contact-meta">
