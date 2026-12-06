@@ -53,12 +53,14 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
   const pathname = usePathname();
   const [accepted, setAccepted] = useState(initialAccepted);
   const [campaignMode, setCampaignMode] = useState(false);
+  const [forceAuthGate, setForceAuthGate] = useState(false);
 
   useEffect(() => {
     const url = new URL(window.location.href);
     const attribution = captureAttributionFromUrl(url);
     const isLocalPreview = ["localhost", "127.0.0.1", "::1"].includes(url.hostname);
     const forcePreview = url.searchParams.get("gate_preview") === "1";
+    setForceAuthGate(url.searchParams.get("auth_gate") === "1");
     const campaign = isEmailCampaignVisit(url);
     if (campaign) sessionStorage.setItem(CAMPAIGN_SESSION_KEY, "1");
 
@@ -109,7 +111,7 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
   return <>
     {children}
     {!accepted && (
-      campaignMode || OPEN_ACCESS ? (
+      campaignMode || (OPEN_ACCESS && !forceAuthGate) ? (
         <div className="cp-ruo-gate cp-ruo-gate-simple" role="dialog" aria-modal="true" aria-labelledby="cp-ruo-title">
           <section className="cp-ruo-auth-card">
             {/* eslint-disable-next-line @next/next/no-img-element */}
