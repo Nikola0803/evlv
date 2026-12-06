@@ -98,12 +98,22 @@ export function applyChristmasDrop(product: Product, drops: ChristmasDrops | nul
   const today = drops?.today;
   if (!today || product.saleRegularPrice != null) return product;
   const dropPrice = Math.round(today.dealPriceCents) / 100;
+  // Use the CRM's own regularPriceCents/percentOff rather than comparing
+  // against product.price: the CRM's /api/store/products route already
+  // serves the discounted price as the product's price once dealDate is
+  // today (that's what makes checkout charge it correctly without this
+  // function's help), so product.price > dropPrice can already be false by
+  // the time it gets here. Relying on that comparison silently skipped
+  // setting dropPercent, which is what the homepage's "Today's Drop" card
+  // keys off of to find its product -- without it the card always fell
+  // back to the "check back later" placeholder even on a live drop day.
   const variants = product.variants?.map((variant) =>
     variant.slug === today.slug && variant.price > dropPrice ? { ...variant, price: dropPrice, cadPrice: undefined } : variant,
   );
-  if (product.slug !== today.slug || !(product.price > dropPrice)) {
+  if (product.slug !== today.slug) {
     return variants && variants !== product.variants ? { ...product, variants } : product;
   }
+  const regularPrice = Math.round(today.regularPriceCents) / 100;
   const tenPackUnit = Math.round(dropPrice * 90) / 100;
   const bulkOption = product.bulkOption?.qty === 10
     ? (() => {
@@ -113,12 +123,12 @@ export function applyChristmasDrop(product: Product, drops: ChristmasDrops | nul
     : product.bulkOption;
   return {
     ...product,
-    saleRegularPrice: product.price,
-    compareAtPrice: product.price,
+    saleRegularPrice: regularPrice,
+    compareAtPrice: regularPrice,
     price: dropPrice,
     // A fixed CAD price is the normal price; let CAD follow the drop.
     cadPrice: undefined,
-    dropPercent: Math.round((1 - dropPrice / product.price) * 100),
+    dropPercent: today.percentOff,
     bulkOption,
     variants,
   };
