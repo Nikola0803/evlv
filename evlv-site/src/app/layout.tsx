@@ -87,6 +87,10 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(SITE_URL),
     title: { default: title, template: `%s | ${BRAND.name}` },
     description,
+    icons: {
+      icon: [{ url: BRAND.id === "WARRIOR" ? "/icons/warrior-favicon.png" : "/icons/evlv-favicon.png", type: "image/png", sizes: "512x512" }],
+      apple: [{ url: BRAND.id === "WARRIOR" ? "/icons/warrior-favicon.png" : "/icons/evlv-favicon.png", type: "image/png", sizes: "512x512" }],
+    },
     keywords: [
       "research peptides",
       "BPC-157",
