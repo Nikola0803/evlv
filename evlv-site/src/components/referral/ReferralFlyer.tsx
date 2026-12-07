@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { currentOffer } from "@/lib/promo-offer";
+import { getBrand } from "@/lib/brand";
 import { AddCardSteps, useDevice } from "./AddCardSteps";
 
 /**
@@ -53,6 +54,7 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
  * panel with the code under it.
  */
 export async function drawFlyer(canvas: HTMLCanvasElement, link: string, code: string, offer: string) {
+  const brand = getBrand();
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   canvas.width = W;
@@ -66,14 +68,14 @@ export async function drawFlyer(canvas: HTMLCanvasElement, link: string, code: s
   // Header: logo, centered
   ctx.textAlign = "center";
   try {
-    const logo = await loadImage("/logo/evlv-logo-light.webp");
+    const logo = await loadImage(brand.id === "WARRIOR" ? "/images/warrior/warrior-peptides-wordmark.png" : "/logo/evlv-logo-light.webp");
     const lh = 70;
     const lw = (logo.width / logo.height) * lh;
     ctx.drawImage(logo, (W - lw) / 2, 90, lw, lh);
   } catch {
     ctx.fillStyle = "#FFFFFF";
     ctx.font = `900 64px ${font}`;
-    ctx.fillText("EVLV", W / 2, 150);
+    ctx.fillText(brand.id === "WARRIOR" ? "WARRIOR PEPTIDES" : "EVLV", W / 2, 150);
   }
 
   // Primary field: the code
@@ -116,7 +118,7 @@ export async function drawFlyer(canvas: HTMLCanvasElement, link: string, code: s
 
   ctx.fillStyle = MUTED;
   ctx.font = `22px ${font}`;
-  ctx.fillText("evlvpeptides.com  ·  For laboratory research use only. 21+.", W / 2, 1300);
+  ctx.fillText(`${brand.id === "WARRIOR" ? "warriorpeptides.com" : "evlvpeptides.com"}  ·  For laboratory research use only. 21+.`, W / 2, 1300);
 }
 
 export function ReferralFlyer({ link, code, label = "referral" }: Props) {

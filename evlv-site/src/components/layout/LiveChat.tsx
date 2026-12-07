@@ -49,6 +49,7 @@ function clearStoredChat() {
 }
 
 export function LiveChat() {
+  const brand = getBrand();
   const [open, setOpen] = useState(false);
   const [session, setSession] = useState<ChatSession | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -219,7 +220,7 @@ export function LiveChat() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#4ade80' }} />
               <div>
-                <div style={{ color: '#fff', fontWeight: 700, fontSize: '13px', letterSpacing: '0.02em' }}>EVLV Support</div>
+                <div style={{ color: '#fff', fontWeight: 700, fontSize: '13px', letterSpacing: '0.02em' }}>{brand.id === 'WARRIOR' ? 'Warrior Support' : 'EVLV Support'}</div>
                 <div style={{ color: 'rgba(255,255,255,0.55)', fontSize: '10px', marginTop: '1px' }}>Usually replies within a few hours</div>
               </div>
             </div>

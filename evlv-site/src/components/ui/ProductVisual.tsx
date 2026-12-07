@@ -1,3 +1,5 @@
+import { getBrand } from "@/lib/brand";
+
 /**
  * Branded vial render used until real product photography is supplied.
  * Mirrors the actual EVLV label system (wordmark, dot rule, name, dosage,
@@ -15,6 +17,8 @@ export function ProductVisual({
   className?: string;
   floating?: boolean;
 }) {
+  const brand = getBrand();
+  const warrior = brand.id === "WARRIOR";
   return (
     <div className={`relative flex items-center justify-center overflow-hidden ${floating ? "" : "bg-ivory-soft"} ${className}`}>
       <svg
@@ -53,7 +57,7 @@ export function ProductVisual({
         <circle cx="100" cy="204" r="1.6" fill="#b8875a" />
 
         {/* wordmark - real EVLV logo, not recreated as text */}
-        <image href="/logo/evlv-logo-light.png" x="76" y="165" width="48" height="16" preserveAspectRatio="xMidYMid meet" />
+        <image href={warrior ? "/images/warrior/warrior-peptides-wordmark.png" : "/logo/evlv-logo-light.png"} x="72" y="165" width="56" height="16" preserveAspectRatio="xMidYMid meet" />
 
         {/* product name */}
         <foreignObject x="68" y="212" width="64" height="34">
@@ -85,7 +89,7 @@ export function ProductVisual({
         {/* band */}
         <rect x="64" y="270" width="72" height="16" fill="#b8875a" />
         <text x="100" y="280.5" textAnchor="middle" fontFamily="var(--font-body), sans-serif" fontSize="5" letterSpacing="0.4" fill="#0e1113">
-          EVLVPEPTIDES.COM
+          {warrior ? "WARRIORPEPTIDES.COM" : "EVLVPEPTIDES.COM"}
         </text>
       </svg>
     </div>
