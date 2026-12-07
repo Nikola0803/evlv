@@ -63,15 +63,6 @@ export function Footer() {
             <p>{isUS ? "The statements on this website have not been evaluated by the U.S. Food and Drug Administration. Neither the statements nor the products are intended to diagnose, treat, cure, or prevent disease." : "Products are supplied only for lawful laboratory and analytical research. They are not medicines, therapeutic goods, or intended for human or veterinary use."}</p>
             {isUS && <p>{brand.name} is a chemical supplier, not a compounding pharmacy or outsourcing facility as defined under sections 503A or 503B of the Federal Food, Drug, and Cosmetic Act.</p>}
           </div>
-          <div className="cp-footer-badges">
-            <p className="cp-footer-badges-label">Our success is being tracked by the best</p>
-            <div className="cp-footer-badges-row">
-              <img src="https://easydofollow.dev/badge/easydofollow-badge-light.svg" alt="Featured on EasyDoFollow" width="188" height="56" loading="lazy" />
-              <img src="/api/lb" alt="Featured on Launch Orbit" width="150" height="40" loading="lazy" />
-              <img src="https://nicklaunches.com/badges/featured.png" alt="EVLV Peptides on Nick Launches" width="244" height="56" loading="lazy" />
-              <img src="https://launchstreak.dev/badge/launch-streak-badge-light.svg" alt="Launched on Launch Streak" width="248" height="68" loading="lazy" />
-            </div>
-          </div>
         </details>
 
         <div className="cp-footer-bottom"><span>© {brand.name} {new Date().getFullYear()}. All rights reserved. {market.legalEntity}.</span><span>Strictly for laboratory and analytical research.</span></div>
