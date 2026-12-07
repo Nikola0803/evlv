@@ -232,7 +232,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 <header className="border-b border-stone bg-ivory">
                   <div className="flex h-16 items-center justify-center px-4">
                     <Link href="/" className="inline-flex shrink-0 items-center">
-                      <Image src={BRAND.id === "WARRIOR" ? "/images/warrior/warrior-logo-transparent.png" : "/logo/evlv-logo-dark.webp"} alt={BRAND.name} width={BRAND.id === "WARRIOR" ? 768 : 252} height={BRAND.id === "WARRIOR" ? 1024 : 84} sizes="126px" className="h-8 w-auto" priority />
+                      <Image src={BRAND.id === "WARRIOR" ? "/images/warrior/warrior-peptides-wordmark.png" : "/logo/evlv-logo-dark.webp"} alt={BRAND.id === "WARRIOR" ? "Warrior Peptides" : BRAND.name} width={BRAND.id === "WARRIOR" ? 2172 : 252} height={BRAND.id === "WARRIOR" ? 724 : 84} sizes="140px" className="h-8 w-auto" priority />
                     </Link>
                   </div>
                 </header>

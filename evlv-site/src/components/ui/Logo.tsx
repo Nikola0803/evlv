@@ -19,13 +19,13 @@ export function Logo({
 }) {
   const brand = getBrand();
   const src = brand.id === "WARRIOR"
-    ? "/images/warrior/warrior-logo-transparent.png"
+    ? "/images/warrior/warrior-peptides-wordmark.png"
     : tone === "charcoal"
     ? "/images/certified/evlv-logo-dark-official.png"
     : "/images/certified/evlv-logo-white-official.png";
   return (
     <Link href="/" className={`inline-flex shrink-0 items-center ${className}`}>
-      <Image src={src} alt={brand.name} width={brand.id === "WARRIOR" ? 768 : 252} height={brand.id === "WARRIOR" ? 1024 : 84} sizes="(min-width: 768px) 126px, 105px" className={imgClassName} priority />
+      <Image src={src} alt={brand.id === "WARRIOR" ? "Warrior Peptides" : brand.name} width={brand.id === "WARRIOR" ? 2172 : 252} height={brand.id === "WARRIOR" ? 724 : 84} sizes="(min-width: 768px) 140px, 116px" className={imgClassName} priority />
     </Link>
   );
 }

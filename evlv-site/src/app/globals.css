@@ -1312,3 +1312,9 @@ button.cp-kit-back{width:100%;border:0;background:none;cursor:pointer}
 :root[data-brand="warrior"] .cp-ruo-gate-submit:hover{background:#00aeda!important}
 :root[data-brand="warrior"] .cp-ruo-gate{background:#edfaff!important}
 :root[data-brand="warrior"] body.evlv-holiday{--xmas-red:#00bce8;--xmas-red-dark:#087d9b;--xmas-red-pale:#eaf8ff}
+
+/* Keep product-page copy subordinate to the product data and purchase flow. */
+.cp-pdp-description{padding-bottom:14px;font-size:12px;line-height:1.5}
+.cp-pdp-mobile-description{padding-bottom:13px;font-size:11px;line-height:1.5}
+.cp-pdp-inline-accordions summary{padding-block:15px;font-size:13px}
+.cp-pdp-inline-accordions details>div{padding-bottom:18px;font-size:12px;line-height:1.55}

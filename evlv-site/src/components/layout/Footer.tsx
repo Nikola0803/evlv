@@ -61,23 +61,15 @@ export function Footer() {
           <div>
             <p>All products sold on this website are intended for research and identification purposes only. They are not intended for human dosing, injection, ingestion, or veterinary use.</p>
             <p>{isUS ? "The statements on this website have not been evaluated by the U.S. Food and Drug Administration. Neither the statements nor the products are intended to diagnose, treat, cure, or prevent disease." : "Products are supplied only for lawful laboratory and analytical research. They are not medicines, therapeutic goods, or intended for human or veterinary use."}</p>
-            {isUS && <p>EVLV is a chemical supplier, not a compounding pharmacy or outsourcing facility as defined under sections 503A or 503B of the Federal Food, Drug, and Cosmetic Act.</p>}
+            {isUS && <p>{brand.name} is a chemical supplier, not a compounding pharmacy or outsourcing facility as defined under sections 503A or 503B of the Federal Food, Drug, and Cosmetic Act.</p>}
           </div>
           <div className="cp-footer-badges">
             <p className="cp-footer-badges-label">Our success is being tracked by the best</p>
             <div className="cp-footer-badges-row">
-              <a href="https://easydofollow.dev/e-commerce/evlv" target="_blank" rel="noopener">
-                <img src="https://easydofollow.dev/badge/easydofollow-badge-light.svg" alt="Featured on EasyDoFollow" width="188" height="56" loading="lazy" />
-              </a>
-              <a href="https://launchorbit.co" target="_blank" rel="noopener noreferrer nofollow">
-                <img src="/api/lb" alt="View this product on Launch Orbit" width="150" height="40" loading="lazy" />
-              </a>
-              <a href="https://nicklaunches.com/products/evlv-peptides/" target="_blank" rel="noopener">
-                <img src="https://nicklaunches.com/badges/featured.png" alt="EVLV Peptides on Nick Launches" width="244" height="56" loading="lazy" />
-              </a>
-              <a href="https://launchstreak.dev/e-commerce/evlv" target="_blank" rel="noopener">
-                <img src="https://launchstreak.dev/badge/launch-streak-badge-light.svg" alt="Launched on Launch Streak" width="248" height="68" loading="lazy" />
-              </a>
+              <img src="https://easydofollow.dev/badge/easydofollow-badge-light.svg" alt="Featured on EasyDoFollow" width="188" height="56" loading="lazy" />
+              <img src="/api/lb" alt="Featured on Launch Orbit" width="150" height="40" loading="lazy" />
+              <img src="https://nicklaunches.com/badges/featured.png" alt="EVLV Peptides on Nick Launches" width="244" height="56" loading="lazy" />
+              <img src="https://launchstreak.dev/badge/launch-streak-badge-light.svg" alt="Launched on Launch Streak" width="248" height="68" loading="lazy" />
             </div>
           </div>
         </details>

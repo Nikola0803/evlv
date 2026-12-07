@@ -148,7 +148,7 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
               <div className="cp-ruo-gate-media-overlay" />
               <div className="cp-ruo-gate-brand">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={brand.id === "WARRIOR" ? "/images/warrior/warrior-logo-transparent.png" : "/logo/evlv-logo-light.webp"} alt={brand.name} />
+                <img src={brand.id === "WARRIOR" ? "/images/warrior/warrior-peptides-wordmark.png" : "/logo/evlv-logo-light.webp"} alt={brand.id === "WARRIOR" ? "Warrior Peptides" : brand.name} />
               </div>
               <p className="cp-ruo-gate-restriction">For research purposes only</p>
             </div>
