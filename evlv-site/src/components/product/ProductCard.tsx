@@ -14,8 +14,10 @@ import { bfWasPrice } from "@/lib/bf-was-prices";
 import { US_LABEL_PERCENT, usLabelWasPrice } from "@/lib/us-price-label";
 import { AU_BF_SHOWN_PERCENT } from "@/lib/au-black-friday";
 import { getProductImage } from "@/lib/product-images";
+import { getBrand } from "@/lib/brand";
 
 export function ProductCard({ product, coaVerified = false, catalogue = false }: { product: Product; coaVerified?: boolean; catalogue?: boolean }) {
+  const brand = getBrand();
   const { selected } = usePackSelection(product);
   const { addToCart } = useCart();
   const { formatPrice, currency } = useCurrency();
@@ -74,7 +76,7 @@ export function ProductCard({ product, coaVerified = false, catalogue = false }:
         {!bogoLive && drop && product.inStock && !locked && <span className="cp-catalogue-deal">TODAY&rsquo;S DROP &minus;{product.dropPercent}%</span>}
         {!bogoLive && usLabel && <span className="cp-catalogue-deal">{US_LABEL_PERCENT}% OFF</span>}
         <Link href={`/shop/${product.slug}`} className="cp-product-shot">
-          <Image src={getProductImage(product).replace("/vials/", "/vials-cutout/")} alt={`${product.name} EVLV research product`} width={640} height={640} sizes="(min-width: 1200px) 277px, (min-width: 621px) 42vw, 44vw" />
+          <Image src={getProductImage(product).replace("/vials/", "/vials-cutout/")} alt={`${product.name} ${brand.name} research product`} width={640} height={640} sizes="(min-width: 1200px) 277px, (min-width: 621px) 42vw, 44vw" />
         </Link>
         <div className="cp-catalogue-copy">
           <span className="cp-catalogue-category">{product.categoryLabel}</span>
@@ -128,7 +130,7 @@ export function ProductCard({ product, coaVerified = false, catalogue = false }:
         </span>
       )}
       <Link href={`/shop/${product.slug}`} className="cp-product-shot">
-        <Image src={getProductImage(product)} alt={`${product.name} EVLV research product`} width={640} height={640} sizes="(min-width: 1200px) 277px, (min-width: 621px) 42vw, 44vw" />
+        <Image src={getProductImage(product)} alt={`${product.name} ${brand.name} research product`} width={640} height={640} sizes="(min-width: 1200px) 277px, (min-width: 621px) 42vw, 44vw" />
       </Link>
       <div className="cp-purity">{coaVerified ? <>Reported purity <b>{product.purity || "See COA"}</b></> : <>Documentation <b>See product page</b></>}</div>
       <div className="cp-product-copy">

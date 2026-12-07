@@ -33,8 +33,8 @@ const BRANDS: Record<BrandId, BrandConfig> = {
     name: "Warrior Distributions",
     siteName: "Warrior Distributions",
     wordmarkText: "WARRIOR DISTRIBUTIONS",
-    accent: "#324f76",
-    accentDark: "#263c59",
+    accent: "#00c8f5",
+    accentDark: "#087d9b",
   },
 };
 

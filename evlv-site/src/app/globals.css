@@ -53,10 +53,21 @@
 /* Second-brand reskin (src/lib/brand.ts): same design system, accent color
    only. html[data-brand] is set in layout.tsx from NEXT_PUBLIC_SITE_BRAND. */
 :root[data-brand="warrior"] {
-  --color-copper: #324f76;
-  --color-copper-light: #4a6a95;
-  --color-copper-dark: #263c59;
+  --color-copper: #00c8f5;
+  --color-copper-light: #6be8ff;
+  --color-copper-dark: #087d9b;
+  --color-sage: #58769a;
+  --color-sage-deep: #071b2f;
+  --color-sage-light: #153957;
+  --color-sage-mist: #e9f8ff;
+  --color-sage-forest: #061526;
+  --color-stone: #d7e7f0;
 }
+
+/* Warrior uses the electric-blue packaging system everywhere the shared
+   storefront previously used an EVLV green hard-code. */
+:root[data-brand="warrior"] .cp-shop-hero-media { background-image: linear-gradient(90deg, #061526 0%, rgba(6,21,38,.96) 8%, rgba(6,21,38,.36) 37%, rgba(6,21,38,.02) 63%), url('/images/warrior/evlv-3-10mg.jpeg') !important; }
+@media(max-width:620px) { :root[data-brand="warrior"] .cp-shop-hero-media { background-image: linear-gradient(180deg, rgba(6,21,38,.05) 30%, #061526 100%), url('/images/warrior/evlv-3-10mg.jpeg') !important; } }
 
 @theme inline {
   --color-ivory: var(--color-ivory);

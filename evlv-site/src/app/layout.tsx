@@ -75,7 +75,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
   const title = MARKET_TITLES[MARKET.id] ?? `Research Peptides for Sale in the USA | Verified COAs | ${BRAND.name}`;
   const description = `${MARKET.fulfillmentLabel} research peptides for laboratory and in-vitro analytical research, with exact product and batch COAs clearly labeled when available. Research use only.`;
-  const socialImage = "/images/certified/evlv-hero-multi-vials.webp";
+  const socialImage = BRAND.id === "WARRIOR" ? "/images/warrior/evlv-3-10mg.jpeg" : "/images/certified/evlv-hero-multi-vials.webp";
   const socialTitle = blackFridayLive ? `${BRAND.name} Rebrand Event | Buy 1, Get 1 Free` : b2g1Live ? `${BRAND.name} Stock-Up Week | Buy 2, Get 1 Free` : title;
   const socialDescription = blackFridayLive
     ? `To celebrate the ${BRAND.name} rebrand, buy any two eligible research products and the cheaper one is free. Automatic discount and free priority shipping at $300. Research use only.`
@@ -232,9 +232,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 <header className="border-b border-stone bg-ivory">
                   <div className="flex h-16 items-center justify-center px-4">
                     <Link href="/" className="inline-flex shrink-0 items-center">
-                      {BRAND.id === "EVLV"
-                        ? <Image src="/logo/evlv-logo-dark.webp" alt={BRAND.name} width={252} height={84} sizes="126px" className="h-6 w-auto" priority />
-                        : <span className="font-display text-sm font-semibold tracking-[0.16em] uppercase">{BRAND.wordmarkText}</span>}
+                      <Image src={BRAND.id === "WARRIOR" ? "/images/warrior/warrior-logo-transparent.png" : "/logo/evlv-logo-dark.webp"} alt={BRAND.name} width={BRAND.id === "WARRIOR" ? 768 : 252} height={BRAND.id === "WARRIOR" ? 1024 : 84} sizes="126px" className="h-8 w-auto" priority />
                     </Link>
                   </div>
                 </header>

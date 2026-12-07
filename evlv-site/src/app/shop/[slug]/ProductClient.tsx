@@ -23,6 +23,7 @@ import { auDropSkipsDeal } from "@/lib/au-stockup-offer";
 import { CardOrCryptoIcons, P2PIcons } from "@/components/ui/PaymentIcons";
 import { AU_BF_SHOWN_PERCENT } from "@/lib/au-black-friday";
 import { US_LABEL_PERCENT, usLabelWasPrice } from "@/lib/us-price-label";
+import { getBrand } from "@/lib/brand";
 
 const SITE_MARKET = process.env.NEXT_PUBLIC_SITE_MARKET ?? "US";
 // AU matches the US buy box (Dec 3 2026): − / + on 1 Vial, nudge line, savings
@@ -30,6 +31,7 @@ const SITE_MARKET = process.env.NEXT_PUBLIC_SITE_MARKET ?? "US";
 // store's currency (order-engine FREE_SHIPPING_THRESHOLD_CENTS), so A$300 on AU.
 const STEPPER_MARKET = SITE_MARKET === "US" || SITE_MARKET === "AU";
 export function ProductClient({ product, coa, coaPath, productForm, researchContext, identityContext, analyticalReview }: { product: Product; coa?: CoaEntry; coaPath?: string; productForm: string; researchContext: string; identityContext: string; analyticalReview: string }) {
+  const brand = getBrand();
   const { packIndex, setPackIndex, packs, selected } = usePackSelection(product, SITE_MARKET === "AU" && product.inStock);
   const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
@@ -104,7 +106,7 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
 
   return <>
     <section className="cp-pdp">
-      <div className="cp-pdp-gallery"><Image src={getProductImage(product)} alt={`${product.name} EVLV research product`} width={1600} height={1600} sizes="(max-width: 1024px) 100vw, 52vw" priority /></div>
+      <div className="cp-pdp-gallery"><Image src={getProductImage(product)} alt={`${product.name} ${brand.name} research product`} width={1600} height={1600} sizes="(max-width: 1024px) 100vw, 52vw" priority /></div>
       <div className="cp-pdp-summary">
         <h1>{product.name}</h1>
         <div className="cp-pdp-price"><div>{headline ? <><div className="cp-pdp-price-main"><strong>{formatPrice(headline.price)}</strong>{headline.was !== undefined && <del>{formatPrice(headline.was)}</del>}</div><span className="cp-pdp-price-note">{headline.note}</span></> : usWas !== undefined ? <div className="cp-pdp-price-main"><strong>{formatPrice(selected.unitPrice)}</strong><del>{formatPrice(usWas)}</del><span className="cp-pdp-sale-chip">{US_LABEL_PERCENT}% OFF</span></div> : <><strong>{formatPrice(selected.unitPrice)}</strong>{product.compareAtPrice && selected.qty === 1 && <span className="ml-2 text-sm line-through text-sage/60">{formatPrice(product.compareAtPrice)}</span>}{auSale && selected.qty === 1 && <span className="cp-pdp-sale-chip">&minus;{AU_BF_SHOWN_PERCENT}% Black Friday</span>}{drop && selected.qty === 1 && <span className="cp-pdp-sale-chip">&minus;{product.dropPercent}% Today&rsquo;s drop</span>}</>}</div><span>● In stock · Ready to dispatch</span></div>

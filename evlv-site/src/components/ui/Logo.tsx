@@ -18,19 +18,14 @@ export function Logo({
   imgClassName?: string;
 }) {
   const brand = getBrand();
-  if (brand.id !== "EVLV") {
-    return (
-      <Link href="/" className={`inline-flex shrink-0 items-center font-display font-semibold uppercase tracking-[0.14em] ${tone === "charcoal" ? "text-charcoal" : "text-ivory"} ${className}`}>
-        {brand.wordmarkText}
-      </Link>
-    );
-  }
-  const src = tone === "charcoal"
+  const src = brand.id === "WARRIOR"
+    ? "/images/warrior/warrior-logo-transparent.png"
+    : tone === "charcoal"
     ? "/images/certified/evlv-logo-dark-official.png"
     : "/images/certified/evlv-logo-white-official.png";
   return (
     <Link href="/" className={`inline-flex shrink-0 items-center ${className}`}>
-      <Image src={src} alt={brand.name} width={252} height={84} sizes="(min-width: 768px) 126px, 105px" className={imgClassName} priority />
+      <Image src={src} alt={brand.name} width={brand.id === "WARRIOR" ? 768 : 252} height={brand.id === "WARRIOR" ? 1024 : 84} sizes="(min-width: 768px) 126px, 105px" className={imgClassName} priority />
     </Link>
   );
 }

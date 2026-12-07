@@ -10,6 +10,7 @@ import { getStoredUser } from "@/lib/auth";
 import { AccountAccess } from "@/app/account/AccountAccess";
 import { getMarket } from "@/lib/market";
 import { currentDealKind, dealCopy, dealIsOpenEnded } from "@/lib/promo-offer";
+import { getBrand } from "@/lib/brand";
 
 const SESSION_KEY = "evlv_research_access_v7";
 const ACCESS_KEY = "evlv_research_access_v7";
@@ -62,6 +63,7 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
   const [checks, setChecks] = useState({ ruo: true, age: true, terms: true });
 
   const market = getMarket();
+  const brand = getBrand();
   const dealKind = currentDealKind();
   const copy = dealKind ? dealCopy(dealKind) : null;
   const openEnded = dealIsOpenEnded();
@@ -146,7 +148,7 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
               <div className="cp-ruo-gate-media-overlay" />
               <div className="cp-ruo-gate-brand">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo/evlv-logo-light.webp" alt="EVLV" />
+                <img src={brand.id === "WARRIOR" ? "/images/warrior/warrior-logo-transparent.png" : "/logo/evlv-logo-light.webp"} alt={brand.name} />
               </div>
               <p className="cp-ruo-gate-restriction">For research purposes only</p>
             </div>
