@@ -1281,3 +1281,34 @@ button.cp-kit-back{width:100%;border:0;background:none;cursor:pointer}
 @media(max-width:760px){.cp-ruo-gate{padding:0;background:#fff!important}.cp-ruo-gate-card{max-height:100dvh;border:0;border-radius:0;box-shadow:none}}
 
 @media(max-width:760px){.cp-ruo-gate-content{justify-content:flex-start}.cp-ruo-gate-headline{font-size:32px}}
+
+/* Warrior is a cyan / deep-navy system, including the full account gate.
+   These overrides deliberately scope to the Warrior runtime flag so the EVLV
+   storefront retains its original palette. */
+:root[data-brand="warrior"] .warrior-access{background:#f4fbff!important}
+:root[data-brand="warrior"] .warrior-access [class*="bg-[#edf5f1]"],
+:root[data-brand="warrior"] .warrior-access [class*="bg-[#e6f1ec]"],
+:root[data-brand="warrior"] .warrior-access [class*="bg-[#e9f2ed]"]{background-color:#eaf8ff!important}
+:root[data-brand="warrior"] .warrior-access [class*="bg-[#0b3d37]"]{background-color:#071b2f!important}
+:root[data-brand="warrior"] .warrior-access [class*="hover:bg-[#15584e]"]:hover{background-color:#087d9b!important}
+:root[data-brand="warrior"] .warrior-access [class*="text-[#287d6a]"],
+:root[data-brand="warrior"] .warrior-access [class*="text-[#4a8376]"],
+:root[data-brand="warrior"] .warrior-access [class*="text-[#15584e]"]{color:#087d9b!important}
+:root[data-brand="warrior"] .warrior-access [class*="border-[#d7e5df]"],
+:root[data-brand="warrior"] .warrior-access [class*="border-[#dbe7e1]"],
+:root[data-brand="warrior"] .warrior-access [class*="border-[#d9e8e1]"]{border-color:#c8e9f6!important}
+:root[data-brand="warrior"] .warrior-access [class*="accent-[#0b3d37]"]{accent-color:#00bce8!important}
+:root[data-brand="warrior"] .cp-ruo-gate-kicker,
+:root[data-brand="warrior"] .cp-ruo-gate-headline em,
+:root[data-brand="warrior"] .cp-ruo-gate-deal i,
+:root[data-brand="warrior"] .cp-ruo-gate-shipline i{color:#00bce8!important}
+:root[data-brand="warrior"] .cp-ruo-gate-deal{border-color:#071b2f}
+:root[data-brand="warrior"] .cp-ruo-gate-deal:hover{border-color:#00bce8;background:#ecfaff}
+:root[data-brand="warrior"] .cp-ruo-gate-trustline span::before{background:#00bce8}
+:root[data-brand="warrior"] .cp-ruo-gate-check input,
+:root[data-brand="warrior"] .cp-ruo-gate-remember input{accent-color:#00bce8}
+:root[data-brand="warrior"] .cp-ruo-gate-submit,
+:root[data-brand="warrior"] .cp-ruo-gate-submit:disabled{background:#087d9b!important}
+:root[data-brand="warrior"] .cp-ruo-gate-submit:hover{background:#00aeda!important}
+:root[data-brand="warrior"] .cp-ruo-gate{background:#edfaff!important}
+:root[data-brand="warrior"] body.evlv-holiday{--xmas-red:#00bce8;--xmas-red-dark:#087d9b;--xmas-red-pale:#eaf8ff}

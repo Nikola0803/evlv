@@ -144,7 +144,7 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
           <section className="cp-ruo-gate-card">
             <div className="cp-ruo-gate-media">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/gate/age-gate-vial.webp" alt="" />
+              <img src={brand.id === "WARRIOR" ? "/images/warrior/warrior-vial-studio.png" : "/images/gate/age-gate-vial.webp"} alt="" />
               <div className="cp-ruo-gate-media-overlay" />
               <div className="cp-ruo-gate-brand">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -171,7 +171,7 @@ export function AgeGate({ children, initialAccepted = false }: { children: React
                 <hr className="cp-ruo-gate-divider" />
                 <div className="cp-ruo-gate-compliance">
                   <strong>Confirm your access</strong>
-                  <p>EVLV supplies research compounds to qualified adults 21+ for laboratory research use only. Not for human or animal consumption.</p>
+                  <p>{brand.name} supplies research compounds to qualified adults 21+ for laboratory research use only. Not for human or animal consumption.</p>
                 </div>
                 <div className="cp-ruo-gate-trustline">
                   <span>Lab tested</span>

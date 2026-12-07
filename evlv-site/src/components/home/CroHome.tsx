@@ -118,7 +118,9 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
   const openEnded = dealIsOpenEnded();
   const stripEnd = (q: readonly [string, string]): readonly [string, string] => openEnded ? [q[0], q[1].replace(/ (It|The event) ends [^.]*PT\./, "")] : q;
   const faq = (au ? AU_FAQ.slice(au40 ? 0 : 1) : b2g1 ? [B2G1_FAQ, ...FAQ.slice(1)] : bogo ? FAQ : FAQ.slice(1)).map(stripEnd);
-  const categories = au ? CATEGORIES.filter((c) => c.href !== "/peptide-kits") : CATEGORIES;
+  const categories = (au ? CATEGORIES.filter((c) => c.href !== "/peptide-kits") : CATEGORIES).map((category) => warrior
+    ? { ...category, image: "/images/warrior/warrior-vial-studio.png" }
+    : category);
   const bySlug = new Map(products.map((p) => [p.slug, p]));
 
   // Latest numeric purity per product slug, from the published COA list.
@@ -183,7 +185,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
           )}
         </div>
         <div className="cro-hero-image">
-          <Image src={visual("evlv-3-10mg.jpeg", "/images/certified/evlv-hero-lineup-official-mark-v2.png")} alt={`${brand.name} research vial presentation`} fill priority fetchPriority="high" sizes="(min-width: 981px) 50vw, 100vw" />
+          <Image src={visual("warrior-vial-hero.png", "/images/certified/evlv-hero-lineup-official-mark-v2.png")} alt={`${brand.name} research vial presentation`} fill priority fetchPriority="high" sizes="(min-width: 981px) 50vw, 100vw" />
         </div>
       </section>
       </div>
@@ -221,7 +223,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
             <p>Compounds ordered together, supplied as one set with batch documentation.</p>
             <Link className="cro-btn cro-btn-light" href="/peptide-blends">Shop stacks</Link>
           </div>
-          <div className="cro-kits-image"><Image src={visual("glow-70mg.jpeg", "/images/certified/evlv-kit-pyramid-wide-green-v1.png")} alt={`${brand.name} research vial presentation`} fill sizes="(min-width: 981px) 1320px, 100vw" /></div>
+          <div className="cro-kits-image"><Image src={visual("warrior-vial-hero.png", "/images/certified/evlv-kit-pyramid-wide-green-v1.png")} alt={`${brand.name} research vial presentation`} fill sizes="(min-width: 981px) 1320px, 100vw" /></div>
         </div>
       </section>
       {bundles.length > 0 && (
@@ -248,7 +250,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
             <p>{kitSale ? "Black Friday kit pricing: 2 kits 10% off, 3 kits 20%, 4 kits 30%, 5 or more 40%. Counted across every kit in your cart. Kits have their own pricing and are not part of BOGO." : US_TEN_PACK_PERCENT > 0 ? `Ten vials of one compound at ${US_TEN_PACK_PERCENT}% off the single-vial price, shipped together with the batch documentation.` : "Ten vials of one compound, shipped together with the batch documentation."}</p>
             <Link className="cro-btn cro-btn-light" href="/peptide-kits">Shop kits</Link>
           </div>
-          <div className="cro-kits-image"><Image src={visual("tesamorelin-ipamorelin-15mg.jpeg", "/images/certified/evlv-kit-pyramid-wide-green-v1.png")} alt={`${brand.name} research vial presentation`} fill sizes="(min-width: 981px) 1320px, 100vw" /></div>
+          <div className="cro-kits-image"><Image src={visual("warrior-vial-hero.png", "/images/certified/evlv-kit-pyramid-wide-green-v1.png")} alt={`${brand.name} research vial presentation`} fill sizes="(min-width: 981px) 1320px, 100vw" /></div>
         </div>
       </section>
       {kits.length > 0 && (
@@ -292,7 +294,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
       {/* COA proof */}
       {proof && (
         <div className="cro-proof-band"><section className="cro-wrap cro-proof">
-          <div className="cro-proof-image"><Image src={visual("evlv-3-30mg.jpeg", "/images/certified/evlv-coa-lab-black-label.png")} alt={`${brand.name} research vial and documentation`} fill sizes="(min-width: 981px) 45vw, 100vw" /></div>
+          <div className="cro-proof-image"><Image src={visual("warrior-vial-studio.png", "/images/certified/evlv-coa-lab-black-label.png")} alt={`${brand.name} research vial and documentation`} fill sizes="(min-width: 981px) 45vw, 100vw" /></div>
           <div className="cro-proof-copy">
             <small className="cro-eyebrow">Certificates published by lot</small>
             <h2>Read the certificate before you buy.</h2>
@@ -347,7 +349,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
             {onSale && !openEnded && <CroCountdown label="Sale ends in" />}
             <Link className="cro-btn cro-btn-dark cro-btn-wide" href={`/shop?utm_source=site&utm_medium=home_final&utm_campaign=${campaign}`}>Shop all compounds</Link>
           </div>
-          <div className="cro-final-image"><Image src={visual("wolverine-20mg.jpeg", "/images/certified/evlv-bogo-floating-vials-official-design.png")} alt={`${brand.name} research vial presentation`} fill sizes="(min-width: 981px) 40vw, 100vw" /></div>
+          <div className="cro-final-image"><Image src={visual("warrior-vial-studio.png", "/images/certified/evlv-bogo-floating-vials-official-design.png")} alt={`${brand.name} research vial presentation`} fill sizes="(min-width: 981px) 40vw, 100vw" /></div>
         </div>
       </section>
     </div>
