@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Reveal } from "@/components/ui/Reveal";
+import { blockOnNonEvlvBrand } from "@/lib/brand";
 
 import { getMarket } from "@/lib/market";
 import { WHOLESALE_APPLY_URL, WHOLESALE_LOGIN_URL } from "@/lib/wholesale-portal";
@@ -288,6 +289,7 @@ const STEPS = [
 ];
 
 export default function WholesalePage() {
+  blockOnNonEvlvBrand();
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(WHOLESALE_SERVICE_JSON_LD).replace(/</g, "\\u003c") }} />

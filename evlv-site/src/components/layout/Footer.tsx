@@ -23,11 +23,11 @@ export function Footer() {
   const COMPANY = [
     [`About ${brand.name}`, "/about"],
     ...(brand.id === "EVLV" ? ([["Research Journal", "/journal"]] as const) : []),
-    ["Partner Network", "/ambassadors"], ["FAQ", "/faq"], ["Sourcing & Quality", "/sourcing"],
+    ...(brand.id === "EVLV" ? (["Partner Network", "/ambassadors"] as const) : []), ["FAQ", "/faq"], ["Sourcing & Quality", "/sourcing"],
   ] as const;
   const isUS = market.id === "US";
   const isAllscale = market.paymentProvider === "allscale";
-  const shopLinks = !isUS ? SHOP.filter(([label]) => label !== "Wholesale Peptides") : SHOP;
+  const shopLinks = !isUS || brand.id !== "EVLV" ? SHOP.filter(([label]) => label !== "Wholesale Peptides") : SHOP;
   const supportLinks = !isUS ? SUPPORT.filter(([label]) => label !== "Service Discount") : SUPPORT;
   return (
     <footer className="cp-footer">

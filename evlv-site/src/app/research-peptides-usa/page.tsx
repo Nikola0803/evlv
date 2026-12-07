@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { getMarket } from "@/lib/market";
+import { blockOnNonEvlvBrand } from "@/lib/brand";
 const SITE_URL = getMarket().siteUrl;
 
 export const metadata: Metadata = {
@@ -124,6 +125,7 @@ function jsonLd(value: object) {
 }
 
 export default function ResearchPeptidesUsaPage() {
+  blockOnNonEvlvBrand();
   return (
     <div className="bg-white text-charcoal">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(pageJsonLd) }} />

@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { WholesaleForm } from "../WholesaleForm";
+import { blockOnNonEvlvBrand } from "@/lib/brand";
 
 import { getMarket } from "@/lib/market";
 const SITE_URL = getMarket().siteUrl;
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
 };
 
 export default function WholesaleApplyPage() {
+  blockOnNonEvlvBrand();
   return (
     <div className="min-h-screen bg-black">
       {/* Back navigation */}

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AffiliateForm } from "./AffiliateForm";
 import { Reveal } from "@/components/ui/Reveal";
+import { blockOnNonEvlvBrand } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: "EVLV Partner Network | Apply for a Brand Partnership",
@@ -33,6 +34,7 @@ const FIT = [
 ] as const;
 
 export default function AmbassadorsPage() {
+  blockOnNonEvlvBrand();
   return (
     <main className="evlv-ambassador-page overflow-hidden bg-[#f7f7f3] text-[#102d28]">
       <div className="hidden border-b border-white/10 bg-[#082a27] py-2.5 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-white/65 sm:block">
