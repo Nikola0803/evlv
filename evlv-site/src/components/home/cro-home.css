@@ -190,11 +190,8 @@
   .cro-seller{flex:0 0 46%;scroll-snap-align:start}
   .cro-kits-banner{width:calc(100% - 26px);border-radius:16px}
   .cro-kits-banner>.cro-kits-inner{padding:34px 22px 56px}
+  /* Tablet keeps the desktop layout: image absolute on the right, copy fills the banner. */
   .cro-kits-inner{grid-template-columns:1fr;gap:24px}
-  /* Tablet: the whole 2:1 picture under the copy, every edge feathered. */
-  .cro-kits-image{position:relative;inset:auto;width:min(100%,560px);height:auto;aspect-ratio:2/1;margin:0 0 0 auto}
-  .cro-kits-image img{object-position:center center;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 62% 55%,#000 52%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 62% 55%,#000 52%,transparent 100%)}
-  .cro-kits-image:after{background:none}
   .cro-kit-cards{grid-template-columns:1fr;gap:10px;padding-bottom:40px}
   .cro-steps{grid-template-columns:1fr}
   .cro-steps-band{padding:48px 0}
