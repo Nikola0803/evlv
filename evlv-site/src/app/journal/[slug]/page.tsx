@@ -80,6 +80,14 @@ const SEO_TITLES: Record<string, string> = {
   "wolverine-peptide-price-australia": "Wolverine Peptide Price Australia: AUD Pricing and Comparison",
   // AU standalone trust post
   "peptides-australia-reviews": "Peptides Australia Reviews: How to Evaluate Suppliers and COAs",
+  // AU cluster 6 — Buy / Where to Buy
+  "buy-peptides-australia": "Buy Peptides Australia: 2026 Research Purchasing Guide",
+  "where-to-buy-peptides-australia": "Where to Buy Peptides in Australia: Sourcing Checklist",
+  "best-peptides-australia": "Best Peptides Australia: Quality Markers for Research Use",
+  // AU cluster 7 — For Sale / Price / Legal
+  "peptides-australia-for-sale": "Peptides Australia for Sale: Catalogue and AUD Prices",
+  "cheapest-peptides-australia": "Cheapest Peptides Australia: AUD Price Breakdown",
+  "legal-peptides-australia": "Legal Peptides Australia: TGA Classification Explained",
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
