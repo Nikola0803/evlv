@@ -77,6 +77,7 @@ body.evlv-holiday .cp-bogo-badge i{color:#ffe9b0}
 .xmas-drop-cal-day{font-size:20px;font-weight:600;line-height:1}
 .xmas-drop-cal-day i{display:block;margin-bottom:3px;font-style:normal;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .xmas-drop-cal-what{color:rgba(255,255,255,.75);overflow:hidden;text-overflow:ellipsis}
+.xmas-drop-cal-off{font-size:10px;font-weight:700;color:var(--xd-gold)}
 .xmas-drop-cal li.is-past{opacity:.5}
 .xmas-drop-cal li.is-today{background:var(--xd-red);border-color:var(--xd-gold);box-shadow:0 0 0 2px var(--xd-gold)}
 .xmas-drop-cal li.is-today .xmas-drop-cal-what,.xmas-drop-cal li.is-today i{color:#fff}
