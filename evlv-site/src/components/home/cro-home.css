@@ -89,9 +89,11 @@
 .cro-kits-inner p{max-width:470px;margin:12px 0 22px;color:#d7d7d7;font-size:14px;line-height:1.6}
 /* The artwork is deliberately wide: it carries its own emerald falloff and
    negative space, so the transition into the offer copy has no hard edge. */
-.cro-kits-image{position:absolute;z-index:0;inset:0;width:100%}
-.cro-kits-image img{z-index:0;object-fit:contain;object-position:right center;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.08) 20%,rgba(0,0,0,.55) 39%,#000 62%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.08) 20%,rgba(0,0,0,.55) 39%,#000 62%)}
-.cro-kits-image:after{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,#050505 0%,rgba(5,5,5,.88) 20%,rgba(5,5,5,.38) 45%,transparent 72%)}
+/* The image box covers only the right of the banner, so the fade runs across
+   the photo's own left edge and it melts into the black (no hard cut). */
+.cro-kits-image{position:absolute;z-index:0;top:0;right:0;bottom:0;left:auto;width:64%}
+.cro-kits-image img{z-index:0;object-fit:cover;object-position:right center;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.12) 14%,rgba(0,0,0,.55) 30%,rgba(0,0,0,.88) 44%,#000 56%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.12) 14%,rgba(0,0,0,.55) 30%,rgba(0,0,0,.88) 44%,#000 56%)}
+.cro-kits-image:after{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,#050505 0%,rgba(5,5,5,.7) 12%,rgba(5,5,5,.22) 32%,transparent 50%)}
 .cro-kit-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:-32px;position:relative;z-index:1;padding-bottom:72px}
 .cro-kit-card{position:relative;display:flex;gap:14px;align-items:center;padding:14px;border:1px solid var(--cro-line);border-radius:12px;background:#fff;box-shadow:0 10px 26px rgba(11,47,44,.07);transition:.2s}
 .cro-kit-card:hover{transform:translateY(-3px)}
@@ -190,7 +192,7 @@
   .cro-kits-banner{width:calc(100% - 26px);border-radius:16px}
   .cro-kits-banner>.cro-kits-inner{padding:34px 22px 56px}
   .cro-kits-inner{grid-template-columns:1fr;gap:24px}
-  .cro-kits-image{position:relative;width:auto;height:220px;margin-inline:-22px}
+  .cro-kits-image{position:relative;left:auto;right:auto;width:auto;height:220px;margin-inline:-22px}
   .cro-kits-image img{object-position:center center}
   .cro-kit-cards{grid-template-columns:1fr;gap:10px;padding-bottom:40px}
   .cro-steps{grid-template-columns:1fr}
