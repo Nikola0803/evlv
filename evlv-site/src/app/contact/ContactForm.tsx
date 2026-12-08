@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { TurnstileWidget } from "@/components/ui/TurnstileWidget";
 
 const TOPICS = ["Order Question", "Product Question", "Shipping & Tracking", "COAs", "Wholesale", "Full Business Build", "Other"];
 // ?topic=<slug> preselects a topic (e.g. /contact?topic=full-build from the wholesale page).
@@ -15,6 +16,15 @@ export function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // Bot checks: hidden honeypot field (people never see it, bots fill it),
+  // time since the form appeared, and an invisible Cloudflare Turnstile token.
+  const [company, setCompany] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
+  const shownAt = useRef(0);
+  useEffect(() => {
+    shownAt.current = Date.now();
+  }, []);
 
   useEffect(() => {
     const slug = new URLSearchParams(window.location.search).get("topic");
@@ -38,6 +48,9 @@ export function ContactForm() {
           subject,
           message: message.trim(),
           source: "au-redesign-contact",
+          company,
+          elapsedMs: shownAt.current ? Date.now() - shownAt.current : 0,
+          turnstileToken: turnstileToken || undefined,
         }),
       });
       if (!res.ok) {
@@ -46,6 +59,8 @@ export function ContactForm() {
       }
       setSubmitted(true);
     } catch (err) {
+      // Turnstile tokens are single use: get a fresh one for the retry.
+      setTurnstileReset((n) => n + 1);
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
       setSubmitting(false);
@@ -111,7 +126,18 @@ export function ContactForm() {
         <div className="mt-1 text-right text-xs text-charcoal/40">Max 500 characters</div>
       </div>
 
-      <input tabIndex={-1} autoComplete="off" aria-hidden className="hidden" type="text" name="company" />
+      <input
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden
+        className="hidden"
+        type="text"
+        name="company"
+        value={company}
+        onChange={(e) => setCompany(e.target.value)}
+      />
+
+      <TurnstileWidget action="contact" onToken={setTurnstileToken} resetSignal={turnstileReset} />
 
       {error && (
         <p className="flex items-center gap-1.5 text-xs font-medium text-red-600">
