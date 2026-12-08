@@ -88,6 +88,12 @@ const SEO_TITLES: Record<string, string> = {
   "peptides-australia-for-sale": "Peptides Australia for Sale: Catalogue and AUD Prices",
   "cheapest-peptides-australia": "Cheapest Peptides Australia: AUD Price Breakdown",
   "legal-peptides-australia": "Legal Peptides Australia: TGA Classification Explained",
+  // AU cluster 8 — Wholesale
+  "wholesale-peptides-australia": "Wholesale Peptides Australia: Bulk Research Supply Guide",
+  // AU cluster 9 — Retatrutide
+  "retatrutide-australia": "Retatrutide Australia: Research Chemistry Overview and AUD Pricing",
+  "retatrutide-australia-price": "Retatrutide Australia Price: AUD Cost Breakdown for 2026",
+  "buy-retatrutide-australia": "Buy Retatrutide Australia: Sourcing Guide and AUD Ordering",
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
