@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { getMarket } from "@/lib/market";
+import { getBrand } from "@/lib/brand";
 
 export function generateMetadata(): Metadata { const market = getMarket(); return {
   title: "About EVLV Research | Documentation Before Claims",
@@ -43,6 +44,7 @@ const PRINCIPLES = [
 
 export default function AboutPage() {
   const market = getMarket();
+  const isEvlv = getBrand().id === "EVLV";
   const proofPoints = PROOF_POINTS.map((point) => point.title === "U.S. fulfillment" ? { ...point, title: market.fulfillmentLabel, body: `Clear order tracking and support for ${market.countryName} orders.` } : point);
   const process = PROCESS.map((step) => step.num === "04" ? { ...step, body: `Orders move through a controlled ${market.countryName} fulfillment workflow with tracking and responsive follow-through.` } : step);
   return (
@@ -112,7 +114,7 @@ export default function AboutPage() {
               <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-copper">What customers can expect</p>
               <h2 className="mt-4 font-display text-4xl font-semibold leading-tight md:text-5xl">Proof built into the experience.</h2>
               <p className="mt-5 max-w-md text-base leading-7 text-soft-gray">Trust is not one badge. It is the combined result of transparent information, traceable documentation, dependable fulfillment and reachable support.</p>
-              <a
+              {isEvlv && <a
                 href="https://launchorbit.co"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -120,7 +122,7 @@ export default function AboutPage() {
                 aria-label="View EVLV Peptides on LaunchOrbit"
               >
                 <img src="https://launchorbit.co/api/badge?theme=light&v=9" alt="View EVLV Peptides on LaunchOrbit" width="180" height="48" loading="lazy" />
-              </a>
+              </a>}
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               {proofPoints.map((point) => (
