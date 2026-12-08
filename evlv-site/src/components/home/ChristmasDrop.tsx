@@ -12,6 +12,8 @@ import { useFreeBacGift } from "@/components/promotion/FreeBacGift";
 import { getMarketId } from "@/lib/market";
 
 const MONTH_DAY = (date: string) => Number(date.slice(8, 10));
+/** "TB-500 10MG" -> "TB-500", "KLOW BLEND 80MG" -> "KLOW BLEND". */
+const dropLabel = (name: string) => name.replace(/\s+\d.*$/, "");
 const WEEKDAY = (date: string) =>
   new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
 
@@ -47,9 +49,14 @@ function GiftNote() {
  */
 export function ChristmasDrop({ drops, product, compact = false }: { drops: ChristmasDrops; product?: Product; compact?: boolean }) {
   const { addToCart } = useCart();
-  // AU: drops Dec 4-10, flip at midnight US Eastern = 4 PM AEDT, no gift days
-  // (the free welcome kit already comes with every order).
+  // AU: drops Dec 8-16, flip at midnight US Eastern = 4 PM AEDT, no gift days
+  // (the free welcome kit already comes with every order). The AU calendar
+  // names every day's compound; the US keeps future days a surprise.
   const au = getMarketId() === "AU";
+  const firstDay = drops.startDate ?? drops.days[0]?.date ?? (au ? "2026-12-08" : "2026-12-02");
+  const lastDay = drops.endDate ?? drops.days[drops.days.length - 1]?.date ?? (au ? "2026-12-16" : "2026-12-10");
+  const range = `Dec ${MONTH_DAY(firstDay)} to ${MONTH_DAY(lastDay)}`;
+  const until = `Dec ${MONTH_DAY(lastDay)}`;
   const flip = au ? "4 PM AEDT" : "midnight Eastern";
   const { formatPrice } = useCurrency();
   const today = drops.today;
@@ -59,9 +66,9 @@ export function ChristmasDrop({ drops, product, compact = false }: { drops: Chri
     <section className={`xmas-drop${compact ? " xmas-drop--compact" : ""}`} aria-labelledby="xmas-drop-title">
       <div className="xmas-drop-inner">
         <header className="xmas-drop-head">
-          <small>Christmas drops · {au ? "Dec 4 to 10" : "Dec 2 to 10"}</small>
-          <h2 id="xmas-drop-title">{compact ? "Today\u2019s drop" : "A new drop every day until Dec 10"}</h2>
-          {!compact && <p>One compound a day at a lower price, already in the price at checkout. No code needed. It changes daily at {flip}, and the next one stays a surprise.</p>}
+          <small>Christmas drops · {range}</small>
+          <h2 id="xmas-drop-title">{compact ? "Today\u2019s drop" : `A new drop every day until ${until}`}</h2>
+          {!compact && <p>One compound a day at a lower price, already in the price at checkout. No code needed. It changes daily at {flip}{au ? ". See every day\u2019s compound below." : ", and the next one stays a surprise."}</p>}
         </header>
 
         {today && product ? (
@@ -100,10 +107,13 @@ export function ChristmasDrop({ drops, product, compact = false }: { drops: Chri
           {drops.days.map((d) => (
             <li key={d.date} className={`is-${d.state}${d.giftDay ? " is-gift" : ""}`}>
               <span className="xmas-drop-cal-day"><i>{WEEKDAY(d.date)}</i>{MONTH_DAY(d.date)}</span>
-              {d.state === "upcoming"
-                ? <span className="xmas-drop-cal-what">{d.giftDay ? "Drop + gift" : "Surprise"}</span>
-                : d.drop
-                  ? <span className="xmas-drop-cal-what">{d.state === "today" ? `−${product?.dropPercent ?? d.drop.percentOff}% today` : d.drop.name.replace(/\s+\d.*$/, "")}</span>
+              {d.drop
+                ? <>
+                    <span className="xmas-drop-cal-what" title={d.drop.name}>{dropLabel(d.drop.name)}</span>
+                    {d.state === "today" && <span className="xmas-drop-cal-off">&minus;{product?.dropPercent ?? d.drop.percentOff}% today</span>}
+                  </>
+                : d.state === "upcoming"
+                  ? <span className="xmas-drop-cal-what">{d.giftDay ? "Drop + gift" : "Surprise"}</span>
                   : <span className="xmas-drop-cal-what">{d.state === "today" ? "Today" : "Ended"}</span>}
             </li>
           ))}

@@ -4,12 +4,13 @@ import { getMarketId } from "./market";
 import type { Product } from "./types";
 
 /**
- * Christmas daily drops (US Dec 2-10 2026, AU Dec 4-10). Each drop is the CRM's Deal of
+ * Christmas daily drops (US Dec 2-10 2026, AU Dec 8-16). Each drop is the CRM's Deal of
  * the Day, so checkout charges it; this file only reads the calendar from
  * the CRM (/api/store/christmas-drops) and shows the same price on the site.
  *
  * A day runs midnight to midnight US Eastern, the same for every visitor.
- * Future drops stay hidden (only "a drop is coming" + gift day).
+ * US future drops stay hidden (only "a drop is coming" + gift day); the AU
+ * calendar names every day's compound up front (CRM sends drop for those).
  * Nothing shows when the CRM has no calendar, so the site can never promise
  * a drop or gift that checkout won't honor.
  *
@@ -35,37 +36,43 @@ export interface DropDay {
 
 export interface ChristmasDrops {
   today: (DropProduct & { endsAt: string }) | null;
+  /** First and last calendar day (YYYY-MM-DD); older CRM builds omit them. */
+  startDate?: string;
+  endDate?: string;
   endsAt: string;
   days: DropDay[];
   gift: { live: boolean; slug: string; endsAt: string | null; nextDay: string | null };
 }
 
 function previewDrops(): ChristmasDrops {
+  const au = getMarketId() === "AU";
+  const [first, last] = au ? [8, 16] : [2, 10];
   const now = new Date();
   const fmt = (d: Date) =>
     new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
-  const today = fmt(now) < "2026-12-02" ? "2026-12-02" : fmt(now);
+  const firstDate = `2026-12-${String(first).padStart(2, "0")}`;
+  const today = fmt(now) < firstDate ? firstDate : fmt(now);
   const end = new Date(now);
   end.setUTCHours(29, 0, 0, 0); // ~midnight ET, preview only
-  const sample: DropProduct = {
-    slug: "bpc-157-10mg",
-    name: "BPC-157 10MG",
-    dealPriceCents: 2250,
-    regularPriceCents: 3000,
-    percentOff: 25,
-  };
+  const sample: DropProduct = au
+    ? { slug: "ipamorelin-5mg", name: "IPAMORELIN 5MG", dealPriceCents: 8100, regularPriceCents: 10800, percentOff: 25 }
+    : { slug: "bpc-157-10mg", name: "BPC-157 10MG", dealPriceCents: 2250, regularPriceCents: 3000, percentOff: 25 };
+  const auNames = ["IPAMORELIN 5MG", "MOTS-C 10MG", "KLOW BLEND 80MG", "BPC-157 10MG", "TIRZEPATIDE 10MG", "KPV 10MG", "BPC-157 + TB-500 BLEND 10MG", "SS-31 10MG", "GLOW BLEND 70MG"];
   const days: DropDay[] = [];
-  for (let d = 2; d <= 10; d++) {
+  for (let d = first; d <= last; d++) {
     const date = `2026-12-${String(d).padStart(2, "0")}`;
     const state = date < today ? "past" : date === today ? "today" : "upcoming";
-    days.push({ date, state, hasDrop: true, giftDay: [4, 10].includes(d), drop: state === "upcoming" ? null : sample });
+    const drop = au ? { ...sample, name: auNames[d - first] ?? sample.name } : state === "upcoming" ? null : sample;
+    days.push({ date, state, hasDrop: true, giftDay: !au && [4, 10].includes(d), drop });
   }
   const todayDay = days.find((d) => d.state === "today");
   return {
     today: todayDay ? { ...sample, endsAt: end.toISOString() } : null,
+    startDate: days[0].date,
+    endDate: days[days.length - 1].date,
     endsAt: end.toISOString(),
     days,
-    gift: { live: Boolean(todayDay?.giftDay), slug: "bacteriostatic-water-10ml", endsAt: todayDay?.giftDay ? end.toISOString() : null, nextDay: "2026-12-04" },
+    gift: { live: Boolean(todayDay?.giftDay), slug: "bacteriostatic-water-10ml", endsAt: todayDay?.giftDay ? end.toISOString() : null, nextDay: au ? null : "2026-12-04" },
   };
 }
 
@@ -98,6 +105,13 @@ export function applyChristmasDrop(product: Product, drops: ChristmasDrops | nul
   const today = drops?.today;
   if (!today || product.saleRegularPrice != null) return product;
   const dropPrice = Math.round(today.dealPriceCents) / 100;
+  // The AU catalog comes straight from the CRM, which already prices today's
+  // drop at the deal price. Put the regular price back first, or the drop is
+  // never recognised (no badge, no struck price, no Today's drop card).
+  const crmRegular = Math.round(today.regularPriceCents) / 100;
+  if (product.slug === today.slug && !(product.price > dropPrice) && crmRegular > dropPrice && product.price >= dropPrice) {
+    product = { ...product, price: crmRegular };
+  }
   const variants = product.variants?.map((variant) =>
     variant.slug === today.slug && variant.price > dropPrice ? { ...variant, price: dropPrice, cadPrice: undefined } : variant,
   );

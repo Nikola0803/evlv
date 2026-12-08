@@ -17,7 +17,7 @@ export function isAuStockupLive(now = Date.now()): boolean {
 }
 
 /**
- * AU Christmas drops (Dec 4-10): a vial at today's drop price is its own deal
+ * AU Christmas drops (Dec 4-16): a vial at today's drop price is its own deal
  * and does not count toward Buy 2 Get 1 (CRM auDropSkipsMultiBuy). Both
  * switch to stacking with NEXT_PUBLIC_AU_DROPS_STACK_B2G1=1 / AU_DROPS_STACK_B2G1=1.
  */
