@@ -192,6 +192,8 @@
   .cro-kits-banner>.cro-kits-inner{padding:34px 22px 56px}
   /* Tablet keeps the desktop layout: image absolute on the right, copy fills the banner. */
   .cro-kits-inner{grid-template-columns:1fr;gap:24px}
+  .cro-kits-image{position:relative;left:auto;right:auto;width:auto;height:220px;margin-inline:-22px}
+  .cro-kits-image img{object-position:center center}
   .cro-kit-cards{grid-template-columns:1fr;gap:10px;padding-bottom:40px}
   .cro-steps{grid-template-columns:1fr}
   .cro-steps-band{padding:48px 0}

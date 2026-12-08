@@ -60,6 +60,18 @@ const SEO_TITLES: Record<string, string> = {
   "understanding-peptide-purity": "Peptide Purity: What the Numbers Mean",
   "batch-testing-explained": "Batch Testing: How COA Verification Works",
   "inside-the-evlv-standard": "EVLV Quality Standard: Verification Overview",
+  // AU cluster 1 — buying guide
+  "peptides-australia-buying-guide": "Peptides Australia: Where to Buy Research Peptides (2026)",
+  "best-place-to-buy-peptides-online-australia": "Best Place to Buy Peptides Online in Australia",
+  "research-peptides-australia-catalogue": "Research Peptides Australia: Catalogue & AUD Prices",
+  // AU cluster 2 — BPC-157
+  "bpc-157-australia": "BPC-157 Australia: Research Grade, COAs and AUD Pricing",
+  "bpc-157-price-australia": "BPC-157 Price Australia: What to Expect in AUD",
+  "bpc-157-tb-500-australia": "BPC-157 and TB-500 Australia: Research Comparison",
+  // AU cluster 3 — GHK-Cu / GLOW / KLOW
+  "ghk-cu-australia": "GHK-Cu Australia: Copper Peptide Research Guide",
+  "glow-peptide-australia": "GLOW Peptide Australia: What's in the GLOW Blend?",
+  "klow-peptide-australia": "KLOW Peptide Australia: Research Guide and AUD Price",
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

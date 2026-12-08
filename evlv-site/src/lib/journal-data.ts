@@ -1,3 +1,7 @@
+import type { MarketId } from "./market";
+import { getMarketId } from "./market";
+import { AU_JOURNAL_ARTICLES } from "./journal-au";
+
 export interface JournalArticle {
   slug: string;
   label: string;
@@ -22,6 +26,8 @@ export interface JournalArticle {
   relatedLinks?: { label: string; href: string; description: string }[];
   /** Optional end-of-article CTA (e.g. wholesale/dropshipping posts linking to /wholesale). */
   cta?: { label: string; href: string };
+  /** Markets where this post should appear. Omit to show in all markets. */
+  markets?: MarketId[];
 }
 
 export const JOURNAL_ARTICLES: JournalArticle[] = [
@@ -1883,6 +1889,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
   },
   {
     slug: "evlv-3-us-research-guide-2026",
+    markets: ["US"],
     label: "Compounds",
     title: "EVLV-3 in the US: What Researchers Need to Know in 2026",
     excerpt: "A research overview of EVLV-3 (GLP3-R class), the triple-receptor incretin peptide studied at GLP-1, GIP, and glucagon receptors — sourcing standards, purity requirements, and US regulatory framing for in-vitro research.",
@@ -1923,6 +1930,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
   },
   {
     slug: "bpc-157-us-research-guide-2026",
+    markets: ["US"],
     label: "Regulation",
     title: "Is BPC-157 Legal in the US? 2026 Status for Researchers",
     excerpt:
@@ -2015,6 +2023,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
   },
   {
     slug: "are-research-peptides-legal-in-the-us-2026",
+    markets: ["US"],
     label: "Regulation",
     title: "Are Research Peptides Legal in the US? 2026 Plain-Language Overview",
     excerpt: "Are research peptides legal in the US? The 2026 answer depends on how the product is sold, labeled, and represented. This plain-language overview explains the RUO framework and what it requires.",
@@ -2057,6 +2066,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
   },
   {
     slug: "research-peptides-us-sourcing-guide-2026",
+    markets: ["US"],
     label: "Sourcing",
     title: "Research Peptides US Sourcing Guide 2026: How to Evaluate Any Supplier",
     excerpt: "A research peptides US sourcing guide for 2026: the documentation checks, red flags, and practical steps for evaluating any domestic or international supplier before you place an order.",
@@ -2393,6 +2403,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
   },
   {
     slug: "why-wholesale-partners-choose-batch-verified-supply",
+    markets: ["US"],
     label: "Wholesale",
     title: "Why Wholesale Partners Choose Batch-Verified Peptide Supply",
     excerpt: "What separates a durable wholesale peptide partnership from a race-to-the-bottom supplier relationship: batch documentation, independent testing, traceability, and why those standards protect the partner's brand as much as the supplier's.",
@@ -2448,6 +2459,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
   },
   {
     slug: "white-label-peptide-dropshipping-done-right",
+    markets: ["US"],
     label: "Wholesale Guide",
     title: "How to Evaluate Wholesale Peptide Suppliers: A B2B Compliance Checklist",
     excerpt: "A practical checklist for comparing US wholesale peptide suppliers: batch traceability, RUO labeling standards, independent testing, fulfillment records, white-label controls, and operating responsibilities.",
@@ -2495,10 +2507,17 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
   },
 ];
 
+const ALL_ARTICLES: JournalArticle[] = [...JOURNAL_ARTICLES, ...AU_JOURNAL_ARTICLES];
+
+function marketFilter(a: JournalArticle): boolean {
+  if (!a.markets || a.markets.length === 0) return true;
+  return a.markets.includes(getMarketId());
+}
+
 export function getJournalArticles() {
-  return JOURNAL_ARTICLES;
+  return ALL_ARTICLES.filter(marketFilter);
 }
 
 export function getJournalArticleBySlug(slug: string) {
-  return JOURNAL_ARTICLES.find((a) => a.slug === slug);
+  return ALL_ARTICLES.find((a) => a.slug === slug && marketFilter(a));
 }
