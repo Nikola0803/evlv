@@ -72,6 +72,14 @@ const SEO_TITLES: Record<string, string> = {
   "ghk-cu-australia": "GHK-Cu Australia: Copper Peptide Research Guide",
   "glow-peptide-australia": "GLOW Peptide Australia: What's in the GLOW Blend?",
   "klow-peptide-australia": "KLOW Peptide Australia: Research Guide and AUD Price",
+  // AU cluster 4 — Bacteriostatic water
+  "bacteriostatic-water-australia": "Bacteriostatic Water Australia: What It Is and Where to Buy",
+  "buy-bacteriostatic-water-australia": "Buy Bacteriostatic Water Australia: Checklist and AUD Pricing",
+  // AU cluster 5 — Wolverine
+  "wolverine-peptide-australia": "Wolverine Peptide Australia: BPC-157 + TB-500 Research Blend",
+  "wolverine-peptide-price-australia": "Wolverine Peptide Price Australia: AUD Pricing and Comparison",
+  // AU standalone trust post
+  "peptides-australia-reviews": "Peptides Australia Reviews: How to Evaluate Suppliers and COAs",
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
