@@ -72,6 +72,36 @@ const SEO_TITLES: Record<string, string> = {
   "ghk-cu-australia": "GHK-Cu Australia: Copper Peptide Research Guide",
   "glow-peptide-australia": "GLOW Peptide Australia: What's in the GLOW Blend?",
   "klow-peptide-australia": "KLOW Peptide Australia: Research Guide and AUD Price",
+  // AU cluster 4 — Bacteriostatic water
+  "bacteriostatic-water-australia": "Bacteriostatic Water Australia: What It Is and Where to Buy",
+  "buy-bacteriostatic-water-australia": "Buy Bacteriostatic Water Australia: Checklist and AUD Pricing",
+  // AU cluster 5 — Wolverine
+  "wolverine-peptide-australia": "Wolverine Peptide Australia: BPC-157 + TB-500 Research Blend",
+  "wolverine-peptide-price-australia": "Wolverine Peptide Price Australia: AUD Pricing and Comparison",
+  // AU standalone trust post
+  "peptides-australia-reviews": "Peptides Australia Reviews: How to Evaluate Suppliers and COAs",
+  // AU cluster 6 — Buy / Where to Buy
+  "buy-peptides-australia": "Buy Peptides Australia: 2026 Research Purchasing Guide",
+  "where-to-buy-peptides-australia": "Where to Buy Peptides in Australia: Sourcing Checklist",
+  "best-peptides-australia": "Best Peptides Australia: Quality Markers for Research Use",
+  // AU cluster 7 — For Sale / Price / Legal
+  "peptides-australia-for-sale": "Peptides Australia for Sale: Catalogue and AUD Prices",
+  "cheapest-peptides-australia": "Cheapest Peptides Australia: AUD Price Breakdown",
+  "legal-peptides-australia": "Legal Peptides Australia: TGA Classification Explained",
+  // AU cluster 8 — Wholesale
+  "wholesale-peptides-australia": "Wholesale Peptides Australia: Bulk Research Supply Guide",
+  // AU cluster 9 — Retatrutide
+  "retatrutide-australia": "Retatrutide Australia: Research Chemistry Overview and AUD Pricing",
+  "retatrutide-australia-price": "Retatrutide Australia Price: AUD Cost Breakdown for 2026",
+  "buy-retatrutide-australia": "Buy Retatrutide Australia: Sourcing Guide and AUD Ordering",
+  // AU batch 5 — new slugs only (ghk-cu-australia, bacteriostatic-water-australia, buy-bacteriostatic-water-australia already in cluster 3/4)
+  "ghk-cu-copper-peptide-australia": "GHK-Cu Copper Peptide Australia: Laboratory Research Overview",
+  "hospira-bacteriostatic-water-australia": "Hospira Bacteriostatic Water Australia: What Researchers Need to Know",
+  "cjc-1295-australia": "CJC-1295 Australia: Growth Hormone Secretagogue Research Overview and AUD Pricing",
+  "ipamorelin-australia": "Ipamorelin Australia: Ghrelin Mimetic Research Overview and AUD Pricing",
+  "cjc-1295-ipamorelin-australia": "CJC-1295 Ipamorelin Australia: Combined Secretagogue Research Overview",
+  "sermorelin-australia": "Sermorelin Australia: GHRH Research Peptide Overview and AUD Pricing",
+  "epitalon-australia": "Epitalon Australia: Tetrapeptide Research Chemistry Overview and AUD Pricing",
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

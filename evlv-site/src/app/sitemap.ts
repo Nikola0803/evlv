@@ -16,6 +16,7 @@ const STATIC_ROUTES = [
   { path: "/pens", priority: 0.9, changeFrequency: "weekly" as const },
   { path: "/research-peptides-usa", priority: 0.9, changeFrequency: "weekly" as const },
   { path: "/american-made-peptides", priority: 0.9, changeFrequency: "weekly" as const },
+  { path: "/peptides-australia", priority: 1, changeFrequency: "weekly" as const },
   { path: "/research-peptides", priority: 0.9, changeFrequency: "weekly" as const },
   { path: "/peptide-blends", priority: 0.8, changeFrequency: "weekly" as const },
   { path: "/bioregulators", priority: 0.8, changeFrequency: "weekly" as const },
@@ -74,8 +75,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const isUS = market.id === "US";
   const products = await getCatalogProducts();
 
+  const isAU = market.id === "AU";
   const blockedNonUsRoutes = ["/research-peptides-usa", "/american-made-peptides", "/heroes-discount", "/wholesale"];
+  // /peptides-australia is AU-only — block on US and all other markets
+  const blockedNonAuRoutes = ["/peptides-australia"];
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.filter((r) => isUS || !blockedNonUsRoutes.includes(r.path))
+    .filter((r) => isAU || !blockedNonAuRoutes.includes(r.path))
     // No kits on the Australian site (/kits 404s there).
     .filter((r) => market.id !== "AU" || r.path !== "/peptide-kits").map((r) => ({
     url: `${BASE_URL}${r.path}`,
