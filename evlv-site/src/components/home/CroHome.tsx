@@ -118,7 +118,9 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
   const openEnded = dealIsOpenEnded();
   const stripEnd = (q: readonly [string, string]): readonly [string, string] => openEnded ? [q[0], q[1].replace(/ (It|The event) ends [^.]*PT\./, "")] : q;
   const faq = (au ? AU_FAQ.slice(au40 ? 0 : 1) : b2g1 ? [B2G1_FAQ, ...FAQ.slice(1)] : bogo ? FAQ : FAQ.slice(1)).map(stripEnd);
-  const categories = (au ? CATEGORIES.filter((c) => c.href !== "/peptide-kits") : CATEGORIES).map((category) => warrior
+  // AU has no /peptide-kits page (proxy redirects it home), but every AU
+  // product page sells a 10 Pack, so the Kits card points AU visitors at /shop.
+  const categories = (au ? CATEGORIES.map((c) => c.href === "/peptide-kits" ? { ...c, href: "/shop" } : c) : CATEGORIES).map((category) => warrior
     ? { ...category, image: "/images/warrior/warrior-vial-studio.png" }
     : category);
   const bySlug = new Map(products.map((p) => [p.slug, p]));
