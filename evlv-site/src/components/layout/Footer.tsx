@@ -23,7 +23,7 @@ export function Footer() {
   const COMPANY = [
     [`About ${brand.name}`, "/about"],
     ...(brand.id === "EVLV" ? ([["Research Journal", "/journal"]] as const) : []),
-    ...(brand.id === "EVLV" ? (["Partner Network", "/ambassadors"] as const) : []), ["FAQ", "/faq"], ["Sourcing & Quality", "/sourcing"],
+    ...(brand.id === "EVLV" ? ([["Partner Network", "/ambassadors"]] as const) : []), ["FAQ", "/faq"], ["Sourcing & Quality", "/sourcing"],
   ] as const;
   const isUS = market.id === "US";
   const isAllscale = market.paymentProvider === "allscale";
