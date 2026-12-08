@@ -94,6 +94,14 @@ const SEO_TITLES: Record<string, string> = {
   "retatrutide-australia": "Retatrutide Australia: Research Chemistry Overview and AUD Pricing",
   "retatrutide-australia-price": "Retatrutide Australia Price: AUD Cost Breakdown for 2026",
   "buy-retatrutide-australia": "Buy Retatrutide Australia: Sourcing Guide and AUD Ordering",
+  // AU batch 5 — new slugs only (ghk-cu-australia, bacteriostatic-water-australia, buy-bacteriostatic-water-australia already in cluster 3/4)
+  "ghk-cu-copper-peptide-australia": "GHK-Cu Copper Peptide Australia: Laboratory Research Overview",
+  "hospira-bacteriostatic-water-australia": "Hospira Bacteriostatic Water Australia: What Researchers Need to Know",
+  "cjc-1295-australia": "CJC-1295 Australia: Growth Hormone Secretagogue Research Overview and AUD Pricing",
+  "ipamorelin-australia": "Ipamorelin Australia: Ghrelin Mimetic Research Overview and AUD Pricing",
+  "cjc-1295-ipamorelin-australia": "CJC-1295 Ipamorelin Australia: Combined Secretagogue Research Overview",
+  "sermorelin-australia": "Sermorelin Australia: GHRH Research Peptide Overview and AUD Pricing",
+  "epitalon-australia": "Epitalon Australia: Tetrapeptide Research Chemistry Overview and AUD Pricing",
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
