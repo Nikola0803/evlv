@@ -1099,9 +1099,10 @@ export const AU_JOURNAL_ARTICLES: JournalArticle[] = [
   {
     slug: "wholesale-peptides-australia",
     title: "Wholesale Peptides Australia: Bulk Research Supply Guide",
-    description:
+    excerpt:
       "How Australian research organisations source wholesale research peptides — bulk order requirements, AUD pricing tiers, COA documentation and supplier qualification criteria.",
-    date: "2026-12-08",
+    publishedDate: "2026-12-08",
+    readTime: "8 min read",
     image: "/images/science/standard.jpg",
     markets: ["AU"],
     label: "Standalone · Australia",
@@ -1159,9 +1160,10 @@ export const AU_JOURNAL_ARTICLES: JournalArticle[] = [
   {
     slug: "retatrutide-australia",
     title: "Retatrutide Australia: Research Chemistry Overview and AUD Pricing",
-    description:
+    excerpt:
       "Retatrutide research availability in Australia — compound profile, AUD pricing, COA requirements, and how Australian researchers source it under RUO classification.",
-    date: "2026-12-08",
+    publishedDate: "2026-12-08",
+    readTime: "10 min read",
     image: "/images/science/testing.jpg",
     markets: ["AU"],
     label: "Pillar guide · Australia",
@@ -1218,9 +1220,10 @@ export const AU_JOURNAL_ARTICLES: JournalArticle[] = [
   {
     slug: "retatrutide-australia-price",
     title: "Retatrutide Australia Price: AUD Cost Breakdown for 2026",
-    description:
+    excerpt:
       "Current retatrutide prices in Australia in AUD — 2 mg and 5 mg vial costs, bulk-order tiers, and how EVLV AU pricing compares to other AU suppliers.",
-    date: "2026-12-08",
+    publishedDate: "2026-12-08",
+    readTime: "5 min read",
     image: "/images/science/purity.jpg",
     markets: ["AU"],
     label: "Follow-up · Australia",
@@ -1262,9 +1265,10 @@ export const AU_JOURNAL_ARTICLES: JournalArticle[] = [
   {
     slug: "buy-retatrutide-australia",
     title: "Buy Retatrutide Australia: Sourcing Guide and AUD Ordering",
-    description:
+    excerpt:
       "Where to buy retatrutide in Australia in AUD — supplier checklist, COA verification, RUO compliance, and step-by-step ordering from EVLV Australia.",
-    date: "2026-12-08",
+    publishedDate: "2026-12-08",
+    readTime: "5 min read",
     image: "/images/science/coa-vial-banner.png",
     markets: ["AU"],
     label: "Follow-up · Australia",
