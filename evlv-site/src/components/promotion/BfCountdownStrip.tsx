@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { freeBacEndsAt, isAuBfSaleLive, isFreeBacLive, isUsDealLive, isWelcomeKitLive, saleEndsAt } from "@/lib/bf-offer";
 import { isAuStockupLive } from "@/lib/au-stockup-offer";
+import { auWelcomeOfferLive, AU_WELCOME_PERCENT } from "@/lib/au-welcome-offer";
 import { dealCopy, dealIsOpenEnded } from "@/lib/promo-offer";
 import { shortCountdown, useCountdown } from "./useCountdown";
 
@@ -19,6 +20,16 @@ export function BfCountdownStrip({ fallback }: { fallback: React.ReactNode }) {
         <b className="bf-strip-short">Buy 2 get 1 free</b>
         <span className="bf-strip-clock">applied at checkout</span>
         {isWelcomeKitLive() && <span className="bf-strip-gift">+ Free welcome kit</span>}
+      </Link>
+    );
+  }
+  // AU welcome offer (Dec 9 2026): prices already cut + extra 10% when you join.
+  if (auWelcomeOfferLive()) {
+    return (
+      <Link href="/register?utm_source=bar&utm_medium=site&utm_campaign=au_welcome_10" className="bf-strip">
+        <b className="bf-strip-long">New lower prices: up to 30% off</b>
+        <b className="bf-strip-short">Up to 30% off</b>
+        <span className="bf-strip-gift">+ extra {AU_WELCOME_PERCENT}% when you join</span>
       </Link>
     );
   }

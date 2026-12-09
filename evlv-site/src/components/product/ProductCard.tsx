@@ -48,11 +48,11 @@ export function ProductCard({ product, coaVerified = false, catalogue = false }:
     ? (selected.qty === 1 ? product.compareAtPrice : undefined)
     : auSale
     ? (selected.qty === 1 ? product.compareAtPrice : undefined)
-    : !product.compareAtPrice && selected.qty === 1 && currency === "USD"
+    : !product.compareAtPrice && selected.qty === 1 && (currency === "USD" || currency === "AUD")
       ? bfWasPrice(product.slug, selected.unitPrice) ?? usLabelWasPrice(product.slug, selected.unitPrice)
       : undefined;
-  // US "30% off" label (us-price-label.ts): same charged price, single vial.
-  const usLabel = !auSale && product.dropPercent == null && currency === "USD" && product.inStock && !locked ? usLabelWasPrice(product.slug, product.price) : undefined;
+  // US / AU "30% off" label (us-price-label.ts): same charged price, single vial.
+  const usLabel = !auSale && product.dropPercent == null && (currency === "USD" || currency === "AUD") && product.inStock && !locked ? usLabelWasPrice(product.slug, product.price) : undefined;
 
   // The shop is a catalogue, not the place to explain every promotion and
   // documentation detail. Keep that detail on the PDP and let the grid scan
