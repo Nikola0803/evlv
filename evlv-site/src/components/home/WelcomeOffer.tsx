@@ -3,12 +3,15 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { setStoredCouponCode } from "@/lib/referral";
+import { auWelcomeOfferLive } from "@/lib/au-welcome-offer";
 
 export function WelcomeOffer() {
   const [email, setEmail] = useState("");
   const [couponCode, setCouponCode] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // AU (Dec 9 2026): the 10% comes on top of the already-lowered prices.
+  const au = auWelcomeOfferLive();
 
   async function subscribe(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -19,7 +22,7 @@ export function WelcomeOffer() {
       const response = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ email: email.trim(), ...(au ? { source: "au-welcome-home" } : {}) }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data?.error ?? "We could not create your code. Please try again.");
@@ -39,9 +42,9 @@ export function WelcomeOffer() {
   return (
     <section className="cp-welcome-offer cp-wrap" aria-labelledby="welcome-offer-heading">
       <div className="cp-welcome-offer-copy">
-        <small>New researcher?</small>
-        <h2 id="welcome-offer-heading">10% off your first order</h2>
-        <p>Join the EVLV research list for occasional batch and product updates. We&apos;ll create your personal, single-use checkout code instantly.</p>
+        <small>{au ? "New lower Australian prices" : "New researcher?"}</small>
+        <h2 id="welcome-offer-heading">{au ? "An extra 10% off your first order" : "10% off your first order"}</h2>
+        <p>{au ? "Our prices are already up to 30% lower. Join the EVLV research list and take another 10% off your first order, on top of the new prices. Your personal, single-use code is created instantly." : "Join the EVLV research list for occasional batch and product updates. We\u2019ll create your personal, single-use checkout code instantly."}</p>
       </div>
 
       <div className="cp-welcome-offer-action">
