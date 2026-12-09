@@ -69,13 +69,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const blackFridayLive = dealKind === "bogo";
   const b2g1Live = dealKind === "b2g1";
   const MARKET_TITLES: Record<string, string> = {
-    AU: `Research Peptides Australia | Verified COAs | ${BRAND.name}`,
+    AU: `Research Peptides Australia | Same-Day Sydney Dispatch | ${BRAND.name}`,
     GB: `Research Peptides UK | Verified COAs | ${BRAND.name}`,
     EU: `Research Peptides Europe | Verified COAs | ${BRAND.name}`,
   };
   const title = MARKET_TITLES[MARKET.id] ?? `Research Peptides for Sale in the USA | Verified COAs | ${BRAND.name}`;
   const description = MARKET.id === "AU"
-    ? "Research peptides shipped same day from Sydney with tracked delivery Australia-wide. Every lot independently tested, Certificates of Analysis published by lot. Research use only."
+    ? "Research peptides in Australia, shipped from Sydney. Order before 2 PM for same-day dispatch and 24-hour tracked delivery. Every lot third-party tested with published COAs. Research use only."
     : `${MARKET.fulfillmentLabel} research peptides for laboratory and in-vitro analytical research, with exact product and batch COAs clearly labeled when available. Research use only.`;
   const socialImage = BRAND.id === "WARRIOR" ? "/images/warrior/evlv-3-10mg.jpeg" : "/images/certified/evlv-hero-multi-vials.webp";
   const socialTitle = blackFridayLive ? `${BRAND.name} Rebrand Event | Buy 1, Get 1 Free` : b2g1Live ? `${BRAND.name} Stock-Up Week | Buy 2, Get 1 Free` : title;
@@ -150,8 +150,11 @@ const ORGANIZATION_JSON_LD = {
   name: BRAND.name,
   url: SITE_URL,
   logo: `${SITE_URL}/logo/${BRAND.attr}-logo-light.png`,
-  description: "High-purity research peptides supplied for laboratory and in-vitro analytical research. Batch-level Certificates of Analysis published. Not for human or animal use.",
+  description: MARKET.id === "AU"
+    ? "Australian supplier of research peptides for laboratory and in-vitro analytical research. Stock held in Sydney, same-day dispatch and 24-hour tracked delivery across Australia. Every lot third-party tested, Certificates of Analysis published. Not for human or animal use."
+    : "High-purity research peptides supplied for laboratory and in-vitro analytical research. Batch-level Certificates of Analysis published. Not for human or animal use.",
   legalName: MARKET.legalEntity,
+  ...(MARKET.id === "AU" ? { address: { "@type": "PostalAddress", addressLocality: "Sydney", addressRegion: "NSW", addressCountry: "AU" } } : {}),
   areaServed: MARKET.country,
   contactPoint: {
     "@type": "ContactPoint",
