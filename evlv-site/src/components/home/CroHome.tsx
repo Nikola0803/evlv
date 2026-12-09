@@ -9,7 +9,7 @@ import { currentDealKind, dealCopy, dealIsOpenEnded } from "@/lib/promo-offer";
 import { isKitSaleLive } from "@/lib/kit-sale";
 import { isAuBfSaleLive, saleEndLabel } from "@/lib/bf-offer";
 import { getMarket } from "@/lib/market";
-import { AU_24H, AU_CUTOFF_LABEL, AU_SAME_DAY, AU_SAME_DAY_DETAIL } from "@/lib/au-dispatch";
+import { AU_24H, AU_CUTOFF_LABEL, AU_DISPATCH_CUTOFF, AU_SAME_DAY, AU_SAME_DAY_DETAIL } from "@/lib/au-dispatch";
 import { getBrand } from "@/lib/brand";
 import { isHolidayThemeOn } from "@/lib/holiday";
 import { dropsScheduled, type ChristmasDrops } from "@/lib/christmas-drops";
@@ -163,9 +163,6 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
         <div className="cro-hero-copy">
           <small className="cro-kicker">{au && b2g1 ? "Buy 2, get 1 free · Free welcome kit" : b2g1 ? "Stock-Up Week · Buy 2, get 1 free" : bogo ? "EVLV Rebranding · Buy one, get one free" : au40 ? "Black Friday · 40% off sitewide" : xmasSale ? "Christmas sale · Up to 30% off" : holiday ? "Happy holidays · Documentation first" : "Documentation first"}</small>
           <h1>{au ? <>Australian stock.<br />Proven by lot.</> : <>Precision.<br />Proven by lot.</>}</h1>
-          {au && (
-            <p className="cro-hero-ship"><i className="ri-truck-line" aria-hidden /><span><b>{AU_24H}.</b> Order before {AU_CUTOFF_LABEL}, ships same day from Sydney.</span></p>
-          )}
           <p>{au
             ? `Research compounds held in Sydney, tracked Australia-wide. Every lot is independently tested, with the Certificate of Analysis published before you buy.`
             : "Independent third-party testing with published Certificates of Analysis you can check before you buy."}</p>
@@ -173,7 +170,17 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
           {reviews && (
             <span className="cro-rating"><i aria-hidden>★★★★★</i>{reviews.rating && <><b>{reviews.rating}</b> · </>}<a href={reviews.url} target="_blank" rel="noopener">{reviews.count}+ verified reviews</a></span>
           )}
-          <span className="cro-hero-proof">✓ {reportCount}+ published lab reports &nbsp;·&nbsp; HPLC / UPLC-MS &nbsp;·&nbsp; {au ? AU_SAME_DAY : "U.S. fulfillment"}</span>
+          <span className="cro-hero-proof">✓ {reportCount}+ published lab reports &nbsp;·&nbsp; HPLC / UPLC-MS &nbsp;·&nbsp; {au ? "Australian stock" : "U.S. fulfillment"}</span>
+          {au && (
+            <div className="cro-dispatch" aria-label={`${AU_24H}: order before ${AU_CUTOFF_LABEL}, ${AU_SAME_DAY.toLowerCase()}`}>
+              <small className="cro-dispatch-label"><span aria-hidden />Australian dispatch</small>
+              <ol>
+                <li><i className="ri-time-line" aria-hidden /><span><b>Order by {AU_DISPATCH_CUTOFF}</b><small>Sydney time, Mon–Fri</small></span></li>
+                <li><i className="ri-box-3-line" aria-hidden /><span><b>Ships same day</b><small>From Sydney stock</small></span></li>
+                <li><i className="ri-truck-line" aria-hidden /><span><b>Delivered in 24h</b><small>Australia-wide</small></span></li>
+              </ol>
+            </div>
+          )}
           {bogo && (
             <div className="cro-hero-strip">
               <span className="cro-pill">{b2g1 ? "3 FOR 2" : "BOGO FREE"}</span>
