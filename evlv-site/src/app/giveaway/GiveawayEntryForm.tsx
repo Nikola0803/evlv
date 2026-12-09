@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
+import { useBotCheck } from "@/components/ui/useBotCheck";
 
 /**
  * The free, no-purchase-necessary entry path (AMOE). This has to stay --
@@ -22,6 +23,7 @@ export function GiveawayEntryForm({ bogoLive = false }: { bogoLive?: boolean }) 
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<"idle" | "entered" | "already" | "error">("idle");
   const [error, setError] = useState("");
+  const bot = useBotCheck("giveaway");
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -31,7 +33,7 @@ export function GiveawayEntryForm({ bogoLive = false }: { bogoLive?: boolean }) 
       const res = await fetch("/api/giveaway/enter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ email: email.trim(), ...(await bot.fields()) }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -39,6 +41,7 @@ export function GiveawayEntryForm({ bogoLive = false }: { bogoLive?: boolean }) 
       }
       setResult(data?.alreadyEntered ? "already" : "entered");
     } catch (err) {
+      bot.reset();
       setResult("error");
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
@@ -68,7 +71,7 @@ export function GiveawayEntryForm({ bogoLive = false }: { bogoLive?: boolean }) 
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-5 space-y-4 rounded-lg border border-stone bg-white p-6">
+    <form onSubmit={handleSubmit} onFocus={bot.arm} className="mt-5 space-y-4 rounded-lg border border-stone bg-white p-6">
       <div>
         <label htmlFor="giveaway-email" className="mb-1.5 block text-sm font-semibold text-charcoal">
           Email <span className="text-copper">*</span>
@@ -102,6 +105,7 @@ export function GiveawayEntryForm({ bogoLive = false }: { bogoLive?: boolean }) 
       >
         {submitting ? "Entering..." : "Enter Today's Drawing"}
       </button>
+      {bot.element}
     </form>
   );
 }

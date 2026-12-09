@@ -3,12 +3,14 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { setStoredCouponCode } from "@/lib/referral";
+import { useBotCheck } from "@/components/ui/useBotCheck";
 
 export function WelcomeOffer() {
   const [email, setEmail] = useState("");
   const [couponCode, setCouponCode] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const bot = useBotCheck("welcome_offer");
 
   async function subscribe(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -19,7 +21,7 @@ export function WelcomeOffer() {
       const response = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ email: email.trim(), ...(await bot.fields()) }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data?.error ?? "We could not create your code. Please try again.");
@@ -30,6 +32,7 @@ export function WelcomeOffer() {
       setStoredCouponCode(code);
       setCouponCode(code);
     } catch (cause) {
+      bot.reset();
       setError(cause instanceof Error ? cause.message : "We could not create your code. Please try again.");
     } finally {
       setSubmitting(false);
@@ -52,7 +55,7 @@ export function WelcomeOffer() {
             <p className="cp-welcome-offer-success">Your code is saved and will be checked automatically at checkout.</p>
           </>
         ) : (
-          <form className="cp-welcome-offer-form" onSubmit={subscribe}>
+          <form className="cp-welcome-offer-form" onSubmit={subscribe} onFocus={bot.arm}>
             <label htmlFor="welcome-offer-email">Email address</label>
             <div>
               <input
@@ -68,6 +71,7 @@ export function WelcomeOffer() {
                 {submitting ? "Creating..." : "Get My 10% Code"} <i className="ri-arrow-right-line" />
               </button>
             </div>
+            {bot.element}
             {error && <p className="cp-welcome-offer-error" role="alert">{error}</p>}
           </form>
         )}

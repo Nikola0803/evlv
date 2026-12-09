@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { useBotCheck } from "@/components/ui/useBotCheck";
 
 // Same /api/newsletter proxy as the footer form; `source` becomes the
 // Omnisend tag ("pens-waitlist"), which is the list the pens launch email goes to.
@@ -8,6 +9,7 @@ export function PensWaitlistForm() {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const bot = useBotCheck("pens_waitlist");
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -16,7 +18,7 @@ export function PensWaitlistForm() {
       await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), source: "pens-waitlist" }),
+        body: JSON.stringify({ email: email.trim(), source: "pens-waitlist", ...(await bot.fields()) }),
       });
     } catch {
       /* still show success below -- signup isn't worth blocking on a network hiccup */
@@ -36,7 +38,7 @@ export function PensWaitlistForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3 sm:flex-row">
+    <form onSubmit={handleSubmit} onFocus={bot.arm} className="flex flex-col gap-3 sm:flex-row">
       <input
         type="email"
         name="email"
@@ -46,7 +48,7 @@ export function PensWaitlistForm() {
         placeholder="Email address"
         className="w-full rounded-full border border-stone bg-white px-5 py-3 text-sm text-charcoal outline-none focus:border-sage-deep"
       />
-      <input tabIndex={-1} autoComplete="off" aria-hidden className="hidden" type="text" name="website" />
+      {bot.element}
       <button
         type="submit"
         disabled={submitting}

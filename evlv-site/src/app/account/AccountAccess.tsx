@@ -5,6 +5,7 @@ import Link from "next/link";
 import { saveAuth } from "@/lib/auth";
 import { setStoredCouponCode } from "@/lib/referral";
 import { getBrand } from "@/lib/brand";
+import { useBotCheck } from "@/components/ui/useBotCheck";
 
 type Mode = "signin" | "register";
 type AuthPayload = { token?: string; accessToken?: string; access_token?: string; email?: string; username?: string; name?: string; user_id?: string; id?: string; user?: AuthPayload; customer?: AuthPayload; data?: AuthPayload; error?: string; message?: string; couponCode?: string };
@@ -41,6 +42,7 @@ export function AccountAccess({ initialMode = "signin", redirectTo = "/account",
   const [marketingOptIn, setMarketingOptIn] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const bot = useBotCheck("register");
   const [googleLoading, setGoogleLoading] = useState(false);
   const isJoinOffer = offer === "join25";
   const isRegistration = mode === "register";
@@ -89,7 +91,7 @@ export function AccountAccess({ initialMode = "signin", redirectTo = "/account",
     if (mode === "register" && !ruoAttested) { setError("Confirm the research-use acknowledgement to create an account."); return; }
     setSubmitting(true);
     try {
-      let data = await request(mode === "signin" ? "/api/auth/login" : "/api/auth/register", mode === "signin" ? { email, password } : { email, password, name: fullName, dateOfBirth, company, businessType, phone, ruoAttested, marketingOptIn, ...(isJoinOffer ? { offer: "JOIN25" } : {}) });
+      let data = await request(mode === "signin" ? "/api/auth/login" : "/api/auth/register", mode === "signin" ? { email, password } : { email, password, name: fullName, dateOfBirth, company, businessType, phone, ruoAttested, marketingOptIn, ...(isJoinOffer ? { offer: "JOIN25" } : {}), ...(await bot.fields()) });
       if ((data as { blocked?: boolean }).blocked) {
         window.location.replace((data as { redirectUrl?: string }).redirectUrl ?? "https://warriorpeptides.com/");
         return;
@@ -105,7 +107,7 @@ export function AccountAccess({ initialMode = "signin", redirectTo = "/account",
         ? isJoinOffer ? "/shop?join=25" : redirectTo === "/account" ? "/shop?welcome=10" : redirectTo
         : redirectTo;
       window.location.href = destination;
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Something went wrong. Please try again."); }
+    } catch (cause) { if (mode === "register") bot.reset(); setError(cause instanceof Error ? cause.message : "Something went wrong. Please try again."); }
     finally { setSubmitting(false); }
   }
 
@@ -117,7 +119,7 @@ export function AccountAccess({ initialMode = "signin", redirectTo = "/account",
           <button type="button" onClick={startGoogleSignIn} disabled={googleLoading || submitting} className="mt-5 flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-[#cbdcd5] bg-white px-4 text-xs font-bold text-[#183c36] shadow-sm transition hover:border-[#8eb9aa] hover:bg-[#f7fbf9] disabled:cursor-wait disabled:opacity-60"><span className="grid h-5 w-5 place-items-center rounded-full bg-white text-base font-bold text-[#4285f4]" aria-hidden="true">G</span>{googleLoading ? "Finishing Google sign-in..." : "Continue with Google"}</button>
           <div className="my-6 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[.13em] text-[#9aa9a4]"><span className="h-px flex-1 bg-[#e1ebe6]" />use your email<span className="h-px flex-1 bg-[#e1ebe6]" /></div>
         </>}
-        <form onSubmit={handleSubmit} className="space-y-4"><Field label="Email address" type="email" value={email} onChange={setEmail} autoComplete="email" />
+        <form onSubmit={handleSubmit} onFocus={mode === "register" ? bot.arm : undefined} className="space-y-4"><Field label="Email address" type="email" value={email} onChange={setEmail} autoComplete="email" />
           {mode === "signin" && <>
             <PasswordField value={password} onChange={setPassword} visible={showPassword} onToggle={() => setShowPassword((value) => !value)} autoComplete="current-password" />
             <div className="flex items-center justify-between"><label className="flex cursor-pointer items-center gap-2 text-xs text-[#4b5f59]"><input type="checkbox" checked={rememberMe} onChange={(event) => setRememberMe(event.target.checked)} className="h-4 w-4 accent-[#0b3d37]" />Remember me</label><Link href="/account/forgot-password" className="text-xs font-bold text-[#15584e] underline underline-offset-2">Forgot your password?</Link></div>
@@ -136,7 +138,7 @@ export function AccountAccess({ initialMode = "signin", redirectTo = "/account",
           }
           {error && <p role="alert" className="flex items-start gap-2 rounded-xl bg-red-50 px-3.5 py-3 text-xs font-medium leading-5 text-red-700"><i className="ri-error-warning-line mt-0.5" />{error}</p>}
           <button type="submit" disabled={submitting} className="flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-[#0b3d37] px-5 text-xs font-bold uppercase tracking-[.13em] text-white transition hover:bg-[#15584e] disabled:cursor-wait disabled:opacity-60">{submitting ? "Please wait..." : mode === "signin" ? "Sign in securely" : isJoinOffer ? "Create account and apply 25%" : `Create account and save ${welcomePercent}%`} <i className="ri-arrow-right-line text-base" /></button>
-        </form><p className="mt-5 text-center text-[11px] leading-5 text-[#83928d]">By continuing, you agree to {brand.name}&rsquo;s <Link href="/terms" className="underline underline-offset-2">Terms</Link> and <Link href="/privacy" className="underline underline-offset-2">Privacy Policy</Link>.</p>
+        {mode === "register" && bot.element}</form><p className="mt-5 text-center text-[11px] leading-5 text-[#83928d]">By continuing, you agree to {brand.name}&rsquo;s <Link href="/terms" className="underline underline-offset-2">Terms</Link> and <Link href="/privacy" className="underline underline-offset-2">Privacy Policy</Link>.</p>
       </div>;
 
   if (compact) return formCard;

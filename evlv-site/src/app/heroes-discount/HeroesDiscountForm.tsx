@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { useBotCheck } from "@/components/ui/useBotCheck";
 
 interface FormState {
   name: string;
@@ -57,6 +58,7 @@ export function HeroesDiscountForm() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
+  const bot = useBotCheck("heroes_discount");
 
   function set<K extends keyof FormState>(key: K, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -92,6 +94,7 @@ export function HeroesDiscountForm() {
           proofFileName: proofFile.name,
           proofFileType: proofFile.type,
           proofFileDataUrl: proofDataUrl,
+          ...(await bot.fields()),
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -104,6 +107,7 @@ export function HeroesDiscountForm() {
       }
       setSubmitted(true);
     } catch (err) {
+      bot.reset();
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
       setSubmitting(false);
@@ -125,7 +129,7 @@ export function HeroesDiscountForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} onFocus={bot.arm} className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.1em] text-charcoal/60">Full Name</label>
@@ -227,6 +231,7 @@ export function HeroesDiscountForm() {
       <p className="text-center text-[11px] text-charcoal/40">
         Non-stackable · One benefit per person · No expiration
       </p>
+      {bot.element}
     </form>
   );
 }

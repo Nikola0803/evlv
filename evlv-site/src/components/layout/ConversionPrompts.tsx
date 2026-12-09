@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
 import { setStoredCouponCode } from "@/lib/referral";
+import { useBotCheck } from "@/components/ui/useBotCheck";
 
 type PromptMode = "newsletter" | "availability" | null;
 
@@ -31,6 +32,7 @@ export function ConversionPrompts() {
   const [couponCode, setCouponCode] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const bot = useBotCheck("exit_offer");
   const enteredAt = useRef(0);
 
   useEffect(() => {
@@ -139,7 +141,7 @@ export function ConversionPrompts() {
       const response = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ email: email.trim(), ...(await bot.fields()) }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data?.error ?? "We could not create your code. Please try again.");
@@ -148,6 +150,7 @@ export function ConversionPrompts() {
       setStoredCouponCode(code);
       setCouponCode(code);
     } catch (cause) {
+      bot.reset();
       setError(cause instanceof Error ? cause.message : "We could not create your code. Please try again.");
     } finally {
       setSubmitting(false);
@@ -190,9 +193,10 @@ export function ConversionPrompts() {
             <small>Before you go</small>
             <h2 id="cp-cro-title">Take 10% off your first purchase.</h2>
             <p>Enter your email to receive a real checkout code plus occasional batch and product updates.</p>
-            <form className="cp-cro-form" onSubmit={subscribe}>
+            <form className="cp-cro-form" onSubmit={subscribe} onFocus={bot.arm}>
               <input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Email address" aria-label="Email address" />
               <button className="cp-cro-primary" type="submit" disabled={submitting}>{submitting ? "Creating..." : "Get My Code"}</button>
+              {bot.element}
             </form>
             {error && <p className="cp-cro-error">{error}</p>}
             <em>One offer per order. Discounts never exceed 30%.</em>

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { clientIp, verifyTurnstile } from "@/lib/turnstile";
+import { guardSubmission } from "@/lib/bot-guard";
 
 export const runtime = "nodejs";
 
@@ -34,21 +34,8 @@ export async function POST(req: Request) {
   const message = typeof body.message === "string" ? body.message.trim() : "";
   const source = typeof body.source === "string" ? body.source.trim() : "au-redesign-contact";
 
-  const honeypot = typeof body.company === "string" ? body.company.trim() : "";
-  const elapsedMs = typeof body.elapsedMs === "number" ? body.elapsedMs : null;
-  if (honeypot || (elapsedMs !== null && elapsedMs < MIN_FILL_MS)) {
-    console.warn("[contact] dropped bot submission", { honeypot: Boolean(honeypot), elapsedMs });
-    return NextResponse.json({ ok: true });
-  }
-
-  const captcha = await verifyTurnstile(body.turnstileToken, clientIp(req));
-  if (!captcha.ok) {
-    console.warn("[contact] turnstile rejected", captcha.reason);
-    return NextResponse.json(
-      { error: "We couldn't verify your browser. Please refresh the page and try again, or email us directly." },
-      { status: 400 },
-    );
-  }
+  const blocked = await guardSubmission(req, body, { label: "contact", minMs: MIN_FILL_MS, honeypotField: "company" });
+  if (blocked) return blocked;
 
   if (!name || name.length > 100 || !/^\S+@\S+\.\S+$/.test(email) || email.length > 254 || !subject || subject.length > 100 || !message || message.length > 2000) {
     return NextResponse.json({ error: "Please check your name, email, subject and message." }, { status: 400 });

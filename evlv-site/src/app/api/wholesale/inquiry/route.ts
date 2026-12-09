@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { crmConfigured, crmFetch } from "@/lib/crm-proxy";
+import { guardSubmission, withoutGuardFields } from "@/lib/bot-guard";
 
 export const runtime = "nodejs";
 
@@ -104,7 +105,10 @@ function buildEmailHtml(app: Record<string, unknown>): string {
 }
 
 export async function POST(req: Request) {
-  const body = await req.json().catch(() => ({})) as Record<string, unknown>;
+  const raw = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const blocked = await guardSubmission(req, raw, { label: "wholesale-inquiry", minMs: 10_000 });
+  if (blocked) return blocked;
+  const body = withoutGuardFields(raw);
   const app = (body._fullApplication ?? body) as Record<string, unknown>;
   const s1 = (app._s1 ?? {}) as Record<string, unknown>;
   const contactEmail = String(s1.email ?? body.email ?? "");
