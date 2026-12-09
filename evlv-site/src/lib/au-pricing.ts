@@ -47,6 +47,25 @@ export const AU_PRICE_SCHEDULE: Record<string, AuPrice> = {
   "tesamorelin-10mg": { name: "TESAMORELIN 10MG", vial: 119.99 },
   "thymosin-alpha-1-10mg": { name: "THYMOSIN ALPHA-1 10MG", vial: 99.99 },
   "evlv-2-10mg": { name: "TIRZEPATIDE 10MG", vial: 149 },
+  // Dec 9 2026: the 14 AU-list products that had no CRM product yet. PE price
+  // where Peptides Express sells the size (5-Amino 50mg, CJC-1295 DAC, HCG
+  // 5000IU, TA1 5mg); otherwise priced like the other non-PE sizes: the old
+  // Peptide Centre price cut by the same ratio as its sibling (or ~50%).
+  // Products with no US catalog entry live in au-products.ts.
+  "5-amino-1mq-50mg": { name: "5-AMINO-1MQ 50MG", vial: 99.99 },
+  "cerebrolysin-60mg": { name: "CEREBROLYSIN 60MG", vial: 79.99 },
+  "cjc-1295-dac-5mg": { name: "CJC-1295 DAC 5MG", vial: 99.99 },
+  "epitalon-5mg": { name: "EPITHALON 5MG", vial: 39.99 },
+  "hcg-5000iu": { name: "HCG 5000IU", vial: 89.99 },
+  "humanin-10mg": { name: "HUMANIN 10MG", vial: 109.99 },
+  "ll-37-5mg": { name: "LL-37 5MG", vial: 44.99 },
+  "nad-100mg": { name: "NAD+ 100MG", vial: 49.99 },
+  "selank-semax-blend-10mg": { name: "SELANK + SEMAX BLEND 10MG", vial: 129.99 },
+  "selank-5mg": { name: "SELANK 5MG", vial: 49.99 },
+  "semax-5mg": { name: "SEMAX 5MG", vial: 49.99 },
+  "tesamorelin-5mg": { name: "TESAMORELIN 5MG", vial: 74.99 },
+  "thymosin-alpha-1-5mg": { name: "THYMOSIN ALPHA-1 5MG", vial: 79.99 },
+  "evlv-2-5mg": { name: "TIRZEPATIDE 5MG", vial: 89.99 },
 };
 
 export function applyAuFallbackPrice(product: Product): Product | null {
