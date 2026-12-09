@@ -9,6 +9,9 @@ export const AU_DISPATCH_CUTOFF = process.env.NEXT_PUBLIC_AU_DISPATCH_CUTOFF || 
 /** "2 PM Sydney time": Sydney time covers AEST and AEDT without naming either. */
 export const AU_CUTOFF_LABEL = `${AU_DISPATCH_CUTOFF} Sydney time`;
 
+/** Dec 9 2026 (Nikola): hero must clearly state 24-hour delivery in Australia. */
+export const AU_24H = "24-hour delivery across Australia";
+
 /** Short promise for bars, badges and trust rows. */
 export const AU_SAME_DAY = "Same-day dispatch from Sydney";
 
