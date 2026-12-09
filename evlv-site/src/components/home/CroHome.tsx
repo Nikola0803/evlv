@@ -62,7 +62,7 @@ const B2G1_FAQ: readonly [string, string] = ["How does Buy 2, Get 1 Free work?",
 
 const FAQ: ReadonlyArray<readonly [string, string]> = [
   ["How does the EVLV Rebranding BOGO work?", "Add any 2 eligible single vials and the cheaper one is free, applied automatically at checkout with no code. Every extra pair gets another free item: out of 4 vials the 2 cheapest are free, out of 10 the 5 cheapest. Kits are not part of BOGO (they have their own kit pricing), and BOGO does not stack with other discounts. The event ends Thu Dec 10, 11:59 PM PT."],
-  ["How do I pay?", "Choose Cash App, Venmo or Zelle at checkout and save 5%. The next screen gives you your exact total, a one-tap pay link (Cash App / Venmo) and your order code. The payment account shows as Warrior Distributions, EVLV's payment partner."],
+  ["How do I pay?", "Pay by credit card, Apple Pay, Google Pay, Venmo, Zelle, Cash App or crypto. Choose Venmo, Zelle or Cash App at checkout to save 5%: the next screen gives you your exact total, a one-tap pay link (Cash App / Venmo) and your order code, and the payment account shows as Warrior Distributions, EVLV's payment partner. Card, Apple Pay, Google Pay and crypto continue to a secure hosted payment page."],
   ["Are EVLV products intended for human use?", "No. Every product sold by EVLV is supplied strictly for laboratory and analytical research. Products are not for human or veterinary consumption."],
   ["How can I verify the batch I receive?", "Use the lot number on your vial or carton in our COA Library to open the matching Certificate of Analysis and testing documentation."],
   ["When will my research order dispatch?", "In-stock orders placed before 2 PM ET are prioritized for same-day processing once payment is confirmed. Tracking is provided when the carrier accepts the shipment."],
@@ -285,7 +285,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
             <article><b>3</b><span><strong>Dispatched once payment is confirmed</strong><small>Tracked Australian delivery. Shipping options and charges are shown at checkout.</small></span></article>
             </>) : (<>
             <article><b>1</b><span><strong>Choose your compounds</strong><small>{b2g1 ? "Add any 3 eligible vials and the cheapest one is free. Applied automatically, no code." : bogo ? "Add any 2 eligible vials and the cheaper one is free. Applied automatically, no code." : "Pick vials or kits. Every product page links its lab reports."}</small></span></article>
-            <article><b>2</b><span><strong>Pay with Cash App, Venmo or Zelle</strong><small>Save 5%. You get a one-tap pay link and your order code. Payments show as Warrior Distributions, our payment partner.</small></span></article>
+            <article><b>2</b><span><strong>Pay by card, Apple Pay, Google Pay, Venmo, Zelle, Cash App or crypto</strong><small>Save 5% with Venmo, Zelle or Cash App: you get a one-tap pay link and your order code, shown as Warrior Distributions, our payment partner. Card, Apple Pay, Google Pay and crypto go through a secure hosted payment page.</small></span></article>
             <article><b>3</b><span><strong>Ships once payment is confirmed</strong><small>Before 2 PM ET: same-day processing, tracked. Free priority shipping over $300.</small></span></article>
             </>)}
           </div>
