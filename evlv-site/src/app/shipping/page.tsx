@@ -2,6 +2,7 @@ import type * as React from "react";
 import { Metadata } from "next";
 import Link from "next/link";
 import { getMarket } from "@/lib/market";
+import { AU_SAME_DAY_DETAIL } from "@/lib/au-dispatch";
 
 export function generateMetadata(): Metadata { const market = getMarket(); return { title: { absolute: `Shipping Policy | EVLV ${market.countryName} Research Peptides` }, description: `How EVLV processes, ships and delivers ${market.countryName} orders.` }; }
 
@@ -55,7 +56,7 @@ export default function ShippingPage() {
             <PolicySection num="4" title="Shipping Availability">
               <p>
                 {market.id === "AU"
-                  ? "Shipping is available to eligible addresses within Australia. Available services and charges are displayed at checkout."
+                  ? `Orders ship domestically from Sydney, NSW, to eligible addresses within Australia. ${AU_SAME_DAY_DETAIL} Available services and charges are displayed at checkout.`
                   : market.id === "GB"
                   ? "Shipping is available to eligible addresses within the United Kingdom. Available services and charges are displayed at checkout."
                   : market.id === "EU"

@@ -9,6 +9,7 @@ import { currentDealKind, dealCopy, dealIsOpenEnded } from "@/lib/promo-offer";
 import { isKitSaleLive } from "@/lib/kit-sale";
 import { isAuBfSaleLive, saleEndLabel } from "@/lib/bf-offer";
 import { getMarket } from "@/lib/market";
+import { AU_CUTOFF_LABEL, AU_SAME_DAY, AU_SAME_DAY_DETAIL } from "@/lib/au-dispatch";
 import { getBrand } from "@/lib/brand";
 import { isHolidayThemeOn } from "@/lib/holiday";
 import { dropsScheduled, type ChristmasDrops } from "@/lib/christmas-drops";
@@ -31,7 +32,9 @@ import "./cro-home.css";
  * isAuBfSaleLive() (on during the AU sale unless NEXT_PUBLIC_AU_BF_POPUP=0), card
  * payment through our payment partner, tracked Australian delivery, AU support email,
  * and (since Dec 3 2026) the same lot COA card as US: the AU COA library
- * publishes the same certificate, shown exactly as printed.
+ * publishes the same certificate, shown exactly as printed. Since Dec 9 2026
+ * AU copy leads with same-day dispatch from Sydney (au-dispatch.ts) and a
+ * "Based in Australia" band; testing copy never claims an Australian lab.
  */
 
 // Featured vials, in this order when in stock. Curated, not sales-ranked.
@@ -54,7 +57,8 @@ const AU_FAQ: ReadonlyArray<readonly [string, string]> = [
   ["How do I pay?", "Pay with card or crypto. After you enter your delivery details you continue to our secure hosted payment page. EVLV never sees or stores your payment details."],
   ["Are EVLV products intended for human use?", "No. Every product sold by EVLV is supplied strictly for laboratory and analytical research. Products are not for human or veterinary consumption."],
   ["How can I verify the batch I receive?", "Use the lot number on your vial or carton in our COA Library to open the matching Certificate of Analysis and testing documentation."],
-  ["When will my research order dispatch?", "Orders dispatch after payment confirmation, with tracked Australian delivery. Carrier tracking is provided after dispatch."],
+  ["How is each lot tested?", "Batches are sent to an independent third-party laboratory for UPLC-MS purity and identity testing, with a separate endotoxin report where available. The certificates are published in the COA Library, matched to the lot number, so you can read the result before you order."],
+  ["Where do orders ship from, and how fast?", `${AU_SAME_DAY_DETAIL} Carrier tracking is emailed once the parcel is accepted.`],
   ["Can I speak with someone before ordering?", "Yes. Use the secure contact form or chat. We help with documentation and order status questions, without giving medical advice."],
 ];
 
@@ -158,13 +162,15 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
       <section className="cro-hero">
         <div className="cro-hero-copy">
           <small className="cro-kicker">{au && b2g1 ? "Buy 2, get 1 free · Free welcome kit" : b2g1 ? "Stock-Up Week · Buy 2, get 1 free" : bogo ? "EVLV Rebranding · Buy one, get one free" : au40 ? "Black Friday · 40% off sitewide" : xmasSale ? "Christmas sale · Up to 30% off" : holiday ? "Happy holidays · Documentation first" : "Documentation first"}</small>
-          <h1>Precision.<br />Proven by lot.</h1>
-          <p>Independent third-party testing with published Certificates of Analysis you can check before you buy.</p>
+          <h1>{au ? <>Australian stock.<br />Proven by lot.</> : <>Precision.<br />Proven by lot.</>}</h1>
+          <p>{au
+            ? `Research compounds dispatched same day from Sydney, tracked Australia-wide. Every lot is independently tested, with the Certificate of Analysis published before you buy.`
+            : "Independent third-party testing with published Certificates of Analysis you can check before you buy."}</p>
           <Link className="cro-btn cro-btn-light" href={`/shop?utm_source=site&utm_medium=hero&utm_campaign=${campaign}`}>Shop all compounds</Link>
           {reviews && (
             <span className="cro-rating"><i aria-hidden>★★★★★</i>{reviews.rating && <><b>{reviews.rating}</b> · </>}<a href={reviews.url} target="_blank" rel="noopener">{reviews.count}+ verified reviews</a></span>
           )}
-          <span className="cro-hero-proof">✓ {reportCount}+ published lab reports &nbsp;·&nbsp; HPLC / UPLC-MS &nbsp;·&nbsp; {au ? "Australian fulfillment" : "U.S. fulfillment"}</span>
+          <span className="cro-hero-proof">✓ {reportCount}+ published lab reports &nbsp;·&nbsp; HPLC / UPLC-MS &nbsp;·&nbsp; {au ? AU_SAME_DAY : "U.S. fulfillment"}</span>
           {bogo && (
             <div className="cro-hero-strip">
               <span className="cro-pill">{b2g1 ? "3 FOR 2" : "BOGO FREE"}</span>
@@ -208,12 +214,30 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
             <div><i className="ri-flask-line" /><span><b>Third-party lab tested</b><small>HPLC / UPLC-MS by Horizon Analytical and OPTIQ</small></span></div>
             <div><i className="ri-file-text-line" /><span><b>COAs published by lot</b><Link href="/coas">View lab reports</Link></span></div>
             {au
-              ? <div><i className="ri-truck-line" /><span><b>Tracked Australian delivery</b><small>Dispatched after payment confirmation</small></span></div>
+              ? <div><i className="ri-truck-line" /><span><b>{AU_SAME_DAY}</b><small>Order before {AU_CUTOFF_LABEL} (Mon–Fri), tracked Australia-wide</small></span></div>
               : <div><i className="ri-truck-line" /><span><b>Order before 2 PM ET</b><small>Same-day processing, tracked U.S. shipping</small></span></div>}
             <div><i className="ri-customer-service-2-line" /><span><b>Real support, 7 days</b><Link href="/contact">Contact support</Link></span></div>
           </div>
         </div>
       </section>
+
+      {/* AU only: local stock + testing, for Australian research buyers */}
+      {au && (
+        <section className="cro-au-local" aria-labelledby="cro-au-local-title">
+          <div className="cro-wrap">
+            <small className="cro-eyebrow">Based in Australia</small>
+            <h2 id="cro-au-local-title">Local stock. Lab-tested lots.<br />No overseas wait.</h2>
+            <p className="cro-au-local-intro">EVLV Australia supplies research compounds to Australian laboratories and analytical researchers from stock already held in Sydney, so your order travels domestically, not from overseas.</p>
+            <div className="cro-au-local-grid">
+              <article><i className="ri-map-pin-2-line" /><strong>Shipped from Sydney, same day</strong><small>Orders confirmed before {AU_CUTOFF_LABEL} on a business day leave the same day.</small></article>
+              <article><i className="ri-truck-line" /><strong>Domestic, tracked delivery</strong><small>Australia-wide tracked shipping. No international freight, no customs holds. Free over $300 AUD.</small></article>
+              <article><i className="ri-flask-line" /><strong>Every lot independently tested</strong><small>UPLC-MS purity and identity by a third-party lab, plus endotoxin where available.</small></article>
+              <article><i className="ri-file-text-line" /><strong>COA before you buy</strong><small>Match the lot number on your vial to its published certificate. <Link href="/coas">Open the COA Library</Link></small></article>
+            </div>
+            <p className="cro-au-local-ruo">Priced in AUD. Supplied for laboratory and analytical research use only. Not for human or veterinary use.</p>
+          </div>
+        </section>
+      )}
 
       {/* Same slot, same design: US shows kits; AU/UK show Stacks & bundles */}
       {useStacks ? (<>
@@ -282,7 +306,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
             {au ? (<>
             <article><b>1</b><span><strong>Choose your compounds</strong><small>{au40 ? "40% off is already in every price. Buy 3, 5 or 10 vials for extra quantity savings." : "Pick single vials or 3, 5 or 10 vial packs. Every product page links its lab reports."}</small></span></article>
             <article><b>2</b><span><strong>Pay with card or crypto</strong><small>Safe checkout on our secure hosted payment page. EVLV never sees your payment details.</small></span></article>
-            <article><b>3</b><span><strong>Dispatched once payment is confirmed</strong><small>Tracked Australian delivery. Shipping options and charges are shown at checkout.</small></span></article>
+            <article><b>3</b><span><strong>Ships same day from Sydney</strong><small>Confirmed before {AU_CUTOFF_LABEL} on a business day: dispatched that day, tracked Australia-wide. Free tracked shipping over $300 AUD.</small></span></article>
             </>) : (<>
             <article><b>1</b><span><strong>Choose your compounds</strong><small>{b2g1 ? "Add any 3 eligible vials and the cheapest one is free. Applied automatically, no code." : bogo ? "Add any 2 eligible vials and the cheaper one is free. Applied automatically, no code." : "Pick vials or kits. Every product page links its lab reports."}</small></span></article>
             <article><b>2</b><span><strong>Pay by card, Apple Pay, Google Pay, Venmo, Zelle, Cash App or crypto</strong><small>Save 5% with Venmo, Zelle or Cash App: you get a one-tap pay link and your order code, shown as Warrior Distributions, our payment partner. Card, Apple Pay, Google Pay and crypto go through a secure hosted payment page.</small></span></article>
@@ -347,7 +371,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
             {bogo && <span className="cro-pill cro-pill-dark">{b2g1 ? "3 FOR 2" : "BOGO FREE"}</span>}
             {au40 && <span className="cro-pill cro-pill-dark">40% OFF</span>}
             <h2>{b2g1 ? "Buy 2, get 1 free." : bogo ? "Buy one, get one free." : au40 ? "40% off sitewide." : "Documented. Tested. Ready to ship."}</h2>
-            <p>{b2g1 ? `Add any 3 eligible single vials and the cheapest one is free, applied automatically at checkout. ${openEnded ? "No code needed." : `Stock-Up Week ends ${saleEndLabel()}.`}${au ? " Plus a free welcome kit with every order. Free tracked shipping over $300 AUD." : " Free priority shipping over $300."}` : bogo ? `Add any 2 eligible single vials and the cheaper one is free, applied automatically at checkout. ${openEnded ? "No code needed." : `The EVLV Rebranding BOGO ends ${saleEndLabel()}.`} Free priority shipping over $300.` : au40 ? `Every product is 40% off, already in the price, with no code needed. Quantity savings still apply. Black Friday ends ${saleEndLabel()}.` : "Browse the catalog with a published lab report behind every listed lot."}</p>
+            <p>{b2g1 ? `Add any 3 eligible single vials and the cheapest one is free, applied automatically at checkout. ${openEnded ? "No code needed." : `Stock-Up Week ends ${saleEndLabel()}.`}${au ? " Plus a free welcome kit with every order, shipped same day from Sydney. Free tracked shipping over $300 AUD." : " Free priority shipping over $300."}` : bogo ? `Add any 2 eligible single vials and the cheaper one is free, applied automatically at checkout. ${openEnded ? "No code needed." : `The EVLV Rebranding BOGO ends ${saleEndLabel()}.`} Free priority shipping over $300.` : au40 ? `Every product is 40% off, already in the price, with no code needed. Quantity savings still apply. Black Friday ends ${saleEndLabel()}.` : au ? `Lab-tested lots, published certificates and same-day dispatch from Sydney. Free tracked shipping over $300 AUD.` : "Browse the catalog with a published lab report behind every listed lot."}</p>
             {onSale && !openEnded && <CroCountdown label="Sale ends in" />}
             <Link className="cro-btn cro-btn-dark cro-btn-wide" href={`/shop?utm_source=site&utm_medium=home_final&utm_campaign=${campaign}`}>Shop all compounds</Link>
           </div>

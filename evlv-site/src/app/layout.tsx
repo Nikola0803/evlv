@@ -74,7 +74,9 @@ export async function generateMetadata(): Promise<Metadata> {
     EU: `Research Peptides Europe | Verified COAs | ${BRAND.name}`,
   };
   const title = MARKET_TITLES[MARKET.id] ?? `Research Peptides for Sale in the USA | Verified COAs | ${BRAND.name}`;
-  const description = `${MARKET.fulfillmentLabel} research peptides for laboratory and in-vitro analytical research, with exact product and batch COAs clearly labeled when available. Research use only.`;
+  const description = MARKET.id === "AU"
+    ? "Research peptides shipped same day from Sydney with tracked delivery Australia-wide. Every lot independently tested, Certificates of Analysis published by lot. Research use only."
+    : `${MARKET.fulfillmentLabel} research peptides for laboratory and in-vitro analytical research, with exact product and batch COAs clearly labeled when available. Research use only.`;
   const socialImage = BRAND.id === "WARRIOR" ? "/images/warrior/evlv-3-10mg.jpeg" : "/images/certified/evlv-hero-multi-vials.webp";
   const socialTitle = blackFridayLive ? `${BRAND.name} Rebrand Event | Buy 1, Get 1 Free` : b2g1Live ? `${BRAND.name} Stock-Up Week | Buy 2, Get 1 Free` : title;
   const socialDescription = blackFridayLive

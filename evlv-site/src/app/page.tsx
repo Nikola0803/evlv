@@ -74,12 +74,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     return <CroHome products={catalog} coas={coas} drops={drops} />;
   }
   const why = isAu ? [
-    ["Australian Fulfillment", "Reviewed AU catalogue items are dispatched with tracked delivery.", "why-manufacturing.webp"],
+    ["Same-Day from Sydney", "In-stock orders confirmed before the daily cutoff ship the same business day from Sydney.", "why-manufacturing.webp"],
     WHY[1],
     ["Real People, Real Support", "Responsive support for Australian catalogue and order questions.", "why-support.webp"],
     ["Tracked Dispatch", "Carrier tracking is provided after dispatch.", "why-shipping.webp"],
   ] : WHY;
-  const ticker: ReadonlyArray<readonly [string, number]> = isAu ? [["Australian Fulfillment", 0], ...TICKER.slice(1)] : TICKER;
+  const ticker: ReadonlyArray<readonly [string, number]> = isAu ? [["Same-Day Dispatch from Sydney", 0], ...TICKER.slice(1)] : TICKER;
   const products = getShopListProducts(await getCatalogProducts()).slice(0, 8);
   const coaMap = await getCoaMap();
   return (
