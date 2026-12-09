@@ -293,3 +293,11 @@
 .cro-hero .cro-hero-ship i{font-size:20px;color:#b8f5c9}
 .cro-hero .cro-hero-ship b{color:#fff;font-weight:800}
 @media(max-width:980px){.cro-hero .cro-hero-ship{display:flex!important;font-size:13px;padding:10px 12px}}
+
+/* AU price cut strip (Dec 9 2026): example price, struck-through old price */
+.cro-hero-example{display:inline-flex;align-items:baseline;gap:8px;padding:7px 12px;border:1px solid rgba(255,255,255,.22);border-radius:4px;color:#fff;font-size:12px;white-space:nowrap;transition:border-color .18s ease,background .18s ease}
+.cro-hero-example:hover{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.06)}
+.cro-hero-example span{color:#cfcfcf;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.cro-hero-example s{color:#9d9d9d;font-size:12px}
+.cro-hero-example b{color:#fff;font-size:15px;font-weight:700}
+@media(max-width:620px){.cro-hero-example{padding:5px 9px;font-size:10px}.cro-hero-example b{font-size:13px}.cro-hero-example s{font-size:10px}}

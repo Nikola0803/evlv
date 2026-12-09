@@ -14,7 +14,8 @@ import { getBrand } from "@/lib/brand";
 import { isHolidayThemeOn } from "@/lib/holiday";
 import { dropsScheduled, type ChristmasDrops } from "@/lib/christmas-drops";
 import { ChristmasDrop } from "./ChristmasDrop";
-import { usPercentLabelLive } from "@/lib/us-price-label";
+import { auPercentLabelLive, usLabelWasPrice, usPercentLabelLive } from "@/lib/us-price-label";
+import { AU_WELCOME_PERCENT, auWelcomeOfferLive } from "@/lib/au-welcome-offer";
 import { CroCountdown, CroGiftNote, CroSellerCard } from "./CroHomeClient";
 import "./cro-home.css";
 
@@ -154,6 +155,12 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
   const proof = coas.find((c) => c.label === PROOF_LOT);
   const reportCount = new Set(coas.map((c) => c.url)).size;
   const reviews = heroRating();
+  // AU (Dec 9 2026): new lower prices shown as up to 30% off a struck-through
+  // price, same rule as the cards (us-price-label.ts, real pre-cut prices only).
+  const auPriceCut = au && !bogo && !au40 && auPercentLabelLive();
+  const auHeroExample = auPriceCut
+    ? sellers.map((p) => ({ p, was: usLabelWasPrice(p.slug, p.price) })).find((x) => x.was !== undefined)
+    : undefined;
 
   return (
     <div className="cro-home">
@@ -161,7 +168,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
       <div>
       <section className="cro-hero">
         <div className="cro-hero-copy">
-          <small className="cro-kicker">{au && b2g1 ? "Buy 2, get 1 free · Free welcome kit" : b2g1 ? "Stock-Up Week · Buy 2, get 1 free" : bogo ? "EVLV Rebranding · Buy one, get one free" : au40 ? "Black Friday · 40% off sitewide" : xmasSale ? "Christmas sale · Up to 30% off" : holiday ? "Happy holidays · Documentation first" : "Documentation first"}</small>
+          <small className="cro-kicker">{auPriceCut ? "New lower prices · Up to 30% off" : au && b2g1 ? "Buy 2, get 1 free · Free welcome kit" : b2g1 ? "Stock-Up Week · Buy 2, get 1 free" : bogo ? "EVLV Rebranding · Buy one, get one free" : au40 ? "Black Friday · 40% off sitewide" : xmasSale ? "Christmas sale · Up to 30% off" : holiday ? "Happy holidays · Documentation first" : "Documentation first"}</small>
           <h1>{au ? <>Australian stock.<br />Proven by lot.</> : <>Precision.<br />Proven by lot.</>}</h1>
           {au && (
             <p className="cro-hero-ship"><i className="ri-truck-line" aria-hidden /><span><b>{AU_24H}.</b> Order before {AU_CUTOFF_LABEL}, ships same day from Sydney.</span></p>
@@ -185,6 +192,19 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
             <div className="cro-hero-strip xmas-hero-strip">
               <span className="cro-pill">CHRISTMAS SALE</span>
               <p><b>Up to 30% off</b> across the catalogue, already in the price. No code needed.{drops && <> Plus a new <b>daily drop</b> until Dec 10 and <b>free BAC water</b> on gift days.</>}</p>
+            </div>
+          )}
+          {auPriceCut && (
+            <div className="cro-hero-strip cro-hero-pricecut">
+              <span className="cro-pill">UP TO 30% OFF</span>
+              <p><b>New lower Australian prices</b>, already in the price. No code needed.{auWelcomeOfferLive() && <> Join and take an <b>extra {AU_WELCOME_PERCENT}% off</b> your first order.</>}</p>
+              {auHeroExample && (
+                <Link className="cro-hero-example" href={`/shop/${auHeroExample.p.slug}`}>
+                  <span>{auHeroExample.p.name}</span>
+                  <s>A${auHeroExample.was!.toFixed(2)}</s>
+                  <b>A${auHeroExample.p.price.toFixed(2)}</b>
+                </Link>
+              )}
             </div>
           )}
           {au40 && (

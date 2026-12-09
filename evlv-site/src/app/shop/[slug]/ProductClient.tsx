@@ -90,6 +90,9 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setVialQty(1);
   }, [product.slug]);
+  // Struck-through single-vial price on the 1 Vial tile (shows on phones, where
+  // the headline price row is hidden). Same rule as the headline label.
+  const singleWas = (SITE_MARKET === "US" || SITE_MARKET === "AU") && !product.compareAtPrice ? usLabelWasPrice(product.slug, product.price) : undefined;
   const stepperOn = STEPPER_MARKET && selected.qty === 1 && !kitMode && !bogoMode && !locked && product.inStock;
   const lineQty = stepperOn ? vialQty : selected.qty;
   const lineUnit = stepperOn ? singleVialUnitPrice(selected.unitPrice, vialQty) : selected.unitPrice;
@@ -124,7 +127,7 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
             </div>
           </section>
         )}
-        {!saleSwitch && <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} retailPrice={STEPPER_MARKET ? product.price : undefined} freeShippingFrom={STEPPER_MARKET ? FREE_SHIPPING_THRESHOLD : undefined} vialQty={stepperOn ? { control: <VialQtyControl qty={vialQty} setQty={setVialQty} />, qty: vialQty, unitPrice: lineUnit, percent: getQuantityDiscountPercent(vialQty) } : undefined} />}
+        {!saleSwitch && <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} retailPrice={STEPPER_MARKET ? product.price : undefined} freeShippingFrom={STEPPER_MARKET ? FREE_SHIPPING_THRESHOLD : undefined} vialQty={stepperOn ? { control: <VialQtyControl qty={vialQty} setQty={setVialQty} />, qty: vialQty, unitPrice: lineUnit, percent: getQuantityDiscountPercent(vialQty) } : undefined} singleWas={singleWas} />}
         {stepperOn && <VialNudge qty={vialQty} setQty={setVialQty} retailPrice={selected.unitPrice} formatPrice={formatPrice} hasTenPack={kitIndex >= 0} tenPackTotal={kitIndex >= 0 ? (packs[kitIndex].totalPrice ?? packs[kitIndex].unitPrice * 10) : undefined} onTenPack={kitIndex >= 0 ? () => setPackIndex(kitIndex) : undefined} shippingWord={SITE_MARKET === "US" ? "priority shipping" : "shipping"} hasWholesale={SITE_MARKET === "US"} />}
         {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : kitMode ? <><KitSalePanel product={product} kitPrice={kitPrice} kits={kits} setKits={setKits} formatPrice={formatPrice} /><button type="button" className="cp-kit-back" onClick={() => { setPackIndex(vialIndex >= 0 ? vialIndex : 0); window.history.replaceState(null, "", `/shop/${product.slug}`); }}>Buying individual vials? See {deal.tag} →</button></> : bogoMode ? <BogoPanel product={product} unitPrice={selected.unitPrice} vials={vials} setVials={setVials} formatPrice={formatPrice} kitHref={kitIndex >= 0 ? `/shop/${product.slug}?kit=1` : undefined} /> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
         {!locked && (
