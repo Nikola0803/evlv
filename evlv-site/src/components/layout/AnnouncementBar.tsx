@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getMarket } from "@/lib/market";
+import { AU_SAME_DAY } from "@/lib/au-dispatch";
 import { BfCountdownStrip } from "@/components/promotion/BfCountdownStrip";
 import { isHolidayThemeOn } from "@/lib/holiday";
 import { dropsScheduled, getChristmasDrops } from "@/lib/christmas-drops";
@@ -13,7 +14,7 @@ export async function AnnouncementBar() {
   const saleActive = Date.now() < SALE_ENDS.getTime();
 
   const shippingText = market.id === "AU"
-    ? "Free tracked shipping over $300 AUD | Customer support"
+    ? `${AU_SAME_DAY} | Free tracked shipping over $300 AUD`
     : market.id === "GB"
     ? "Tracked UK delivery | Customer support"
     : market.id === "EU"
@@ -37,8 +38,13 @@ export async function AnnouncementBar() {
       <BfCountdownStrip fallback={isHolidayThemeOn()
         ? <span className="xmas-bar-greeting">{isUS && usPercentLabelLive()
             ? <><b>Christmas sale is on: up to 30% off</b>{dropsLive ? <> · <Link href="/#xmas-drop-title">A new daily drop until Dec 10</Link></> : " · Research use only"}</>
-            : <><b>Happy holidays from EVLV</b> · Research use only</>}</span>
-        : <span><b>RESEARCH USE ONLY</b> · Not for human or veterinary use</span>} />
+            : market.id === "AU"
+              ? <><b>{AU_SAME_DAY}</b> · Tracked Australia-wide</>
+              : <><b>Happy holidays from EVLV</b> · Research use only</>}</span>
+        : market.id === "AU"
+          // First slot is the only one phones show, so the Sydney promise goes here.
+          ? <span><b>{AU_SAME_DAY}</b> · Research use only</span>
+          : <span><b>RESEARCH USE ONLY</b> · Not for human or veterinary use</span>} />
       <span>{shippingText}</span>
       {isUS && <span><Link href="/heroes-discount" className="cp-announcement-heroes">Military &amp; Veterans — 25% for life →</Link></span>}
     </div>

@@ -273,3 +273,23 @@
 
 /* AU sale: struck-through "was" price before the sale price */
 .cro-home .cro-was{display:block;font-weight:400;font-size:.8em;opacity:.5}
+
+/* AU "Based in Australia" band (Dec 9 2026) */
+.cro-au-local{padding:64px 0;background:#fff;border-top:1px solid var(--cro-line)}
+.cro-au-local h2{margin-top:6px}
+.cro-au-local-intro{max-width:620px;margin:12px 0 0;color:var(--cro-muted);font-size:14px;line-height:1.65}
+.cro-au-local-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0 16px}
+.cro-au-local-grid article{display:flex;flex-direction:column;gap:6px;padding:18px;border:1px solid var(--cro-line);border-radius:12px;background:var(--cro-mist)}
+.cro-au-local-grid i{display:grid;width:32px;height:32px;place-items:center;border-radius:50%;background:var(--cro-green);color:#fff;font-size:15px}
+.cro-au-local-grid strong{margin-top:4px;font-size:14px;line-height:1.3}
+.cro-au-local-grid small{color:var(--cro-muted);font-size:12px;line-height:1.5}
+.cro-au-local-grid a{color:#111;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.cro-au-local-ruo{margin:0;color:var(--cro-muted);font-size:11px}
+@media(max-width:980px){.cro-au-local-grid{grid-template-columns:repeat(2,1fr)}.cro-au-local{padding:48px 0}}
+@media(max-width:520px){.cro-au-local-grid{grid-template-columns:1fr}}
+
+/* AU hero 24-hour delivery line (Dec 9 2026) */
+.cro-hero .cro-hero-ship{display:flex;gap:10px;align-items:center;max-width:560px;margin:14px 0 18px;padding:12px 16px;border:1px solid rgba(255,255,255,.28);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font-size:15px;line-height:1.45}
+.cro-hero .cro-hero-ship i{font-size:20px;color:#b8f5c9}
+.cro-hero .cro-hero-ship b{color:#fff;font-weight:800}
+@media(max-width:980px){.cro-hero .cro-hero-ship{display:flex!important;font-size:13px;padding:10px 12px}}

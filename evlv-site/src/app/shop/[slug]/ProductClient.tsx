@@ -1,5 +1,6 @@
 "use client";
 
+import { AU_SAME_DAY_DETAIL, AU_SAME_DAY_RULE } from "@/lib/au-dispatch";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -136,7 +137,7 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
         {dropOwnDeal && !locked && <p className="cp-pdp-deal-note" role="note"><b>Today&rsquo;s drop</b> · {product.dropPercent}% off until 4 PM AEDT. This drop price is its own deal and doesn&rsquo;t count toward Buy 2 Get 1.</p>}
         {dealNote && !locked && <p className="cp-pdp-deal-note" role="note"><b>{dealNote.name}</b> · {dealNote.ruleLong} Applied automatically at checkout{SITE_MARKET === "AU" ? "." : ", kits excluded."}</p>}
         <ul className="cp-pdp-order-notes" aria-label="Order information">
-          <li><i className="ri-time-line" />{SITE_MARKET === "US" ? "Order before 2 PM ET, ships same day (Mon–Fri)" : SITE_MARKET === "AU" ? "Dispatched once payment is confirmed, tracked" : "Tracked dispatch on eligible orders"}</li>
+          <li><i className="ri-time-line" />{SITE_MARKET === "US" ? "Order before 2 PM ET, ships same day (Mon–Fri)" : SITE_MARKET === "AU" ? AU_SAME_DAY_RULE : "Tracked dispatch on eligible orders"}</li>
           <li><i className="ri-truck-line" />{SITE_MARKET === "US" ? (total >= FREE_SHIPPING_THRESHOLD && !locked ? "Free priority shipping on this order" : "Free priority shipping over $300") : SITE_MARKET === "AU" ? (total >= FREE_SHIPPING_THRESHOLD && !locked ? "Free tracked shipping on this order" : "Free tracked shipping over $300 AUD") : "Shipping options shown at checkout"}</li>
           <li><i className="ri-wallet-3-line" />{SITE_MARKET === "US" ? "Pay by card, Apple Pay, Google Pay, Venmo, Zelle, Cash App or crypto" : "Pay by credit or debit card"}</li>
           <li><i className="ri-file-shield-2-line" />{coa?.purity ?? "Lot-specific"} reported purity · <Link href={coaPath ?? "/coas"}>View lab report</Link></li>
@@ -182,7 +183,7 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
           <details>
             <summary>Shipping &amp; research-use information <span aria-hidden="true">+</span></summary>
             <div>
-              <p>Eligible U.S. orders placed before 2 PM ET are processed the same day. Available delivery methods, shipping costs, and eligibility are confirmed at checkout.</p>
+              <p>{SITE_MARKET === "AU" ? `${AU_SAME_DAY_DETAIL} Delivery options and charges are confirmed at checkout.` : "Eligible U.S. orders placed before 2 PM ET are processed the same day. Available delivery methods, shipping costs, and eligibility are confirmed at checkout."}</p>
               <p>For unopened material, follow the product label and your institution&apos;s material-handling procedures. Listed storage guidance: {product.storage}</p>
               <p><strong>For in vitro laboratory research use only. Not for human or veterinary use, food use, or any diagnostic or therapeutic application.</strong></p>
               <Link href="/shipping">Read shipping information →</Link><Link href="/contact">Questions about this listing? Contact our team →</Link>
