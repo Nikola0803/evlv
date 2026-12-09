@@ -67,7 +67,7 @@ const INNER_HTML = `
       </tr>
       <tr>
         <td>Affiliate / Partner Program</td>
-        <td>Selective application-based ambassador program; private negotiated terms</td>
+        <td>Selective application-based affiliate program; private negotiated terms</td>
         <td>Affiliate program launched ~2026; public terms not extensively published at time of writing</td>
       </tr>
       <tr>
