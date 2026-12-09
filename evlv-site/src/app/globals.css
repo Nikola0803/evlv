@@ -1058,7 +1058,9 @@ body:has(.bfp-backdrop) [aria-label="Open live chat"]{display:none!important}
   .cp-pdp-summary{padding-top:0}
   .cp-pdp-kicker{font-size:7px;letter-spacing:.1em}
   .cp-pdp-summary h1{margin:4px 0 0;font-size:24px;line-height:1.06}
-  .cp-pdp-price{display:none}
+  /* Keep the price row only when it carries a crossed-out "was" price (30% label, drop, kit). */
+  .cp-pdp-price:not(:has(del)){display:none}
+  .cp-pdp-price{margin:6px 0 0}.cp-pdp-price strong{font-size:22px}
   .cp-strength-picker{grid-template-columns:auto minmax(0,1fr);gap:9px;margin-top:12px;align-items:center}
   .cp-strength-picker>span{font-size:8px;white-space:nowrap}
   .cp-size-row{grid-template-columns:repeat(auto-fit,minmax(42px,1fr));gap:5px}
