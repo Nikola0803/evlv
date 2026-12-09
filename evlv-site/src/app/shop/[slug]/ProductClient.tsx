@@ -80,7 +80,7 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
   const auSale = !drop && product.saleRegularPrice != null && product.compareAtPrice != null;
   // US "30% off" label: same charged price, struck-through price only where a
   // real higher former price exists (us-price-label.ts). Single vial only.
-  const usWas = SITE_MARKET === "US" && selected.qty === 1 && !product.compareAtPrice ? usLabelWasPrice(product.slug, selected.unitPrice) : undefined;
+  const usWas = (SITE_MARKET === "US" || SITE_MARKET === "AU") && selected.qty === 1 && !product.compareAtPrice ? usLabelWasPrice(product.slug, selected.unitPrice) : undefined;
   const locked = (!!product.memberOnly || !!product.restricted) && !authorized;
   // US "1 Vial": − / + quantity (Dec 2 2026). The CRM prices each line by its
   // quantity (3+ = 3%, 5+ = 7%), so the shown total uses the same ladder.
