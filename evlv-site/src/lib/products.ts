@@ -6,6 +6,7 @@ import { WARRIOR_RETAIL_PRICES } from "./warrior-pricing";
 import { applyAuFallbackPrice } from "./au-pricing";
 import { isAustralianMarket } from "./market";
 import { applyAuBlackFridaySale } from "./au-black-friday";
+import { AU_ONLY_PRODUCTS } from "./au-products";
 
 /**
  * Mock catalog shaped to mirror the WooCommerce REST/Store API product
@@ -1961,7 +1962,9 @@ export const products: Product[] = [
  * getProducts() and getCatalogProducts(); build other catalogs from this one
  * so the sale is never applied twice or lost in a merge. */
 export function getRegularProducts() {
-  const all = applyInventorySnapshot(products).map(applyStorefrontPrice).map(applyCadPricing).map(withQuantityPricing);
+  // AU-only products (au-products.ts) join the source on the AU market only.
+  const source = isAustralianMarket() ? [...products, ...AU_ONLY_PRODUCTS] : products;
+  const all = applyInventorySnapshot(source).map(applyStorefrontPrice).map(applyCadPricing).map(withQuantityPricing);
   // Australia has its own supplier and catalog. On the AU site the static
   // catalog is ONLY the AU price list (au-pricing.ts), at AU prices, so no
   // search, menu, quiz, upsell or product page can show a US product or a
