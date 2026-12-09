@@ -161,16 +161,16 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
       <div>
       <section className="cro-hero">
         <div className="cro-hero-copy">
-          <small className="cro-kicker">{au && b2g1 ? "Buy 2, get 1 free · Free welcome kit" : b2g1 ? "Stock-Up Week · Buy 2, get 1 free" : bogo ? "EVLV Rebranding · Buy one, get one free" : au40 ? "Black Friday · 40% off sitewide" : xmasSale ? "Christmas sale · Up to 30% off" : holiday ? "Happy holidays · Documentation first" : "Documentation first"}</small>
-          <h1>{au ? <>Australian stock.<br />Proven by lot.</> : <>Precision.<br />Proven by lot.</>}</h1>
+          <small className="cro-kicker">{au && b2g1 ? "Buy 2, get 1 free · Free welcome kit" : b2g1 ? "Stock-Up Week · Buy 2, get 1 free" : bogo ? "EVLV Rebranding · Buy one, get one free" : au40 ? "Black Friday · 40% off sitewide" : au ? "Research peptides · Shipped from Sydney" : xmasSale ? "Christmas sale · Up to 30% off" : holiday ? "Happy holidays · Documentation first" : "Documentation first"}</small>
+          <h1 className={au ? "cro-h1-au" : undefined}>{au ? <>Research peptides<br />Australia. <span>Proven by lot.</span></> : <>Precision.<br />Proven by lot.</>}</h1>
           <p>{au
-            ? `Research compounds held in Sydney, tracked Australia-wide. Every lot is independently tested, with the Certificate of Analysis published before you buy.`
+            ? "Lab-tested research peptides held in Sydney and delivered across Australia. Every lot is independently tested by UPLC-MS, with its Certificate of Analysis published before you buy."
             : "Independent third-party testing with published Certificates of Analysis you can check before you buy."}</p>
-          <Link className="cro-btn cro-btn-light" href={`/shop?utm_source=site&utm_medium=hero&utm_campaign=${campaign}`}>Shop all compounds</Link>
+          <Link className="cro-btn cro-btn-light" href={`/shop?utm_source=site&utm_medium=hero&utm_campaign=${campaign}`}>{au ? "Shop research peptides" : "Shop all compounds"}</Link>
           {reviews && (
             <span className="cro-rating"><i aria-hidden>★★★★★</i>{reviews.rating && <><b>{reviews.rating}</b> · </>}<a href={reviews.url} target="_blank" rel="noopener">{reviews.count}+ verified reviews</a></span>
           )}
-          <span className="cro-hero-proof">✓ {reportCount}+ published lab reports &nbsp;·&nbsp; HPLC / UPLC-MS &nbsp;·&nbsp; {au ? "Australian stock" : "U.S. fulfillment"}</span>
+          <span className="cro-hero-proof">✓ {reportCount}+ published lab reports &nbsp;·&nbsp; {au ? <>UPLC-MS tested &nbsp;·&nbsp; Prices in AUD</> : <>HPLC / UPLC-MS &nbsp;·&nbsp; U.S. fulfillment</>}</span>
           {au && (
             <div className="cro-dispatch" aria-label={`${AU_24H}: order before ${AU_CUTOFF_LABEL}, ${AU_SAME_DAY.toLowerCase()}`}>
               <small className="cro-dispatch-label"><span aria-hidden />Australian dispatch</small>
@@ -367,6 +367,15 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
           ))}
         </div>
       </section>
+
+      {/* AU: FAQ as structured data, so search and AI answer engines can quote it */}
+      {au && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+        }).replace(/</g, "\\u003c") }} />
+      )}
 
       {/* FAQ */}
       <section className="cro-wrap cro-faq">

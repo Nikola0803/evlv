@@ -26,6 +26,9 @@
 .cro-hero-copy{display:flex;flex-direction:column;justify-content:center;padding:56px 40px 48px 64px}
 .cro-kicker{margin-bottom:16px;color:#d7d7d7;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 .cro-hero h1{margin:0 0 24px;font-size:clamp(40px,4.6vw,60px);line-height:1;letter-spacing:-.045em}
+/* AU: keyword H1 ("Research peptides Australia") on three short lines */
+.cro-hero h1.cro-h1-au{font-size:clamp(36px,3.9vw,54px)}
+.cro-hero h1.cro-h1-au span{display:block;color:#b8f5c9}
 .cro-hero-copy>p{max-width:460px;margin:0 0 26px;color:#d7d7d7;font-size:16px;line-height:1.6}
 .cro-hero-proof{margin-top:14px;color:#d7d7d7;font-size:12px}
 .cro-rating{display:flex;align-items:center;gap:8px;margin-top:18px;color:#e8e8e8;font-size:13px}

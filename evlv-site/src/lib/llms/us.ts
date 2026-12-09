@@ -1,4 +1,6 @@
-# EVLV
+// US/default llms.txt, moved verbatim from public/llms.txt (Dec 9 2026) so the
+// route can serve a different file per market. Edit the text here.
+export const LLMS_US = String.raw`# EVLV
 
 > EVLV is a U.S. supplier of research-use-only products for lawful laboratory, in-vitro, and analytical research. Products are not for human or veterinary use.
 
@@ -73,3 +75,4 @@ https://www.evlvpeptides.com/dropshipping
 - Do not infer that a report for one product or batch applies to another.
 - Do not describe EVLV products as approved for human or veterinary use.
 - Do not provide dosing, administration, treatment, or personal-use instructions from EVLV content.
+`;

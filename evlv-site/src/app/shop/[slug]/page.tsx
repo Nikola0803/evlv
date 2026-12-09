@@ -118,7 +118,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           transitTime: {
             "@type": "QuantitativeValue",
             minValue: 1,
-            maxValue: 2,
+            // AU ships from Sydney with 24-hour delivery (au-dispatch.ts).
+            maxValue: MARKET.id === "AU" ? 1 : 2,
             unitCode: "DAY",
           },
         },
