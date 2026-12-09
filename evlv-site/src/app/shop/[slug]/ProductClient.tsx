@@ -138,7 +138,7 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
         <ul className="cp-pdp-order-notes" aria-label="Order information">
           <li><i className="ri-time-line" />{SITE_MARKET === "US" ? "Order before 2 PM ET, ships same day (Mon–Fri)" : SITE_MARKET === "AU" ? "Dispatched once payment is confirmed, tracked" : "Tracked dispatch on eligible orders"}</li>
           <li><i className="ri-truck-line" />{SITE_MARKET === "US" ? (total >= FREE_SHIPPING_THRESHOLD && !locked ? "Free priority shipping on this order" : "Free priority shipping over $300") : SITE_MARKET === "AU" ? (total >= FREE_SHIPPING_THRESHOLD && !locked ? "Free tracked shipping on this order" : "Free tracked shipping over $300 AUD") : "Shipping options shown at checkout"}</li>
-          <li><i className="ri-wallet-3-line" />{SITE_MARKET === "US" ? "Pay by Cash App, Venmo, or Zelle" : "Pay by credit or debit card"}</li>
+          <li><i className="ri-wallet-3-line" />{SITE_MARKET === "US" ? "Pay by card, Apple Pay, Google Pay, Venmo, Zelle, Cash App or crypto" : "Pay by credit or debit card"}</li>
           <li><i className="ri-file-shield-2-line" />{coa?.purity ?? "Lot-specific"} reported purity · <Link href={coaPath ?? "/coas"}>View lab report</Link></li>
         </ul>
         <div className="cp-pdp-inline-accordions" aria-label="Product information">
