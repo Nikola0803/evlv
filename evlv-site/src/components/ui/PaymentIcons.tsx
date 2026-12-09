@@ -7,8 +7,8 @@
  */
 export function CardOrCryptoIcons({ className = "" }: { className?: string }) {
   return (
-    <span className={`cp-payment-icons ${className}`} role="img" aria-label="Visa, Mastercard, American Express, PayPal, USDT and USDC accepted">
-      <VisaMark /> <MastercardMark /> <AmexMark /> <PayPalMark /> <UsdtMark /> <UsdcMark />
+    <span className={`cp-payment-icons ${className}`} role="img" aria-label="Visa, Mastercard, American Express, USDT and USDC accepted">
+      <VisaMark /> <MastercardMark /> <AmexMark /> <UsdtMark /> <UsdcMark />
     </span>
   );
 }
@@ -30,7 +30,7 @@ export function P2PIcons({ className = "" }: { className?: string }) {
 }
 
 // Footer trust row: card networks + digital wallets + P2P apps. No PayPal --
-// still available above (PayPalMark/CardOrCryptoIcons/CardIcons) for any row
+// still available above (PayPalMark/CardIcons) for any row
 // that wants it, just not part of the footer's default set. Uses the
 // pixel-exact badge set (icon-only, no surrounding label text).
 export function FooterPaymentIcons({ className = "" }: { className?: string }) {
