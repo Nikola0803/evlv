@@ -18,7 +18,8 @@ const BIOREGULATOR_SLUGS = new Set([
   "cartalax-20mg",
   "epitalon-10mg",
   "epitalon-50mg",
-  "pinealon-2mg",
+  "pinealon-10mg",
+  "pinealon-20mg",
   "thymosin-alpha-1-10mg",
 ]);
 
@@ -26,12 +27,12 @@ const METABOLIC_SLUGS = new Set([
   "evlv-1-5mg", "evlv-1-10mg", "evlv-1-30mg",
   "evlv-2-10mg", "evlv-2-15mg", "evlv-2-30mg", "evlv-2-60mg",
   "evlv-3-10mg", "evlv-3-15mg", "evlv-3-20mg", "evlv-3-30mg", "evlv-3-60mg",
-  "aod-9604-5mg", "aod-9604-10mg", "cagrilintide-10mg", "5-amino-1mq-30mg", "slu-pp-332-10mg",
+  "aod-9604-5mg", "aod-9604-10mg", "cagrilintide-10mg", "5-amino-1mq-50mg", "slu-pp-332-10mg",
 ]);
 
 const MITOCHONDRIAL_SLUGS = new Set([
   "mots-c-10mg", "mots-c-40mg", "ss-31-10mg", "ss-31-50mg",
-  "nad-500mg", "nad-1000mg", "glutathione-1500mg",
+  "nad-500mg", "nad-1000mg", "glutathione-1200mg", "glutathione-1500mg",
 ]);
 
 export const RESEARCH_CATEGORY_PAGES = {

@@ -414,7 +414,7 @@ export const COMPOUND_HUBS = {
     overview: "5-Amino-1MQ is a small-molecule research compound organized separately from peptide products. EVLV presents the product with clearly labeled identity, strength, stock, and documentation fields for laboratory review.",
     identityContext: "The compound name and labeled strength identify the intended research material, but the specific product page remains the source for current stock, packaging, and documentation status.",
     analyticalFocus: "Review the exact product record for the named material, labeled quantity, sample or lot identifier, test date, and stated methods whenever an analytical document is published. Do not infer analytical results that are not listed.",
-    slugs: ["5-amino-1mq-30mg"],
+    slugs: ["5-amino-1mq-50mg"],
     categoryPaths: ["/research-peptides"],
     journalLinks: [
       { href: "/journal/5-amino-1mq-research-documentation-guide", label: "5-Amino-1MQ product and documentation guide", description: "How to assess product identity, COAs, and lot-specific records." },

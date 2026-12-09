@@ -116,7 +116,6 @@ const nextConfig: NextConfig = {
       { source: "/ambassador-program", destination: "/ambassadors", permanent: true },
       // Discontinued SKUs — redirect to nearest available size
       { source: "/shop/bpc-157-20mg", destination: "/shop/bpc-157-10mg", permanent: true },
-      { source: "/shop/mots-c-40mg", destination: "/shop/mots-c-10mg", permanent: true },
       { source: "/shop/oxytocin-10mg", destination: "/shop/oxytocin-5mg", permanent: true },
       { source: "/shop/ss-31-10mg", destination: "/shop/ss-31-50mg", permanent: true },
       { source: "/shop/tb-500-20mg", destination: "/shop/tb-500-10mg", permanent: true },
@@ -132,7 +131,6 @@ const nextConfig: NextConfig = {
       // sizes and products Google still crawls. Each goes to the closest
       // live product or research hub; items with no equivalent go to /shop.
       { source: "/shop/5-amino-1mq-5mg", destination: "/shop/5-amino-1mq-30mg", permanent: true },
-      { source: "/shop/5-amino-1mq-50mg", destination: "/shop/5-amino-1mq-30mg", permanent: true },
       { source: "/shop/bacteriostatic-water-30ml", destination: "/shop/bacteriostatic-water-10ml", permanent: true },
       { source: "/shop/bpc-tb-500-blend-10mg", destination: "/shop/wolverine-10mg", permanent: true },
       { source: "/shop/bpc-tb-500-blend-20mg", destination: "/shop/wolverine-20mg", permanent: true },
@@ -164,7 +162,10 @@ const nextConfig: NextConfig = {
       { source: "/shop/cjc-ipa-blend-20mg", destination: "/shop/cjc-ipa-blend-10mg", permanent: false },
       { source: "/shop/oxytocin-1mg", destination: "/shop/oxytocin-5mg", permanent: false },
       { source: "/shop/hexarelin-2mg", destination: "/shop/hexarelin-10mg", permanent: false },
-      { source: "/shop/:hidden(5-amino-1mq-30mg|pinealon-2mg)", destination: "/shop", permanent: false },
+      // 5-Amino 30mg and Pinealon 2mg are hidden until the Warrior list gives
+      // them a price; send visitors to the strength that is for sale.
+      { source: "/shop/5-amino-1mq-30mg", destination: "/shop/5-amino-1mq-50mg", permanent: false },
+      { source: "/shop/pinealon-2mg", destination: "/shop/pinealon-10mg", permanent: false },
       // Retired bundle product pages (bundles page itself already -> /shop).
       { source: "/shop/:bundle(starter-bundle|energy-mitochondrial|flagship-90-day-full-optimization|founder-ceo-focus|fat-loss-summer-shred|gut-repair|injury-repair|longevity-long-term-thinker|muscle-building-recomp|sleep-optimization)", destination: "/shop", permanent: true },
       // Pages from the previous site build.

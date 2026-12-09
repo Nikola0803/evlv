@@ -14,6 +14,7 @@ import { applyGbPricing, GB_PRICE_SCHEDULE } from "./gb-pricing";
 // The CRM is allowed to update matching products, but stale CRM-only rows must
 // never create cards for products that are not present in this sheet.
 const INVENTORY_SHEET_SLUGS = new Set([
+  "5-amino-1mq-50mg",
   "aod-9604-5mg",
   "aod-9604-10mg",
   "bacteriostatic-water-10ml",
@@ -29,6 +30,7 @@ const INVENTORY_SHEET_SLUGS = new Set([
   "ghk-cu-100mg",
   "ghrp-6-5mg",
   "glow-70mg",
+  "glutathione-1200mg",
   "glutathione-1500mg",
   "hexarelin-10mg",
   "igf-1-lr3-1mg",
@@ -40,9 +42,12 @@ const INVENTORY_SHEET_SLUGS = new Set([
   "melanotan-i-10mg",
   "melanotan-ii-10mg",
   "mots-c-10mg",
+  "mots-c-40mg",
   "nad-500mg",
   "nad-1000mg",
   "oxytocin-5mg",
+  "pinealon-10mg",
+  "pinealon-20mg",
   "pt-141-10mg",
   "evlv-2-10mg",
   "evlv-2-15mg",
@@ -63,6 +68,7 @@ const INVENTORY_SHEET_SLUGS = new Set([
   "sermorelin-5mg",
   "sermorelin-10mg",
   "slu-pp-332-10mg",
+  "snap-8-10mg",
   "ss-31-50mg",
   "tb-500-10mg",
   "tesamorelin-10mg",

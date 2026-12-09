@@ -19,6 +19,9 @@ ITEMS={
  'melanotan-ii-10mg':('MELANOTAN II','10MG'),'pt-141-10mg':('PT-141','10MG'),
  'cjc-1295-no-dac-5mg':('CJC NO DAC','5MG'),'foxo4-dri-10mg':('FOXO4-DRI','10MG'),
  'hgh-frag-176-191-5mg':('HGH 176-191','5MG'),
+ 'mots-c-40mg':('MOTS-C','40MG'),'5-amino-1mq-50mg':('5-AMINO-1MQ','50MG'),
+ 'glutathione-1200mg':('GLUTATHIONE','1200MG'),'pinealon-10mg':('PINEALON','10MG'),
+ 'pinealon-20mg':('PINEALON','20MG'),'snap-8-10mg':('SNAP-8','10MG'),
 }
 base=np.asarray(Image.open(SRC).convert('RGB')).astype(float)
 def erase(a,x0,y0,x1,y1):

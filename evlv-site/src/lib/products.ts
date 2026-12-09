@@ -95,6 +95,22 @@ const TESAMORELIN_VARIANTS: ProductVariant[] = [
   { slug: "tesamorelin-20mg", label: "20mg", price: 104.0, inStock: true },
 ];
 
+// Dec 8 2026: strengths added back from the Warrior list (stock in hand).
+const MOTS_C_VARIANTS: ProductVariant[] = [
+  { slug: "mots-c-10mg", label: "10mg", price: 30.0, inStock: true },
+  { slug: "mots-c-40mg", label: "40mg", price: 102.0, inStock: true },
+];
+
+const GLUTATHIONE_VARIANTS: ProductVariant[] = [
+  { slug: "glutathione-1200mg", label: "1200mg", price: 47.5, inStock: true },
+  { slug: "glutathione-1500mg", label: "1500mg", price: 51.5, inStock: true },
+];
+
+const PINEALON_VARIANTS: ProductVariant[] = [
+  { slug: "pinealon-10mg", label: "10mg", price: 57.5, inStock: true },
+  { slug: "pinealon-20mg", label: "20mg", price: 60.0, inStock: true },
+];
+
 // Warrior retail list (2026-11-25) wins over the prices written in the
 // product/variant objects above. A listed product also gets a fixed 10-vial
 // kit, matching the CRM's retailCasePriceCents. On the US site the 10 Pack
@@ -689,6 +705,26 @@ export const products: Product[] = [
     storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
     badges: ["Case Pricing Available"],
     batch: { code: "MSV-7058391-P", date: "2026-06-08", status: "PASS" },
+    variants: MOTS_C_VARIANTS,
+  },
+  {
+    id: "95",
+    slug: "mots-c-40mg",
+    sku: "MOT-40",
+    name: "MOTS-C 40MG",
+    category: "ancillaries",
+    categoryLabel: "Peptide & Ancillary Research",
+    image: "/images/products/mots-c-40mg-v2.png",
+    price: 102.0,
+    casNumber: "1627580-64-6",
+    rating: 0,
+    reviewCount: 0,
+    inStock: true,
+    shortDescription: "Mitochondrial-derived peptide, high concentration.",
+    description: "MOTS-c 40mg vial supplied for laboratory analytical research. Lot-specific documentation is shown on the product page when published.",
+    storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
+    badges: ["Case Pricing Available"],
+    variants: MOTS_C_VARIANTS,
   },
 
   // ---- GLOW / KLOW blends ----
@@ -1082,6 +1118,24 @@ export const products: Product[] = [
     badges: ["Case Pricing Available"],
     batch: { code: "EVLV-AMQ30-10", date: "2026-10-10", status: "PASS" },
   },
+  {
+    id: "96",
+    slug: "5-amino-1mq-50mg",
+    sku: "AMQ-50",
+    name: "5-AMINO-1MQ 50MG",
+    category: "ancillaries",
+    categoryLabel: "Peptide & Ancillary Research",
+    image: "/images/products/5-amino-1mq-50mg-v2.png",
+    price: 37.95,
+    casNumber: "2752509-12-7",
+    rating: 0,
+    reviewCount: 0,
+    inStock: true,
+    shortDescription: "NNMT-inhibitor research compound, high concentration.",
+    description: "5-Amino-1MQ 50mg vial supplied for laboratory analytical research. Lot-specific documentation is shown on the product page when published.",
+    storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
+    badges: ["Case Pricing Available"],
+  },
 
   // ---- Ipamorelin (standalone) ----
   {
@@ -1332,6 +1386,42 @@ export const products: Product[] = [
     badges: ["Case Pricing Available"],
     batch: { code: "EVLV-PIN2-10", date: "2026-10-10", status: "PASS" },
   },
+  {
+    id: "97",
+    slug: "pinealon-10mg",
+    sku: "PIN-10",
+    name: "PINEALON 10MG",
+    category: "peptides",
+    categoryLabel: "Peptide Research",
+    image: "/images/products/pinealon-10mg-v2.png",
+    price: 57.5,
+    rating: 0,
+    reviewCount: 0,
+    inStock: true,
+    shortDescription: "Pinealon tripeptide research material, standard concentration.",
+    description: "Pinealon 10mg vial supplied for laboratory analytical research. Lot-specific documentation is shown on the product page when published.",
+    storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
+    badges: ["Case Pricing Available"],
+    variants: PINEALON_VARIANTS,
+  },
+  {
+    id: "98",
+    slug: "pinealon-20mg",
+    sku: "PIN-20",
+    name: "PINEALON 20MG",
+    category: "peptides",
+    categoryLabel: "Peptide Research",
+    image: "/images/products/pinealon-20mg-v2.png",
+    price: 60.0,
+    rating: 0,
+    reviewCount: 0,
+    inStock: true,
+    shortDescription: "Pinealon tripeptide research material, high concentration.",
+    description: "Pinealon 20mg vial supplied for laboratory analytical research. Lot-specific documentation is shown on the product page when published.",
+    storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
+    badges: ["Case Pricing Available"],
+    variants: PINEALON_VARIANTS,
+  },
 
   // ---- DSIP ----
   {
@@ -1498,6 +1588,27 @@ export const products: Product[] = [
     batch: { code: "EVLV-KISS10-10", date: "2026-10-10", status: "PASS" },
   },
 
+  // ---- Glutathione 1200mg ----
+  {
+    id: "99",
+    slug: "glutathione-1200mg",
+    sku: "GLU1200",
+    name: "GLUTATHIONE 1200MG",
+    category: "peptides",
+    categoryLabel: "Peptide Research",
+    image: "/images/products/glutathione-1200mg-v2.png",
+    price: 47.5,
+    casNumber: "70-18-8",
+    rating: 0,
+    reviewCount: 0,
+    inStock: true,
+    shortDescription: "Glutathione tripeptide research material, standard concentration.",
+    description: "Glutathione 1200mg vial supplied for laboratory analytical research. Lot-specific documentation is shown on the product page when published.",
+    storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
+    badges: ["Case Pricing Available"],
+    variants: GLUTATHIONE_VARIANTS,
+  },
+
   // ---- Glutathione 1500mg ----
   {
     id: "80",
@@ -1522,6 +1633,27 @@ export const products: Product[] = [
     storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
     badges: ["Case Pricing Available"],
     batch: { code: "EVLV-GLU1500-10", date: "2026-10-10", status: "PASS" },
+    variants: GLUTATHIONE_VARIANTS,
+  },
+
+  // ---- SNAP-8 ----
+  {
+    id: "100",
+    slug: "snap-8-10mg",
+    sku: "SNAP-10",
+    name: "SNAP-8 10MG",
+    category: "peptides",
+    categoryLabel: "Peptide Research",
+    image: "/images/products/snap-8-10mg-v2.png",
+    price: 20.0,
+    casNumber: "868844-74-0",
+    rating: 0,
+    reviewCount: 0,
+    inStock: true,
+    shortDescription: "Acetyl octapeptide research material, standard concentration.",
+    description: "SNAP-8 10mg vial supplied for laboratory analytical research. Lot-specific documentation is shown on the product page when published.",
+    storage: "Store the sealed, lyophilized research material at 2–8°C in a dry, dark environment. Follow the product label and the laboratory's material-handling procedures.",
+    badges: ["Case Pricing Available"],
   },
 
   // ---- Wolverine 20mg (proprietary blend) ----
