@@ -4,6 +4,7 @@ import { getJournalArticles } from "@/lib/journal-data";
 import { LOCAL_COAS } from "@/lib/coa-data";
 import { getCoaLotPath } from "@/lib/coa-lots";
 import { getMarket } from "@/lib/market";
+import { AU_CITIES } from "@/lib/au-local-seo";
 
 const market = getMarket();
 const BASE_URL = market.siteUrl;
@@ -110,5 +111,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }));
 
-  return [...staticEntries, ...productEntries, ...journalEntries, ...coaEntries];
+  // AU city delivery pages (Dec 9 2026 local SEO), AU only.
+  const cityEntries: MetadataRoute.Sitemap = isAU
+    ? AU_CITIES.map((c) => ({
+        url: `${BASE_URL}/peptides-australia/${c.slug}`,
+        lastModified: new Date("2026-12-09T00:00:00.000Z"),
+        changeFrequency: "monthly" as const,
+        priority: 0.8,
+      }))
+    : [];
+
+  return [...staticEntries, ...cityEntries, ...productEntries, ...journalEntries, ...coaEntries];
 }
