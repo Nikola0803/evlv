@@ -3,6 +3,7 @@
 import type * as React from "react";
 import { FormEvent, useState, useEffect } from "react";
 import { trackEvent } from "@/lib/pixel";
+import { useBotCheck } from "@/components/ui/useBotCheck";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -131,6 +132,7 @@ export function WholesaleForm() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const bot = useBotCheck("wholesale");
   const [today, setToday] = useState("");
 
   useEffect(() => {
@@ -252,13 +254,14 @@ export function WholesaleForm() {
       const res = await fetch("/api/wholesale/inquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, ...(await bot.fields()) }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(res.status === 503 ? "Wholesale inquiries aren't connected yet — email us via Contact in the meantime." : data?.error || "Something went wrong submitting your application.");
       setSubmitted(true);
       trackEvent("evlv_lead", { lead_type: "wholesale_application", properties: { spendTier: form.s4.spendTier, distModel: form.s3.distModel } });
     } catch (err) {
+      bot.reset();
       setSubmitError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
       setSubmitting(false);
@@ -281,7 +284,7 @@ export function WholesaleForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-0">
+    <form onSubmit={handleSubmit} onFocus={bot.arm} className="space-y-0">
       {/* Progress */}
       <div className="mb-6 space-y-2">
         <div className="flex items-center justify-between text-xs text-white/50">
@@ -605,6 +608,7 @@ export function WholesaleForm() {
           </button>
         )}
       </div>
+      {bot.element}
     </form>
   );
 }

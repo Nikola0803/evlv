@@ -3,6 +3,7 @@
 import type * as React from 'react';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { getBrand } from '@/lib/brand';
+import { useBotCheck } from '@/components/ui/useBotCheck';
 
 const CRM_URL = process.env.NEXT_PUBLIC_CRM_URL || 'https://crm.evlvpeptides.com';
 // Same hardcoded-fallback rule as layout.tsx's /api/s/j pixel: EVLV's own key
@@ -141,6 +142,10 @@ export function LiveChat() {
     return () => { if (pollRef.current) clearInterval(pollRef.current); };
   }, [session, poll]);
 
+  // Spam check for the first chat message (CRM verifies it, see
+  // peptide-saas src/app/api/chat/start/route.ts).
+  const bot = useBotCheck('live_chat');
+
   const handleStart = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!firstMsg.trim()) return;
@@ -157,6 +162,7 @@ export function LiveChat() {
           phone: phone.trim() || undefined,
           message: firstMsg.trim(),
           pageUrl: window.location.href,
+          ...(await bot.fields()),
         }),
       });
       if (!res.ok) throw new Error('failed');
@@ -167,6 +173,7 @@ export function LiveChat() {
       setMessages([{ id: 'init', direction: 'INBOUND', body: firstMsg.trim(), createdAt: new Date().toISOString() }]);
       setFirstMsg('');
     } catch {
+      bot.reset();
       setError('Could not connect. Please try again.');
     } finally {
       setSending(false);
@@ -233,7 +240,7 @@ export function LiveChat() {
           </div>
 
           {!session ? (
-            <form onSubmit={handleStart} style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px', overflowY: 'auto' }}>
+            <form onSubmit={handleStart} onFocus={bot.arm} style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px', overflowY: 'auto' }}>
               <p style={{ fontSize: '13px', color: C.muted, margin: 0, lineHeight: 1.5 }}>
                 Have a question? Send us a message and we&apos;ll get back to you.
               </p>
@@ -273,6 +280,7 @@ export function LiveChat() {
               >
                 {sending ? 'Sending…' : 'Send message'}
               </button>
+              {bot.element}
             </form>
           ) : (
             <>

@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { useBotCheck } from "@/components/ui/useBotCheck";
 
 export function NewsletterForm() {
   const [email, setEmail] = useState("");
@@ -8,6 +9,7 @@ export function NewsletterForm() {
   const [submitting, setSubmitting] = useState(false);
   const [couponCode, setCouponCode] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const bot = useBotCheck("newsletter");
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -17,10 +19,11 @@ export function NewsletterForm() {
       const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), source: "au-redesign-footer" }),
+        body: JSON.stringify({ email: email.trim(), source: "au-redesign-footer", ...(await bot.fields()) }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) {
+        bot.reset();
         setError(typeof data?.error === "string" ? data.error : "We couldn't add you right now. Please try again.");
         return;
       }
@@ -49,7 +52,7 @@ export function NewsletterForm() {
       ) : (
         <>
           <p className="mb-4 text-sm leading-relaxed text-white/50">Subscribe for 10% off your first purchase, plus research notes and new SKUs.</p>
-          <form onSubmit={handleSubmit} className="flex items-center gap-2 border-b border-white/20 pb-2">
+          <form onSubmit={handleSubmit} onFocus={bot.arm} className="flex items-center gap-2 border-b border-white/20 pb-2">
             <input
               type="email"
               name="email"
@@ -59,7 +62,7 @@ export function NewsletterForm() {
               placeholder="Email address"
               className="w-full bg-transparent text-sm text-white outline-none placeholder:text-white/40"
             />
-            <input tabIndex={-1} autoComplete="off" aria-hidden className="hidden" type="text" name="website" />
+            {bot.element}
             <button
               type="submit"
               disabled={submitting}

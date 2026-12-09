@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { crmConfigured, crmFetch } from "@/lib/crm-proxy";
 import { validateRegistrationEmail } from "@/lib/email-validation";
+import { guardSubmission, withoutGuardFields } from "@/lib/bot-guard";
 
 export const runtime = "nodejs";
 
@@ -10,7 +11,10 @@ export async function POST(req: Request) {
   if (!crmConfigured()) {
     return NextResponse.json({ error: "Account creation isn't configured yet. Set CRM_API_URL / CRM_ORG_API_KEY / CRM_STORE_DOMAIN." }, { status: 503 });
   }
-  const body = await req.json().catch(() => ({}));
+  const raw = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const blocked = await guardSubmission(req, raw, { label: "register" });
+  if (blocked) return blocked;
+  const body = withoutGuardFields(raw);
   const emailError = await validateRegistrationEmail((body as { email?: unknown }).email);
   if (emailError) {
     return NextResponse.json({ error: emailError }, { status: 400 });
