@@ -1331,7 +1331,7 @@ button.cp-kit-back{width:100%;border:0;background:none;cursor:pointer}
 
 /* Navbar market switcher (MarketSwitcher.tsx, Dec 9 2026). EVLV only. */
 .cp-header-actions>.mkt{position:relative;display:block}
-.mkt-trigger{display:flex;align-items:center;gap:7px;height:36px;padding:0 11px 0 7px;border:1px solid #d0d0d0;border-radius:0;background:#fff;color:#111;font:inherit;cursor:pointer;transition:border-color .18s ease,background .18s ease}
+.mkt-trigger{display:flex;align-items:center;gap:7px;height:36px;padding:0 11px 0 7px;border:1px solid #d0d0d0;border-radius:20px;background:#fff;color:#111;font:inherit;cursor:pointer;transition:border-color .18s ease,background .18s ease}
 .mkt-trigger:hover{border-color:#111;background:#fafafa}
 .mkt-trigger:focus-visible{outline:2px solid #111;outline-offset:2px}
 .mkt-open .mkt-trigger{border-color:#111;background:#fff}

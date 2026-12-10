@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { getBrand } from "@/lib/brand";
 import { getMarketId, type MarketId } from "@/lib/market";
+import { useCurrency } from "@/lib/currency-context";
 
 /**
  * Navbar market switcher: shows which EVLV store the visitor is on and lets
@@ -123,9 +124,14 @@ export function MarketSwitcher() {
   const brand = getBrand();
   const currentId = getMarketId();
   const current = SWITCH_MARKETS.find((m) => m.id === currentId);
+  const { currency, setCurrency } = useCurrency();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const menuId = useId();
+
+  // On the US .com site, Canada is a currency-only switch (same domain, CAD prices).
+  const cadActive = currentId === "US" && currency === "CAD";
+  const displayMarket = cadActive ? SWITCH_MARKETS.find((m) => m.id === "CA")! : current;
 
   useEffect(() => {
     if (!open) return;
@@ -146,7 +152,7 @@ export function MarketSwitcher() {
     };
   }, [open]);
 
-  if (brand.id !== "EVLV" || !current) return null;
+  if (brand.id !== "EVLV" || !current || !displayMarket) return null;
 
   return (
     <div className={`mkt${open ? " mkt-open" : ""}`} ref={root}>
@@ -156,11 +162,11 @@ export function MarketSwitcher() {
         aria-haspopup="true"
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label={`Store: ${current.name} (${current.currency}). Change region`}
+        aria-label={`Store: ${displayMarket.name} (${displayMarket.currency}). Change region`}
         onClick={() => setOpen((v) => !v)}
       >
-        <MarketFlag id={current.id} />
-        <span className="mkt-code">{current.code}</span>
+        <MarketFlag id={displayMarket.id} />
+        <span className="mkt-code">{displayMarket.code}</span>
         <i className="ri-arrow-down-s-line mkt-chevron" aria-hidden="true" />
       </button>
       <div className="mkt-panel" id={menuId} role="dialog" aria-label="Choose your region">
@@ -170,11 +176,14 @@ export function MarketSwitcher() {
         </div>
         <ul>
           {SWITCH_MARKETS.map((m) => {
-            const active = m.id === current.id;
+            // CA on .com = currency-only switch (same domain, CAD prices)
+            const isCaOnUs = currentId === "US" && m.id === "CA";
+            const active = isCaOnUs ? cadActive : (m.id === currentId && !cadActive);
+            const note = isCaOnUs ? "evlvpeptides.com · CAD prices" : `${hostLabel(m.url)} · ${m.note}`;
             return (
               <li key={m.id}>
                 <a
-                  href={active ? "/" : `${m.url}/`}
+                  href={active ? "/" : (isCaOnUs ? "#" : `${m.url}/`)}
                   className={active ? "mkt-option mkt-option-active" : "mkt-option"}
                   aria-current={active ? "true" : undefined}
                   hrefLang={m.id === "AU" ? "en-AU" : m.id === "GB" ? "en-GB" : m.id === "CA" ? "en-CA" : m.id === "EU" ? "en-EU" : "en-US"}
@@ -182,17 +191,30 @@ export function MarketSwitcher() {
                     if (active) {
                       e.preventDefault();
                       setOpen(false);
+                      return;
+                    }
+                    if (isCaOnUs) {
+                      e.preventDefault();
+                      setCurrency("CAD");
+                      setOpen(false);
+                      return;
+                    }
+                    // Switching back to US from CAD mode
+                    if (currentId === "US" && m.id === "US" && cadActive) {
+                      e.preventDefault();
+                      setCurrency("USD");
+                      setOpen(false);
                     }
                   }}
                 >
                   <MarketFlag id={m.id} size={30} />
                   <span className="mkt-option-text">
                     <b>{m.name}</b>
-                    <small>{hostLabel(m.url)} · {m.note}</small>
+                    <small>{note}</small>
                   </span>
                   <span className="mkt-option-end">
                     <em>{m.currency}</em>
-                    {active ? <i className="ri-check-line" aria-hidden="true" /> : <i className="ri-arrow-right-up-line" aria-hidden="true" />}
+                    {active ? <i className="ri-check-line" aria-hidden="true" /> : (isCaOnUs ? <i className="ri-exchange-line" aria-hidden="true" /> : <i className="ri-arrow-right-up-line" aria-hidden="true" />)}
                   </span>
                 </a>
               </li>
