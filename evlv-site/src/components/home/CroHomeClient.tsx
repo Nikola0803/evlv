@@ -7,6 +7,7 @@ import { useCart } from "@/lib/cart-context";
 import { useCurrency } from "@/lib/currency-context";
 import { currentDealKind } from "@/lib/promo-offer";
 import { auDropSkipsDeal } from "@/lib/au-stockup-offer";
+import { auPercentLabelLive, usLabelWasPrice } from "@/lib/us-price-label";
 import { freeBacEndsAt, isFreeBacLive, isWelcomeKitLive, saleEndsAt } from "@/lib/bf-offer";
 import { pad, useCountdown } from "@/components/promotion/useCountdown";
 import { getProductImage } from "@/lib/product-images";
@@ -57,10 +58,14 @@ export function CroSellerCard({ product, au40 = false }: CroSeller) {
   const qty = kind === "b2g1" ? 3 : kind === "bogo" ? 2 : 1;
   const paid = kind === "b2g1" ? 2 : 1;
   const was = au40 && product.compareAtPrice && product.compareAtPrice > product.price ? product.compareAtPrice : undefined;
+  // AU "30% off" label (Dec 9 2026): struck-through price only where the
+  // pre-cut AU price was at least that high (us-price-label.ts).
+  const auWas = !was && !bogo && product.dropPercent == null && product.inStock && auPercentLabelLive() ? usLabelWasPrice(product.slug, product.price) : undefined;
   return (
     <article className="cro-seller">
       {bogo && <span className="cro-badge">{kind === "b2g1" ? "BUY 2 GET 1" : "BOGO FREE"}</span>}
       {was && product.inStock && <span className="cro-badge">40% OFF</span>}
+      {auWas && <span className="cro-badge">30% OFF</span>}
       <Link href={`/shop/${product.slug}`} className="cro-seller-shot">
         <Image src={getProductImage(product)} alt={`${product.name} EVLV research vial`} width={420} height={420} sizes="(min-width: 1100px) 190px, 46vw" />
       </Link>
@@ -71,7 +76,7 @@ export function CroSellerCard({ product, au40 = false }: CroSeller) {
           <small className="cro-each">{formatPrice((product.price * paid) / qty)} each</small>
         </>
       ) : (
-        <strong className="cro-price">{was && <s className="cro-was">{formatPrice(was)}</s>}{formatPrice(product.price)}</strong>
+        <strong className="cro-price">{(was ?? auWas) && <s className="cro-was">{formatPrice((was ?? auWas)!)}</s>}{formatPrice(product.price)}</strong>
       )}
       <button
         type="button"

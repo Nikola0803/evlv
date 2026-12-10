@@ -88,6 +88,7 @@ export function PackSelector({
   retailPrice,
   freeShippingFrom,
   vialQty,
+  singleWas,
 }: {
   packs: Pack[];
   packIndex: number;
@@ -101,6 +102,8 @@ export function PackSelector({
   freeShippingFrom?: number;
   /** US + AU: − / + shown inside the "1 Vial" tile while it is selected. */
   vialQty?: { control: ReactNode; qty: number; unitPrice: number; percent: number };
+  /** Real former single-vial price (us-price-label.ts): struck through on the 1 Vial tile. */
+  singleWas?: number;
 }) {
   if (packs.length < 2 && !wholesaleHref) return null;
 
@@ -133,6 +136,7 @@ export function PackSelector({
                 </div>
                 {vialQty.control}
                 <span className="cp-pack-price">
+                  {singleWas !== undefined && <s className="cp-pack-was">{formatPrice(singleWas)}</s>}
                   {formatPrice(vialQty.unitPrice)}
                   <small>/vial</small>
                   <em className="cp-pack-unit">
@@ -168,6 +172,7 @@ export function PackSelector({
                 </span>
               ) : (
                 <span className="cp-pack-price">
+                  {singleWas !== undefined && <s className="cp-pack-was">{formatPrice(singleWas)}</s>}
                   {formatPrice(pack.unitPrice)}
                   <small>/vial</small>
                 </span>

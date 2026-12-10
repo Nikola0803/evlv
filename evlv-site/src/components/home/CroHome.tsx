@@ -9,12 +9,13 @@ import { currentDealKind, dealCopy, dealIsOpenEnded } from "@/lib/promo-offer";
 import { isKitSaleLive } from "@/lib/kit-sale";
 import { isAuBfSaleLive, saleEndLabel } from "@/lib/bf-offer";
 import { getMarket } from "@/lib/market";
-import { AU_24H, AU_CUTOFF_LABEL, AU_SAME_DAY, AU_SAME_DAY_DETAIL } from "@/lib/au-dispatch";
+import { AU_24H, AU_CUTOFF_LABEL, AU_DISPATCH_CUTOFF, AU_SAME_DAY, AU_SAME_DAY_DETAIL } from "@/lib/au-dispatch";
 import { getBrand } from "@/lib/brand";
 import { isHolidayThemeOn } from "@/lib/holiday";
 import { dropsScheduled, type ChristmasDrops } from "@/lib/christmas-drops";
 import { ChristmasDrop } from "./ChristmasDrop";
-import { usPercentLabelLive } from "@/lib/us-price-label";
+import { auPercentLabelLive, usLabelWasPrice, usPercentLabelLive } from "@/lib/us-price-label";
+import { AU_WELCOME_PERCENT, auWelcomeOfferLive } from "@/lib/au-welcome-offer";
 import { CroCountdown, CroGiftNote, CroSellerCard } from "./CroHomeClient";
 import "./cro-home.css";
 
@@ -154,6 +155,12 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
   const proof = coas.find((c) => c.label === PROOF_LOT);
   const reportCount = new Set(coas.map((c) => c.url)).size;
   const reviews = heroRating();
+  // AU (Dec 9 2026): new lower prices shown as up to 30% off a struck-through
+  // price, same rule as the cards (us-price-label.ts, real pre-cut prices only).
+  const auPriceCut = au && !bogo && !au40 && auPercentLabelLive();
+  const auHeroExample = auPriceCut
+    ? sellers.map((p) => ({ p, was: usLabelWasPrice(p.slug, p.price) })).find((x) => x.was !== undefined)
+    : undefined;
 
   return (
     <div className="cro-home">
@@ -161,19 +168,26 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
       <div>
       <section className="cro-hero">
         <div className="cro-hero-copy">
-          <small className="cro-kicker">{au && b2g1 ? "Buy 2, get 1 free · Free welcome kit" : b2g1 ? "Stock-Up Week · Buy 2, get 1 free" : bogo ? "EVLV Rebranding · Buy one, get one free" : au40 ? "Black Friday · 40% off sitewide" : xmasSale ? "Christmas sale · Up to 30% off" : holiday ? "Happy holidays · Documentation first" : "Documentation first"}</small>
-          <h1>{au ? <>Australian stock.<br />Proven by lot.</> : <>Precision.<br />Proven by lot.</>}</h1>
-          {au && (
-            <p className="cro-hero-ship"><i className="ri-truck-line" aria-hidden /><span><b>{AU_24H}.</b> Order before {AU_CUTOFF_LABEL}, ships same day from Sydney.</span></p>
-          )}
+          <small className="cro-kicker">{auPriceCut ? "New lower prices · Up to 30% off" : au && b2g1 ? "Buy 2, get 1 free · Free welcome kit" : b2g1 ? "Stock-Up Week · Buy 2, get 1 free" : bogo ? "EVLV Rebranding · Buy one, get one free" : au40 ? "Black Friday · 40% off sitewide" : au ? "Research peptides · Shipped from Sydney" : xmasSale ? "Christmas sale · Up to 30% off" : holiday ? "Happy holidays · Documentation first" : "Documentation first"}</small>
+          <h1 className={au ? "cro-h1-au" : undefined}>{au ? <>Research peptides<br />Australia. <span>Proven by lot.</span></> : <>Precision.<br />Proven by lot.</>}</h1>
           <p>{au
-            ? `Research compounds held in Sydney, tracked Australia-wide. Every lot is independently tested, with the Certificate of Analysis published before you buy.`
+            ? "Lab-tested research peptides held in Sydney and delivered across Australia. Every lot is independently tested by UPLC-MS, with its Certificate of Analysis published before you buy."
             : "Independent third-party testing with published Certificates of Analysis you can check before you buy."}</p>
-          <Link className="cro-btn cro-btn-light" href={`/shop?utm_source=site&utm_medium=hero&utm_campaign=${campaign}`}>Shop all compounds</Link>
+          <Link className="cro-btn cro-btn-light" href={`/shop?utm_source=site&utm_medium=hero&utm_campaign=${campaign}`}>{au ? "Shop research peptides" : "Shop all compounds"}</Link>
           {reviews && (
             <span className="cro-rating"><i aria-hidden>★★★★★</i>{reviews.rating && <><b>{reviews.rating}</b> · </>}<a href={reviews.url} target="_blank" rel="noopener">{reviews.count}+ verified reviews</a></span>
           )}
-          <span className="cro-hero-proof">✓ {reportCount}+ published lab reports &nbsp;·&nbsp; HPLC / UPLC-MS &nbsp;·&nbsp; {au ? AU_SAME_DAY : "U.S. fulfillment"}</span>
+          <span className="cro-hero-proof">✓ {reportCount}+ published lab reports &nbsp;·&nbsp; {au ? <>UPLC-MS tested &nbsp;·&nbsp; Prices in AUD</> : <>HPLC / UPLC-MS &nbsp;·&nbsp; U.S. fulfillment</>}</span>
+          {au && (
+            <div className="cro-dispatch" aria-label={`${AU_24H}: order before ${AU_CUTOFF_LABEL}, ${AU_SAME_DAY.toLowerCase()}`}>
+              <small className="cro-dispatch-label"><span aria-hidden />Australian dispatch</small>
+              <ol>
+                <li><i className="ri-time-line" aria-hidden /><span><b>Order by {AU_DISPATCH_CUTOFF}</b><small>Sydney time, Mon–Fri</small></span></li>
+                <li><i className="ri-box-3-line" aria-hidden /><span><b>Ships same day</b><small>From Sydney stock</small></span></li>
+                <li><i className="ri-truck-line" aria-hidden /><span><b>Delivered in 24h</b><small>Australia-wide</small></span></li>
+              </ol>
+            </div>
+          )}
           {bogo && (
             <div className="cro-hero-strip">
               <span className="cro-pill">{b2g1 ? "3 FOR 2" : "BOGO FREE"}</span>
@@ -185,6 +199,19 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
             <div className="cro-hero-strip xmas-hero-strip">
               <span className="cro-pill">CHRISTMAS SALE</span>
               <p><b>Up to 30% off</b> across the catalogue, already in the price. No code needed.{drops && <> Plus a new <b>daily drop</b> until Dec 10 and <b>free BAC water</b> on gift days.</>}</p>
+            </div>
+          )}
+          {auPriceCut && (
+            <div className="cro-hero-strip cro-hero-pricecut">
+              <span className="cro-pill">UP TO 30% OFF</span>
+              <p><b>New lower Australian prices</b>, already in the price. No code needed.{auWelcomeOfferLive() && <> Join and take an <b>extra {AU_WELCOME_PERCENT}% off</b> your first order.</>}</p>
+              {auHeroExample && (
+                <Link className="cro-hero-example" href={`/shop/${auHeroExample.p.slug}`}>
+                  <span>{auHeroExample.p.name}</span>
+                  <s>A${auHeroExample.was!.toFixed(2)}</s>
+                  <b>A${auHeroExample.p.price.toFixed(2)}</b>
+                </Link>
+              )}
             </div>
           )}
           {au40 && (
@@ -360,6 +387,15 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
           ))}
         </div>
       </section>
+
+      {/* AU: FAQ as structured data, so search and AI answer engines can quote it */}
+      {au && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+        }).replace(/</g, "\\u003c") }} />
+      )}
 
       {/* FAQ */}
       <section className="cro-wrap cro-faq">

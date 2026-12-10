@@ -41,7 +41,7 @@ function generateMemo() {
 }
 
 export default function CheckoutPage() {
-  const { lines, subtotal, clearCart, removeLine } = useCart();
+  const { lines, subtotal, clearCart, removeLine, setLineQty, openCart } = useCart();
   const { formatPrice, currency } = useCurrency();
   const router = useRouter();
 
@@ -54,7 +54,9 @@ export default function CheckoutPage() {
   const [address1, setAddress1] = useState("");
   const [city, setCity] = useState("");
   const [isAu, setIsAu] = useState(false);
-  const singleStepCheckout = isAu;
+  // A single uninterrupted checkout is easier to complete on every market.
+  // Card processing still occurs on the configured hosted payment page.
+  const singleStepCheckout = true;
   const [country, setCountry] = useState<"US" | "CA" | "AU">("US");
   const [stateCode, setStateCode] = useState("");
   const [zip, setZip] = useState("");
@@ -265,11 +267,11 @@ export default function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 md:py-14">
-      {/* AU is one EVLV form followed directly by AllScale's hosted card page. */}
+      {/* One EVLV form followed directly by the configured hosted payment page. */}
       {singleStepCheckout ? (
         <div className="mb-8 text-center">
           <p className="text-xs font-semibold uppercase tracking-widest text-charcoal">Delivery &amp; secure payment</p>
-          <p className="mt-2 text-sm text-charcoal/55">Enter your delivery details, then continue directly to secure card processing.</p>
+          <p className="mt-2 text-sm text-charcoal/55">A simple, secure checkout with your order visible alongside every step.</p>
         </div>
       ) : (
         <div className="mb-8 flex items-center justify-center gap-3 text-xs font-semibold uppercase tracking-widest">
@@ -285,7 +287,9 @@ export default function CheckoutPage() {
       <form onSubmit={handlePlaceOrder}>
         {/* ── Step 1: Delivery ── */}
         {step === 1 && (
-          <div className="mx-auto max-w-lg space-y-5">
+          <div className={singleStepCheckout ? "grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start" : "mx-auto max-w-lg"}>
+            <div className="space-y-5">
+            {singleStepCheckout && <SantaGiftCard compact />}
             <div className="cp-checkout-panel">
               <h2 className="mb-5 text-sm font-semibold uppercase tracking-wider text-charcoal/50">Shipping Information</h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -354,28 +358,31 @@ export default function CheckoutPage() {
                       >
                         <span className="flex items-center gap-3"><i className="ri-bank-card-line text-xl text-copper" /><b className="text-sm text-charcoal">Credit Card or Crypto</b></span>
                       </button>
-                      <button
-                        type="button"
-                        aria-pressed={selectedGateway === "zelle"}
-                        onClick={() => setSelectedGateway("zelle")}
-                        className={`flex w-full items-center justify-between gap-3 rounded-md border px-4 py-3 text-left transition ${selectedGateway === "zelle" ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
-                      >
-                        <span className="flex items-center gap-3"><i className="ri-bank-line text-xl text-copper" /><b className="text-sm text-charcoal">Zelle</b></span>
-                        <small className="text-xs font-medium text-sage-deep">Save 5%</small>
-                      </button>
+                      {PAYMENT_GATEWAYS.map((gateway) => (
+                        <button
+                          key={gateway.id}
+                          type="button"
+                          aria-pressed={selectedGateway === gateway.id}
+                          onClick={() => setSelectedGateway(gateway.id)}
+                          className={`flex w-full items-center justify-between gap-3 rounded-md border px-4 py-3 text-left transition ${selectedGateway === gateway.id ? "border-copper bg-copper/10" : "border-stone bg-white hover:border-copper/60"}`}
+                        >
+                          <span className="flex items-center gap-3"><i className={`${gateway.icon} text-xl text-copper`} /><b className="text-sm text-charcoal">{gateway.label}</b></span>
+                          <small className="text-xs font-medium text-sage-deep">Save 5%</small>
+                        </button>
+                      ))}
                     </div>
                   </div>
                 )}
 
                 <div className="rounded-lg border border-copper/50 bg-copper/10 p-4">
                   <div className="flex items-center gap-3">
-                    <i className={`${selectedGateway === "zelle" ? "ri-bank-line" : "ri-bank-card-line"} text-2xl text-copper`} />
+                    <i className={`${selectedGateway === "allscale" ? "ri-bank-card-line" : PAYMENT_GATEWAYS.find((gateway) => gateway.id === selectedGateway)?.icon ?? "ri-bank-line"} text-2xl text-copper`} />
                     <div>
-                      <p className="text-sm font-semibold text-charcoal">{selectedGateway === "zelle" ? "Zelle payment — 5% savings applied" : "Pay with Card or Crypto"}</p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-charcoal/60">{selectedGateway === "zelle" ? "Place the order to receive the Zelle recipient and your order reference. Payment is confirmed manually." : "After submitting, you’ll continue directly to a secure hosted payment page. Your cart remains saved until the handoff succeeds."}</p>
+                      <p className="text-sm font-semibold text-charcoal">{selectedGateway === "allscale" ? "Pay with Card or Crypto" : `${PAYMENT_GATEWAYS.find((gateway) => gateway.id === selectedGateway)?.label ?? "Manual"} payment — 5% savings applied`}</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-charcoal/60">{selectedGateway === "allscale" ? "After submitting, you’ll continue directly to a secure hosted payment page. Your cart remains saved until the handoff succeeds." : "Place the order to receive the payment recipient and your order reference. Payment is confirmed manually."}</p>
                     </div>
                   </div>
-                  {selectedGateway !== "zelle" && (
+                  {selectedGateway === "allscale" && (
                     <div className="mt-3 flex items-center gap-2 border-t border-copper/20 pt-3 text-[11px] font-semibold text-charcoal/55">
                       <i className="ri-lock-line" /><span>Safe checkout</span><CheckoutCardIcons className="cp-checkout-payment-icons" />
                     </div>
@@ -409,8 +416,8 @@ export default function CheckoutPage() {
                   className="w-full rounded-md bg-copper px-5 py-5 text-sm font-semibold uppercase tracking-[0.12em] text-charcoal transition hover:bg-copper-light disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {placing
-                    ? selectedGateway === "zelle" ? "Placing order..." : "Opening secure payment..."
-                    : `${selectedGateway === "zelle" ? "Place order with Zelle" : "Pay with Card or Crypto"} · ${formatPrice(payTotal)}`}
+                    ? selectedGateway === "allscale" ? "Opening secure payment..." : "Placing order..."
+                    : `${selectedGateway === "allscale" ? "Pay with Card or Crypto" : `Place order with ${PAYMENT_GATEWAYS.find((gateway) => gateway.id === selectedGateway)?.label ?? "payment"}`} · ${formatPrice(payTotal)}`}
                 </button>
                 {selectedGateway === "allscale" && <p className="text-center text-[11px] leading-relaxed text-charcoal/45"><i className="ri-lock-line mr-1" />Payment details are entered securely on our payment partner&apos;s page and are not collected by EVLV.</p>}
               </>
@@ -423,6 +430,20 @@ export default function CheckoutPage() {
               >
                 Continue to Payment
               </button>
+            )}
+            </div>
+            {singleStepCheckout && (
+              <CheckoutOrderSummary
+                lines={lines}
+                subtotal={displaySubtotal}
+                discount={discount}
+                shipping={shipping}
+                total={payTotal}
+                formatPrice={formatPrice}
+                onEditCart={openCart}
+                onRemove={removeLine}
+                onQuantityChange={setLineQty}
+              />
             )}
           </div>
         )}
@@ -674,6 +695,68 @@ export default function CheckoutPage() {
         )}
       </form>
     </div>
+  );
+}
+
+function CheckoutOrderSummary({
+  lines,
+  subtotal,
+  discount,
+  shipping,
+  total,
+  formatPrice,
+  onEditCart,
+  onRemove,
+  onQuantityChange,
+}: {
+  lines: ReturnType<typeof useCart>["lines"];
+  subtotal: number;
+  discount: number;
+  shipping: number;
+  total: number;
+  formatPrice: (value: number) => string;
+  onEditCart: () => void;
+  onRemove: (productId: string, packLabel: string) => void;
+  onQuantityChange: (productId: string, packLabel: string, quantity: number) => void;
+}) {
+  return (
+    <aside className="lg:sticky lg:top-6">
+      <div className="border border-stone bg-ivory-soft p-5 sm:p-6 lg:min-h-[calc(100vh-7rem)]">
+        <div className="mb-5 flex items-center justify-between border-b border-stone pb-4">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-charcoal">Order summary</h2>
+          <button type="button" onClick={onEditCart} className="text-xs font-semibold text-copper hover:underline">Edit cart</button>
+        </div>
+
+        <ShippingProgressBar qualifyingSubtotal={subtotal - discount} />
+        <div className="mt-4 space-y-4">
+          {lines.map((line) => (
+            <div key={`${line.product.id}-${line.packLabel}`} className="flex gap-3 border-b border-stone/70 pb-4 last:border-0">
+              <div className="relative h-16 w-14 shrink-0 overflow-hidden bg-white">
+                <Image src={getProductImage(line.product)} alt="" width={112} height={140} sizes="112px" className="h-full w-full object-cover" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold leading-tight text-charcoal">{line.product.name}</p>
+                <p className="mt-0.5 text-xs text-charcoal/55">{line.packLabel}</p>
+                <div className="mt-2 flex items-center gap-2">
+                  <button type="button" onClick={() => line.qty <= 1 ? onRemove(line.product.id, line.packLabel) : onQuantityChange(line.product.id, line.packLabel, line.qty - 1)} aria-label={`Decrease ${line.product.name} quantity`} className="flex h-6 w-6 items-center justify-center border border-stone text-sm text-charcoal hover:border-copper">−</button>
+                  <span className="min-w-4 text-center text-xs font-semibold text-charcoal">{line.qty}</span>
+                  <button type="button" onClick={() => onQuantityChange(line.product.id, line.packLabel, line.qty + 1)} aria-label={`Increase ${line.product.name} quantity`} className="flex h-6 w-6 items-center justify-center border border-stone text-sm text-charcoal hover:border-copper">+</button>
+                  <button type="button" onClick={() => onRemove(line.product.id, line.packLabel)} className="ml-1 text-[11px] text-charcoal/50 underline hover:text-copper">Remove</button>
+                </div>
+              </div>
+              <p className="shrink-0 text-sm font-semibold text-charcoal">{formatPrice(line.qty * line.unitPrice)}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-5 space-y-2 border-t border-stone pt-4 text-sm">
+          <div className="flex justify-between text-charcoal/65"><span>Subtotal</span><span>{formatPrice(subtotal)}</span></div>
+          {discount > 0 && <div className="flex justify-between text-sage-deep"><span>Discount</span><span>-{formatPrice(discount)}</span></div>}
+          <div className="flex justify-between text-charcoal/65"><span>Shipping</span><span>{shipping === 0 ? "Free" : formatPrice(shipping)}</span></div>
+          <div className="flex justify-between border-t border-stone pt-3 text-base font-semibold text-charcoal"><span>Total</span><span>{formatPrice(total)}</span></div>
+        </div>
+      </div>
+    </aside>
   );
 }
 

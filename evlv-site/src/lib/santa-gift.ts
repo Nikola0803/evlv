@@ -1,5 +1,6 @@
 /**
- * Santa's gift drop (EVLV US, Christmas 2026).
+ * Santa's gift drop (EVLV US + AU, Christmas 2026; AU from Dec 9 with the same
+ * $75 minimum in A$, once the AU welcome kit was switched off).
  *
  * After a visitor has been on the site for SANTA_DELAY_SECONDS, a Santa sled
  * flies over the page and drops one free BAC water (10 ml) into the cart. A

@@ -26,6 +26,9 @@
 .cro-hero-copy{display:flex;flex-direction:column;justify-content:center;padding:56px 40px 48px 64px}
 .cro-kicker{margin-bottom:16px;color:#d7d7d7;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 .cro-hero h1{margin:0 0 24px;font-size:clamp(40px,4.6vw,60px);line-height:1;letter-spacing:-.045em}
+/* AU: keyword H1 ("Research peptides Australia") on three short lines */
+.cro-hero h1.cro-h1-au{font-size:clamp(36px,3.9vw,54px)}
+.cro-hero h1.cro-h1-au span{display:block;color:#b8f5c9}
 .cro-hero-copy>p{max-width:460px;margin:0 0 26px;color:#d7d7d7;font-size:16px;line-height:1.6}
 .cro-hero-proof{margin-top:14px;color:#d7d7d7;font-size:12px}
 .cro-rating{display:flex;align-items:center;gap:8px;margin-top:18px;color:#e8e8e8;font-size:13px}
@@ -288,8 +291,36 @@
 @media(max-width:980px){.cro-au-local-grid{grid-template-columns:repeat(2,1fr)}.cro-au-local{padding:48px 0}}
 @media(max-width:520px){.cro-au-local-grid{grid-template-columns:1fr}}
 
-/* AU hero 24-hour delivery line (Dec 9 2026) */
-.cro-hero .cro-hero-ship{display:flex;gap:10px;align-items:center;max-width:560px;margin:14px 0 18px;padding:12px 16px;border:1px solid rgba(255,255,255,.28);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font-size:15px;line-height:1.45}
-.cro-hero .cro-hero-ship i{font-size:20px;color:#b8f5c9}
-.cro-hero .cro-hero-ship b{color:#fff;font-weight:800}
-@media(max-width:980px){.cro-hero .cro-hero-ship{display:flex!important;font-size:13px;padding:10px 12px}}
+/* AU hero dispatch timeline under the reviews row (Dec 9 2026) */
+.cro-dispatch{max-width:560px;margin-top:20px;padding:14px 16px 16px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.03));backdrop-filter:blur(6px)}
+.cro-dispatch-label{display:flex;align-items:center;gap:8px;color:#b8f5c9;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.cro-dispatch-label span{width:7px;height:7px;border-radius:50%;background:#5be38a;box-shadow:0 0 0 4px rgba(91,227,138,.18)}
+.cro-dispatch ol{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0 0;padding:0;list-style:none;counter-reset:none}
+.cro-dispatch li{position:relative;display:flex;gap:10px;align-items:center;min-width:0;padding-right:12px}
+.cro-dispatch li+li{padding-left:14px;border-left:1px solid rgba(255,255,255,.14)}
+.cro-dispatch li i{display:grid;flex:0 0 34px;width:34px;height:34px;place-items:center;border-radius:50%;background:rgba(184,245,201,.14);color:#b8f5c9;font-size:16px}
+.cro-dispatch li:last-child i{background:#b8f5c9;color:#050505}
+.cro-dispatch li span{min-width:0}
+.cro-dispatch b,.cro-dispatch li small{display:block}
+.cro-dispatch b{color:#fff;font-size:13px;line-height:1.25;white-space:nowrap}
+.cro-dispatch li small{margin-top:2px;color:#bdbdbd;font-size:11px;line-height:1.3}
+@media(max-width:520px){
+  /* The seller rail lifts 100px into the hero on phones: keep the timeline clear of it. */
+  .cro-hero-copy:has(.cro-dispatch){padding-bottom:118px}
+  .cro-dispatch{margin-top:14px;padding:11px 12px 12px;border-radius:14px}
+  .cro-dispatch-label{font-size:9px}
+  .cro-dispatch ol{margin-top:10px}
+  .cro-dispatch li{flex-direction:column;align-items:flex-start;gap:6px;padding-right:6px}
+  .cro-dispatch li+li{padding-left:10px}
+  .cro-dispatch li i{flex-basis:28px;width:28px;height:28px;font-size:13px}
+  .cro-dispatch b{font-size:11.5px;white-space:normal}
+  .cro-dispatch li small{font-size:9.5px}
+}
+
+/* AU price cut strip (Dec 9 2026): example price, struck-through old price */
+.cro-hero-example{display:inline-flex;align-items:baseline;gap:8px;padding:7px 12px;border:1px solid rgba(255,255,255,.22);border-radius:4px;color:#fff;font-size:12px;white-space:nowrap;transition:border-color .18s ease,background .18s ease}
+.cro-hero-example:hover{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.06)}
+.cro-hero-example span{color:#cfcfcf;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.cro-hero-example s{color:#9d9d9d;font-size:12px}
+.cro-hero-example b{color:#fff;font-size:15px;font-weight:700}
+@media(max-width:620px){.cro-hero-example{padding:5px 9px;font-size:10px}.cro-hero-example b{font-size:13px}.cro-hero-example s{font-size:10px}}
