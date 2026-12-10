@@ -6,9 +6,9 @@ import { Reveal } from "@/components/ui/Reveal";
 import { blockOnNonEvlvBrand } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: "EVLV Partner Network | Apply for a Brand Partnership",
+  title: "EVLV Affiliates | Apply to Partner With EVLV",
   description:
-    "Apply to the selective EVLV Partner Network. Approved partners receive private performance-led rewards, brand support, merchandise, and opportunities that grow with their impact.",
+    "Apply to the selective EVLV Affiliates program. Approved affiliates receive private performance-led rewards, creative support, and opportunities that grow with their impact.",
   alternates: { canonical: "/ambassadors" },
 };
 
@@ -37,31 +37,27 @@ export default function AmbassadorsPage() {
   blockOnNonEvlvBrand();
   return (
     <main className="evlv-ambassador-page overflow-hidden bg-[#f7f7f3] text-[#102d28]">
-      <div className="hidden border-b border-white/10 bg-[#082a27] py-2.5 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-white/65 sm:block">
-        Existing EVLV partner?{" "}
-        <Link href="/partner" className="text-[#b9d9ce] underline decoration-white/30 underline-offset-4 transition hover:text-white">Open Partner Command</Link>
-      </div>
-
       <section className="relative bg-[#082a27] text-white">
         <div className="absolute inset-0 opacity-40 [background:radial-gradient(circle_at_18%_20%,rgba(111,179,155,.24),transparent_32%),radial-gradient(circle_at_88%_80%,rgba(111,179,155,.16),transparent_30%)]" />
-        <div className="relative mx-auto grid min-h-[720px] max-w-[1440px] grid-cols-1 lg:grid-cols-[1.05fr_.95fr]">
-          <div className="flex flex-col justify-center px-6 py-20 sm:px-10 md:px-16 lg:px-20 lg:py-24">
-            <div className="mb-7 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.28em] text-[#b9d9ce]"><span className="h-px w-10 bg-[#b9d9ce]/55" />EVLV Partner Network</div>
-            <h1 className="max-w-3xl font-display text-[clamp(2.2rem,4.2vw,4.8rem)] font-semibold leading-[.96] tracking-[-.04em]">Built for partners who move markets.</h1>
-            <p className="mt-8 max-w-xl text-base leading-7 text-white/68 md:text-lg md:leading-8">EVLV is building a selective network of creators, operators, educators, communities, and strategic voices ready to grow with a premium research brand.</p>
-            <p className="mt-4 max-w-xl text-sm leading-6 text-white/48">This is not an open-enrollment affiliate link. Every applicant is reviewed. Every approved relationship is built around alignment, contribution, and potential.</p>
+        <div className="relative mx-auto grid min-h-[640px] max-w-[1440px] grid-cols-1 lg:grid-cols-[1.05fr_.95fr]">
+          <div className="flex flex-col justify-center px-6 py-16 sm:px-10 md:px-16 lg:px-20 lg:py-20">
+            <div className="mb-7 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.28em] text-[#b9d9ce]"><span className="h-px w-10 bg-[#b9d9ce]/55" />EVLV Affiliates</div>
+            <h1 className="max-w-3xl font-display text-[clamp(2.2rem,4.2vw,4.8rem)] font-semibold leading-[.96] tracking-[-.04em]">Earn with the research brand you trust.</h1>
+            <p className="mt-8 max-w-xl text-base leading-7 text-white/68 md:text-lg md:leading-8">EVLV is building a selective affiliate program for creators, educators, communities, and operators who value quality, clarity, and long-term growth.</p>
+            <p className="mt-4 max-w-xl text-sm leading-6 text-white/48">Every application is reviewed by our team. Approved affiliates receive private terms, tracked links, and direct support to build responsibly with EVLV.</p>
             <p className="mt-4 max-w-xl border-l border-[#b9d9ce]/40 pl-4 text-xs leading-6 text-white/62">Partners may discuss catalogue identity, laboratory documentation, and lawful research procurement only. Human-use claims, dosing or administration content, outcome claims, before-and-after content, and therapeutic promotion are prohibited.</p>
             <div className="mt-10 flex flex-col gap-3 sm:flex-row">
               <a href="#apply" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-lg bg-white px-8 text-[11px] font-bold uppercase tracking-[.14em] text-[#102d28] transition hover:bg-[#dcece6]">Apply for consideration <i className="ri-arrow-right-line text-base" /></a>
               <a href="#network" className="inline-flex min-h-14 items-center justify-center rounded-lg border border-white/22 px-8 text-[11px] font-bold uppercase tracking-[.14em] text-white transition hover:border-white/45 hover:bg-white/7">Explore the network</a>
             </div>
+            <p className="mt-5 text-xs text-white/45">Already approved? <Link href="/partner" className="font-semibold text-white/70 underline decoration-white/30 underline-offset-4 transition hover:text-white">Open Partner Command</Link></p>
           </div>
 
           <div className="relative min-h-[520px] overflow-hidden lg:min-h-full">
-            <Image src="/images/ambassadors/hero-creator.webp" alt="EVLV brand partner producing original content" fill priority sizes="(max-width: 1024px) 100vw, 48vw" className="object-cover" style={{ objectPosition: "30% center" }} />
+            <Image src="/images/certified/evlv-hero-lineup-official-mark-v2.png" alt="EVLV research vial presentation" fill priority sizes="(max-width: 1024px) 100vw, 48vw" className="object-cover" style={{ objectPosition: "72% center" }} />
             <div className="absolute inset-0 bg-gradient-to-t from-[#082a27] via-transparent to-[#082a27]/15 lg:bg-gradient-to-r lg:from-[#082a27] lg:via-transparent lg:to-transparent" />
             <div className="absolute inset-x-6 bottom-8 grid grid-cols-3 gap-2 sm:inset-x-10 lg:inset-x-12 lg:bottom-12">
-              {["Application only", "Private terms", "Built to scale"].map((item) => <div key={item} className="rounded-lg border border-white/16 bg-[#082a27]/72 px-3 py-4 text-center text-[9px] font-bold uppercase tracking-[.12em] text-white/80 backdrop-blur-md sm:text-[10px]">{item}</div>)}
+              {["Application only", "Tracked links", "Built to scale"].map((item) => <div key={item} className="rounded-lg border border-white/16 bg-[#082a27]/72 px-3 py-4 text-center text-[9px] font-bold uppercase tracking-[.12em] text-white/80 backdrop-blur-md sm:text-[10px]">{item}</div>)}
             </div>
           </div>
         </div>
