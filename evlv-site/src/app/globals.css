@@ -1328,3 +1328,47 @@ button.cp-kit-back{width:100%;border:0;background:none;cursor:pointer}
 .auw-done{position:relative;z-index:1;display:grid;gap:6px;margin:24px 0 0;padding:18px;border:1px solid rgba(119,218,160,.4);border-radius:12px;background:rgba(16,74,42,.32)}.auw-done span{color:#bcbcbc;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.13em}.auw-done strong{font-size:24px;letter-spacing:.06em;font-family:ui-monospace,monospace}.auw-done small{margin-bottom:10px;color:#8ce3b2;font-size:11px}
 .auw-fine{position:relative;z-index:1;margin:16px auto 0;max-width:400px;color:rgba(255,255,255,.42);font-size:10px;line-height:1.5}
 @media(max-width:600px){.auw-done strong{font-size:19px;letter-spacing:.03em}}
+
+/* Navbar market switcher (MarketSwitcher.tsx, Dec 9 2026). EVLV only. */
+.cp-header-actions>.mkt{position:relative;display:block}
+.mkt-trigger{display:flex;align-items:center;gap:7px;height:36px;padding:0 11px 0 7px;border:1px solid #d0d0d0;border-radius:20px;background:#fff;color:#111;font:inherit;cursor:pointer;transition:border-color .18s ease,background .18s ease}
+.mkt-trigger:hover{border-color:#111;background:#fafafa}
+.mkt-trigger:focus-visible{outline:2px solid #111;outline-offset:2px}
+.mkt-open .mkt-trigger{border-color:#111;background:#fff}
+.mkt-flag{display:block;flex:none;border-radius:50%;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.cp-header-actions .mkt-trigger .mkt-code{position:static;display:block;min-width:0;height:auto;border-radius:0;background:none;color:inherit;font-size:11px;font-weight:800;letter-spacing:.08em;line-height:1}
+.mkt-chevron{margin-left:-2px;color:#777;font-size:15px;line-height:1;transition:transform .2s ease}
+.mkt-open .mkt-chevron{transform:rotate(180deg);color:#111}
+.mkt-panel{position:absolute;top:calc(100% + 12px);right:-6px;z-index:80;width:356px;padding:8px;border:1px solid #e6e6e6;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.05);opacity:0;visibility:hidden;transform:translateY(-6px);transform-origin:top right;transition:opacity .18s ease,transform .2s ease,visibility 0s linear .2s}
+.mkt-panel::before{content:"";position:absolute;top:-6px;right:28px;width:11px;height:11px;border-top:1px solid #e6e6e6;border-left:1px solid #e6e6e6;background:#fff;transform:rotate(45deg)}
+.mkt-open .mkt-panel{opacity:1;visibility:visible;transform:none;transition:opacity .18s ease,transform .2s ease}
+.mkt-panel-head{padding:10px 12px 12px;border-bottom:1px solid #efefef;margin-bottom:6px}
+.mkt-panel-head small{display:block;color:#111;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.mkt-panel-head p{margin:5px 0 0;color:#737373;font-size:12px;line-height:1.45}
+.mkt-panel ul{margin:0;padding:0;list-style:none}
+.mkt-option{position:relative;display:flex;align-items:center;gap:12px;padding:11px 12px;color:#111;transition:background .15s ease}
+.mkt-option:hover{background:#f5f5f5}
+.mkt-option:focus-visible{outline:2px solid #111;outline-offset:-2px}
+.mkt-option-active{background:#f7f7f5}
+.mkt-option-active::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;background:#111}
+.mkt-option-text{display:flex;min-width:0;flex:1;flex-direction:column;gap:2px}
+.mkt-option-text b{font-size:13px;font-weight:700;letter-spacing:-.005em}
+.mkt-option-text small{overflow:hidden;color:#7a7a7a;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.mkt-option-end{display:flex;align-items:center;gap:8px;color:#7a7a7a}
+.mkt-option-end em{padding:3px 6px;border:1px solid #e4e4e4;font-size:9px;font-style:normal;font-weight:800;letter-spacing:.08em}
+.mkt-option-end i{font-size:16px;line-height:1}
+.mkt-option-active .mkt-option-end i{color:#111}
+.mkt-option:not(.mkt-option-active) .mkt-option-end i{opacity:0;transform:translate(-3px,3px);transition:opacity .15s ease,transform .18s ease}
+.mkt-option:not(.mkt-option-active):hover .mkt-option-end i{opacity:1;transform:none}
+@media(max-width:620px){
+  .cp-header-actions>.mkt{display:block}
+  .mkt-trigger{gap:0;width:34px;height:34px;padding:0;justify-content:center;border-color:transparent;background:transparent}
+  .mkt-trigger .mkt-flag{width:22px;height:22px}
+  .cp-header-actions .mkt-trigger .mkt-code,.mkt-chevron{display:none}
+  .mkt-panel{position:fixed;top:112px;left:12px;right:12px;width:auto}
+  .mkt-panel::before{display:none}
+  .mkt-option-end i{opacity:1!important;transform:none!important}
+}
+@media(prefers-reduced-motion:reduce){.mkt-panel,.mkt-chevron,.mkt-option-end i{transition:none}}
+.cp-pack-price .cp-pack-was{margin-right:5px;color:#9a9a9a;font-size:.72em;font-weight:500;text-decoration:line-through}
+.cp-pack-option.active .cp-pack-price .cp-pack-was{color:rgba(255,255,255,.55)}
