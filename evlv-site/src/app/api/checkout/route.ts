@@ -18,13 +18,22 @@ export async function POST(req: Request) {
   // this niche. US uses P2P (Cash App / Venmo / Zelle) — market.paymentProvider
   // is not reliable here because it reflects infrastructure config, not
   // checkout policy.
-  const isAllscaleMarket = requestHost.endsWith("evlvpeptides.com.au")
-    || requestHost.endsWith("evlvpeptides.co.uk")
-    || requestHost.endsWith("evlvpeptides.eu");
   if (!crmConfigured()) {
     return NextResponse.json({ error: "Checkout isn't connected to the CRM yet." }, { status: 503 });
   }
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const billing = body.billing && typeof body.billing === "object" ? body.billing as Record<string, unknown> : {};
+  // Canada lives on the .com storefront, so hostname alone cannot decide the
+  // currency. Require both the selected CAD market and a Canadian delivery
+  // address before opening a Canadian card checkout.
+  const canadaCheckout = body.storeCurrency === "CAD" && billing.country === "CA";
+  const checkoutMarket = canadaCheckout
+    ? { id: "CA", currency: "CAD", countryName: "Canada", siteUrl: "https://www.evlvpeptides.com" }
+    : market;
+  const isAllscaleMarket = requestHost.endsWith("evlvpeptides.com.au")
+    || requestHost.endsWith("evlvpeptides.co.uk")
+    || requestHost.endsWith("evlvpeptides.eu")
+    || canadaCheckout;
   const paymentMethod = typeof body.paymentMethod === "string" ? body.paymentMethod : "";
   const p2pMethods = ["cashapp", "venmo", "zelle"];
   if (isAllscaleMarket && paymentMethod !== "allscale") {
@@ -47,7 +56,7 @@ export async function POST(req: Request) {
   // checkout call so the event cannot stack with another percentage reduction.
   // Santa's gift drop claim: the CRM prices its BAC vial at $0 (santa-gift.ts).
   const santaGiftToken = typeof body.santaGiftToken === "string" ? body.santaGiftToken : undefined;
-  const automaticPreview = await crmFetch("/api/store/coupons/validate", { items, customerEmail, wholesaleCheckout, santaGiftToken });
+  const automaticPreview = await crmFetch("/api/store/coupons/validate", { items, customerEmail, wholesaleCheckout, santaGiftToken, storeCurrency: canadaCheckout ? "CAD" : undefined });
   const automaticData = automaticPreview.ok ? automaticPreview.data as Record<string, unknown> : {};
   const automaticPromoId = typeof automaticData.automaticPromotion === "string" ? automaticData.automaticPromotion : null;
   const automaticPromotion = automaticPromoId === "GLP_PAIR_OCT_2026" || automaticPromoId === "RESEARCH_SET_OCT_2026" || automaticPromoId === "HALLOWEEN_BOGO_2026" || automaticPromoId === "BF_KIT_TIERS_2026" || automaticPromoId === "AU_BF40_2026";
@@ -59,7 +68,7 @@ export async function POST(req: Request) {
   // Set and wholesale coupons respect the CRM's own maximumDiscountPercent.
   const preview = automaticPromotion
     ? automaticPreview
-    : await crmFetch("/api/store/coupons/validate", { items, code: discountCode, customerEmail, santaGiftToken });
+    : await crmFetch("/api/store/coupons/validate", { items, code: discountCode, customerEmail, santaGiftToken, storeCurrency: canadaCheckout ? "CAD" : undefined });
   if (preview.ok) {
     const result = preview.data as Record<string, unknown>;
     const subtotalCents = typeof result.subtotalCents === "number" ? result.subtotalCents : 0;
@@ -84,7 +93,7 @@ export async function POST(req: Request) {
   // ignores the field if it doesn't know it, so this is safe on any version.
   const rawVisitorId = req.headers.get("cookie")?.match(/(?:^|;\s*)_cc_vid=([^;]*)/)?.[1];
   const visitorId = rawVisitorId && /^[A-Za-z0-9-]{8,64}$/.test(rawVisitorId) ? rawVisitorId : undefined;
-  const { ok, status, data } = await crmFetch("/api/store/checkout", { ...checkoutBody, ipAddress, userAgent, visitorId });
+  const { ok, status, data } = await crmFetch("/api/store/checkout", { ...checkoutBody, storeCurrency: canadaCheckout ? "CAD" : undefined, ipAddress, userAgent, visitorId });
   if (!ok) return NextResponse.json(data, { status });
 
   const order = data && typeof data === "object" ? data as Record<string, unknown> : {};
@@ -100,7 +109,6 @@ export async function POST(req: Request) {
     : grossCents > 0
       ? grossCents + shippingCents
       : Number.isFinite(decimalTotal) ? Math.round(decimalTotal * 100) : 0;
-  const billing = body.billing && typeof body.billing === "object" ? body.billing as Record<string, unknown> : {};
   if (!reference || totalCents <= 0) {
     return NextResponse.json({ error: "The order was created without a valid reference or authoritative total. Payment was not started." }, { status: 502 });
   }
@@ -109,12 +117,12 @@ export async function POST(req: Request) {
     const lastName = String(billing.lastName ?? "");
     const intent = await createAllscaleCheckoutIntent({
       amountCents: totalCents,
-      currency: market.currency,
-      orderId: `EVLV-${market.id}-${reference}`.slice(0, 80),
-      orderDescription: `EVLV ${market.countryName} order ${reference}`,
+      currency: checkoutMarket.currency,
+      orderId: `EVLV-${checkoutMarket.id}-${reference}`.slice(0, 80),
+      orderDescription: `EVLV ${checkoutMarket.countryName} order ${reference}`,
       userId: String(billing.email ?? body.customerEmail ?? ""),
       userName: [firstName, lastName].filter(Boolean).join(" ") || undefined,
-      redirectUrl: `${market.siteUrl}/payment-return?gateway=allscale`,
+      redirectUrl: `${checkoutMarket.siteUrl}/payment-return?gateway=allscale`,
     });
     return NextResponse.json({
       ...order,

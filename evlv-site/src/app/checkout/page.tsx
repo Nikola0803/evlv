@@ -54,6 +54,8 @@ export default function CheckoutPage() {
   const [address1, setAddress1] = useState("");
   const [city, setCity] = useState("");
   const [isAu, setIsAu] = useState(false);
+  const isCanada = currency === "CAD";
+  const cardOnlyMarket = isAu || isCanada;
   // A single uninterrupted checkout is easier to complete on every market.
   // Card processing still occurs on the configured hosted payment page.
   const singleStepCheckout = true;
@@ -74,7 +76,7 @@ export default function CheckoutPage() {
   const wholesaleCheckout = lines.some((line) => line.packLabel === "Wholesale · 10-vial case");
   const storedUserEmail = getStoredUser()?.email;
   const couponCustomerEmail = storedUserEmail || email.trim() || undefined;
-  const coupon = useCouponValidation(couponCode, cartItemsForCoupon, couponCustomerEmail, wholesaleCheckout);
+  const coupon = useCouponValidation(couponCode, cartItemsForCoupon, couponCustomerEmail, wholesaleCheckout, currency === "CAD" ? "CAD" : undefined);
   const automaticJoin25 = coupon.valid && coupon.automaticPromotion === "JOIN25_FIRST_ORDER";
   const automaticHalloween = coupon.valid && coupon.automaticPromotion === "HALLOWEEN_BOGO_2026";
   // Same CRM promotion id for both deals; dealKind says which rule was applied.
@@ -106,6 +108,16 @@ export default function CheckoutPage() {
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
+
+  // Canada stays on the .com storefront, but it is a distinct CAD/card
+  // checkout. Keeping this tied to the selected currency prevents a Canadian
+  // shopper from seeing a CAD total and then being offered US P2P rails.
+  useEffect(() => {
+    if (!isCanada) return;
+    setCountry("CA");
+    setStateCode("");
+    setSelectedGateway("allscale");
+  }, [isCanada]);
 
   useEffect(() => {
     const syncAppliedCoupon = (event: Event) => {
@@ -172,6 +184,7 @@ export default function CheckoutPage() {
           items: lines.map((l) => ({ slug: l.product.slug, quantity: l.qty })),
           wholesaleCheckout,
           paymentMethod: selectedGateway,
+          storeCurrency: isCanada ? "CAD" : undefined,
           paymentMemo: memo,
           shippingCents: Math.round(shipping * 100),
           couponCode: exclusiveAutomaticPromotion ? undefined : couponCode.trim() || undefined,
@@ -182,7 +195,7 @@ export default function CheckoutPage() {
             : undefined,
           customerNote: [
             `RUO attestation: purchaser confirmed laboratory/research use only at ${new Date().toISOString()}.`,
-            selectedGateway === "allscale" ? `${isAu ? "AU" : "US"} card payment initiated through AllScale.` : `P2P payment discount (5%): customer pays ${payTotal.toFixed(2)} via ${selectedGateway} (original total: ${total.toFixed(2)}).`,
+            selectedGateway === "allscale" ? `${isCanada ? "Canada (CAD)" : isAu ? "AU" : "US"} card payment initiated through AllScale.` : `P2P payment discount (5%): customer pays ${payTotal.toFixed(2)} via ${selectedGateway} (original total: ${total.toFixed(2)}).`,
             formatAttributionNote(attribution),
           ]
             .filter(Boolean)
@@ -296,15 +309,15 @@ export default function CheckoutPage() {
                 <Field label="First Name" required value={firstName} onChange={setFirstName} placeholder="John" />
                 <Field label="Last Name" required value={lastName} onChange={setLastName} placeholder="Doe" />
                 <Field label="Email" required type="email" value={email} onChange={setEmail} placeholder="you@lab.edu" className="sm:col-span-2" />
-                <Field label="Phone (optional)" type="tel" value={phone} onChange={setPhone} placeholder={isAu ? "+61 400 000 000" : "+1 (555) 000-0000"} className="sm:col-span-2" />
+                <Field label="Phone (optional)" type="tel" value={phone} onChange={setPhone} placeholder={isAu ? "+61 400 000 000" : isCanada ? "+1 (416) 555-0000" : "+1 (555) 000-0000"} className="sm:col-span-2" />
                 <Field label="Street Address" required value={address1} onChange={setAddress1} placeholder="123 Research Blvd" className="sm:col-span-2" />
 
                 <div>
                   <label className="mb-2 block text-sm font-medium text-charcoal/70">
                     Country <span className="text-copper">*</span>
                   </label>
-                  {isAu ? (
-                    <div className="flex h-12 items-center rounded-md border border-stone bg-ivory-soft px-4 text-base text-charcoal">Australia</div>
+                  {isAu || isCanada ? (
+                    <div className="flex h-12 items-center rounded-md border border-stone bg-ivory-soft px-4 text-base text-charcoal">{isCanada ? "Canada" : "Australia"}</div>
                   ) : (
                     <select
                       value={country}
@@ -332,7 +345,7 @@ export default function CheckoutPage() {
                     ))}
                   </select>
                 </div>
-                <Field label={isAu ? "Postcode" : "ZIP / Postal Code"} required value={zip} onChange={setZip} placeholder={isAu ? "2000" : "02110"} maxLength={10} />
+                <Field label={isAu ? "Postcode" : "ZIP / Postal Code"} required value={zip} onChange={setZip} placeholder={isAu ? "2000" : isCanada ? "M5V 3A8" : "02110"} maxLength={10} />
               </div>
 
               <label className="mt-5 flex items-start gap-3 rounded-lg border border-stone bg-ivory-soft p-3.5">
@@ -346,7 +359,7 @@ export default function CheckoutPage() {
 
             {singleStepCheckout ? (
               <>
-                {!isAu && (
+                {!cardOnlyMarket && (
                   <div className="cp-checkout-panel">
                     <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-charcoal/50">Payment method</h2>
                     <div className="grid gap-3 sm:grid-cols-2">
@@ -469,9 +482,10 @@ export default function CheckoutPage() {
               {/* Payment method */}
               <div className="cp-checkout-panel">
                 <h2 className="mb-1 text-sm font-semibold uppercase tracking-wider text-charcoal/50">Payment Method</h2>
-                <p className="mb-4 text-xs leading-relaxed text-charcoal/55">Save 5% with Cash App, Venmo or Zelle, or pay by card or crypto. Pick one below for the exact steps.</p>
+                <p className="mb-4 text-xs leading-relaxed text-charcoal/55">{cardOnlyMarket ? "Canadian orders are paid securely by card or crypto in CAD." : "Save 5% with Cash App, Venmo or Zelle, or pay by card or crypto. Pick one below for the exact steps."}</p>
                 <div className="space-y-1.5">
-                  <button
+                  {!cardOnlyMarket && <>
+                    <button
                     type="button"
                     aria-pressed={selectedGateway === "cashapp"}
                     onClick={() => setSelectedGateway("cashapp")}
@@ -479,8 +493,8 @@ export default function CheckoutPage() {
                   >
                     <span className="flex items-center gap-2.5"><i className="ri-money-dollar-circle-line text-lg text-copper" /><span className="text-sm font-medium text-charcoal">Cash App</span></span>
                     <small className="rounded-full bg-sage-deep/10 px-2 py-0.5 text-[11px] font-semibold text-sage-deep">Save 5%</small>
-                  </button>
-                  <button
+                    </button>
+                    <button
                     type="button"
                     aria-pressed={selectedGateway === "venmo"}
                     onClick={() => setSelectedGateway("venmo")}
@@ -488,8 +502,8 @@ export default function CheckoutPage() {
                   >
                     <span className="flex items-center gap-2.5"><i className="ri-smartphone-line text-lg text-copper" /><span className="text-sm font-medium text-charcoal">Venmo</span></span>
                     <small className="rounded-full bg-sage-deep/10 px-2 py-0.5 text-[11px] font-semibold text-sage-deep">Save 5%</small>
-                  </button>
-                  <button
+                    </button>
+                    <button
                     type="button"
                     aria-pressed={selectedGateway === "zelle"}
                     onClick={() => setSelectedGateway("zelle")}
@@ -497,7 +511,8 @@ export default function CheckoutPage() {
                   >
                     <span className="flex items-center gap-2.5"><i className="ri-bank-line text-lg text-copper" /><span className="text-sm font-medium text-charcoal">Zelle</span></span>
                     <small className="rounded-full bg-sage-deep/10 px-2 py-0.5 text-[11px] font-semibold text-sage-deep">Save 5%</small>
-                  </button>
+                    </button>
+                  </>}
                   <button
                     type="button"
                     aria-pressed={selectedGateway === "allscale"}
