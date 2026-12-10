@@ -1331,10 +1331,10 @@ button.cp-kit-back{width:100%;border:0;background:none;cursor:pointer}
 
 /* Navbar market switcher (MarketSwitcher.tsx, Dec 9 2026). EVLV only. */
 .cp-header-actions>.mkt{position:relative;display:block}
-.mkt-trigger{display:flex;align-items:center;gap:7px;height:34px;padding:0 9px 0 5px;border:1px solid #e3e3e3;border-radius:999px;background:#fff;color:#111;font:inherit;cursor:pointer;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
-.mkt-trigger:hover{border-color:#bdbdbd;background:#fafafa}
+.mkt-trigger{display:flex;align-items:center;gap:7px;height:36px;padding:0 11px 0 7px;border:1px solid #d0d0d0;border-radius:0;background:#fff;color:#111;font:inherit;cursor:pointer;transition:border-color .18s ease,background .18s ease}
+.mkt-trigger:hover{border-color:#111;background:#fafafa}
 .mkt-trigger:focus-visible{outline:2px solid #111;outline-offset:2px}
-.mkt-open .mkt-trigger{border-color:#111;box-shadow:0 0 0 3px rgba(0,0,0,.06)}
+.mkt-open .mkt-trigger{border-color:#111;background:#fff}
 .mkt-flag{display:block;flex:none;border-radius:50%;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .cp-header-actions .mkt-trigger .mkt-code{position:static;display:block;min-width:0;height:auto;border-radius:0;background:none;color:inherit;font-size:11px;font-weight:800;letter-spacing:.08em;line-height:1}
 .mkt-chevron{margin-left:-2px;color:#777;font-size:15px;line-height:1;transition:transform .2s ease}

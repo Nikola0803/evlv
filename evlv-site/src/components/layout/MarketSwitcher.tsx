@@ -5,22 +5,19 @@ import { getBrand } from "@/lib/brand";
 import { getMarketId, type MarketId } from "@/lib/market";
 
 /**
- * Navbar market switcher (Dec 9 2026, Nikola): shows which EVLV store the
- * visitor is on and lets them jump to another market's homepage.
- *
- * EVLV only: the Warrior Distributions storefront never renders it, and the
- * list holds only the live EVLV retail stores (AU, US, UK), never Warrior.
- * Flags are inline SVG because Windows has no flag emoji (it prints "AU").
+ * Navbar market switcher: shows which EVLV store the visitor is on and lets
+ * them jump to another market. EVLV only — Warrior never renders it.
+ * Flags are inline SVG (Windows has no flag emoji).
  */
 
-// Public URLs are fixed here (not read from server-only env) so the server
-// and browser render the same links.
 type SwitchMarket = { id: MarketId; code: string; name: string; currency: string; note: string; url: string };
 
 const SWITCH_MARKETS: SwitchMarket[] = [
-  { id: "AU", code: "AU", name: "Australia", currency: "AUD", note: "Sydney dispatch", url: "https://www.evlvpeptides.com.au" },
-  { id: "US", code: "US", name: "United States", currency: "USD", note: "U.S. shipping", url: "https://www.evlvpeptides.com" },
-  { id: "GB", code: "UK", name: "United Kingdom", currency: "GBP", note: "UK shipping", url: "https://www.evlvpeptides.co.uk" },
+  { id: "US", code: "US", name: "United States", currency: "USD", note: "U.S. shipping",        url: "https://www.evlvpeptides.com"    },
+  { id: "AU", code: "AU", name: "Australia",     currency: "AUD", note: "Sydney dispatch",       url: "https://www.evlvpeptides.com.au" },
+  { id: "GB", code: "UK", name: "United Kingdom",currency: "GBP", note: "UK shipping",            url: "https://www.evlvpeptides.co.uk"  },
+  { id: "CA", code: "CA", name: "Canada",         currency: "CAD", note: "Canadian shipping",     url: "https://www.evlvpeptides.ca"     },
+  { id: "EU", code: "EU", name: "Europe",         currency: "EUR", note: "European fulfillment",  url: "https://www.evlvpeptides.eu"     },
 ];
 
 function star(cx: number, cy: number, r: number, points = 7): string {
@@ -34,7 +31,17 @@ function star(cx: number, cy: number, r: number, points = 7): string {
   return `M${pts.join("L")}Z`;
 }
 
-/** Union Jack drawn in a 60 x 30 box. */
+function star5(cx: number, cy: number, r = 1.2): string {
+  const inner = r * 0.4;
+  const pts: string[] = [];
+  for (let i = 0; i < 10; i++) {
+    const rad = i % 2 === 0 ? r : inner;
+    const a = (Math.PI * i) / 5 - Math.PI / 2;
+    pts.push(`${(cx + rad * Math.cos(a)).toFixed(2)},${(cy + rad * Math.sin(a)).toFixed(2)}`);
+  }
+  return `M${pts.join("L")}Z`;
+}
+
 function UnionJack({ id }: { id: string }) {
   return (
     <>
@@ -82,6 +89,26 @@ export function MarketFlag({ id, size = 20 }: { id: MarketId; size?: number }) {
             <UnionJack id={`${clip}g`} />
           </svg>
         )}
+        {id === "CA" && (
+          <>
+            <rect width="24" height="24" fill="#D80621" />
+            <rect x="6" y="0" width="12" height="24" fill="#fff" />
+            {/* Simplified maple leaf */}
+            <path d="M12,6 L11.2,9.2 L8,8.8 L10.3,11.4 L9,15.2 L12,13.5 L15,15.2 L13.7,11.4 L16,8.8 L12.8,9.2Z" fill="#D80621" />
+          </>
+        )}
+        {id === "EU" && (
+          <>
+            <rect width="24" height="24" fill="#003399" />
+            {/* 12 gold stars in a circle at radius 8 */}
+            {Array.from({ length: 12 }, (_, i) => {
+              const a = (Math.PI * i) / 6 - Math.PI / 2;
+              const cx = 12 + 8 * Math.cos(a);
+              const cy = 12 + 8 * Math.sin(a);
+              return <path key={i} d={star5(cx, cy, 1.1)} fill="#FFCC00" />;
+            })}
+          </>
+        )}
       </g>
       <circle cx="12" cy="12" r="11.5" fill="none" stroke="rgba(0,0,0,.12)" />
     </svg>
@@ -119,7 +146,6 @@ export function MarketSwitcher() {
     };
   }, [open]);
 
-  // Warrior is a separate brand: no switcher, and never listed as a market.
   if (brand.id !== "EVLV" || !current) return null;
 
   return (
@@ -145,14 +171,13 @@ export function MarketSwitcher() {
         <ul>
           {SWITCH_MARKETS.map((m) => {
             const active = m.id === current.id;
-            const url = m.url;
             return (
               <li key={m.id}>
                 <a
-                  href={active ? "/" : `${url}/`}
+                  href={active ? "/" : `${m.url}/`}
                   className={active ? "mkt-option mkt-option-active" : "mkt-option"}
                   aria-current={active ? "true" : undefined}
-                  hrefLang={m.id === "AU" ? "en-AU" : m.id === "GB" ? "en-GB" : "en-US"}
+                  hrefLang={m.id === "AU" ? "en-AU" : m.id === "GB" ? "en-GB" : m.id === "CA" ? "en-CA" : m.id === "EU" ? "en-EU" : "en-US"}
                   onClick={(e) => {
                     if (active) {
                       e.preventDefault();
@@ -163,7 +188,7 @@ export function MarketSwitcher() {
                   <MarketFlag id={m.id} size={30} />
                   <span className="mkt-option-text">
                     <b>{m.name}</b>
-                    <small>{hostLabel(url)} · {m.note}</small>
+                    <small>{hostLabel(m.url)} · {m.note}</small>
                   </span>
                   <span className="mkt-option-end">
                     <em>{m.currency}</em>
