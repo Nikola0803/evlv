@@ -32,7 +32,7 @@ const TABS: { key: Tab; label: string; icon: string; vipOnly?: boolean }[] = [
   { key: "referrals", label: "Refer & Earn", icon: "ri-share-forward-line" },
   { key: "orders", label: "Orders", icon: "ri-file-list-3-line" },
   { key: "addresses", label: "Addresses", icon: "ri-map-pin-line" },
-  { key: "affiliate", label: "Ambassador", icon: "ri-handshake-line" },
+  { key: "affiliate", label: "Affiliate", icon: "ri-handshake-line" },
   { key: "verification", label: "Verification", icon: "ri-shield-check-line" },
   ...((process.env.NEXT_PUBLIC_SITE_MARKET ?? "US") === "US" ? [{ key: "wholesale" as Tab, label: "Wholesale", icon: "ri-store-2-line" }] : []),
   { key: "vip-pens", label: "VIP Pens", icon: "ri-vip-crown-line", vipOnly: true },

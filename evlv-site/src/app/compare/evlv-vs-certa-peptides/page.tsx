@@ -71,7 +71,7 @@ const INNER_HTML = `
       </tr>
       <tr>
         <td>Affiliate / Partner Program</td>
-        <td>Selective application-based ambassador program; private negotiated terms</td>
+        <td>Selective application-based affiliate program; private negotiated terms</td>
         <td>Tiered: 15% base / 20% at €10,000 cumulative / 25% at €25,000 cumulative; 90-day cookie; monthly bank transfer</td>
       </tr>
       <tr>
@@ -98,7 +98,7 @@ const INNER_HTML = `
 
   <h2>Affiliate Program: Transparency vs. Terms</h2>
   <p>Certa Peptides publishes a straightforward tiered affiliate structure: 15% base commission, increasing to 20% at €10,000 in cumulative sales and 25% at €25,000, with a 90-day attribution cookie and monthly payment via bank transfer. This level of public transparency makes the program easy to evaluate before applying.</p>
-  <p>EVLV's ambassador program is application-based with privately negotiated terms. We do not publish a standard commission rate because our program is designed for selective partnerships with researchers and educators who fit EVLV's quality-first positioning — not a broad affiliate network. The tradeoff is that applicants cannot assess terms before engaging with our team. For affiliates who prioritize knowing commission rates upfront, Certa Peptides' structure is more immediately legible.</p>
+  <p>EVLV's affiliate program is application-based with privately negotiated terms. We do not publish a standard commission rate because our program is designed for selective partnerships with researchers and educators who fit EVLV's quality-first positioning — not a broad affiliate network. The tradeoff is that applicants cannot assess terms before engaging with our team. For affiliates who prioritize knowing commission rates upfront, Certa Peptides' structure is more immediately legible.</p>
 
   <div class="callout">
     <p><strong>For U.S. researchers:</strong> The most practical difference in most purchasing decisions is not program structure or testing philosophy — it is shipping time and domestic availability. An order from Certa Peptides to a U.S. address is an international shipment subject to customs and substantially longer transit times than a domestic EVLV order dispatched from U.S. inventory.</p>
