@@ -48,6 +48,7 @@ export function useCouponValidation(
   items: { slug: string; quantity: number }[],
   customerEmail?: string,
   wholesaleCheckout = false,
+  storeCurrency?: "CAD",
 ): CouponValidation {
   const [result, setResult] = useState<CouponValidation>(EMPTY);
   const requestId = useRef(0);
@@ -69,7 +70,7 @@ export function useCouponValidation(
         const res = await fetch("/api/coupons/validate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ items, code: trimmed || undefined, customerEmail: email || undefined, wholesaleCheckout }),
+          body: JSON.stringify({ items, code: trimmed || undefined, customerEmail: email || undefined, wholesaleCheckout, storeCurrency }),
         });
         if (id !== requestId.current) return; // a newer request already superseded this one
         if (!res.ok) {
@@ -100,7 +101,7 @@ export function useCouponValidation(
 
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [code, itemsKey, customerEmail, wholesaleCheckout]);
+  }, [code, itemsKey, customerEmail, wholesaleCheckout, storeCurrency]);
 
   return result;
 }
