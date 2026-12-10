@@ -48,27 +48,25 @@ export function RebrandPopup() {
     <div className="evrb-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}>
       <section className="evrb-modal" role="dialog" aria-modal="true" aria-labelledby="evrb-title">
         <button type="button" className="evrb-close" onClick={close} aria-label="Close announcement">×</button>
-        <div className="evrb-packaging" aria-label="Previous EVLV vial packaging transitioning to new EVLV black-label vial packaging">
-          <figure className="evrb-vial evrb-vial-before">
-            <Image src="/images/products/bpc-157-10mg-v2.png" alt="Previous EVLV vial packaging" width={180} height={180} priority />
-            <figcaption>Before</figcaption>
-          </figure>
-          <span className="evrb-transition" aria-hidden="true">→</span>
+        <div className="evrb-packaging" aria-label="EVLV research vial">
           <figure className="evrb-vial evrb-vial-now">
-            <Image src="/images/certified/vials/bpc-157-10mg.webp" alt="New EVLV black-label vial packaging" width={180} height={180} priority />
-            <figcaption>Now</figcaption>
+            <Image src="/images/certified/vials/bpc-157-10mg.webp" alt="EVLV research vial" width={180} height={180} priority />
           </figure>
         </div>
-        <p className="evrb-kicker">The EVLV rebrand · now live</p>
-        <h2 id="evrb-title">A new look.<br /><em>Same standard.</em></h2>
-        <p className="evrb-copy">New black-label packaging. The same research-first standards, third-party testing, and lot-level documentation.</p>
+        <p className="evrb-kicker">Welcome · the EVLV event</p>
+        <h2 id="evrb-title">Research rewards.<br /><em>Built in.</em></h2>
+        <p className="evrb-copy">Current event pricing is applied automatically. No code, no clutter — just more value as your order grows.</p>
         <div className="evrb-offer">
-          <span>Rebrand event · through December 10</span>
-          <strong>Buy one, get one free</strong>
-          <small>{countdown && !countdown.done ? `BOGO ends in ${shortCountdown(countdown)} · December 10` : "BOGO ends December 10"}</small>
+          <span>Reward ladder</span>
+          <div className="evrb-rewards">
+            <p><b>Free shipping</b><small>on orders of $300+</small></p>
+            <p><b>Choose a free vial</b><small>on orders of $500+</small></p>
+          </div>
+          <small>{countdown && !countdown.done ? `Current event ends in ${shortCountdown(countdown)}` : "Applied automatically at checkout"}</small>
         </div>
-        <Link href="/shop?utm_source=popup&utm_medium=site&utm_campaign=evlv_rebrand_bogo_2026" className="evrb-cta" onClick={close}>Shop BOGO · ends Dec 10 <span>→</span></Link>
-        <button type="button" className="evrb-dismiss" onClick={close}>Continue to EVLV</button>
+        <Link href="/shop?utm_source=popup&utm_medium=site&utm_campaign=evlv_rewards_2026" className="evrb-cta" onClick={close}>Shop the event <span>→</span></Link>
+        <p className="evrb-fine">Research use only. Reward eligibility is confirmed at checkout.</p>
+        <button type="button" className="evrb-dismiss" onClick={close}>No thanks</button>
       </section>
     </div>
   );
