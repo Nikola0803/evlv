@@ -7,12 +7,12 @@ export type Currency = "USD" | "CAD" | "AUD" | "GBP" | "EUR";
 const STORAGE_KEY = "evlv_currency";
 
 /**
- * Static approximate USD->CAD rate used as a fallback for products that
- * don't have an explicit entry in CAD_PRICE_OVERRIDES (cad-pricing.ts).
- * Products with a known CAD price pass it as `cadOverride` to convert()/
- * formatPrice() and bypass this rate entirely.
+ * Fixed storefront rate for Canada. Canadian prices are calculated from the
+ * US price, then receive the agreed C$5 handling uplift. Keeping the formula
+ * here makes every customer-facing price use the same rule.
  */
 const USD_TO_CAD_RATE = 1.38;
+const CAD_HANDLING_UPLIFT = 5;
 
 /**
  * Launching US-only for the first few days -- the CurrencySwitcher is
@@ -38,6 +38,18 @@ export function CurrencyProvider({ children, marketCurrency = "USD" }: { childre
 
   useEffect(() => {
     if (marketCurrency === "AUD" || marketCurrency === "GBP" || marketCurrency === "EUR" || US_ONLY_LAUNCH) return;
+    const market = new URLSearchParams(window.location.search).get("market")?.toUpperCase();
+    if (market === "CA") {
+      setCurrencyState("CAD");
+      try { localStorage.setItem(STORAGE_KEY, "CAD"); } catch { /* ignore */ }
+      return;
+    }
+    if (market === "US") {
+      setCurrencyState("USD");
+      try { localStorage.setItem(STORAGE_KEY, "USD"); } catch { /* ignore */ }
+      return;
+    }
+
     let stored: string | null = null;
     try {
       stored = localStorage.getItem(STORAGE_KEY);
@@ -72,7 +84,7 @@ export function CurrencyProvider({ children, marketCurrency = "USD" }: { childre
 
   const convert = useCallback(
     (usdAmount: number, cadOverride?: number) => {
-      if (currency === "CAD") return cadOverride ?? usdAmount * USD_TO_CAD_RATE;
+      if (currency === "CAD") return usdAmount * USD_TO_CAD_RATE + CAD_HANDLING_UPLIFT;
       return usdAmount;
     },
     [currency]

@@ -17,8 +17,8 @@ const SWITCH_MARKETS: SwitchMarket[] = [
   { id: "US", code: "US", name: "United States", currency: "USD", note: "U.S. shipping",        url: "https://www.evlvpeptides.com"    },
   { id: "AU", code: "AU", name: "Australia",     currency: "AUD", note: "Sydney dispatch",       url: "https://www.evlvpeptides.com.au" },
   { id: "GB", code: "UK", name: "United Kingdom",currency: "GBP", note: "UK shipping",            url: "https://www.evlvpeptides.co.uk"  },
-  { id: "CA", code: "CA", name: "Canada",         currency: "CAD", note: "Canadian shipping",     url: "https://www.evlvpeptides.ca"     },
-  { id: "EU", code: "EU", name: "Europe",         currency: "EUR", note: "European fulfillment",  url: "https://www.evlvpeptides.eu"     },
+  // Canada is a CAD price mode on the US .com storefront, not a separate domain.
+  { id: "CA", code: "CA", name: "Canada",         currency: "CAD", note: "Canadian shipping",     url: "https://www.evlvpeptides.com/?market=CA" },
 ];
 
 function star(cx: number, cy: number, r: number, points = 7): string {
@@ -27,17 +27,6 @@ function star(cx: number, cy: number, r: number, points = 7): string {
   for (let i = 0; i < points * 2; i++) {
     const rad = i % 2 === 0 ? r : inner;
     const a = (Math.PI * i) / points - Math.PI / 2;
-    pts.push(`${(cx + rad * Math.cos(a)).toFixed(2)},${(cy + rad * Math.sin(a)).toFixed(2)}`);
-  }
-  return `M${pts.join("L")}Z`;
-}
-
-function star5(cx: number, cy: number, r = 1.2): string {
-  const inner = r * 0.4;
-  const pts: string[] = [];
-  for (let i = 0; i < 10; i++) {
-    const rad = i % 2 === 0 ? r : inner;
-    const a = (Math.PI * i) / 5 - Math.PI / 2;
     pts.push(`${(cx + rad * Math.cos(a)).toFixed(2)},${(cy + rad * Math.sin(a)).toFixed(2)}`);
   }
   return `M${pts.join("L")}Z`;
@@ -96,18 +85,6 @@ export function MarketFlag({ id, size = 20 }: { id: MarketId; size?: number }) {
             <rect x="6" y="0" width="12" height="24" fill="#fff" />
             {/* Simplified maple leaf */}
             <path d="M12,6 L11.2,9.2 L8,8.8 L10.3,11.4 L9,15.2 L12,13.5 L15,15.2 L13.7,11.4 L16,8.8 L12.8,9.2Z" fill="#D80621" />
-          </>
-        )}
-        {id === "EU" && (
-          <>
-            <rect width="24" height="24" fill="#003399" />
-            {/* 12 gold stars in a circle at radius 8 */}
-            {Array.from({ length: 12 }, (_, i) => {
-              const a = (Math.PI * i) / 6 - Math.PI / 2;
-              const cx = 12 + 8 * Math.cos(a);
-              const cy = 12 + 8 * Math.sin(a);
-              return <path key={i} d={star5(cx, cy, 1.1)} fill="#FFCC00" />;
-            })}
           </>
         )}
       </g>
@@ -180,13 +157,18 @@ export function MarketSwitcher() {
             const isCaOnUs = currentId === "US" && m.id === "CA";
             const active = isCaOnUs ? cadActive : (m.id === currentId && !cadActive);
             const note = isCaOnUs ? "evlvpeptides.com · CAD prices" : `${hostLabel(m.url)} · ${m.note}`;
+            const destination = m.id === "CA"
+              ? "https://www.evlvpeptides.com/?market=CA"
+              : m.id === "US"
+                ? "https://www.evlvpeptides.com/?market=US"
+                : `${m.url}/`;
             return (
               <li key={m.id}>
                 <a
-                  href={active ? "/" : (isCaOnUs ? "#" : `${m.url}/`)}
+                  href={active ? "/" : (isCaOnUs ? "#" : destination)}
                   className={active ? "mkt-option mkt-option-active" : "mkt-option"}
                   aria-current={active ? "true" : undefined}
-                  hrefLang={m.id === "AU" ? "en-AU" : m.id === "GB" ? "en-GB" : m.id === "CA" ? "en-CA" : m.id === "EU" ? "en-EU" : "en-US"}
+                  hrefLang={m.id === "AU" ? "en-AU" : m.id === "GB" ? "en-GB" : m.id === "CA" ? "en-CA" : "en-US"}
                   onClick={(e) => {
                     if (active) {
                       e.preventDefault();
