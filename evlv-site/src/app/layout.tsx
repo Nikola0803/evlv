@@ -31,11 +31,12 @@ import { getMarket, getAllMarkets, type MarketId } from "@/lib/market";
 import { getBrand } from "@/lib/brand";
 import { isHolidayThemeOn } from "@/lib/holiday";
 import { getChristmasDrops } from "@/lib/christmas-drops";
+import { auOnlineStoreJsonLd } from "@/lib/au-local-seo";
+import { HREFLANG_MARKETS } from "@/lib/hreflang";
 
 const MARKET = getMarket();
 const BRAND = getBrand();
 const SITE_URL = MARKET.siteUrl;
-const ALL_MARKETS = getAllMarkets();
 // The hardcoded fallback is EVLV's own CRM tracking pixel key; it must never
 // apply to another brand (see src/lib/brand.ts), or that brand's traffic
 // gets attributed into EVLV's analytics.
@@ -113,9 +114,11 @@ export async function generateMetadata(): Promise<Metadata> {
           // hreflang is already sent as a Link header by proxy.ts.
           ...(canonicalPath === "/"
             ? {
+                // Only markets that are live and indexed (US + AU). Listing
+                // CA/GB/EU pointed Google at domains that are not indexable.
                 languages: {
-                  ...Object.fromEntries(ALL_MARKETS.map((m) => [m.hreflangLocale, `${m.siteUrl}/`])),
-                  "x-default": `${SITE_URL}/`,
+                  ...Object.fromEntries(HREFLANG_MARKETS.map((m) => [m.hreflangLocale, `${m.siteUrl}/`])),
+                  "x-default": `${HREFLANG_MARKETS[0].siteUrl}/`,
                 },
               }
             : {}),
@@ -143,7 +146,9 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const ORGANIZATION_JSON_LD = {
+const ORGANIZATION_JSON_LD = MARKET.id === "AU" && BRAND.id === "EVLV"
+  ? auOnlineStoreJsonLd(`${SITE_URL}/logo/${BRAND.attr}-logo-light.png`, BRAND.instagramUrl)
+  : {
   "@context": "https://schema.org",
   "@type": "Organization",
   "@id": `${SITE_URL}/#organization`,

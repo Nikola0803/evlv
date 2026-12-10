@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { getJournalArticles, getJournalArticleBySlug } from "@/lib/journal-data";
 import { ArticleBody, plainText } from "@/components/journal/ArticleBody";
-import { blockOnNonEvlvBrand } from "@/lib/brand";
+import { blockOnNonEvlvBrand, getBrand } from "@/lib/brand";
+import { hreflangLanguages } from "@/lib/hreflang";
 
 export function generateStaticParams() {
   return getJournalArticles().map((a) => ({ slug: a.slug }));
@@ -13,6 +14,7 @@ export function generateStaticParams() {
 import { getMarket } from "@/lib/market";
 
 const SITE_URL = getMarket().siteUrl;
+const BRAND_IS_EVLV = getBrand().id === "EVLV";
 
 // Keep SERP titles concise while preserving the complete editorial headline
 // on-page, in structured data, and in social cards.
@@ -112,7 +114,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: SEO_TITLES[article.slug] ?? article.title,
     description: article.excerpt,
-    alternates: { canonical: `/journal/${article.slug}` },
+    // Posts shown in every market exist on both domains; market-only posts
+    // (AU journal, US-only) get no hreflang so they never point at a 404.
+    alternates: {
+      canonical: `/journal/${article.slug}`,
+      ...(!article.markets?.length && BRAND_IS_EVLV ? { languages: hreflangLanguages(`/journal/${article.slug}`) } : {}),
+    },
     openGraph: {
       type: "article",
       url,

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getMarket } from "@/lib/market";
+import { isHreflangSharedPath } from "@/lib/hreflang";
 
 // In-memory sliding-window rate limiter for the login endpoint.
 // 10 attempts per 15 minutes per IP. Per-instance (Vercel edge),
@@ -169,7 +170,9 @@ export function proxy(request: NextRequest) {
   requestHeaders.set("x-pathname", request.nextUrl.pathname);
   requestHeaders.set("x-market", hostMarketId);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
-  if (onEvlvHost && !auBlockedRoutes.some((path) => request.nextUrl.pathname === path || request.nextUrl.pathname.startsWith(`${path}/`))) {
+  // Only paths that exist on both domains get US/AU alternates (see
+  // src/lib/hreflang.ts). Shared journal posts set theirs in page metadata.
+  if (onEvlvHost && isHreflangSharedPath(request.nextUrl.pathname)) {
     const pathname = request.nextUrl.pathname;
     response.headers.set(
       "Link",

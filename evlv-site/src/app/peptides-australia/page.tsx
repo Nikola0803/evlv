@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { getMarket, isAustralianMarket } from "@/lib/market";
+import { isAustralianMarket } from "@/lib/market";
+import { AU_SAME_DAY_DETAIL } from "@/lib/au-dispatch";
+import { AU_CITIES } from "@/lib/au-local-seo";
 
 export function generateStaticParams() {
   return [];
@@ -39,7 +41,7 @@ const WHAT_TO_CHECK = [
   },
   {
     title: "Australian stock",
-    body: "Genuine AU stock means 3–7 business day delivery with Australian tracking. If a supplier quotes 10–21 days, the product is likely drop-shipped internationally after your order.",
+    body: "Genuine AU stock ships the same or next business day with Australian tracking. If a supplier quotes 10–21 days, the product is likely drop-shipped internationally after your order.",
   },
   {
     title: "AUD pricing, no hidden conversion",
@@ -131,7 +133,7 @@ const FAQ = [
   {
     question: "How long does delivery take in Australia?",
     answer:
-      "EVLV Australia dispatches in-stock orders from Australian stock. Standard tracked delivery typically takes 3–7 business days within Australia.",
+      `${AU_SAME_DAY_DETAIL} Metro areas in the major cities are typically delivered the next business day; regional and remote postcodes can take longer.`,
   },
   {
     question: "What is the minimum order for Australian delivery?",
@@ -313,6 +315,32 @@ export default function PeptidesAustraliaPage() {
                 Shop all →
               </Link>
             </p>
+          </div>
+        </section>
+
+        {/* Delivery by city (Dec 9 2026 local SEO) */}
+        <section className="border-b border-stone py-16 md:py-20">
+          <div className="mx-auto max-w-[1100px] px-4 md:px-8">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-sage-deep">
+              Delivery by city
+            </p>
+            <h2 className="mt-3 font-display text-3xl font-semibold md:text-4xl">
+              Same-day dispatch from Sydney, Australia-wide
+            </h2>
+            <p className="mt-5 max-w-2xl leading-relaxed text-soft-gray">
+              Local cut-off times, time zones and delivery notes for each major city.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              {AU_CITIES.map((c) => (
+                <Link
+                  key={c.slug}
+                  href={`/peptides-australia/${c.slug}`}
+                  className="rounded-full border border-stone bg-white px-5 py-2.5 text-sm font-semibold transition-colors hover:border-sage-deep hover:text-sage-deep"
+                >
+                  Peptides {c.name}
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
 

@@ -1,6 +1,5 @@
-// US/default llms.txt, moved verbatim from public/llms.txt (Dec 9 2026) so the
-// route can serve a different file per market. Edit the text here.
-export const LLMS_US = String.raw`# EVLV
+/** US/default llms.txt, moved from public/llms.txt on Dec 9 2026 so AU can serve its own (see src/app/llms.txt/route.ts). */
+export const LLMS_TXT_US = `# EVLV
 
 > EVLV is a U.S. supplier of research-use-only products for lawful laboratory, in-vitro, and analytical research. Products are not for human or veterinary use.
 
