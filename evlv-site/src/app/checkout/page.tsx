@@ -73,6 +73,8 @@ export default function CheckoutPage() {
   const [placing, setPlacing] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
   const [freeRewardSlug, setFreeRewardSlug] = useState("");
+  const [availableCreditCents, setAvailableCreditCents] = useState(0);
+  const [applyStoreCredit, setApplyStoreCredit] = useState(false);
   const [activeDrop, setActiveDrop] = useState<CheckoutDrop | null>(null);
   const checkoutTracked = useRef(false);
   // One key is reused for retries of the same submission. The CRM stores it
@@ -101,8 +103,10 @@ export default function CheckoutPage() {
   const freeRewardEligible = discountedSubtotal >= 500;
   const rewardChoices = ["bpc-157-10mg", "ghk-cu-50mg", "mots-c-10mg", "nad-500mg", "cjc-ipa-blend-10mg"]
     .map((slug) => getProductBySlug(slug)).filter((product): product is NonNullable<typeof product> => Boolean(product));
-  const p2pDiscount = selectedGateway && selectedGateway !== "allscale" ? Math.round(total * 0.05 * 100) / 100 : 0;
-  const payTotal = total - p2pDiscount;
+  const storeCredit = !isAu && !isCanada && currency === "USD" ? Math.min(total, availableCreditCents / 100) : 0;
+  const subtotalAfterCredit = total - (applyStoreCredit ? storeCredit : 0);
+  const p2pDiscount = selectedGateway && selectedGateway !== "allscale" ? Math.round(subtotalAfterCredit * 0.05 * 100) / 100 : 0;
+  const payTotal = subtotalAfterCredit - p2pDiscount;
   const shippingComplete = Boolean(
     firstName.trim() && lastName.trim() && email.trim() && address1.trim() && city.trim() && stateCode && zip.trim()
   );
@@ -129,6 +133,15 @@ export default function CheckoutPage() {
     setStateCode("");
     setSelectedGateway("allscale");
   }, [isCanada]);
+
+  useEffect(() => {
+    const token = getStoredToken();
+    if (!token || isAu || isCanada || currency !== "USD") return;
+    fetch("/api/account/credit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) })
+      .then((res) => res.ok ? res.json() : null)
+      .then((data) => { if (typeof data?.availableCents === "number") setAvailableCreditCents(data.availableCents); })
+      .catch(() => undefined);
+  }, [currency, isAu, isCanada]);
 
   useEffect(() => {
     const syncAppliedCoupon = (event: Event) => {
@@ -208,6 +221,7 @@ export default function CheckoutPage() {
           freeRewardSlug: freeRewardEligible ? freeRewardSlug || undefined : undefined,
           checkoutAttemptId: checkoutAttemptId.current,
           storeCurrency: isCanada ? "CAD" : undefined,
+          applyStoreCredit: applyStoreCredit && storeCredit > 0,
           paymentMemo: memo,
           shippingCents: Math.round(shipping * 100),
           couponCode: exclusiveAutomaticPromotion ? undefined : couponCode.trim() || undefined,
@@ -495,6 +509,9 @@ export default function CheckoutPage() {
                 discount={discount}
                 shipping={shipping}
                 total={payTotal}
+                storeCredit={storeCredit}
+                applyStoreCredit={applyStoreCredit}
+                onApplyStoreCredit={setApplyStoreCredit}
                 formatPrice={formatPrice}
                 onEditCart={openCart}
                 onRemove={removeLine}
@@ -734,6 +751,12 @@ export default function CheckoutPage() {
                   <span className="text-charcoal/60">Shipping</span>
                   <span className="font-medium text-charcoal">{shipping === 0 ? "Free" : formatPrice(shipping)}</span>
                 </div>
+                {storeCredit > 0 && (
+                  <label className="flex cursor-pointer items-center justify-between gap-3 rounded-md border border-sage-deep/20 bg-sage-deep/[0.06] px-3 py-2.5">
+                    <span className="flex items-center gap-2 text-sage-deep"><input type="checkbox" checked={applyStoreCredit} onChange={(e) => setApplyStoreCredit(e.target.checked)} className="h-4 w-4 accent-sage-deep" /><span><strong className="font-semibold">Apply EVLV Credit</strong><small className="ml-1 text-xs opacity-70">({formatPrice(storeCredit)} available)</small></span></span>
+                    {applyStoreCredit && <strong className="text-sage-deep">-{formatPrice(storeCredit)}</strong>}
+                  </label>
+                )}
                 {p2pDiscount > 0 && (
                   <div className="flex items-center justify-between rounded-md bg-sage-deep/[0.07] px-2 py-1.5">
                     <span className="text-sage-deep">P2P discount (5%)</span>
@@ -743,7 +766,7 @@ export default function CheckoutPage() {
                 <div className="flex items-center justify-between border-t border-stone pt-3 text-base">
                   <span className="font-medium text-charcoal">Total</span>
                   <div className="text-right">
-                    {p2pDiscount > 0 && <p className="text-xs text-charcoal/40 line-through">{formatPrice(total)}</p>}
+                    {(p2pDiscount > 0 || (applyStoreCredit && storeCredit > 0)) && <p className="text-xs text-charcoal/40 line-through">{formatPrice(total)}</p>}
                     <span className="font-display text-lg font-semibold text-charcoal">{formatPrice(payTotal)}</span>
                   </div>
                 </div>
@@ -762,6 +785,9 @@ function CheckoutOrderSummary({
   discount,
   shipping,
   total,
+  storeCredit,
+  applyStoreCredit,
+  onApplyStoreCredit,
   formatPrice,
   onEditCart,
   onRemove,
@@ -772,6 +798,9 @@ function CheckoutOrderSummary({
   discount: number;
   shipping: number;
   total: number;
+  storeCredit: number;
+  applyStoreCredit: boolean;
+  onApplyStoreCredit: (value: boolean) => void;
   formatPrice: (value: number) => string;
   onEditCart: () => void;
   onRemove: (productId: string, packLabel: string) => void;
@@ -811,6 +840,7 @@ function CheckoutOrderSummary({
           <div className="flex justify-between text-charcoal/65"><span>Subtotal</span><span>{formatPrice(subtotal)}</span></div>
           {discount > 0 && <div className="flex justify-between text-sage-deep"><span>Discount</span><span>-{formatPrice(discount)}</span></div>}
           <div className="flex justify-between text-charcoal/65"><span>Shipping</span><span>{shipping === 0 ? "Free" : formatPrice(shipping)}</span></div>
+          {storeCredit > 0 && <label className="flex cursor-pointer items-center justify-between gap-3 rounded-md border border-sage-deep/20 bg-sage-deep/[0.06] px-3 py-2"><span className="flex items-center gap-2 text-sage-deep"><input type="checkbox" checked={applyStoreCredit} onChange={(event) => onApplyStoreCredit(event.target.checked)} className="h-4 w-4 accent-sage-deep" /><span className="text-xs font-semibold">Apply EVLV Credit</span></span>{applyStoreCredit ? <strong className="text-xs text-sage-deep">-{formatPrice(storeCredit)}</strong> : <span className="text-xs text-sage-deep">{formatPrice(storeCredit)}</span>}</label>}
           <div className="flex justify-between border-t border-stone pt-3 text-base font-semibold text-charcoal"><span>Total</span><span>{formatPrice(total)}</span></div>
         </div>
       </div>
