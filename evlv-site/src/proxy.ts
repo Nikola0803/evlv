@@ -28,31 +28,16 @@ const BLOCKED_IPS = new Set([
   "3.229.72.123",
 ]);
 
-// EVLV only serves the three storefronts below.  Do this at the proxy rather
-// than in the React access gate: client-side geo checks are trivial to bypass
-// and still leak catalogue/API data before the overlay is painted.
+// Keep the geographic restriction deliberately narrow. Country-based market
+// pinning made visitors in supported expansion markets (including Canada) hit
+// the unavailable page before they could choose a storefront or check out.
+// The only blocked country is China; this runs at the proxy so catalogue/API
+// routes are protected too.
 const MARKET_ORIGINS = {
   US: "https://www.evlvpeptides.com",
   AU: "https://www.evlvpeptides.com.au",
   GB: "https://www.evlvpeptides.co.uk",
 } as const;
-
-type ServedCountry = keyof typeof MARKET_ORIGINS;
-// Serbia is an intentional operator-access exception and uses the US
-// storefront. It is not presented as a fourth market.
-const COUNTRY_MARKETS: Record<string, ServedCountry> = {
-  US: "US",
-  AU: "AU",
-  GB: "GB",
-  RS: "US",
-};
-
-// Operator countries may browse ANY of the three live storefronts (for QA and
-// support), instead of being pinned to a single market origin. Serbia is the
-// operator-access exception; a visitor from here on .com.au or .co.uk should
-// see that store, not get bounced back to .com. Non-operator visitors are
-// unaffected and still routed to their own market.
-const OPERATOR_COUNTRIES = new Set(["RS"]);
 
 const SERVED_HOSTS = new Set(
   Object.values(MARKET_ORIGINS).map((origin) => new URL(origin).hostname),
@@ -82,10 +67,10 @@ function isPreviewDeployment(request: NextRequest): boolean {
   return request.nextUrl.hostname.toLowerCase().endsWith(".vercel.app");
 }
 
-function unavailableResponse(request: NextRequest, comingSoon = false) {
+function unavailableResponse(request: NextRequest) {
   const destination = request.nextUrl.clone();
   destination.pathname = "/unavailable";
-  destination.search = comingSoon ? "?market=ca" : "";
+  destination.search = "";
   return NextResponse.redirect(destination, 307);
 }
 
@@ -95,31 +80,13 @@ export function proxy(request: NextRequest) {
   const isAvailabilityPage = pathname === "/unavailable";
 
   // Let the dedicated explanation page render after the redirect, but do not
-  // allow a blocked market to render any other site route or API response.
-  // Scoped to the three EVLV storefront hosts only: another brand running
-  // this same codebase on its own domain (see src/lib/brand.ts) must not be
-  // pinned/redirected to an EVLV origin by this EVLV-specific geo logic.
+  // allow the blocked country to render any other site route or API response.
+  // Scoped to EVLV hosts only so another brand sharing this codebase is not
+  // affected by EVLV's country policy.
   const onEvlvHost = SERVED_HOSTS.has(request.nextUrl.hostname.toLowerCase());
   if (onEvlvHost && !isLocalRequest(request) && !isAvailabilityPage && !isPreviewDeployment(request)) {
-    // Operators (e.g. Serbia) may view any of the three live storefronts for QA,
-    // so skip the single-origin pin when they are already on a served host.
-    const operatorBrowsing =
-      OPERATOR_COUNTRIES.has(country) && SERVED_HOSTS.has(request.nextUrl.hostname.toLowerCase());
-
-    if (!operatorBrowsing) {
-      const marketId = COUNTRY_MARKETS[country];
-      if (!marketId) {
-        return unavailableResponse(request, country === "CA");
-      }
-
-      const targetOrigin = MARKET_ORIGINS[marketId];
-      if (request.nextUrl.origin !== targetOrigin) {
-        const target = request.nextUrl.clone();
-        target.protocol = "https:";
-        target.hostname = new URL(targetOrigin).hostname;
-        target.port = "";
-        return NextResponse.redirect(target, 307);
-      }
+    if (country === "CN") {
+      return unavailableResponse(request);
     }
   }
 
