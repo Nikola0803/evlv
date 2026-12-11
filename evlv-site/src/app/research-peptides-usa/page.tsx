@@ -93,7 +93,7 @@ const pageJsonLd = {
     { "@type": "Thing", name: "Research use only materials" },
     { "@type": "Thing", name: "Certificates of Analysis" },
   ],
-  audience: { "@type": "BusinessAudience", audienceType: "Qualified laboratory researchers" },
+  audience: { "@type": "Audience", audienceType: "Qualified laboratory researchers" },
 };
 
 const faqJsonLd = {

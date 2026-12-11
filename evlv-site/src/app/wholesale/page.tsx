@@ -62,7 +62,7 @@ const WHOLESALE_SERVICE_JSON_LD = {
   serviceType: "Bulk research peptide wholesale, white label, reseller supply, and U.S. fulfillment",
   provider: { "@id": `${SITE_URL}/#organization` },
   areaServed: { "@type": "Country", name: "United States" },
-  audience: { "@type": "BusinessAudience", audienceType: "Qualified research-product businesses and resellers" },
+  audience: { "@type": "Audience", audienceType: "Qualified research-product businesses and resellers" },
   url: `${SITE_URL}/wholesale`,
   image: `${SITE_URL}/images/wholesale/evlv-b2b-fulfillment-black-vials-v2.png`,
 };
