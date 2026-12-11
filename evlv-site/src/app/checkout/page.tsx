@@ -19,6 +19,7 @@ import { SantaGiftCard } from "@/components/promotion/SantaGift";
 import { activeSantaClaim, SANTA_CHECKOUT_GRACE_MS, SANTA_PACK_LABEL, writeSantaState } from "@/lib/santa-gift";
 import { currentDealKind, dealCopy } from "@/lib/promo-offer";
 import { CheckoutCardIcons } from "@/components/ui/PaymentIcons";
+import { getProductBySlug } from "@/lib/products";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -70,6 +71,7 @@ export default function CheckoutPage() {
   const [memo] = useState(() => generateMemo());
   const [placing, setPlacing] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
+  const [freeRewardSlug, setFreeRewardSlug] = useState("");
   const checkoutTracked = useRef(false);
   // One key is reused for retries of the same submission. The CRM stores it
   // uniquely, so a timeout after a successful write can never create a
@@ -94,6 +96,9 @@ export default function CheckoutPage() {
   const discountedSubtotal = Math.max(0, displaySubtotal - discount);
   const shipping = discountedSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING_COST;
   const total = discountedSubtotal + shipping;
+  const freeRewardEligible = discountedSubtotal >= 500;
+  const rewardChoices = ["bpc-157-10mg", "ghk-cu-50mg", "mots-c-10mg", "nad-500mg", "cjc-ipa-blend-10mg"]
+    .map((slug) => getProductBySlug(slug)).filter((product): product is NonNullable<typeof product> => Boolean(product));
   const p2pDiscount = selectedGateway && selectedGateway !== "allscale" ? Math.round(total * 0.05 * 100) / 100 : 0;
   const payTotal = total - p2pDiscount;
   const shippingComplete = Boolean(
@@ -189,6 +194,7 @@ export default function CheckoutPage() {
           items: lines.map((l) => ({ slug: l.product.slug, quantity: l.qty })),
           wholesaleCheckout,
           paymentMethod: selectedGateway,
+          freeRewardSlug: freeRewardEligible ? freeRewardSlug || undefined : undefined,
           checkoutAttemptId: checkoutAttemptId.current,
           storeCurrency: isCanada ? "CAD" : undefined,
           paymentMemo: memo,
@@ -371,6 +377,14 @@ export default function CheckoutPage() {
 
             {singleStepCheckout ? (
               <>
+                <div className={`rounded-lg border p-4 ${freeRewardEligible ? "border-sage-deep/40 bg-sage-deep/[0.07]" : "border-stone bg-ivory-soft"}`}>
+                  <p className="text-sm font-semibold text-charcoal"><i className="ri-gift-line mr-1.5 text-sage-deep" />{freeRewardEligible ? "Your free vial is unlocked" : `Choose a free vial at ${formatPrice(500)}`}</p>
+                  <p className="mt-1 text-xs text-charcoal/55">One eligible vial is free with a qualifying order. Choose it before placing your order.</p>
+                  {freeRewardEligible && <select value={freeRewardSlug} onChange={(event) => setFreeRewardSlug(event.target.value)} className="mt-3 h-11 w-full rounded-md border border-stone bg-white px-3 text-sm text-charcoal">
+                    <option value="">Choose your free vial…</option>
+                    {rewardChoices.map((product) => <option key={product.slug} value={product.slug}>{product.name}</option>)}
+                  </select>}
+                </div>
                 {!cardOnlyMarket && (
                   <div className="cp-checkout-panel">
                     <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-charcoal/50">Payment method</h2>
