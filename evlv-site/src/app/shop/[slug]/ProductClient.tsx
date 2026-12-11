@@ -27,13 +27,13 @@ import { US_LABEL_PERCENT, usLabelWasPrice } from "@/lib/us-price-label";
 import { getBrand } from "@/lib/brand";
 
 const SITE_MARKET = process.env.NEXT_PUBLIC_SITE_MARKET ?? "US";
-// AU matches the US buy box (Dec 3 2026): − / + on 1 Vial, nudge line, savings
-// and free-shipping tags on the tiles. CRM free shipping is over $300 in every
-// store's currency (order-engine FREE_SHIPPING_THRESHOLD_CENTS), so A$300 on AU.
+// AU has the proven tiered pack picker: a 1-vial quantity control plus explicit
+// 3 and 5 pack options. US uses the same picker, with its 10-pack kit option.
 const STEPPER_MARKET = SITE_MARKET === "US" || SITE_MARKET === "AU";
 export function ProductClient({ product, coa, coaPath, productForm, researchContext, identityContext, analyticalReview }: { product: Product; coa?: CoaEntry; coaPath?: string; productForm: string; researchContext: string; identityContext: string; analyticalReview: string }) {
   const brand = getBrand();
-  // Australia sells individual-vial quantities only. 10-vial kits are a US-only offer.
+  // Australia keeps its 1 / 3 / 5-vial layout. The US uses those same clear
+  // options, plus the 10-pack as a separate kit choice.
   const { packIndex, setPackIndex, packs, selected } = usePackSelection(product, SITE_MARKET === "AU" && product.inStock, SITE_MARKET !== "AU");
   const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
@@ -49,8 +49,8 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
     });
     trackOmnisendViewedProduct(product);
   }, [product]);
-  // Black Friday kit view: /kits links here with ?kit=1, which preselects the
-  // 10 Pack; while the sale is live (US store) a 10 Pack shows kit tiers and a kit stepper.
+  // The kits page can link here with ?kit=1, which preselects the 10 Pack.
+  // During the US kit sale it opens the tiered kit panel.
   const kitIndex = packs.findIndex((pack) => pack.label === "10 Pack" && pack.qty === 10);
   const [kits, setKits] = useState(1);
   useEffect(() => {
@@ -128,7 +128,7 @@ export function ProductClient({ product, coa, coaPath, productForm, researchCont
             </div>
           </section>
         )}
-        {!saleSwitch && <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} retailPrice={STEPPER_MARKET ? product.price : undefined} freeShippingFrom={STEPPER_MARKET ? FREE_SHIPPING_THRESHOLD : undefined} vialQty={stepperOn ? { control: <VialQtyControl qty={vialQty} setQty={setVialQty} />, qty: vialQty, unitPrice: lineUnit, percent: getQuantityDiscountPercent(vialQty) } : undefined} singleWas={singleWas} />}
+        <PackSelector packs={packs} packIndex={packIndex} onSelect={setPackIndex} formatPrice={formatPrice} wholesaleHref={SITE_MARKET === "US" ? "/wholesale" : undefined} retailPrice={STEPPER_MARKET ? product.price : undefined} freeShippingFrom={STEPPER_MARKET ? FREE_SHIPPING_THRESHOLD : undefined} vialQty={stepperOn ? { control: <VialQtyControl qty={vialQty} setQty={setVialQty} />, qty: vialQty, unitPrice: lineUnit, percent: getQuantityDiscountPercent(vialQty) } : undefined} singleWas={singleWas} />
         {stepperOn && <VialNudge qty={vialQty} setQty={setVialQty} retailPrice={selected.unitPrice} formatPrice={formatPrice} hasTenPack={kitIndex >= 0} tenPackTotal={kitIndex >= 0 ? (packs[kitIndex].totalPrice ?? packs[kitIndex].unitPrice * 10) : undefined} onTenPack={kitIndex >= 0 ? () => setPackIndex(kitIndex) : undefined} shippingWord={SITE_MARKET === "US" ? "priority shipping" : "shipping"} hasWholesale={SITE_MARKET === "US"} />}
         {locked ? <Link className="cp-pdp-add" href="/account?tab=verification">Apply for verification</Link> : kitMode ? <><KitSalePanel product={product} kitPrice={kitPrice} kits={kits} setKits={setKits} formatPrice={formatPrice} /><button type="button" className="cp-kit-back" onClick={() => { setPackIndex(vialIndex >= 0 ? vialIndex : 0); window.history.replaceState(null, "", `/shop/${product.slug}`); }}>Buying individual vials? See {deal.tag} →</button></> : bogoMode ? <BogoPanel product={product} unitPrice={selected.unitPrice} vials={vials} setVials={setVials} formatPrice={formatPrice} kitHref={kitIndex >= 0 ? `/shop/${product.slug}?kit=1` : undefined} /> : <button className="cp-pdp-add" type="button" disabled={!product.inStock} onClick={add}>{product.inStock ? `Add to cart · ${formatPrice(total)}` : "Out of stock"}</button>}
         {!locked && (

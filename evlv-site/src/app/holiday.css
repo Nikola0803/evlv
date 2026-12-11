@@ -17,7 +17,7 @@ body.evlv-holiday .cp-header-actions .cp-header-shop:hover{background:var(--xmas
 
 /* Pine sprig with berries next to every vial photo */
 body.evlv-holiday :is(.cro-seller-shot,.cp-product-shot,.cp-pdp-gallery){position:relative}
-body.evlv-holiday .cp-pdp-gallery{position:sticky}
+body.evlv-holiday .cp-pdp-gallery{position:static}
 body.evlv-holiday :is(.cro-seller-shot,.cp-product-shot,.cp-pdp-gallery):after{content:"";position:absolute;z-index:1;right:4%;bottom:5%;width:30%;aspect-ratio:120/100;pointer-events:none;
   background:url(/images/holiday/sprig.svg) center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}
 body.evlv-holiday .cp-pdp-gallery:after{width:min(190px,24%);right:6%;bottom:6%}
