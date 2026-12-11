@@ -33,7 +33,8 @@ const SITE_MARKET = process.env.NEXT_PUBLIC_SITE_MARKET ?? "US";
 const STEPPER_MARKET = SITE_MARKET === "US" || SITE_MARKET === "AU";
 export function ProductClient({ product, coa, coaPath, productForm, researchContext, identityContext, analyticalReview }: { product: Product; coa?: CoaEntry; coaPath?: string; productForm: string; researchContext: string; identityContext: string; analyticalReview: string }) {
   const brand = getBrand();
-  const { packIndex, setPackIndex, packs, selected } = usePackSelection(product, SITE_MARKET === "AU" && product.inStock);
+  // Australia sells individual-vial quantities only. 10-vial kits are a US-only offer.
+  const { packIndex, setPackIndex, packs, selected } = usePackSelection(product, SITE_MARKET === "AU" && product.inStock, SITE_MARKET !== "AU");
   const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
   const [authorized, setAuthorized] = useState(false);

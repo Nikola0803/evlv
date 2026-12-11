@@ -72,9 +72,10 @@ function buildPacks(product: Product): Pack[] {
  * tiles are left out and the box shows 1 Vial | 10 Pack like the US site.
  * Prices are unchanged: the CRM prices each line by its quantity either way.
  */
-export function usePackSelection(product: Product, stepperLadder = false) {
+export function usePackSelection(product: Product, stepperLadder = false, allowTenPack = true) {
   const all = buildPacks(product);
-  const packs = stepperLadder && all.some((p) => p.qty === 1) && all.some((p) => p.qty >= 10) ? all.filter((p) => p.qty === 1 || p.qty >= 10) : all;
+  const eligible = allowTenPack ? all : all.filter((p) => p.qty < 10);
+  const packs = stepperLadder && eligible.some((p) => p.qty === 1) && eligible.some((p) => p.qty >= 10) ? eligible.filter((p) => p.qty === 1 || p.qty >= 10) : eligible;
   const [packIndex, setPackIndex] = useState(0);
   return { packIndex, setPackIndex, packs, selected: packs[packIndex] };
 }
