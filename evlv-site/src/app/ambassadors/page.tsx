@@ -56,7 +56,7 @@ export default function AmbassadorsPage() {
           </div>
 
           <div className="relative min-h-[520px] overflow-hidden lg:min-h-full">
-            <Image src="/images/affiliates/evlv-affiliate-hero-v1.png" alt="EVLV research vial presentation" fill priority sizes="(max-width: 1024px) 100vw, 48vw" className="object-cover" style={{ objectPosition: "72% center" }} />
+            <Image src="/images/certified/evlv-hero-lineup-official-mark-v2.png" alt="EVLV research vial presentation" fill priority sizes="(max-width: 1024px) 100vw, 48vw" className="object-cover" style={{ objectPosition: "72% center" }} />
             <div className="absolute inset-0 bg-gradient-to-t from-[#082a27] via-transparent to-[#082a27]/15 lg:bg-gradient-to-r lg:from-[#082a27] lg:via-transparent lg:to-transparent" />
             <div className="absolute inset-x-6 bottom-8 grid grid-cols-3 gap-2 sm:inset-x-10 lg:inset-x-12 lg:bottom-12">
               {["15% paid orders", "Tracked links", "Live dashboard"].map((item) => <div key={item} className="rounded-lg border border-white/16 bg-[#082a27]/72 px-3 py-4 text-center text-[9px] font-bold uppercase tracking-[.12em] text-white/80 backdrop-blur-md sm:text-[10px]">{item}</div>)}
