@@ -61,6 +61,10 @@ export function ChristmasDrop({ drops, product, compact = false }: { drops: Chri
   const { formatPrice } = useCurrency();
   const today = drops.today;
   const nextGift = drops.gift.nextDay;
+  // Keep the home-page calendar useful rather than turning it into a long
+  // campaign archive: show today and the next nine drops (or the next ten
+  // when today's drop has not opened yet).
+  const calendarDays = drops.days.filter((d) => d.state === "today" || d.state === "upcoming").slice(0, 10);
 
   return (
     <section className={`xmas-drop${compact ? " xmas-drop--compact" : ""}`} aria-labelledby="xmas-drop-title">
@@ -103,8 +107,8 @@ export function ChristmasDrop({ drops, product, compact = false }: { drops: Chri
 
         {!au && <GiftNote />}
 
-        {!compact && <ol className="xmas-drop-cal" aria-label="Drop calendar" style={{ ["--xd-days" as string]: drops.days.length } as React.CSSProperties}>
-          {drops.days.map((d) => (
+        {!compact && <ol className="xmas-drop-cal" aria-label="Upcoming drop calendar" style={{ ["--xd-days" as string]: calendarDays.length } as React.CSSProperties}>
+          {calendarDays.map((d) => (
             <li key={d.date} className={`is-${d.state}${d.giftDay ? " is-gift" : ""}`}>
               <span className="xmas-drop-cal-day"><i>{WEEKDAY(d.date)}</i>{MONTH_DAY(d.date)}</span>
               {d.drop
