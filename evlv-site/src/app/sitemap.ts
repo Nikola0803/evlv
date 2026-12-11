@@ -14,7 +14,7 @@ const STATIC_ROUTES = [
   { path: "/", priority: 1, changeFrequency: "daily" as const },
   { path: "/shop", priority: 0.9, changeFrequency: "daily" as const },
   { path: "/peptide-kits", priority: 0.9, changeFrequency: "daily" as const },
-  { path: "/pens", priority: 0.9, changeFrequency: "weekly" as const },
+  // /pens is intentionally excluded: noindex, member-restricted catalogue (see /pens/page.tsx).
   { path: "/research-peptides-usa", priority: 0.9, changeFrequency: "weekly" as const },
   { path: "/american-made-peptides", priority: 0.9, changeFrequency: "weekly" as const },
   { path: "/peptides-australia", priority: 1, changeFrequency: "weekly" as const },

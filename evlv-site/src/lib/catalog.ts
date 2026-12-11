@@ -112,12 +112,16 @@ const restrictVariantsToStorefront = <T extends { variants?: Array<{ slug: strin
   variants: product.variants?.filter((variant) => INVENTORY_SHEET_SLUGS.has(variant.slug)),
 });
 
+// Withdrawn from every market. The CRM feed may still carry these rows, so
+// drop them here rather than relying on each market's own allowlist.
+const WITHDRAWN_SLUGS = new Set(["kpv-oral-500mcg"]);
+
 function isGbMarket() {
   return getMarketId() === "GB";
 }
 
 async function resolveCatalogProducts() {
-  const liveProducts = await getLiveProducts();
+  const liveProducts = (await getLiveProducts()).filter((product) => !WITHDRAWN_SLUGS.has(product.slug));
   if (isGbMarket()) {
     // GB catalog is defined entirely by GB_PRICE_SCHEDULE — no US slugs bleed through.
     // Single-vial only for launch; bulk pricing stripped by applyGbPricing().

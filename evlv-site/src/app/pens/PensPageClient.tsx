@@ -2,138 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { getStoredUser, type AuthUser } from "@/lib/auth";
+import { getStoredToken } from "@/lib/auth";
+import type { Pen } from "@/lib/pens-catalog";
 import { useCurrency } from "@/lib/currency-context";
-
-const PENS = [
-  {
-    slug: "bpc-157-pen",
-    name: "BPC-157",
-    subtitle: "BPC-157 Research Pen",
-    dose: "5mg",
-    doses: 30,
-    usdPrice: 189,
-    cadPrice: 261,
-    description:
-      "BPC-157 (Body Protection Compound) pre-filled autoinjector. 5mg per pen, 30 single-dose cartridges. Sterile, lyophilised peptide. For laboratory research use only.",
-    tags: ["BPC-157", "Peptide"],
-  },
-  {
-    slug: "tb-500-pen",
-    name: "TB-500",
-    subtitle: "TB-500 Research Pen",
-    dose: "10mg",
-    doses: 30,
-    usdPrice: 219,
-    cadPrice: 302,
-    description:
-      "Thymosin Beta-4 fragment pre-filled autoinjector. 10mg per pen, 30 doses. Angiogenesis and structural research compound. For laboratory research use only.",
-    tags: ["TB-500", "Peptide"],
-  },
-  {
-    slug: "sermorelin-pen",
-    name: "Sermorelin",
-    subtitle: "GH Releasing Pen",
-    dose: "5mg",
-    doses: 30,
-    usdPrice: 199,
-    cadPrice: 275,
-    description:
-      "Sermorelin GHRH analogue pre-filled autoinjector. 5mg per pen, 30 doses. Growth hormone secretagogue research compound. For laboratory research use only.",
-    tags: ["GH", "Peptides"],
-  },
-  {
-    slug: "ipamorelin-pen",
-    name: "Ipamorelin",
-    subtitle: "GH Secretagogue Pen",
-    dose: "10mg",
-    doses: 30,
-    usdPrice: 229,
-    cadPrice: 316,
-    description:
-      "Ipamorelin GH secretagogue pre-filled autoinjector. 10mg per pen, 30 doses. Selective GHSR agonist, minimal side-effect profile in research. For laboratory research use only.",
-    tags: ["GH", "Peptides"],
-  },
-  {
-    slug: "pt-141-pen",
-    name: "PT-141",
-    subtitle: "MC Receptor Pen",
-    dose: "10mg",
-    doses: 20,
-    usdPrice: 249,
-    cadPrice: 344,
-    description:
-      "Bremelanotide (PT-141) pre-filled autoinjector. 10mg per pen, 20 doses. Melanocortin receptor agonist research compound. For laboratory research use only.",
-    tags: ["MC Receptor"],
-  },
-  {
-    slug: "melanotan-ii-pen",
-    name: "Melanotan II",
-    subtitle: "MT-II Research Pen",
-    dose: "10mg",
-    doses: 20,
-    usdPrice: 219,
-    cadPrice: 302,
-    description:
-      "Melanotan II pre-filled autoinjector. 10mg per pen, 20 doses. Synthetic melanotropin analogue for melanocyte and sexual function research. For laboratory research use only.",
-    tags: ["Melanocortin"],
-  },
-  {
-    slug: "ghk-cu-pen",
-    name: "GHK-Cu",
-    subtitle: "Copper Peptide Pen",
-    dose: "50mg",
-    doses: 30,
-    usdPrice: 189,
-    cadPrice: 261,
-    description:
-      "GHK-Cu (Copper Peptide) pre-filled autoinjector. 50mg per pen, 30 doses. Tissue remodelling and wound-healing research compound. For laboratory research use only.",
-    tags: ["Copper", "GHK-Cu"],
-  },
-  {
-    slug: "nad-pen",
-    name: "NAD+",
-    subtitle: "Coenzyme Pen",
-    dose: "500mg",
-    doses: 20,
-    usdPrice: 299,
-    cadPrice: 413,
-    description:
-      "Nicotinamide Adenine Dinucleotide pre-filled autoinjector. 500mg per pen, 20 doses. Mitochondrial function and cellular energy research. For laboratory research use only.",
-    tags: ["Mitochondria", "NAD"],
-  },
-  {
-    slug: "epitalon-pen",
-    name: "Epitalon",
-    subtitle: "Telomere Bioregulator Pen",
-    dose: "10mg",
-    doses: 20,
-    usdPrice: 209,
-    cadPrice: 288,
-    description:
-      "Epitalon (Epithalon) tetrapeptide pre-filled autoinjector. 10mg per pen, 20 doses. Pineal gland bioregulator and telomere length research. For laboratory research use only.",
-    tags: ["Bioregulator", "Telomere"],
-  },
-  {
-    slug: "cjc-ipa-pen",
-    name: "CJC+Ipa Blend",
-    subtitle: "Synergy GH Pen",
-    dose: "10mg",
-    doses: 30,
-    usdPrice: 269,
-    cadPrice: 371,
-    description:
-      "CJC-1295 + Ipamorelin blend pre-filled autoinjector. 10mg per pen, 30 doses. Synergistic GHRH + GHSR agonism research. For laboratory research use only.",
-    tags: ["GH", "Blend"],
-  },
-];
 
 function PenCard({
   pen,
   formatPrice,
   isCanada,
 }: {
-  pen: (typeof PENS)[number];
+  pen: Pen;
   formatPrice: (n: number) => string;
   isCanada: boolean;
 }) {
@@ -193,9 +71,9 @@ function VipGate() {
           <i className="ri-vip-crown-line text-2xl text-copper" />
         </div>
       </div>
-      <h2 className="font-display text-2xl font-semibold text-charcoal">VIP Members Only</h2>
+      <h2 className="font-display text-2xl font-semibold text-charcoal">Verified accounts only</h2>
       <p className="mt-3 text-sm leading-relaxed text-charcoal/60">
-        EVLV pens are available to verified VIP accounts. Sign in to your account — if your membership is approved, pens will appear in your dashboard.
+        This section of the catalogue is available to accounts EVLV has manually verified. Sign in to check your access, or contact us to request verification.
       </p>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
         <Link
@@ -216,33 +94,41 @@ function VipGate() {
 }
 
 export function PensPageClient() {
-  const [user, setUser] = useState<AuthUser | null>(null);
+  // The catalogue is fetched from /api/pens, which checks membership with the
+  // CRM on the server. Nothing about the products ships in this bundle.
+  const [pens, setPens] = useState<Pen[] | null>(null);
   const [isCanada, setIsCanada] = useState(false);
   const [mounted, setMounted] = useState(false);
   const { formatPrice } = useCurrency();
 
   useEffect(() => {
-    setUser(getStoredUser());
-    // Gate on a direct geo-IP check so the pens page stays unlocked for
-    // Canadian visitors regardless of whether the currency switcher is live.
-    fetch("https://get.geojs.io/v1/ip/country.json")
-      .then((r) => r.json())
-      .then((d) => { if (d?.country === "CA") setIsCanada(true); })
-      .catch(() => { /* stay false — VIP gate is still available */ });
-    setMounted(true);
+    fetch("/api/pens", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: getStoredToken() }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.pens) && data.pens.length > 0) {
+          setPens(data.pens);
+          setIsCanada(Boolean(data.isCanada));
+        }
+      })
+      .catch(() => { /* stay gated */ })
+      .finally(() => setMounted(true));
   }, []);
 
-  const isVip = user?.membershipStatus === "APPROVED";
-  const canSee = isCanada || isVip;
+  const canSee = pens !== null;
+  const isVip = canSee && !isCanada;
 
   return (
     <>
       <section className="cp-info-hero -mt-[90px] bg-charcoal pb-20 pt-[150px] text-center text-white md:-mt-[100px] md:pb-32 md:pt-[170px]">
         <div className="mx-auto max-w-[1400px] px-4 md:px-8">
-          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[3px] text-white/50">Pre-Filled Autoinjectors</p>
-          <h1 className="mb-4 font-display text-4xl font-semibold md:text-5xl lg:text-6xl">EVLV Pens.</h1>
+          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[3px] text-white/50">Restricted catalogue</p>
+          <h1 className="mb-4 font-display text-4xl font-semibold md:text-5xl lg:text-6xl">Member Catalogue.</h1>
           <p className="mx-auto max-w-xl text-base leading-relaxed text-white/70 md:text-lg">
-            Precision peptide delivery. No reconstitution. No measuring. Ready-to-use autoinjector pens for laboratory research.
+            A restricted section of the EVLV catalogue for manually verified accounts. For laboratory research use only.
           </p>
           {canSee && (
             <div className="mt-6 flex flex-wrap justify-center gap-6 text-[11px] font-semibold uppercase tracking-[0.15em] text-white/50">
@@ -268,7 +154,7 @@ export function PensPageClient() {
               )}
 
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {PENS.map((pen) => (
+                {pens.map((pen) => (
                   <PenCard key={pen.slug} pen={pen} formatPrice={formatPrice} isCanada={isCanada} />
                 ))}
               </div>
