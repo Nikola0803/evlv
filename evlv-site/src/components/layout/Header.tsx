@@ -24,6 +24,7 @@ export function Header({ products }: { products?: Product[] } = {}) {
         <nav className={open ? "cp-nav cp-nav-open" : "cp-nav"} onClick={() => setOpen(false)}>
           <div className="cp-nav-dropdown"><button type="button"><i className="ri-menu-2-line" /> Shop All</button><div className="cp-nav-dropdown-menu"><Link href="/shop?category=peptides">Shop Peptides</Link><Link href="/shop?focus=bioregulators">Shop Bioregulators</Link><Link href="/shop?focus=metabolic">Shop Lipotropics</Link><Link href="/shop">Shop All</Link></div></div>
           {showKits && <Link href="/peptide-kits">Peptide Kits</Link>}
+          {brand.id === "EVLV" && <Link href="/plans">Membership</Link>}
           <Link href="/track-order">Track Order</Link>
           <Link href="/coas">COA Library</Link>
           {isUS && brand.id === "EVLV" && <Link href="/wholesale">Wholesale</Link>}

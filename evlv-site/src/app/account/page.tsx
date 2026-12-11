@@ -14,8 +14,9 @@ import { AccountDeletionPanel } from "./AccountDeletionPanel";
 import { AccountAccess } from "./AccountAccess";
 import { ReferralPanel } from "./ReferralPanel";
 import { VipPensPanel } from "./VipPensPanel";
+import { CreditPanel } from "./CreditPanel";
 
-type Tab = "referrals" | "orders" | "addresses" | "profile" | "affiliate" | "verification" | "wholesale" | "vip-pens";
+type Tab = "credit" | "referrals" | "orders" | "addresses" | "profile" | "affiliate" | "verification" | "wholesale" | "vip-pens";
 
 const STATUS_STYLE: Record<Order["status"], string> = {
   Processing: "bg-copper/15 text-copper",
@@ -29,6 +30,7 @@ const STATUS_STYLE: Record<Order["status"], string> = {
 };
 
 const TABS: { key: Tab; label: string; icon: string; vipOnly?: boolean }[] = [
+  ...((process.env.NEXT_PUBLIC_SITE_MARKET ?? "US") === "US" ? [{ key: "credit" as Tab, label: "EVLV Credit", icon: "ri-wallet-3-line" }] : []),
   { key: "referrals", label: "Refer & Earn", icon: "ri-share-forward-line" },
   { key: "orders", label: "Orders", icon: "ri-file-list-3-line" },
   { key: "addresses", label: "Addresses", icon: "ri-map-pin-line" },
@@ -52,7 +54,7 @@ function AccountPageInner() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [mounted, setMounted] = useState(false);
-  const [tab, setTab] = useState<Tab>("referrals");
+  const [tab, setTab] = useState<Tab>((process.env.NEXT_PUBLIC_SITE_MARKET ?? "US") === "US" ? "credit" : "referrals");
   const searchParams = useSearchParams();
   const justPlacedId = searchParams.get("order");
   const tabParam = searchParams.get("tab");
@@ -91,6 +93,7 @@ function AccountPageInner() {
     if (stored) refresh(stored);
     if (justPlacedId) setTab("orders");
     else if (tabParam === "referrals" || campaignParam === "six_month_referral" || campaignContent === "referral_cta") setTab("referrals");
+    else if (tabParam === "credit" && (process.env.NEXT_PUBLIC_SITE_MARKET ?? "US") === "US") setTab("credit");
     else if (tabParam === "affiliate") setTab("affiliate");
     else if (tabParam === "verification") setTab("verification");
     else if (tabParam === "wholesale") setTab("wholesale");
@@ -161,6 +164,7 @@ function AccountPageInner() {
         </aside>
 
         <div>
+          {tab === "credit" && <CreditPanel />}
           {tab === "orders" && <OrdersPanel orders={orders} formatPrice={formatPrice} />}
           {tab === "addresses" && (
             <AddressesPanel
