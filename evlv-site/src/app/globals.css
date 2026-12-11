@@ -1083,6 +1083,9 @@ body:has(.bfp-backdrop) [aria-label="Open live chat"]{display:none!important}
 .cp-product-shot img{padding:0}
 .cp-pdp-gallery{background:#fff}
 .cp-pdp-gallery img{padding:0}
+/* The mobile quick-buy bar is fixed. Reserve its height so it never hides
+   the normal PDP controls or the final accordion action. */
+@media(max-width:620px){.cp-pdp-page{padding-bottom:calc(82px + env(safe-area-inset-bottom))}.cp-mobile-buy{padding-bottom:calc(10px + env(safe-area-inset-bottom))}}
 
 /* Shop catalogue cards intentionally carry less UI than the homepage and
    related-product modules. Product detail, BOGO and documentation live one
