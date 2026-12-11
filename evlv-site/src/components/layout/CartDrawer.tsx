@@ -160,7 +160,7 @@ export function CartDrawer() {
           <div className="border-t border-stone px-5 py-5">
             {kitTier && (
               <div className="mb-3 rounded-md border border-[#39ff14]/40 bg-black p-3 text-[#39ff14]">
-                <p className="flex items-center gap-1.5 text-xs font-semibold"><i className="ri-stack-line" /> Black Friday kit pricing: {kitTier.kits} kit{kitTier.kits === 1 ? "" : "s"}, {kitTier.percent}% off each kit</p>
+                <p className="flex items-center gap-1.5 text-xs font-semibold"><i className="ri-stack-line" /> Volume kit pricing: {kitTier.kits} kit{kitTier.kits === 1 ? "" : "s"}, {kitTier.percent}% off each kit</p>
                 <p className="mt-1 text-[10px] leading-relaxed text-[#39ff14]/80">
                   {kitTier.percent >= 40 ? "You are at the lowest kit price." : `Add 1 more kit to drop every kit to ${[0, 10, 20, 30, 40][Math.min(4, kitTier.kits)]}% off.`} Kits do not take BOGO or codes.{" "}
                   <Link href="/peptide-kits" onClick={closeCart} className="underline">See kit tiers</Link>

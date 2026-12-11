@@ -663,7 +663,7 @@ export default function CheckoutPage() {
               <div className="mt-4 border-t border-stone pt-4">
                 {kitTier && (
                   <div className="mb-3 rounded-md border border-[#39ff14]/40 bg-black p-3 text-[#39ff14]">
-                    <p className="flex items-center gap-2 text-xs font-semibold"><i className="ri-stack-line" /> Black Friday kit pricing: {kitTier.kits} kit{kitTier.kits === 1 ? "" : "s"}, {kitTier.percent}% off each kit</p>
+                    <p className="flex items-center gap-2 text-xs font-semibold"><i className="ri-stack-line" /> Volume kit pricing: {kitTier.kits} kit{kitTier.kits === 1 ? "" : "s"}, {kitTier.percent}% off each kit</p>
                     <p className="mt-0.5 text-xs leading-relaxed text-[#39ff14]/80">{kitTier.discountUsd > 0 ? `You saved ${formatPrice(kitTier.discountUsd)} on kits. ` : "Add a second kit to start saving. "}Kits do not take BOGO, codes or member discounts.</p>
                   </div>
                 )}

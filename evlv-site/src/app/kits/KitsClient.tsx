@@ -59,7 +59,7 @@ export function KitsClient({ kits, products, isUS }: { kits: KitProduct[]; produ
       {/* Hero + tier ladder */}
       <section className="mx-auto max-w-[1180px] px-4 pb-10 pt-12 md:px-8 md:pt-16">
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color: LIME }}>
-          {live ? "Black Friday to Cyber Monday · Research peptide kits" : "Research peptide kits · 10 vials each"}
+          {live ? "Christmas volume pricing · Research peptide kits" : "Research peptide kits · 10 vials each"}
         </p>
         <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold leading-tight md:text-6xl">
           <span className="block text-2xl text-ivory/80 md:text-3xl">Research peptide kits.</span>
@@ -98,11 +98,11 @@ export function KitsClient({ kits, products, isUS }: { kits: KitProduct[]; produ
           })}
         </ol>
         <p className="mt-3 text-xs text-ivory/50">
-          Ends Mon Nov 30, 11:59 PM PT. Kit pricing does not combine with BOGO, codes or member discounts. Larger kit
+          Volume kit pricing is active through Dec 25. It does not combine with BOGO, codes or member discounts. Larger kit
           orders can take a little longer to ship.
           {isUS ? " Free priority shipping over $300." : ""}
         </p>
-        {!live && <p className="mt-3 text-sm font-semibold" style={{ color: LIME }}>The kit sale has ended. Kits are at their regular price.</p>}
+        {!live && <p className="mt-3 text-sm font-semibold" style={{ color: LIME }}>Volume kit pricing is not active right now. Kits are at their regular price.</p>}
       </section>
 
       {/* Product grid */}

@@ -303,7 +303,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
           <div>
             <small className="cro-eyebrow cro-eyebrow-light">Peptide kits · 10 vials each</small>
             <h2>{kitSale ? "Kits. Up to 40% off." : US_TEN_PACK_PERCENT > 0 ? `10-vial kits, ${US_TEN_PACK_PERCENT}% off.` : "Complete 10-vial kits."}</h2>
-            <p>{kitSale ? "Black Friday kit pricing: 2 kits 10% off, 3 kits 20%, 4 kits 30%, 5 or more 40%. Counted across every kit in your cart. Kits have their own pricing and are not part of BOGO." : US_TEN_PACK_PERCENT > 0 ? `Ten vials of one compound at ${US_TEN_PACK_PERCENT}% off the single-vial price, shipped together with the batch documentation.` : "Ten vials of one compound, shipped together with the batch documentation."}</p>
+            <p>{kitSale ? "Christmas volume pricing: 2 kits 10% off, 3 kits 20%, 4 kits 30%, 5 or more 40%. Counted across every kit in your cart. Kits have their own pricing and are not part of BOGO." : US_TEN_PACK_PERCENT > 0 ? `Ten vials of one compound at ${US_TEN_PACK_PERCENT}% off the single-vial price, shipped together with the batch documentation.` : "Ten vials of one compound, shipped together with the batch documentation."}</p>
             <Link className="cro-btn cro-btn-light" href="/peptide-kits">Shop kits</Link>
           </div>
           <div className="cro-kits-image"><Image src={visual("warrior-vial-hero.png", "/images/certified/evlv-kit-pyramid-wide-green-v1.png")} alt={`${brand.name} research vial presentation`} fill sizes="(min-width: 981px) 1320px, 100vw" /></div>

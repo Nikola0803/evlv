@@ -15,7 +15,7 @@ export function useKitsInCart() {
 }
 
 /**
- * Black Friday kit view on a product page: tier ladder, a kit stepper and an
+ * Volume-pricing kit view on a product page: tier ladder, a kit stepper and an
  * add button that adds whole kits. Shown while the kit sale is live and the
  * 10 Pack is selected. Prices are an estimate; checkout charges the CRM total.
  */
@@ -42,7 +42,7 @@ export function KitSalePanel({
   return (
     <div className="cp-kit-panel mt-4 rounded-lg border-2 border-black bg-white p-4 text-[#111]">
       <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-black">
-        10-vial kit · Black Friday pricing
+        10-vial kit · Volume pricing
       </p>
       <p className="mt-1 text-sm text-[#111]/65">Every kit in your cart is priced by the total number of kits. Mix any products.</p>
 
