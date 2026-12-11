@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 const COMMISSION_RATE = 0.15;
-const AVERAGE_ORDER_VALUE = 90;
+const AVERAGE_ORDER_VALUE = 250;
 
 export function AffiliateCalculator() {
   const [orders, setOrders] = useState(12);
@@ -24,7 +24,7 @@ export function AffiliateCalculator() {
         <Metric label="Monthly estimate" value={`$${monthly.toLocaleString()}`} accent />
         <Metric label="Yearly estimate" value={`$${annual.toLocaleString()}`} />
       </div>
-      <p className="mt-5 text-xs leading-5 text-[#60706b]">Estimate uses a $90 average paid order and a 15% commission. Actual earnings depend on paid, eligible orders and your approved partner terms.</p>
+  <p className="mt-5 text-xs leading-5 text-[#60706b]">Estimate uses a $250 average paid order and the current 15% EVLV commission. Actual earnings depend on paid, eligible orders and your approved partner terms.</p>
     </section>
   );
 }
