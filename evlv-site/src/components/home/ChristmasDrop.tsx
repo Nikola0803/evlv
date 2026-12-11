@@ -49,12 +49,12 @@ function GiftNote() {
  */
 export function ChristmasDrop({ drops, product, compact = false }: { drops: ChristmasDrops; product?: Product; compact?: boolean }) {
   const { addToCart } = useCart();
-  // AU: drops Dec 8-16, flip at midnight US Eastern = 4 PM AEDT, no gift days
+  // AU: its cost-safe drops flip at midnight US Eastern = 4 PM AEDT, no gift days
   // (the free welcome kit already comes with every order). The AU calendar
   // names every day's compound; the US keeps future days a surprise.
   const au = getMarketId() === "AU";
-  const firstDay = drops.startDate ?? drops.days[0]?.date ?? (au ? "2026-12-08" : "2026-12-02");
-  const lastDay = drops.endDate ?? drops.days[drops.days.length - 1]?.date ?? (au ? "2026-12-16" : "2026-12-10");
+  const firstDay = drops.startDate ?? drops.days[0]?.date ?? (au ? "2026-12-11" : "2026-12-02");
+  const lastDay = drops.endDate ?? drops.days[drops.days.length - 1]?.date ?? "2026-12-25";
   const range = `Dec ${MONTH_DAY(firstDay)} to ${MONTH_DAY(lastDay)}`;
   const until = `Dec ${MONTH_DAY(lastDay)}`;
   const flip = au ? "4 PM AEDT" : "midnight Eastern";

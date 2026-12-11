@@ -33,6 +33,7 @@ const US_STATES = [
 const CA_PROVINCES = ["AB","BC","MB","NB","NL","NS","NT","NU","ON","PE","QC","SK","YT"];
 const AU_STATES = ["ACT","NSW","NT","QLD","SA","TAS","VIC","WA"];
 type CheckoutGatewayId = PaymentGatewayId | "allscale";
+type CheckoutDrop = { today?: { name: string; percentOff: number; endsAt: string } | null; endDate?: string; live?: boolean };
 
 const MEMO_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 function generateMemo() {
@@ -72,6 +73,7 @@ export default function CheckoutPage() {
   const [placing, setPlacing] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
   const [freeRewardSlug, setFreeRewardSlug] = useState("");
+  const [activeDrop, setActiveDrop] = useState<CheckoutDrop | null>(null);
   const checkoutTracked = useRef(false);
   // One key is reused for retries of the same submission. The CRM stores it
   // uniquely, so a timeout after a successful write can never create a
@@ -163,6 +165,15 @@ export default function CheckoutPage() {
     }, 800);
     return () => window.clearTimeout(timer);
   }, [email]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/christmas-drops")
+      .then((res) => res.ok ? res.json() : null)
+      .then((data: CheckoutDrop | null) => { if (!cancelled) setActiveDrop(data?.live ? data : null); })
+      .catch(() => { if (!cancelled) setActiveDrop(null); });
+    return () => { cancelled = true; };
+  }, []);
 
   function handleContinueToPayment() {
     if (!shippingComplete) return;
@@ -321,6 +332,12 @@ export default function CheckoutPage() {
           <div className={singleStepCheckout ? "grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start" : "mx-auto max-w-lg"}>
             <div className="space-y-5">
             {singleStepCheckout && <SantaGiftCard compact />}
+            {singleStepCheckout && activeDrop?.today && (
+              <div className="rounded-lg border border-copper/50 bg-copper/10 p-4">
+                <p className="text-sm font-semibold text-charcoal"><i className="ri-flashlight-line mr-1.5 text-copper" />Today&apos;s drop: {activeDrop.today.name} · {activeDrop.today.percentOff}% off</p>
+                <p className="mt-1 text-xs text-charcoal/60">Already applied at checkout. This daily price ends at midnight Eastern.</p>
+              </div>
+            )}
             <div className="cp-checkout-panel">
               <h2 className="mb-5 text-sm font-semibold uppercase tracking-wider text-charcoal/50">Shipping Information</h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

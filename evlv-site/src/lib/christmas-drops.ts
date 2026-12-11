@@ -4,7 +4,7 @@ import { getMarketId } from "./market";
 import type { Product } from "./types";
 
 /**
- * Christmas daily drops (US Dec 2-10 2026, AU Dec 8-16). Each drop is the CRM's Deal of
+ * Christmas daily drops (US/CA/UK Dec 2-25 2026, AU Dec 11-25). Each drop is the CRM's Deal of
  * the Day, so checkout charges it; this file only reads the calendar from
  * the CRM (/api/store/christmas-drops) and shows the same price on the site.
  *
@@ -46,7 +46,7 @@ export interface ChristmasDrops {
 
 function previewDrops(): ChristmasDrops {
   const au = getMarketId() === "AU";
-  const [first, last] = au ? [8, 16] : [2, 10];
+  const [first, last] = au ? [11, 25] : [2, 25];
   const now = new Date();
   const fmt = (d: Date) =>
     new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
@@ -77,7 +77,8 @@ function previewDrops(): ChristmasDrops {
 }
 
 export async function getChristmasDrops(): Promise<ChristmasDrops | null> {
-  if (getMarketId() !== "US" && getMarketId() !== "AU") return null;
+  // Canada, UK and Europe use the same centrally-priced calendar as the US;
+  // the current storefront currency is applied after the deal price arrives.
   if (process.env.NEXT_PUBLIC_HOLIDAY_DROPS === "0") return null;
   if (!crmConfigured()) return process.env.CHRISTMAS_DROPS_PREVIEW === "1" ? previewDrops() : null;
   const { ok, data } = await crmGet("/api/store/christmas-drops", { revalidate: 30 });
