@@ -71,6 +71,10 @@ export default function CheckoutPage() {
   const [placing, setPlacing] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
   const checkoutTracked = useRef(false);
+  // One key is reused for retries of the same submission. The CRM stores it
+  // uniquely, so a timeout after a successful write can never create a
+  // second order when the customer clicks again.
+  const checkoutAttemptId = useRef("");
 
   const cartItemsForCoupon = lines.map((l) => ({ slug: l.product.slug, quantity: l.qty }));
   const wholesaleCheckout = lines.some((line) => line.packLabel === "Wholesale · 10-vial case");
@@ -175,6 +179,7 @@ export default function CheckoutPage() {
     const user = getStoredUser();
     const gatewayInfo = PAYMENT_GATEWAYS.find((g) => g.id === selectedGateway);
     const attribution = getStoredAttribution();
+    if (!checkoutAttemptId.current) checkoutAttemptId.current = crypto.randomUUID();
     let orderId = "";
     try {
       const res = await fetch("/api/checkout", {
@@ -184,6 +189,7 @@ export default function CheckoutPage() {
           items: lines.map((l) => ({ slug: l.product.slug, quantity: l.qty })),
           wholesaleCheckout,
           paymentMethod: selectedGateway,
+          checkoutAttemptId: checkoutAttemptId.current,
           storeCurrency: isCanada ? "CAD" : undefined,
           paymentMemo: memo,
           shippingCents: Math.round(shipping * 100),
@@ -218,14 +224,19 @@ export default function CheckoutPage() {
           },
         }),
       });
-      const data = (await res.json().catch(() => ({}))) as { number?: string; id?: string; payUrl?: string; error?: string; message?: string; code?: string };
+      const data = (await res.json().catch(() => ({}))) as { number?: string; id?: string; payUrl?: string; error?: string; message?: string; code?: string; recoveryRecorded?: boolean };
       // Santa's gift ran out: take it out of the cart so the next try goes through.
       if (data.code === "SANTA_GIFT_EXPIRED") {
         const santaLine = lines.find((l) => l.packLabel === SANTA_PACK_LABEL);
         if (santaLine) removeLine(santaLine.product.id, SANTA_PACK_LABEL);
         writeSantaState({ status: "done", at: Date.now() });
       }
-      if (!res.ok) throw new Error(data.error || data.message || "We could not submit your order. Please try again.");
+      if (!res.ok) {
+        const recoveryNote = data.recoveryRecorded
+          ? " Our team has been notified with a recovery record; please do not try to pay again until we contact you."
+          : "";
+        throw new Error(`${data.error || data.message || "We could not submit your order. Please try again."}${recoveryNote}`);
+      }
       orderId = data.number || data.id || "";
       if (!orderId) throw new Error("The order system did not return a confirmation number. Your cart has not been cleared.");
       if (selectedGateway === "allscale") {
@@ -254,6 +265,7 @@ export default function CheckoutPage() {
     });
 
     clearCart();
+    checkoutAttemptId.current = "";
     const params = new URLSearchParams({
       order: orderId,
       gateway: selectedGateway,
