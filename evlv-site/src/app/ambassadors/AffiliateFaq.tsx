@@ -3,9 +3,9 @@
 import { useState } from "react";
 
 const QUESTIONS = [
-  ["How much can I earn?", "Approved EVLV partners start with a 15% partner rate. In Partner Command you can see the exact commission that applies to each eligible paid order."],
+  ["How much can I earn?", "Approved EVLV partners earn 30% on a referred researcher's first eligible paid order and 15% on eligible returning paid orders. Partner Command shows the commission recorded for each order."],
   ["When is commission recorded?", "A conversion appears after an eligible order is paid. The dashboard separates pending, available, and paid commission so you can see the status at a glance."],
-  ["Can my audience receive a discount?", "Your approved partner settings let you choose whether to share part of your assigned rate as a customer discount. Your dashboard always shows the resulting commission before you publish the code."],
+  ["How long is a referral tracked?", "A visit through your approved link or code is retained for 60 days. Attribution and eligibility are resolved by the order system, then shown in Partner Command."],
   ["Do I need a large following?", "No. We review relevance, trust, content quality, and audience fit—not only raw follower count."],
   ["What can partners publish?", "Partners may discuss product identity, quality documentation, and lawful research procurement. Human-use, dosing, administration, therapeutic, or outcome claims are not permitted."],
   ["How do payouts work?", "When your commission becomes available, request payout from Partner Command using the payout method saved in your account. The dashboard keeps the history visible."],

@@ -14,7 +14,8 @@ export function hasPartnerEligibleSession(): boolean {
 /**
  * One-click partner application for a signed-in customer. Their name and
  * email come from the account, so the only input is an optional "where
- * will you share it" field. The CRM creates the partner as PENDING at 15%
+ * will you share it" field. The CRM creates the partner as PENDING; approved
+ * terms are 30% on a first eligible order and 15% on eligible repeats.
  * and pushes + emails the owner an Approve button, so access usually goes
  * live within minutes. Safe to press twice: the CRM returns the current
  * status instead of an error.
@@ -92,7 +93,7 @@ export function QuickPartnerApply({
     <div className="space-y-4 rounded-2xl border border-[#d5dfda] bg-white p-6 text-left text-[#102d28] shadow-[0_24px_80px_rgba(16,45,40,.08)] md:p-8">
       <div>
         <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#64897f]">One-click partner signup</p>
-        <p className="mt-2 font-display text-2xl font-semibold tracking-[-.025em]">Get your 15% partner link</p>
+        <p className="mt-2 font-display text-2xl font-semibold tracking-[-.025em]">Get your EVLV partner link</p>
         <p className="mt-2 text-sm leading-6 text-[#60706b]">
           Applying as <strong className="text-[#102d28]">{user?.email || "your account"}</strong>. We use your account details, so there is nothing else to fill in.
         </p>
@@ -125,7 +126,7 @@ export function QuickPartnerApply({
       </button>
       <p className="text-center text-[11px] leading-5 text-[#81908b]">
         By applying you accept the{" "}
-        <Link href="/terms" className="font-semibold text-[#16483f] underline underline-offset-2">Terms &amp; Conditions</Link>. 15% commission once approved.
+        <Link href="/terms" className="font-semibold text-[#16483f] underline underline-offset-2">Terms &amp; Conditions</Link>. 30% first eligible order, then 15% on eligible repeats within 60 days once approved.
       </p>
     </div>
   );

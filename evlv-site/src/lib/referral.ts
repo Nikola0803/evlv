@@ -4,7 +4,7 @@
  * Two related but distinct pieces of state:
  *
  * 1. Auto-captured affiliate referral: ?ref=CODE on any landing URL gets
- *    remembered for 30 days so an affiliate's link still attributes the
+ *    remembered for 60 days so an affiliate's link still attributes the
  *    sale even if the visitor browses around before buying.
  * 2. An explicitly-applied coupon/promo code: whatever the shopper actually
  *    typed into the cart drawer or checkout field. Doesn't expire, and
@@ -17,7 +17,7 @@
  */
 const REF_KEY = "evlv_ref_code";
 const REF_EXPIRES_KEY = "evlv_ref_expires";
-const REF_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const REF_TTL_MS = 60 * 24 * 60 * 60 * 1000;
 const CODE_KEY = "evlv_coupon_code";
 
 export function captureReferralFromUrl() {

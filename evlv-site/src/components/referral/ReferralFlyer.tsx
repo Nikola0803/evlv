@@ -10,7 +10,7 @@ import { AddCardSteps, useDevice } from "./AddCardSteps";
  * Personal "digital flyer": a phone-sized PNG (1080x1350) with the EVLV
  * wordmark, a headline, the shopper's own referral QR code and code.
  * Anyone who scans it lands on evlvpeptides.com/?ref=CODE, which
- * ReferralCapture remembers for 30 days. Rendered client-side on a canvas,
+ * ReferralCapture remembers for 60 days. Rendered client-side on a canvas,
  * so it needs no server work and no new API.
  *
  * Copy stays catalogue-only (no human-use or outcome claims), same rule as
@@ -186,7 +186,7 @@ export function ReferralFlyer({ link, code, label = "referral" }: Props) {
     <div id="flyer" ref={wrapRef} className="scroll-mt-28 rounded-xl border border-stone bg-ivory-soft p-6">
       <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-copper">Your digital flyer</p>
       <h3 className="mt-2 text-lg font-semibold text-charcoal">Show it, send it, print it.</h3>
-      <p className="mt-1 text-sm leading-6 text-charcoal/60">Anyone who scans your QR code lands on EVLV through your link, and it stays tagged to you for 30 days.</p>
+      <p className="mt-1 text-sm leading-6 text-charcoal/60">Anyone who scans your QR code lands on EVLV through your link, and it stays tagged to you for 60 days.</p>
       {error ? (
         <p className="mt-4 text-sm font-semibold text-red-700">{error}</p>
       ) : (

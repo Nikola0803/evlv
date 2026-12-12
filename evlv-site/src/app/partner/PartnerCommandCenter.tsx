@@ -250,7 +250,7 @@ export function PartnerCommandCenter() {
           <div className="mb-6 text-center">
             <i className="ri-user-add-line text-4xl text-[#356f60]" />
             <h1 className="mt-4 font-display text-3xl font-semibold text-[#102d28]">Unlock your Partner Command</h1>
-            <p className="mt-3 text-sm leading-7 text-[#60706b]">One tap to apply. We get notified instantly, and once approved this page becomes your private dashboard with your 15% link, code, live sales and payouts.</p>
+            <p className="mt-3 text-sm leading-7 text-[#60706b]">One tap to apply. We get notified instantly, and once approved this page becomes your private dashboard with your 30% first-order and 15% returning-order performance, links, codes, and payouts.</p>
           </div>
           <QuickPartnerApply
             onApplied={(status) => {
