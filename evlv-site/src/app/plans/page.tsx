@@ -1,219 +1,82 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { getStoredUser, getStoredToken, setMembershipStatus, type AuthUser, type MembershipStatus } from "@/lib/auth";
+import { getStoredToken, getStoredUser, setMembershipStatus, type AuthUser, type MembershipStatus } from "@/lib/auth";
 
-const TIERS = [
-  {
-    key: "standard",
-    label: "Standard",
-    price: "Free to join",
-    body: "Full access to the shop, everything except member-only research blend formulations.",
-    features: ["All standard research compounds", "Standard pricing", "Full order history & account tools"],
-  },
-  {
-    key: "member",
-    label: "Member",
-    price: "By request",
-    body: "Unlocks member-only research blend formulations, reviewed and granted by our team.",
-    features: [
-      "Everything in Standard",
-      "Priority access to member-only research blend formulations (Wolverine Stack, GLOW, KLOW)",
-      "Reviewed by our team, typically within a couple of business days",
-    ],
-  },
-  {
-    key: "admin",
-    label: "Admin-Granted",
-    price: "N/A",
-    body: "Access granted manually on your profile. Ask us if you think you qualify.",
-    features: ["For institutional & bulk buyers", "Granted case-by-case by our team", "Contact us to be considered"],
-  },
-] as const;
+type TierKey = "access" | "momentum" | "prime" | "founder";
+
+const TIERS: Array<{ key: TierKey; name: string; price: string; annual: string; description: string; benefits: string[]; featured?: boolean }> = [
+  { key: "access", name: "EVLV Access", price: "Included", annual: "With every EVLV account", description: "Your earned starting status. There is no fee to join and it never needs renewing.", benefits: ["EVLV account and order history", "Early product and drop notice", "EVLV Credit on qualifying paid orders", "Research updates when you opt in"] },
+  { key: "momentum", name: "Momentum", price: "$9.99 / month", annual: "$99.90 annually · two months included", description: "A future option for researchers who order regularly and want more from each purchase.", benefits: ["Launch-period credit multiplier", "Member release notice", "Member drop access", "Priority fulfilment queue"] },
+  { key: "prime", name: "Prime", price: "$19.99 / month", annual: "$199.90 annually · two months included", description: "More access for consistent EVLV researchers across the year.", benefits: ["Everything in Momentum", "Higher launch-period credit rate", "Earlier member-drop access", "Priority fulfilment queue"], featured: true },
+  { key: "founder", name: "Founder", price: "$79.99 / month", annual: "$799.90 annually · two months included", description: "A limited launch tier designed for frequent EVLV researchers.", benefits: ["Everything in Prime", "Highest launch-period credit rate", "Monthly launch credit allocation", "First access to limited releases"] },
+];
+
+const PATHS = [
+  { threshold: 0, name: "EVLV Access", copy: "Account access and launch notice" },
+  { threshold: 500, name: "Momentum path", copy: "Future invitation priority" },
+  { threshold: 1000, name: "Prime path", copy: "Future invitation priority" },
+];
 
 export default function PlansPage() {
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [mounted, setMounted] = useState(false);
   const [status, setStatus] = useState<MembershipStatus>("NONE");
-  const [loadingStatus, setLoadingStatus] = useState(false);
-  const [requesting, setRequesting] = useState(false);
-  const [error, setError] = useState("");
+  const [billing, setBilling] = useState<"monthly" | "annual">("monthly");
+  const [spend, setSpend] = useState(500);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
     const stored = getStoredUser();
     setUser(stored);
-    setMounted(true);
     if (!stored || stored.user_id === "local") return;
-
-    setLoadingStatus(true);
-    fetch("/api/membership/status", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token: getStoredToken() }),
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.status) {
-          setStatus(data.status);
-          setMembershipStatus(data.status);
-        }
-      })
-      .catch(() => {
-        /* CRM unreachable, keep NONE */
-      })
-      .finally(() => setLoadingStatus(false));
+    fetch("/api/membership/status", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: getStoredToken() }) })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => { if (data?.status) { setStatus(data.status); setMembershipStatus(data.status); } })
+      .catch(() => undefined);
   }, []);
 
-  async function handleRequestMembership() {
-    setRequesting(true);
-    setError("");
+  async function joinLaunchList(tier: TierKey) {
+    if (!user || user.user_id === "local") { setMessage("Sign in or create an EVLV account first, then we’ll save your launch place."); return; }
+    if (tier === "access") { setMessage("EVLV Access is already included with your account."); return; }
+    setSaving(true); setMessage("");
     try {
-      const res = await fetch("/api/membership/request", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: getStoredToken() }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(
-          res.status === 503
-            ? "Membership requests aren't connected yet -- check back soon, or reach out via Contact in the meantime."
-            : data?.error || "Something went wrong requesting Member access."
-        );
-      }
-      setStatus(data.status ?? "PENDING");
-      setMembershipStatus(data.status ?? "PENDING");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
-    } finally {
-      setRequesting(false);
-    }
+      const response = await fetch("/api/membership/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: getStoredToken() }) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data?.error || "We could not save your launch request.");
+      const next = data.status ?? "PENDING";
+      setStatus(next); setMembershipStatus(next);
+      setMessage(next === "APPROVED" ? "Your EVLV membership access is active." : `You’re on the ${tier} launch list. We’ll email your EVLV account when it opens.`);
+    } catch (error) { setMessage(error instanceof Error ? error.message : "We could not save your launch request."); }
+    finally { setSaving(false); }
   }
 
-  const hero = (
-    <section className="-mt-[90px] bg-charcoal pb-16 pt-[150px] text-center text-white md:-mt-[100px] md:pb-24 md:pt-[170px]">
-      <div className="mx-auto max-w-[700px] px-4 md:px-8">
-        <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-copper">Plans</p>
-        <h1 className="font-display text-4xl font-semibold md:text-5xl">Choose your access.</h1>
-        <p className="mt-4 text-base leading-relaxed text-white/70">
-          Request Member access for member-only research blend formulations, or ask us to grant access manually on
-          your profile.
-        </p>
+  const activePath = useMemo(() => [...PATHS].reverse().find((path) => spend >= path.threshold) ?? PATHS[0], [spend]);
+  const buttonLabel = status === "APPROVED" ? "Membership access active" : status === "PENDING" ? "You’re on the launch list" : saving ? "Saving…" : "Notify me about membership";
+
+  return <main className="bg-[#f6f7f4] text-[#102d28]">
+    <section className="-mt-[90px] bg-[#0b2f2c] pb-20 pt-[150px] text-center text-white md:-mt-[100px] md:pb-28 md:pt-[174px]">
+      <div className="mx-auto max-w-3xl px-5 md:px-8">
+        <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#b8d9ce]">EVLV Membership</p>
+        <h1 className="mt-5 font-display text-4xl font-semibold tracking-[-.05em] md:text-6xl">Research more. Get more back.</h1>
+        <p className="mt-6 text-sm leading-7 text-white/70 md:text-base">EVLV Credit, early release notice, and future membership access built for repeat researchers. Choose a path now and we’ll contact you when paid tiers open.</p>
+        <div className="mt-9 flex flex-wrap justify-center gap-3 text-[10px] font-bold uppercase tracking-[.1em] text-white/75">{["EVLV Access is free", "Cancel paid tiers anytime", "Research use only"].map((item) => <span key={item} className="rounded-full border border-white/15 bg-white/5 px-4 py-2">{item}</span>)}</div>
       </div>
     </section>
-  );
 
-  if (!mounted) return hero;
+    <section className="mx-auto max-w-[1220px] px-5 py-16 md:px-8 md:py-24">
+      <div className="mx-auto max-w-3xl text-center"><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#4c766b]">Find your EVLV tier</p><h2 className="mt-4 font-display text-3xl font-semibold tracking-[-.04em] md:text-5xl">Start free. Build from there.</h2><p className="mt-5 text-sm leading-7 text-[#52645f]">Paid tiers are not collecting payment yet. These are their launch terms, so you can decide what fits before enrolment opens.</p></div>
+      <div className="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-4">{TIERS.map((tier) => <article key={tier.key} className={`flex min-h-[440px] flex-col rounded-2xl border p-6 shadow-[0_18px_45px_rgba(16,45,40,.06)] ${tier.featured ? "border-[#78ab9d] bg-[#eaf4f0]" : "border-[#dce5e1] bg-white"}`}>
+        <p className="text-[10px] font-bold uppercase tracking-[.14em] text-[#568175]">{tier.key === "access" ? "Live now · included" : "Opening soon"}</p><h3 className="mt-5 font-display text-2xl font-semibold tracking-[-.03em]">{tier.name}</h3><p className="mt-3 text-lg font-bold text-[#16483f]">{billing === "annual" && tier.key !== "access" ? tier.annual : tier.price}</p><p className="mt-5 min-h-[66px] text-sm leading-6 text-[#60706b]">{tier.description}</p>
+        <ul className="mt-6 flex-1 space-y-3 border-t border-[#dce5e1] pt-6">{tier.benefits.map((benefit) => <li key={benefit} className="flex gap-2 text-xs leading-5 text-[#405751]"><i className="ri-checkbox-circle-line mt-0.5 text-base text-[#356f60]" />{benefit}</li>)}</ul>
+        {tier.key === "access" ? <Link href="/shop" className="mt-7 rounded-xl border border-[#173f38] px-4 py-3 text-center text-[11px] font-bold uppercase tracking-[.12em] transition hover:bg-[#173f38] hover:text-white">Shop EVLV</Link> : <button type="button" disabled={saving || status === "PENDING" || status === "APPROVED"} onClick={() => joinLaunchList(tier.key)} className="mt-7 rounded-xl bg-[#0b2f2c] px-4 py-3 text-[11px] font-bold uppercase tracking-[.12em] text-white transition hover:bg-[#16483f] disabled:cursor-not-allowed disabled:opacity-50">{status === "PENDING" ? "Launch list saved" : status === "APPROVED" ? "Access active" : saving ? "Saving…" : `Choose ${tier.name}`}</button>}
+      </article>)}</div>
+      <div className="mx-auto mt-12 max-w-3xl rounded-2xl border border-[#d8e4df] bg-white p-6 shadow-[0_18px_45px_rgba(16,45,40,.05)] md:p-8"><div className="flex flex-wrap items-center justify-between gap-4"><div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#4c766b]">Your EVLV path</p><h2 className="mt-2 font-display text-2xl font-semibold tracking-[-.03em]">Where could you be?</h2></div><strong className="text-2xl text-[#16483f]">${spend.toLocaleString()}</strong></div><input aria-label="Lifetime paid-order estimate" type="range" min="0" max="1500" step="50" value={spend} onChange={(event) => setSpend(Number(event.target.value))} className="mt-8 h-2 w-full cursor-pointer accent-[#16483f]" /><div className="mt-6 grid gap-3 sm:grid-cols-3">{PATHS.map((path) => <div key={path.name} className={`rounded-xl border p-4 ${activePath.name === path.name ? "border-[#8fc4b4] bg-[#eaf4f0]" : "border-[#dce5e1] bg-[#f9faf8]"}`}><p className="text-xs font-bold text-[#153c35]">{path.name}</p><p className="mt-1 text-[11px] text-[#6c7d77]">From ${path.threshold.toLocaleString()} lifetime paid orders</p><p className="mt-3 text-xs leading-5 text-[#52645f]">{path.copy}</p></div>)}</div></div>
+    </section>
 
-  return (
-    <>
-      {hero}
+    <section className="border-y border-[#dce5e1] bg-[#eaf4f0] py-20 md:py-24"><div className="mx-auto max-w-[1100px] px-5 md:px-8"><div className="mx-auto max-w-2xl text-center"><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#4c766b]">How it works today</p><h2 className="mt-4 font-display text-3xl font-semibold tracking-[-.04em] md:text-5xl">EVLV Credit is cash back.</h2><p className="mt-5 text-sm leading-7 text-[#52645f]">A paid US EVLV order of $200 or more earns $20 in EVLV Credit after payment clears. It remains in your account and can be applied to a future eligible checkout.</p></div><div className="mt-12 grid gap-4 md:grid-cols-3">{[["ri-hand-coin-line", "Earn", "A qualifying paid order", "$20 in EVLV Credit is issued once a paid US order of $200 or more clears."], ["ri-wallet-3-line", "Keep", "Your account balance", "Credit remains in your signed-in account until you decide to use it."], ["ri-shopping-bag-3-line", "Apply", "Use it at checkout", "Choose EVLV Credit at an eligible US checkout and it reduces the balance due."]].map(([icon, title, kicker, body]) => <article key={title} className="rounded-2xl border border-[#d8e4df] bg-white p-6"><i className={`${icon} text-2xl text-[#356f60]`} /><p className="mt-7 text-[10px] font-bold uppercase tracking-[.14em] text-[#638379]">{kicker}</p><h3 className="mt-2 text-lg font-bold text-[#153c35]">{title}</h3><p className="mt-3 text-sm leading-6 text-[#60706b]">{body}</p></article>)}</div></div></section>
 
-      <section className="bg-ivory py-16 md:py-24">
-        <div className="mx-auto max-w-[1100px] px-4 md:px-8">
-          {!user && (
-            <div className="mb-8 rounded-lg border border-dashed border-stone bg-ivory-soft p-4 text-center text-sm text-charcoal/50">
-              You&rsquo;re browsing as a guest, sign in to request Member access.
-            </div>
-          )}
-
-          {error && (
-            <p className="mb-6 flex items-center justify-center gap-1.5 text-center text-xs font-medium text-red-600">
-              <i className="ri-error-warning-line text-sm shrink-0" />
-              {error}
-            </p>
-          )}
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {TIERS.map((tier) => {
-              const isCurrentMember = tier.key === "member" && status === "APPROVED";
-              return (
-                <div
-                  key={tier.key}
-                  className={`flex flex-col rounded-lg border p-6 ${isCurrentMember ? "border-copper bg-copper/5" : "border-stone bg-white"}`}
-                >
-                  {isCurrentMember && (
-                    <span className="mb-3 w-fit rounded-full bg-copper px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-charcoal">
-                      Active
-                    </span>
-                  )}
-                  <h2 className="font-display text-xl font-semibold text-charcoal">{tier.label}</h2>
-                  <p className="mt-1 text-sm font-medium text-copper">{tier.price}</p>
-                  <p className="mt-3 text-sm leading-relaxed text-charcoal/60">{tier.body}</p>
-
-                  <ul className="mt-5 flex-1 space-y-2.5">
-                    {tier.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2 text-xs text-charcoal/60">
-                        <i className="ri-checkbox-circle-line mt-0.5 text-copper" />
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="mt-6">
-                    {tier.key === "standard" && (
-                      <button
-                        disabled
-                        className="w-full cursor-default rounded-md border border-stone py-3 text-[11px] font-semibold uppercase tracking-wide text-charcoal/40"
-                      >
-                        {user ? "Included" : "Default Plan"}
-                      </button>
-                    )}
-                    {tier.key === "member" &&
-                      (!user ? (
-                        <Link
-                          href="/"
-                          className="block w-full rounded-md bg-copper py-3 text-center text-[11px] font-semibold uppercase tracking-wide text-charcoal transition hover:bg-copper-light"
-                        >
-                          Sign In to Request
-                        </Link>
-                      ) : status === "APPROVED" ? (
-                        <button
-                          disabled
-                          className="w-full cursor-default rounded-md border border-stone py-3 text-[11px] font-semibold uppercase tracking-wide text-charcoal/40"
-                        >
-                          Active
-                        </button>
-                      ) : status === "PENDING" ? (
-                        <button
-                          disabled
-                          className="w-full cursor-default rounded-md border border-stone py-3 text-[11px] font-semibold uppercase tracking-wide text-charcoal/40"
-                        >
-                          Request Under Review
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={handleRequestMembership}
-                          disabled={requesting || loadingStatus}
-                          className="w-full rounded-md bg-copper py-3 text-[11px] font-semibold uppercase tracking-wide text-charcoal transition hover:bg-copper-light disabled:cursor-wait disabled:opacity-60"
-                        >
-                          {requesting ? "Submitting..." : status === "REJECTED" ? "Request Again" : "Request Member Access"}
-                        </button>
-                      ))}
-                    {tier.key === "admin" && (
-                      <Link
-                        href="/contact"
-                        className="block w-full rounded-md border border-charcoal py-3 text-center text-[11px] font-semibold uppercase tracking-wide text-charcoal transition hover:bg-charcoal hover:text-ivory"
-                      >
-                        Contact Us
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {user && status === "PENDING" && (
-            <p className="mt-8 text-center text-xs text-charcoal/40">
-              We review every Member request by hand -- we&rsquo;ll follow up by email within a couple of business
-              days.
-            </p>
-          )}
-        </div>
-      </section>
-    </>
-  );
+    <section className="bg-white py-20 md:py-28"><div className="mx-auto max-w-3xl px-5 text-center md:px-8"><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#4c766b]">First access</p><h2 className="mt-4 font-display text-3xl font-semibold tracking-[-.04em] md:text-5xl">Get launch priority.</h2><p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#52645f]">Choose a future paid tier above. We’ll save your interest, then contact the email attached to your EVLV account before paid membership opens.</p><div className="mx-auto mt-9 max-w-xl rounded-2xl border border-[#dce5e1] bg-[#f8faf8] p-6 text-left"><div className="flex rounded-xl bg-white p-1"><button type="button" onClick={() => setBilling("monthly")} className={`flex-1 rounded-lg px-4 py-3 text-xs font-bold ${billing === "monthly" ? "bg-[#0b2f2c] text-white" : "text-[#60706b]"}`}>Monthly</button><button type="button" onClick={() => setBilling("annual")} className={`flex-1 rounded-lg px-4 py-3 text-xs font-bold ${billing === "annual" ? "bg-[#0b2f2c] text-white" : "text-[#60706b]"}`}>Annual · two months included</button></div><p className="mt-5 text-sm font-semibold text-[#153c35]">{user && user.user_id !== "local" ? `Signed in as ${user.email}` : "Sign in to save your launch place"}</p><button type="button" onClick={() => joinLaunchList("prime")} disabled={saving || status === "PENDING" || status === "APPROVED"} className="mt-5 w-full rounded-xl bg-[#0b2f2c] px-5 py-4 text-[11px] font-bold uppercase tracking-[.14em] text-white transition hover:bg-[#16483f] disabled:cursor-not-allowed disabled:opacity-50">{buttonLabel}</button>{message && <p role="status" className="mt-4 text-center text-xs leading-5 text-[#52645f]">{message}</p>}</div><p className="mt-5 text-xs text-[#7b8b86]">Paid tiers are launch terms only. No payment is taken from this page.</p></div></section>
+  </main>;
 }
