@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { permanentRedirect } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { AffiliateForm } from "./AffiliateForm";
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
   title: "EVLV Affiliates | Apply to Partner With EVLV",
   description:
     "Join the EVLV Affiliate Program. Approved partners earn 15% on eligible paid orders with tracked links, a personal code, and a live partner dashboard.",
-  alternates: { canonical: "/ambassadors" },
+  robots: { index: false, follow: true },
 };
 
 const PARTNER_VALUE = [
@@ -35,7 +36,7 @@ const FIT = [
   ["Long-term alignment", "Partners who want to build equity with the brand, not publish a single post and disappear."],
 ] as const;
 
-export default function AmbassadorsPage() {
+export function AffiliatesPageContent() {
   blockOnNonEvlvBrand();
   return (
     <main className="evlv-ambassador-page overflow-hidden bg-[#f7f7f3] text-[#102d28]">
@@ -128,4 +129,8 @@ export default function AmbassadorsPage() {
       </section>
     </main>
   );
+}
+
+export default function AmbassadorsPage() {
+  permanentRedirect("/affiliates");
 }
