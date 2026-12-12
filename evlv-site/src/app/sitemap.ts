@@ -64,6 +64,7 @@ const STATIC_ROUTES = [
   { path: "/wholesale", priority: 0.7, changeFrequency: "weekly" as const },
   { path: "/affiliates", priority: 0.4, changeFrequency: "monthly" as const },
   { path: "/gift-cards", priority: 0.3, changeFrequency: "monthly" as const },
+  { path: "/why-our-prices", priority: 0.5, changeFrequency: "monthly" as const },
   { path: "/heroes-discount", priority: 0.3, changeFrequency: "monthly" as const },
   { path: "/plans", priority: 0.3, changeFrequency: "monthly" as const },
   { path: "/shipping", priority: 0.2, changeFrequency: "yearly" as const },
