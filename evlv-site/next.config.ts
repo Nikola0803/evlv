@@ -109,11 +109,13 @@ const nextConfig: NextConfig = {
         { source: "/wholesale/apply", destination: "https://distributions.evlvpeptides.com/#apply", permanent: false },
       ]),
       { source: "/wholesale/:path+", destination: "/wholesale", permanent: false },
-      { source: "/affiliates", destination: "/ambassadors", permanent: true },
-      { source: "/affiliate", destination: "/ambassadors", permanent: true },
-      { source: "/affiliate-program", destination: "/ambassadors", permanent: true },
-      { source: "/ambassador", destination: "/ambassadors", permanent: true },
-      { source: "/ambassador-program", destination: "/ambassadors", permanent: true },
+      // The public partner programme has one canonical URL. Keep old
+      // campaign and backlink variants permanently pointed at it.
+      { source: "/ambassadors", destination: "/affiliates", permanent: true },
+      { source: "/affiliate", destination: "/affiliates", permanent: true },
+      { source: "/affiliate-program", destination: "/affiliates", permanent: true },
+      { source: "/ambassador", destination: "/affiliates", permanent: true },
+      { source: "/ambassador-program", destination: "/affiliates", permanent: true },
       // Discontinued SKUs — redirect to nearest available size
       { source: "/shop/bpc-157-20mg", destination: "/shop/bpc-157-10mg", permanent: true },
       { source: "/shop/oxytocin-10mg", destination: "/shop/oxytocin-5mg", permanent: true },
