@@ -228,6 +228,23 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
       </section>
       </div>
 
+      <section className="cro-rewards" aria-label="EVLV order rewards">
+        <div className="cro-rewards-inner">
+          <Link href={`/shop?utm_source=site&utm_medium=rewards&utm_campaign=${campaign}`} className="cro-reward cro-reward-deal">
+            <small>Automatic offer</small><strong>{bogo ? (b2g1 ? "BUY 2 · GET 1" : "BUY 1 · GET 1") : "BUNDLE & SAVE"}</strong><span>{bogo ? "Applied to eligible vials at checkout." : "Volume pricing is shown before you add to cart."}</span>
+          </Link>
+          <Link href="/shipping" className="cro-reward">
+            <small>Delivery</small><strong>{au ? "FREE SHIPPING" : "FREE SHIPPING"}</strong><span>{au ? "Tracked delivery across Australia." : "Free tracked shipping on orders over $300."}</span>
+          </Link>
+          <Link href="/gift-cards" className="cro-reward cro-reward-credit">
+            <small>EVLV Credit</small><strong>FREE $20 CREDIT</strong><span>{market.id === "US" ? "Added after a paid $200+ order." : "Digital gift cards and account credit."}</span>
+          </Link>
+          <Link href="/shop" className="cro-reward">
+            <small>Research support</small><strong>FREE BAC WATER</strong><span>{au ? "Included with every Australian order." : drops ? "Included on scheduled gift days." : "Available with selected offers."}</span>
+          </Link>
+        </div>
+      </section>
+
       {drops && dropData && <ChristmasDrop drops={dropData} product={dropProduct} />}
 
       {/* Best sellers + trust strip */}
