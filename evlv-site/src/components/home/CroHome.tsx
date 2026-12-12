@@ -114,8 +114,8 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
   const onSale = bogo || au40;
   const kitSale = isKitSaleLive();
   const holiday = isHolidayThemeOn();
-  // Christmas sale line only where the 30% labels really show (US, no BOGO).
-  const xmasSale = holiday && market.id === "US" && usPercentLabelLive();
+  // The primary US campaign is controlled by the CRM deal switch. Do not put a
+  // competing price-cut campaign in the hero while the BOGO campaign is active.
   // Drops copy only when the CRM really has drops scheduled (christmas-drops.ts).
   const drops = holiday && (market.id === "US" || au) && dropsScheduled(dropData);
   const dropProduct = drops && dropData?.today ? products.find((p) => p.slug === dropData.today!.slug) : undefined;
@@ -168,7 +168,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
       <div>
       <section className="cro-hero">
         <div className="cro-hero-copy">
-          <small className="cro-kicker">{auPriceCut ? "New lower prices · Up to 30% off" : au && b2g1 ? "Buy 2, get 1 free · Free welcome kit" : b2g1 ? "Stock-Up Week · Buy 2, get 1 free" : bogo ? "EVLV Rebranding · Buy one, get one free" : au40 ? "Black Friday · 40% off sitewide" : au ? "Research peptides · Shipped from Sydney" : xmasSale ? "Christmas sale · Up to 30% off" : holiday ? "Happy holidays · Documentation first" : "Documentation first"}</small>
+          <small className="cro-kicker">{auPriceCut ? "New lower prices · Up to 30% off" : au && b2g1 ? "Buy 2, get 1 free · Free welcome kit" : b2g1 ? "Stock-Up Week · Buy 2, get 1 free" : bogo ? "Holiday BOGO · Buy one, get one free" : au40 ? "Black Friday · 40% off sitewide" : au ? "Research peptides · Shipped from Sydney" : holiday ? "Holiday research · Documentation first" : "Documentation first"}</small>
           <h1 className={au ? "cro-h1-au" : undefined}>{au ? <>Research peptides<br />Australia. <span>Proven by lot.</span></> : <>Precision.<br />Proven by lot.</>}</h1>
           <p>{au
             ? "Lab-tested research peptides held in Sydney and delivered across Australia. Every lot is independently tested by UPLC-MS, with its Certificate of Analysis published before you buy."
@@ -193,12 +193,6 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
               <span className="cro-pill">{b2g1 ? "3 FOR 2" : "BOGO FREE"}</span>
               <p><b>{b2g1 ? "Buy 2, get 1 free" : "Buy one, get one free"}</b> {au ? "on every vial, mix any products" : "on single vials"}. Auto-applied at checkout, no code. <CroGiftNote /></p>
               {!openEnded && <CroCountdown />}
-            </div>
-          )}
-          {xmasSale && (
-            <div className="cro-hero-strip xmas-hero-strip">
-              <span className="cro-pill">CHRISTMAS SALE</span>
-              <p><b>Up to 30% off</b> across the catalogue, already in the price. No code needed.{drops && <> Plus a new <b>daily drop</b> until Dec 10 and <b>free BAC water</b> on gift days.</>}</p>
             </div>
           )}
           {auPriceCut && (

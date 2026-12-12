@@ -1439,3 +1439,10 @@ button.cp-kit-back{width:100%;border:0;background:none;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.mkt-panel,.mkt-chevron,.mkt-option-end i{transition:none}}
 .cp-pack-price .cp-pack-was{margin-right:5px;color:#9a9a9a;font-size:.72em;font-weight:500;text-decoration:line-through}
 .cp-pack-option.active .cp-pack-price .cp-pack-was{color:rgba(255,255,255,.55)}
+
+/* Affiliate page: product cut-outs should feel present, not distracting. */
+@keyframes evlv-affiliate-float-a{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-9px,0)}}
+@keyframes evlv-affiliate-float-b{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,8px,0)}}
+@keyframes evlv-affiliate-float-c{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-6px,0)}}
+.evlv-affiliate-float{display:block;will-change:transform}.evlv-affiliate-float-a{animation:evlv-affiliate-float-a 8s ease-in-out infinite}.evlv-affiliate-float-b{animation:evlv-affiliate-float-b 9.5s ease-in-out infinite -2.5s}.evlv-affiliate-float-c{animation:evlv-affiliate-float-c 7s ease-in-out infinite -1s}
+@media(prefers-reduced-motion:reduce){.evlv-affiliate-float{animation:none!important}}
