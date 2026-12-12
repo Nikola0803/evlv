@@ -1,5 +1,5 @@
 /* Black-label visual preview: monochrome only. */
-.cro-home{--cro-green:#050505;--cro-mineral:#202020;--cro-accent:#111;--cro-porcelain:#fff;--cro-mist:#f4f4f4;--cro-line:#dedede;--cro-muted:#666;background:#fff;color:#111;overflow:hidden}
+.cro-home{--cro-green:#0a8e58;--cro-ink:#050505;--cro-dark:#0b2f2c;--cro-mineral:#174b39;--cro-accent:#111;--cro-porcelain:#fff;--cro-mist:#f3f0e8;--cro-line:#dedede;--cro-muted:#666;background:#fff;color:#111;overflow:hidden}
 /* Content lines up with the text inside the hero card (card 1320 + 64px inner padding). */
 .cro-wrap{width:min(1192px,calc(100% - 128px));margin-inline:auto}
 .cro-home h1,.cro-home h2,.cro-home h3{font-family:var(--font-poppins);font-weight:600;letter-spacing:-.03em}
@@ -22,7 +22,7 @@
 .cro-badge{position:absolute;top:10px;left:10px;z-index:2;padding:4px 8px;border-radius:5px;background:var(--cro-green);color:#fff;font-size:9px;font-weight:800;letter-spacing:.05em}
 
 /* Hero: the original EVLV rounded "pill" card, inside the page width. */
-.cro-hero{display:grid;grid-template-columns:45% 55%;width:min(1320px,calc(100% - 64px));min-height:540px;margin:30px auto 0;border-radius:22px;overflow:hidden;background:var(--cro-green);color:#fff;box-shadow:0 18px 48px rgba(11,47,44,.11)}
+.cro-hero{display:grid;grid-template-columns:45% 55%;width:min(1320px,calc(100% - 64px));min-height:540px;margin:30px auto 0;border-radius:22px;overflow:hidden;background:var(--cro-ink);color:#fff;box-shadow:0 18px 48px rgba(0,0,0,.12)}
 .cro-hero-copy{display:flex;flex-direction:column;justify-content:center;padding:56px 40px 48px 64px}
 .cro-kicker{margin-bottom:16px;color:#d7d7d7;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 .cro-hero h1{margin:0 0 24px;font-size:clamp(40px,4.6vw,60px);line-height:1;letter-spacing:-.045em}
@@ -52,9 +52,9 @@
 
 /* A compact, truth-based conversion rail directly beneath the hero. Each card
    states only the offer the store can actually honour for this market. */
-.cro-value{padding:30px 0 14px;background:#fff}.cro-value-card{display:grid;grid-template-columns:.9fr 1.6fr;align-items:stretch;overflow:hidden;width:min(1192px,calc(100% - 128px));margin:auto;border:1px solid var(--cro-line);border-radius:18px;background:#fff;box-shadow:0 14px 34px rgba(0,0,0,.06)}.cro-value-lead{display:flex;min-height:142px;flex-direction:column;justify-content:center;padding:26px 30px;background:#0b0b0b;color:#fff}.cro-value-lead small{color:#8be5b2;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.cro-value-lead strong{max-width:260px;margin-top:7px;font-family:var(--font-poppins);font-size:21px;line-height:1.08;letter-spacing:-.045em}.cro-value-lead a{margin-top:14px;color:#fff;font-size:11px;font-weight:700}.cro-value-lead a span{margin-left:4px;color:#7ce2a8}.cro-value-points{display:grid;grid-template-columns:repeat(3,1fr);align-items:center}.cro-value-points a{display:flex;min-height:70px;flex-direction:column;justify-content:center;padding:16px 20px;border-left:1px solid var(--cro-line);color:#111}.cro-value-points b{font-size:13px;letter-spacing:-.02em}.cro-value-points span{margin-top:4px;color:#777;font-size:10px;line-height:1.4}.cro-value-points a:hover{background:#f6faf7}
-@media(max-width:980px){.cro-value-card{width:calc(100% - 40px);grid-template-columns:1fr}.cro-value-points{border-top:1px solid var(--cro-line)}}
-@media(max-width:520px){.cro-value{padding:16px 0 8px}.cro-value-card{width:calc(100% - 24px);border-radius:14px}.cro-value-lead{min-height:116px;padding:22px}.cro-value-lead strong{font-size:19px}.cro-value-points{grid-template-columns:1fr}.cro-value-points a{min-height:0;padding:13px 18px;border-left:0;border-top:1px solid var(--cro-line)}.cro-value-points a:first-child{border-top:0}}
+.cro-value{padding:30px 0 14px;background:#fff}.cro-value-card{display:grid;grid-template-columns:.82fr 1fr .9fr;align-items:stretch;overflow:hidden;width:min(1192px,calc(100% - 128px));margin:auto;border:1px solid var(--cro-line);border-radius:18px;background:#fff;box-shadow:0 14px 34px rgba(0,0,0,.06)}.cro-value-lead{display:flex;min-height:174px;flex-direction:column;justify-content:center;padding:26px 30px;background:#0b0b0b;color:#fff}.cro-value-lead small{color:#8be5b2;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.cro-value-lead strong{max-width:260px;margin-top:7px;font-family:var(--font-poppins);font-size:21px;line-height:1.08;letter-spacing:-.045em}.cro-value-lead p{max-width:260px;margin:9px 0 0;color:#c7c7c7;font-size:10px;line-height:1.45}.cro-value-lead a{margin-top:12px;color:#fff;font-size:11px;font-weight:700}.cro-value-lead a span{margin-left:4px;color:#7ce2a8}.cro-value-points{display:grid;grid-template-columns:1fr;align-content:center;padding:15px 0}.cro-value-points>a,.cro-value-points>span{display:flex;min-height:45px;flex-direction:column;justify-content:center;padding:8px 24px;border-left:1px solid var(--cro-line);color:#111}.cro-value-points b{font-size:13px;letter-spacing:-.02em}.cro-value-points small{margin-top:3px;color:#777;font-size:10px;line-height:1.3}.cro-value-points a:hover{background:#f6faf7}.cro-value-art{position:relative;min-height:174px;overflow:hidden;background:linear-gradient(135deg,#102219,#0b0b0b)}.cro-value-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,11,11,.52),transparent 35%)}.cro-value-art img{object-fit:contain;object-position:center}
+@media(max-width:980px){.cro-value-card{width:calc(100% - 40px);grid-template-columns:1fr 1fr}.cro-value-art{grid-column:1/-1;min-height:180px}.cro-value-points>a,.cro-value-points>span{border-left:0}}
+@media(max-width:520px){.cro-value{padding:16px 0 8px}.cro-value-card{width:calc(100% - 24px);grid-template-columns:1fr;border-radius:14px}.cro-value-lead{min-height:116px;padding:22px}.cro-value-lead strong{font-size:19px}.cro-value-points{padding:0;border-top:1px solid var(--cro-line)}.cro-value-points>a,.cro-value-points>span{min-height:0;padding:13px 18px;border-top:1px solid var(--cro-line)}.cro-value-points>:first-child{border-top:0}.cro-value-art{min-height:125px}}
 
 /* Best sellers */
 .cro-sellers-band{padding:72px 0 72px;background:linear-gradient(180deg,#fff 0,#fff 68%,var(--cro-mist) 68%)}
@@ -172,7 +172,7 @@
 
 /* Final offer */
 /* Same rounded card and width as the hero. */
-.cro-final{position:relative;overflow:hidden;width:min(1320px,calc(100% - 64px));margin:0 auto 80px;border-radius:22px;background:#eee5e3;box-shadow:0 18px 48px rgba(0,0,0,.08)}
+.cro-final{position:relative;overflow:hidden;width:min(1320px,calc(100% - 64px));margin:0 auto 80px;border-radius:22px;background:var(--cro-mist);box-shadow:0 18px 48px rgba(0,0,0,.08)}
 .cro-final>.cro-final-inner{width:auto;margin:0;padding-left:64px}
 .cro-final-inner{display:grid;grid-template-columns:1fr 44%;gap:40px;align-items:center;min-height:480px;padding-block:56px}
 .cro-final h2{font-size:clamp(28px,3.4vw,40px)}

@@ -953,7 +953,7 @@ body:has(.cp-access-shell) [aria-label="Open live chat"]{display:none!important}
   .cp-nav-dropdown-menu a:hover{background:#f4f4f4}
   .cp-header-actions{gap:8px}
   .cp-header-actions>a,.cp-header-actions>button{width:34px;height:34px}
-  .cp-header-actions .cp-header-shop{min-height:36px;padding:0 18px;border-radius:0;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;transition:background .18s ease}
+  .cp-header-actions .cp-header-shop{min-height:36px;padding:0 18px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;transition:background .18s ease}
   .cp-header-actions .cp-header-shop:hover{background:#292929}
 }
 .cp-buy-trust i{color:#327657;font-size:14px}
