@@ -20,8 +20,8 @@ export function AffiliatesPageContent() {
   blockOnNonEvlvBrand();
   return <main className="overflow-hidden bg-[#f5f5f5] text-[#111]">
     <section className="relative isolate px-5 pb-20 pt-20 text-center md:pb-28 md:pt-28">
-      <div className="pointer-events-none absolute left-[-80px] top-14 hidden h-52 w-52 rotate-[-17deg] opacity-20 lg:block"><Image src="/images/certified/evlv-hero-lineup-official-mark-v2.png" alt="" fill sizes="210px" className="object-contain" /></div>
-      <div className="pointer-events-none absolute right-[-80px] top-28 hidden h-52 w-52 rotate-[17deg] opacity-20 lg:block"><Image src="/images/certified/evlv-hero-lineup-official-mark-v2.png" alt="" fill sizes="210px" className="object-contain" /></div>
+      <div className="pointer-events-none absolute left-[-55px] top-14 hidden h-56 w-56 rotate-[-17deg] opacity-35 lg:block"><Image src="/images/certified/vials-cutout/evlv-3-10mg.webp" alt="" fill sizes="224px" className="object-contain" /></div>
+      <div className="pointer-events-none absolute right-[-55px] top-28 hidden h-56 w-56 rotate-[17deg] opacity-35 lg:block"><Image src="/images/certified/vials-cutout/evlv-2-10mg.webp" alt="" fill sizes="224px" className="object-contain" /></div>
       <p className="text-[10px] font-bold uppercase tracking-[.22em] text-neutral-500">EVLV research partner program</p>
       <h1 className="mx-auto mt-4 max-w-3xl font-display text-4xl font-semibold leading-[.98] tracking-[-.055em] md:text-6xl">Refer researchers.<br /><span className="underline decoration-2 underline-offset-4">Earn on every order.</span></h1>
       <p className="mx-auto mt-5 max-w-xl text-sm leading-6 text-neutral-600 md:text-base">Approved partners earn 30% on a researcher’s first eligible paid order, then 15% on eligible returning orders. Your link or personal code is tracked for 60 days.</p>
