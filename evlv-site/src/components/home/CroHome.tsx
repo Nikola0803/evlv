@@ -228,22 +228,7 @@ export function CroHome({ products, coas, drops: dropData = null }: { products: 
       </section>
       </div>
 
-      <section className="cro-rewards" aria-label="EVLV order rewards">
-        <div className="cro-rewards-inner">
-          <Link href={`/shop?utm_source=site&utm_medium=rewards&utm_campaign=${campaign}`} className="cro-reward cro-reward-deal">
-            <small>Automatic offer</small><strong>{bogo ? (b2g1 ? "BUY 2 · GET 1" : "BUY 1 · GET 1") : "BUNDLE & SAVE"}</strong><span>{bogo ? "Applied to eligible vials at checkout." : "Volume pricing is shown before you add to cart."}</span>
-          </Link>
-          <Link href="/shipping" className="cro-reward">
-            <small>Delivery</small><strong>{au ? "FREE SHIPPING" : "FREE SHIPPING"}</strong><span>{au ? "Tracked delivery across Australia." : "Free tracked shipping on orders over $300."}</span>
-          </Link>
-          <Link href="/gift-cards" className="cro-reward cro-reward-credit">
-            <small>EVLV Credit</small><strong>FREE $20 CREDIT</strong><span>{market.id === "US" ? "Added after a paid $200+ order." : "Digital gift cards and account credit."}</span>
-          </Link>
-          <Link href="/shop" className="cro-reward">
-            <small>Research support</small><strong>FREE BAC WATER</strong><span>{au ? "Included with every Australian order." : drops ? "Included on scheduled gift days." : "Available with selected offers."}</span>
-          </Link>
-        </div>
-      </section>
+      <section className="cro-value" aria-label="EVLV order benefits"><div className="cro-value-card"><div className="cro-value-lead"><small>EVLV order benefits</small><strong>{bogo ? (b2g1 ? "Buy 2, get 1 free." : "Buy 1, get 1 free.") : "More research. Better value."}</strong><Link href={`/shop?utm_source=site&utm_medium=benefits&utm_campaign=${campaign}`}>Shop the catalogue <span aria-hidden>→</span></Link></div><div className="cro-value-points"><Link href="/shipping"><b>Free shipping</b><span>{au ? "Tracked Australia-wide" : "Over $300"}</span></Link><Link href="/gift-cards"><b>{market.id === "US" ? "$20 EVLV Credit" : "EVLV Credit"}</b><span>{market.id === "US" ? "After a paid $200+ order" : "Digital cards & balance"}</span></Link><Link href="/shop"><b>Research support</b><span>{au ? "Free BAC water included" : drops ? "BAC water on gift days" : "See active offers"}</span></Link></div></div></section>
 
       {drops && dropData && <ChristmasDrop drops={dropData} product={dropProduct} />}
 
