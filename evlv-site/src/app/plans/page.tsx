@@ -48,7 +48,7 @@ export default function PlansPage() {
 
   const buttonLabel = status === "APPROVED" ? "Membership access active" : status === "PENDING" ? "You’re on the launch list" : saving ? "Saving…" : "Notify me about membership";
 
-  return <main className="bg-[#f6f7f4] text-[#102d28]">
+  return <main className="evlv-program-page bg-white text-charcoal">
     <section className="-mt-[90px] bg-[#0b2f2c] pb-20 pt-[150px] text-center text-white md:-mt-[100px] md:pb-28 md:pt-[174px]">
       <div className="mx-auto max-w-3xl px-5 md:px-8">
         <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#b8d9ce]">EVLV Membership</p>
